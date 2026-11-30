@@ -2,7 +2,7 @@
 title: Raymond Weitekamp 遞迴決策模型與分類器當根節點
 description: Weitekamp 主張讓只會挑選的決策模型當 agent 根節點、LLM 降為選項之一；整理 RDM 三規則、map、arbiter 與回查落差
 created: 2026-11-19
-updated: 2026-11-25
+updated: 2026-11-30
 source: https://ai.engineer/talks/hFNbPmzzcEs-your-agent-doesnt-need-llm-every-decision
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -138,7 +138,7 @@ tags:
 6. **不建議照做**：
    - 拿決策模型當 Claude Code 的工具權限 gate（他列為「decision as a tool」的常見用法）。Jev 官方文件承認 state 裡的對抗內容能移動判決，第三方實測過 prompt injection 能把 block 機率從 0.76 壓到 0.48（細節見 [[Jev-與-System-One-模型]] 第六節）；權限 gate 應該用確定性規則。
    - 讓 LLM 自動往 map 寫新條目並期待效果更好：他自己的部落格寫到，目前試過的專案中 LLM 寫的條目都沒有勝過單純挑選（見下方回查）。
-   - oSo、Earshot 目前無法使用（oSo 只有 waitlist；Earshot 沒有公開程式碼可查）。Rust `rdm` 適合要自建應用的人，對日常寫 code 的個人流程是過度工程。
+   - oSo、Earshot 目前無法使用（oSo 只有 waitlist；Earshot 沒有公開程式碼可查）。**已被取代（2026-11-30），僅 oSo 部分**：早期版已開放安裝，見下方回查表 oSo 列；Earshot 未見變化。Rust `rdm` 適合要自建應用的人，對日常寫 code 的個人流程是過度工程。
 
 ## 回查結果（2026-11-19）
 
@@ -156,7 +156,7 @@ tags:
 | 申請 API key 要過「能不能生成文字」小測驗 | — | ❓ 未查到一手來源 |
 | RLM 出自 MIT 的 Alex Zhang 與 Omar Khattab | arXiv 2512.24601 | ✅ 作者 Alex L. Zhang、Tim Kraska、Omar Khattab；v1 2025-12-31。abstract 自報 RLM 能處理超出 context window 兩個數量級的輸入，對 GPT-5 的中位改進為比 compaction 高 26%、比 Claude Code 高 13%（作者自報） |
 | ChAI 是 Wekinator 的後繼 | ChucK 官方 ChAI 頁、NIME 2024 論文 | ⚠️ ChAI 存在，由 Ge Wang 與 Yikai Li 主導，內含 Wekinator 的完整移植並標 Rebecca Fiebrink 為原作者；官方描述是「整合」而非「後繼」 |
-| oSo | oso.computer | ✅ 只有 waitlist 表單，沒有產品說明、平台或定價 |
+| oSo | oso.computer | ✅ 只有 waitlist 表單，沒有產品說明、平台或定價。**已被取代（2026-11-30）**：講者 2026-11-29 [宣布早期版可試用](https://raw.works/baby-steps-for-oso/)；[官網](https://oso.computer/)提供 Mac／Linux 一行安裝、免費（每月 5 美元為可選支持方案），定位是把 Claude Code、Codex 等多個 coding agent 集中到一個視窗的免手操作介面。[官網給 agent 的說明](https://oso.computer/llms.txt)另註明 Mac 限 Apple silicon，且 stable 頻道尚無 Mac 版時安裝程式會提示並退出。皆為產品方自述、未實測 |
 | Hunch（WebGPU Pictionary，150 毫秒） | 網路搜尋 | ❓ 未找到一手頁面 |
 | speculative programmatic tool calling 出自 Alex Zhang | — | ❓ 未查 |
 

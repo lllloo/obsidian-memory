@@ -2,7 +2,7 @@
 title: Orca
 description: Orca multi-agent IDE 的架構與運作機制：worktree 隔離、terminal 管理、supervised loop 與協調合約
 created: 2026-09-24
-updated: 2026-11-25
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -41,10 +41,10 @@ Run（協調作業容器）
 | 比較維度 | `orca-cli` | `orchestration` |
 |---|---|---|
 | **核心定位** | 完整交棒（full handoff）與底層環境操作 | 監督式協調（supervised coordination）與流程編排 |
-| **協作模式** | 觸發後即交出主導權，原 agent 退場結束回合 | 協調者持續在場監控、等待結果、處理問答與決策 |
+| **協作模式** | 觸發後即交出主導權，原 agent 退場結束回合 | 協調者持續在場監控、等待結果、處理問答與決策（**已被取代（2026-11-30）**：派工後結束回合，有訊息時由 Orca 喚醒，見「Supervised Loop」） |
 | **典型場景** | 「交給另一個 agent」、「換到另一個 worktree 繼續」 | 複雜任務分解、多 agent DAG、需要結果審查與錯誤重試 |
-| **管理範圍** | Worktree 增刪查改、Terminal 控制、內建 Browser、排程（Automations）、成果（Artifacts）發布 | Run 建立、Task 定義、Worker 派發（worker-start）、事件監聽（check --wait）、問答仲裁（reply）、終端釋放（release） |
-| **完成標準** | 目標 worktree/terminal 與 prompt 送出成功即可結束 | 所有子任務達到確定 outcome、信箱清空、終端資源結清後始得回報人類 |
+| **管理範圍** | Worktree 增刪查改、Terminal 控制、內建 Browser、排程（Automations）、成果（Artifacts）發布 | Run 建立、Task 定義、Worker 派發（worker-start）、事件監聽（check --wait）、問答仲裁（reply）、終端釋放（release）（**已被取代（2026-11-30）**：「check --wait 監聽」與例行 release 已不在現行主流程，見下） |
+| **完成標準** | 目標 worktree/terminal 與 prompt 送出成功即可結束 | 所有子任務達到確定 outcome、信箱清空、終端資源結清後始得回報人類（**已被取代（2026-11-30）**：現行 guide 只要求每個 worker 都 settled 後逐 Task 回報，完成的 worker 預設自行關閉，見下） |
 
 ## CLI 執行檔解析規則與環境陷阱
 
@@ -65,6 +65,8 @@ Run（協調作業容器）
 
 `orchestration` 的協調者（coordinator）以狀態驅動的監督迴圈（supervised loop）管理整個流程：
 
+> **已被取代（2026-11-30）**：下方流程圖與第 3、5 步是 v3 之前的模型。[Orchestration v3](https://github.com/stablyai/orca/commit/a1f7f976710682b5f781e1f79b65576510635ebe)（PR #36137，2026-10-30）起，協調者派工後**直接結束回合**，有訊息時由 Orca 喚醒。現行流程為 `worker-start` → 結束回合 → Orca 喚醒 → 處理 question／escalation／`worker_done` → 再結束回合，全部 settled 後回報使用者（強度：[現行 orchestration guide](https://github.com/stablyai/orca/blob/main/skill-guides/orchestration.md) main 分支一手，2026-11-30 讀，未在本機實測）。
+
 ```
 run-create ──> task-create ──> worker-start ──> check --wait
                                                    │
@@ -77,29 +79,29 @@ run-create ──> task-create ──> worker-start ──> check --wait
 
 1. **`run-create`**：初始化協調 Run 容器，錨定工作目錄與通訊管道。
 2. **`task-create` & `worker-start`**：定義 Task 相依 DAG；透過 `worker-start` 分派指定 agent（如 Claude Code, Codex, Antigravity）在指定 worktree/terminal 啟動執行，並注入合約開頭引言（preamble）。
-3. **`check --wait`**：協調者進入阻塞等待，監聽旗下所有 worker 的訊息與狀態變更。
-4. **`reply` 與仲裁**：收到 worker 發出的提問（`ask`）時，由 coordinator 或轉交人類裁決後回覆，解鎖 worker 的阻塞。
-5. **`worker-release` / `worker-retain`**：worker 完成並送出 `worker_done` 後，coordinator 審核產出並確認 Task 達成，隨後執行 `worker-release` 歸檔並關閉終端；若使用者希望保留現場除錯，則顯式標記 `worker-retain`。
+3. **`check --wait`**：協調者進入阻塞等待，監聽旗下所有 worker 的訊息與狀態變更。 **已被取代（2026-11-30）**：不再阻塞等待；[guide](https://github.com/stablyai/orca/blob/main/skill-guides/orchestration.md) 明列不要輪詢或跑監看腳本，因為腳本的一般 `check` 會取走信件，Orca 就沒有東西可用來喚醒協調者。聊天型協調者的信件整則送達；終端型（或單則過大時）只在喚醒訊息點名 `check` 指令時才跑。
+4. **`reply` 與仲裁**：收到 worker 發出的提問（`ask`）時，由 coordinator 或轉交人類裁決後回覆，解鎖 worker 的阻塞。**已被取代（2026-11-30）**：「解鎖阻塞」已不適用，worker 提問後會結束回合，由 Orca 帶著答案喚醒（見 Ask）。
+5. **`worker-release` / `worker-retain`**：worker 完成並送出 `worker_done` 後，coordinator 審核產出並確認 Task 達成，隨後執行 `worker-release` 歸檔並關閉終端；若使用者希望保留現場除錯，則顯式標記 `worker-retain`。 **已被取代（2026-11-30）**：完成的 worker 預設自行關閉，不需例行 `worker-release`；例外是 `worker-list` 對該 worker 給出 `next` 時要照做。要保留就在 `worker-start` 加 `--keep-open`，已啟動的用 `worker-keep-open --dispatch <dispatch_id>`；已關閉的 worker 需要時用 `send` 重新開啟（[guide](https://github.com/stablyai/orca/blob/main/skill-guides/orchestration.md) 一手，未實測；`worker-retain` 是否仍在 CLI 未複驗）。
 
 ## Worker 契約與生命週期義務（Worker Contract）
 
 被分派的 worker agent 在執行期間必須嚴格遵守合約規範，確保協調狀態的確定性：
 
-- **Heartbeat（心跳）**：
+- **Heartbeat（心跳）**：**已被取代（2026-11-30）**，下列三點整段不再適用。worker 已不再被要求定期送 heartbeat（[v3 commit](https://github.com/stablyai/orca/commit/a1f7f976710682b5f781e1f79b65576510635ebe)）；[現行 preamble](https://github.com/stablyai/orca/blob/main/src/main/runtime/orchestration/workers/launch/worker-dispatch-preamble.ts) 寫明除非任務要求，否則不必寄進度信，長任務可選用 `task-update --note` 記進度，它不會喚醒協調者。
   - 任務執行中須依約定頻率（通常為每 5 分鐘）發送一次 heartbeat，回報當前階段（如 `investigating`、`implementing`、`reviewing`）。
   - 心跳僅作為存活證明（liveness），不可代替完成宣告。
   - **豁免條件**：當 worker 正處於 `ask` 或 `check --wait` 阻塞等待回覆時，該連線本身即為存活訊號，免發心跳。
 - **Check（檢查協調指示）**：
-  - 協調者的指示（如中止任務、調整需求）為非中斷式的持久化佇列，worker 不主動查詢就不會得知。
-  - worker 必須在每個自然檢查點（例如開始修改新檔案前、跑完測試後、送出完成前）執行 `check --terminal <handle>`。
-  - **每批信件都要 ack**：處理完 `check` 回傳的整批訊息後，用回傳的 `deliveryId` 確認（`check --terminal <handle> --ack <deliveryId>`），這一步同時會讀下一批；重複到 `count` 為 0。沒 ack 的批次會一直重播，蓋住較新的 coordinator 指示。這條由 2026-10-26 的 commit [dad5c7dd](https://github.com/stablyai/orca/commit/dad5c7dd)（PR #26768）加進 [worker contract](https://github.com/stablyai/orca/blob/main/skill-guides/orchestration/references/worker-contract.md)（強度：main 分支現行 skill-guide 一手，未在本機實測）。`raw/` 的 2026-09-24 skill 快照沒有這條，引用前以現行 preamble 與 worker contract 為準。
+  - 協調者的指示（如中止任務、調整需求）為非中斷式的持久化佇列，worker 不主動查詢就不會得知。**已被取代（2026-11-30）**：[現行 preamble](https://github.com/stablyai/orca/blob/main/src/main/runtime/orchestration/workers/launch/worker-dispatch-preamble.ts) 改為 Orca 說有訊息時才 `check`；chat 型 worker 的信件直接送達，不需 check。
+  - worker 必須在每個自然檢查點（例如開始修改新檔案前、跑完測試後、送出完成前）執行 `check --terminal <handle>`。**已被取代（2026-11-30）**：現行 preamble 不再要求在自然檢查點主動 check。
+  - **每批信件都要 ack**：處理完 `check` 回傳的整批訊息後，用回傳的 `deliveryId` 確認（`check --terminal <handle> --ack <deliveryId>`），這一步同時會讀下一批；重複到 `count` 為 0。沒 ack 的批次會一直重播，蓋住較新的 coordinator 指示。這條由 2026-10-26 的 commit [dad5c7dd](https://github.com/stablyai/orca/commit/dad5c7dd)（PR #26768）加進 [worker contract](https://github.com/stablyai/orca/blob/main/skill-guides/orchestration/references/worker-contract.md)（強度：main 分支現行 skill-guide 一手，未在本機實測）。`raw/` 的 2026-09-24 skill 快照沒有這條，引用前以現行 preamble 與 worker contract 為準。**已被取代（2026-11-30）**：`worker-contract.md` 已隨 [2026-10-30 的 v3 commit](https://github.com/stablyai/orca/commit/a1f7f976710682b5f781e1f79b65576510635ebe) 從 main 刪除（上面的連結失效），[現行 preamble](https://github.com/stablyai/orca/blob/main/src/main/runtime/orchestration/workers/launch/worker-dispatch-preamble.ts) 不再要求 ack 迴圈；這不代表 CLI 沒有 `--ack`，其現況未複驗。
   - 若收到 `consumer_fenced`，代表該任務已被 coordinator 取消或轉派，worker 必須立即停手退出，不得送出 `worker_done`。
-- **Ask（阻塞式提問）**：
+- **Ask（阻塞式提問；「阻塞式」已被取代（2026-11-30），見下）**：
   - 遇到需要協調者決策的事項時，**嚴禁**使用本地互動工具（例如 `AskUserQuestion` 或本機 TUI 彈窗，這會導致無人應答而永久卡死）。
-  - 必須呼叫 `orchestration ask` 將問題寫入持久化紀錄並阻塞等待回應；若連線超時，應使用既有的 message ID 進行 resume，不重複建立問題。
+  - 必須呼叫 `orchestration ask` 將問題寫入持久化紀錄並阻塞等待回應；若連線超時，應使用既有的 message ID 進行 resume，不重複建立問題。**已被取代（2026-11-30）**：「阻塞等待」與隨之的超時 resume 不再是 preamble 的要求；現行做法是送出 `ask` 後結束回合，Orca 帶著答案喚醒 worker（[preamble](https://github.com/stablyai/orca/blob/main/src/main/runtime/orchestration/workers/launch/worker-dispatch-preamble.ts)）。不得使用本地提問工具這條不變。
 - **Worker Done（單次完成回報）**：
   - 任務完成或確定無法繼續時，必須且只能發送一次 `worker_done`。
-  - 內容規則：`--body` 必須是精確的 3 句話摘要（做了什麼、發現什麼、剩下什麼），並依真實狀況標註 `--outcome succeeded` 或 `--outcome failed`，嚴禁無聲退出或僅在文字中說失敗。
+  - 內容規則：`--body` 必須是精確的 3 句話摘要（做了什麼、發現什麼、剩下什麼），並依真實狀況標註 `--outcome succeeded` 或 `--outcome failed`，嚴禁無聲退出或僅在文字中說失敗。其中 `failed` 只表示 worker **無法完成**（例如沒有 repo 權限）；工作做完但結果不好（例如測試抓到 bug）要報 `succeeded`，問題寫在 `--body`（[commit 2aa68a43](https://github.com/stablyai/orca/commit/2aa68a43)，2026-11-25，與[現行 preamble](https://github.com/stablyai/orca/blob/main/src/main/runtime/orchestration/workers/launch/worker-dispatch-preamble.ts) 一致）。因為 succeeded 會解鎖相依 Task，若後續 Task 要結果良好才開始，[guide](https://github.com/stablyai/orca/blob/main/skill-guides/orchestration.md) 要協調者讀完報告再自己啟動，不設相依。
   - 送出 `worker_done` 後立即結束回合進入閒置（idle），不得繼續輪詢或自行關閉終端。
 
 ## 與相鄰工具的定位對照
@@ -119,5 +121,5 @@ run-create ──> task-create ──> worker-start ──> check --wait
 
 - 本頁架構、原語與合約規範取自本機 CLI 官方 skill 規格（一手工具規格，未經第三方對抗查證）：
   - [[Orca-CLI-Skill]]（落地於 `raw/fetched/Orca-CLI-Skill.md`）
-  - [[Orca-Orchestration-Skill]]（落地於 `raw/fetched/Orca-Orchestration-Skill.md`）
+  - [[Orca-Orchestration-Skill]]（落地於 `raw/fetched/Orca-Orchestration-Skill.md`）——2026-09-24 快照，早於 Orchestration v3；協調迴圈與 worker 契約以 [現行 guide](https://github.com/stablyai/orca/blob/main/skill-guides/orchestration.md) 與 [preamble](https://github.com/stablyai/orca/blob/main/src/main/runtime/orchestration/workers/launch/worker-dispatch-preamble.ts) 為準
 - GNOME 螢幕朗讀器衝突與 CLI 解析順序取自官方 [cli-resolution stub](https://github.com/stablyai/orca/blob/main/skill-stubs/_shared/cli-resolution.md)（一手）；本機 WSL2 的 `orca-ide` 是 managed WSL launcher，本機沒有 `/usr/bin/orca`，GNOME 衝突**未在本機重現**。

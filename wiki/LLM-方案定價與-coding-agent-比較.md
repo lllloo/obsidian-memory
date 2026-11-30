@@ -2,7 +2,7 @@
 title: LLM 方案定價與 coding agent 比較
 description: 主流 LLM 訂閱月費與 coding agent 三方案定價對照，依用途給經濟實惠推薦，含台幣概算、2026-09／11 覆核與第三方工具可用性
 created: 2026-07-08
-updated: 2026-11-25
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - llm-pricing
@@ -37,7 +37,7 @@ tags:
 
 | | **OpenCode Go** | **Claude Pro** | **ChatGPT Plus（Codex）** |
 |---|---|---|---|
-| 月費 | **$10**（首月 $5 的入手優惠已不見於官網）；另有 Go Plus $40/月的高額度檔（2026-10-07 [官網](https://opencode.ai/go)一手）。Go／Go Plus 限單人 workspace（如註冊時建立的 Personal workspace）；多人 workspace 走 **Go Teams $20／人／月**，每人各有 Go 額度，另加每模型每月多 $5 額度（2026-10-29 [官方 docs](https://opencode.ai/docs/go/) 一手；產品頁當日只列 Go／Go Plus 兩檔，Teams 只見於 docs） | **$20**（年繳 $17） | **$20** |
+| 月費 | **$10**（首月 $5 的入手優惠已不見於官網）；另有 Go Plus $40/月的高額度檔（2026-10-07 [官網](https://opencode.ai/go)一手）。Go／Go Plus 限單人 workspace（如註冊時建立的 Personal workspace）；多人 workspace 走 **Go Teams $20／人／月**，每人各有 Go 額度，另加每模型每月多 $5 額度（2026-10-29 [官方 docs](https://opencode.ai/docs/go/) 一手；產品頁當日只列 Go／Go Plus 兩檔，Teams 只見於 docs）。**已被取代（2026-11-30）**：「限單人 workspace」不再成立，Go／Go Plus 涵蓋訂閱的那位成員與該 workspace 的 API key，其他成員用免費模型或 workspace 餘額；Go Teams 有 2 人最低門檻（$40／月起）（[官方 docs](https://opencode.ai/docs/go/) 一手、未實測） | **$20**（年繳 $17） | **$20** |
 | 綁的 agent | OpenCode（開源，MIT） | Claude Code | Codex（web/CLI/IDE/iOS） |
 | 能用的模型 | ~~**僅中國開源模型**：GLM、Kimi、Qwen、MiniMax、DeepSeek 等十餘個~~ **已被取代（2026-09-02）**：官網模型清單已納入 GPT 系列、Grok 與 Meta 系模型，不再只有中國實驗室，詳見下方覆核一節（版本輪替快，見 [官方模型清單](https://opencode.ai/go)）；2026-10 起另含 Claude Haiku（見上段）與 Google 系 Gemini 模型（2026-10-29 [官方 docs](https://opencode.ai/docs/go/) 一手、未實測，具體型號回官網查） | Claude 自家 Sonnet / Opus / Haiku | GPT 系列 |
 | 用量限制 | ~~按金額計：約 $12/5hr、$30/週、$60/月~~ **已被取代（2026-10-07）**：改為按模型分別訂月額度，5 小時窗口為月額度 20%、週窗口 50%（[官方 docs](https://opencode.ai/docs/go/) 一手）；各模型額度差異大，具體數字回官網查 | 滾動 5 小時視窗 + 週額度雙層（Pro／Max 皆同；$200 的 Ultra 已驗證帳號沒有 5 小時視窗、只剩週額度，見下方 2026-11-09 覆核） | 短視窗（數小時）+ 週額度雙層 |
@@ -62,12 +62,12 @@ tags:
 
 ## 2026-09-09 補記：訂閱額度能否給第三方工具用
 
-使用者問「是不是只有 Codex 能把訂閱額度給第三方用」，答案是**三大家裡目前只有 OpenAI 明確允許，Anthropic 與 Google 都已明文禁止**。這條直接影響「併用玩法」：想用 OpenCode／OpenClaw 這類第三方 harness 吃訂閱額度，現在只剩 ChatGPT 一條路。
+使用者問「是不是只有 Codex 能把訂閱額度給第三方用」，答案是**三大家裡目前只有 OpenAI 明確允許，Anthropic 與 Google 都已明文禁止**。這條直接影響「併用玩法」：想用 OpenCode／OpenClaw 這類第三方 harness 吃訂閱額度，現在只剩 ChatGPT 一條路。**已被取代（2026-11-30）**：「只剩一條路」在技術上不再成立，OpenCode 已可透過本機登入的 Claude Code 使用 Claude 訂閱，但合規性未明，見下表 Claude 列；「明確允許的只有 OpenAI」這半句不變。
 
 | 訂閱 | 給第三方 harness（OpenCode／OpenClaw 等）用 | 現況與依據 |
 |---|---|---|
 | ChatGPT Plus／Pro（Codex） | **允許** | 官方推「Sign in with ChatGPT」供第三方工具登入，另有「Codex for Open Source」計畫點名支援 OpenCode、Cline、pi、OpenClaw；額度受 Codex 本身用量上限約束。**強度**：部落格與計畫聲明，非契約條款，報導本身也如此提醒（[Manifest](https://manifest.build/blog/chatgpt-plus-tokens-third-party-harnesses/)、[explainx](https://explainx.ai/blog/openclaw-chatgpt-plus-pro-openai-anthropic-subscription-2026)、[OpenClaw OAuth 文件](https://docs.openclaw.ai/concepts/oauth)） |
-| Claude Pro／Max／Team | **禁止** | 2026-01-09 伺服器端先擋掉 OpenCode／Cline 的 OAuth；02-19 條款新增「Free/Pro/Max 的 OAuth token 不得用於第三方工具或 Agent SDK」；04-04 起訂閱額度正式不涵蓋第三方工具。要用得開 extra usage 按量計費或改 API key。**強度**：多家科技媒體轉述，條款原文本頁未直接核對（[DEV](https://dev.to/mcrolly/anthropic-kills-claude-subscription-access-for-third-party-tools-like-openclaw-what-it-means-for-3ipc)、[MLQ](https://mlq.ai/news/anthropic-ends-paid-access-for-claude-in-third-party-tools-like-openclaw/)、[Shareuhack](https://www.shareuhack.com/en/posts/opencode-anthropic-legal-controversy-2026)） |
+| Claude Pro／Max／Team | **禁止** | 2026-01-09 伺服器端先擋掉 OpenCode／Cline 的 OAuth；02-19 條款新增「Free/Pro/Max 的 OAuth token 不得用於第三方工具或 Agent SDK」；04-04 起訂閱額度正式不涵蓋第三方工具。要用得開 extra usage 按量計費或改 API key。**強度**：多家科技媒體轉述，條款原文本頁未直接核對（[DEV](https://dev.to/mcrolly/anthropic-kills-claude-subscription-access-for-third-party-tools-like-openclaw-what-it-means-for-3ipc)、[MLQ](https://mlq.ai/news/anthropic-ends-paid-access-for-claude-in-third-party-tools-like-openclaw/)、[Shareuhack](https://www.shareuhack.com/en/posts/opencode-anthropic-legal-controversy-2026)）。**已被取代（2026-11-30）**：「擋掉 OpenCode」已不完整，**技術可行、合規未明**。2026-10-30 的 [OpenCode v2.2.3 release](https://github.com/anomalyco/opencode/releases/tag/v2.2.3)起內建 Claude Agent provider，由使用者本機已登入的 Claude Code 呼叫模型；[Claude Agent 文件](https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/claude-agent.mdx)（該頁標 noindex）稱訂閱登入「your plan covers it」，這是 OpenCode 單方說法。條款面並未放行：[Anthropic 法務頁](https://code.claude.com/docs/en/legal-and-compliance)寫不允許第三方開發者提供 Claude.ai 登入、也不允許代使用者以 Free／Pro／Max／Ultra 憑證轉送請求，OAuth 僅供 Claude Code 與原生應用的一般使用；同頁又寫這不阻止使用者以自己的訂閱登入未修改的 Claude Code binary。[Agent SDK 文件](https://code.claude.com/docs/en/agent-sdk/overview)另寫除非事先核准，第三方產品不得提供 claude.ai 登入或額度。Anthropic 未明文背書此用法（四份皆一手，未實測） |
 | Google AI Pro／Ultra（Gemini CLI OAuth；入口已由 agy 接手，見下節） | **禁止** | 2026-02 列為違反條款、03-25 起偵測強制執行，有付費 Ultra 用戶因此被停權；Gemini CLI 對 AI Pro／Ultra 的 Google 登入路徑已移除。**強度**：官方 gemini-cli 討論串為一手，其餘為媒體轉述（[gemini-cli #22970](https://github.com/google-gemini/gemini-cli/discussions/22970)、[Trending Topics](https://www.trendingtopics.eu/google-blocks-paying-ai-subscribers-using-third-party-openclaw-tool/)、[Syntackle](https://syntackle.com/blog/google-gemini-ai-subscription-with-opencode/)） |
 
 ## 2026-09-09 補記：Gemini CLI 退場，入口改為 Antigravity CLI（agy）
@@ -84,7 +84,7 @@ agy 本身內建 subagent、`/schedule` 排程、`/boost` 三層編排，並可�
 
 **選型含意**：若目標只是消耗閒置的 Google 池額度，直接開官方 `agy` 即可，委派層、MCP bridge 與外部排程器多為不必要的中介——agy 自帶排程，worker 端本身就有「規律」能力。
 
-**對推薦的影響**：OpenCode Go 是 OpenCode 自家託管方案、本來就不借別家訂閱，「跑量選 OpenCode Go」不受影響。但「Claude Pro 綁第三方 harness」這條路已關，Claude 訂閱只能在 Claude Code／官方 app 內用；想在 OpenCode 裡跑 Claude 得走 API 按量，或訂 OpenCode Go 用其清單內的 Claude Haiku 5.5（2026-10-13 [官網](https://opencode.ai/go)一手、未實測；僅 Haiku 等級，Sonnet／Opus 仍需 API）。GitHub Copilot、xAI 等其他家未查。
+**對推薦的影響**：OpenCode Go 是 OpenCode 自家託管方案、本來就不借別家訂閱，「跑量選 OpenCode Go」不受影響。但「Claude Pro 綁第三方 harness」這條路已關，Claude 訂閱只能在 Claude Code／官方 app 內用；想在 OpenCode 裡跑 Claude 得走 API 按量，或訂 OpenCode Go 用其清單內的 Claude Haiku 5.5（2026-10-13 [官網](https://opencode.ai/go)一手、未實測；僅 Haiku 等級，Sonnet／Opus 仍需 API）。**已被取代（2026-11-30）**：另有第三條路，OpenCode 的 Claude Agent provider 可經本機 Claude Code（需 2.1.248 以上）使用 Claude 訂閱，模型清單來自 Claude Code（[Claude Agent 文件](https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/claude-agent.mdx)範例為 `claude-agent/opus#high`），「只能在 Claude Code／官方 app 內用」「Sonnet／Opus 仍需 API」技術上不再成立；但合規性未獲 Anthropic 明文背書，見上表 Claude 列，未實測。GitHub Copilot、xAI 等其他家未查。
 
 ## 2026-11-09 覆核：三家高階方案重組（Claude／ChatGPT／xAI）
 
@@ -135,7 +135,7 @@ agy 本身內建 subagent、`/schedule` 排程、`/boost` 三層編排，並可�
 - [[Context-優先與多-agent-的適用邊界]] ——該頁的「多 agent 約 15 倍 token」是相對成本判準，本頁提供訂閱月費與 API 按量單價的絕對數字，兩頁合成「要不要堆 agent／這樣花多少錢」的完整成本決策
 - [[AI-自主工作流的實證檢驗]] ——該頁 token 經濟性一節承認多 agent 的成本倍率，本頁把倍率換算成實際可付的訂閱與 API 價格
 - [[Jev-與-System-One-模型]] ——本頁是「訂閱制與 coding agent 怎麼買」，該頁是應用內決策點的 per-token 單價（input $0.042/M、output 免費）；兩頁共通的警告是官方定價為快照、變動極快，且掛牌價不等於帳單（該頁另記 alpha 端點計費未明與平台手續費）
-- [[四套-coding-agent-能力差異對照]]——四家能力矩陣；其「訂閱／登入」列補了一個本頁該注意的細節：pi 文件稱 Claude Pro／Max 可登入但走 extra usage 按 token 計費、不吃 plan 額度，OpenCode 文件則直接引 Anthropic 禁止條款下架該 plugin。
+- [[四套-coding-agent-能力差異對照]]——四家能力矩陣；其「訂閱／登入」列補了一個本頁該注意的細節：pi 文件稱 Claude Pro／Max 可登入但走 extra usage 按 token 計費、不吃 plan 額度，OpenCode 文件則直接引 Anthropic 禁止條款下架該 plugin（**已被取代（2026-11-30）**：OpenCode v2.2.3 起內建 Claude Agent provider，經本機 Claude Code 使用訂閱；技術可行、合規未明，見該頁）。
 - [[Coding-agent-指示檔與規則載入機制對照]]——本頁算錢與額度能否帶到第三方 harness；該頁是換 harness 時 `~/.claude/rules/` 這類規則檔能不能帶走的機制面（Codex／OpenCode／pi 都沒有 glob 條件載入）。
 - [[pi-與-OpenCode-v2-比較]] ——本頁只算錢，該頁比 OpenCode 與 pi 兩套第三方 harness 的能力取捨；「Codex for Open Source」支援清單兩頁共用
-- [[ChatGPT-Dots]] ——常駐 agent 只開放 Pro 與 Business Premium；推出時 Pro 多了 $500 一層（見本頁 2026-11-09 覆核）；dot 在 Codex 啟動的任務吃同一份 Codex 額度
+- [[ChatGPT-Dots]] ——常駐 agent 只開放 Pro 與 Business Premium（**已被取代（2026-11-30）**：已擴大，Plus 向部分用戶推出中、Business Standard 的合格成員可用、Enterprise／Edu／Healthcare 在合格 workspace 已 GA，地區與 workspace 限制仍在，見[官方 Dots 頁](https://learn.chatgpt.com/codex/dots) Access 節一手）；推出時 Pro 多了 $500 一層（見本頁 2026-11-09 覆核）；dot 在 Codex 啟動的任務吃同一份 Codex 額度

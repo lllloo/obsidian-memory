@@ -2,7 +2,7 @@
 title: Claude Code Code Mode
 description: Claude Code 的實驗功能：模型改寫 JavaScript 一次串多個工具呼叫，說明運作、開關、權限與 hook 行為、適用限制
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-30
 source: https://code.claude.com/docs/en/code-mode
 parent: "[[wiki/01.index]]"
 tags:
@@ -42,15 +42,15 @@ await edit(target, "maxAttempts: 3", "maxAttempts: 5");
 
 - **開**：環境變數 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`，可設在 shell 或使用者層 `~/.claude/settings.json` 的 `env`。**專案層 settings 裡設這個變數會被忽略**——clone 下來的 repo 不能替你打開。首次會要求確認，開啟後 session 頂端顯示 `Code Mode (experimental) is on`。
 - **關**：移除該變數或設為 `0`；任一處為 `0` 就優先關閉。
-- **組織封鎖**：managed settings 的 `env` 設 `0`；managed settings **只能關、不能替使用者開**。
+- **組織封鎖**：managed settings 的 `env` 設 `0`；managed settings **只能關、不能替使用者開**。使用者若可能連雲端供應商，要用 [MDM 或 managed settings 檔](https://code.claude.com/docs/en/code-mode)下發：使用者在 shell 或使用者設定加上 provider 變數後，可能收不到 server-managed settings 而仍能啟動 Code Mode。
 - **resume 綁定**：Code Mode session 只能在終端、且變數仍為 `1` 時 `--continue`／`--resume`；反之一般 session 開了變數也不會變成 Code Mode。
 
 ## 前提條件（行為分水嶺，確切清單回查官方文件）
 
 - CHANGELOG 記載於 v2.1.323 加入；更舊版本不會啟用。與 agent teams 並用另需較新版本（文件標 v2.1.326）。
-- 只走 Anthropic 直連的訂閱或 Console 帳號：gateway、Bedrock、Vertex 類雲端、Foundry、自訂 `ANTHROPIC_BASE_URL`、`apiKeyHelper` 都不行；HIPAA 與 ZDR 組織不行。
+- 只走 Anthropic 直連的訂閱或 Console 帳號：gateway、Bedrock、Vertex 類雲端、Foundry、自訂 `ANTHROPIC_BASE_URL`、`apiKeyHelper` 都不行；HIPAA 與 ZDR 組織不行。**已被取代（2026-11-30）**：v2.1.331 起終端 session 也支援 Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry、Claude Platform on AWS（[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)）；gateway／proxy、Claude for Government、直連 Anthropic 時的 API key helper 仍不行，HIPAA 與 ZDR 限制不變。若以 Enterprise Admin Console 登入連雲端供應商，只限 Agent Platform 或不走 Mantle endpoint 的 Bedrock（[requirements](https://code.claude.com/docs/en/code-mode#requirements)；官方文件一手、未實測）。
 - 只支援官方文件列出的較新模型；只在終端互動式 `claude` 能用，`-p`、Agent SDK、VS Code 面板、Desktop app、雲端 session 都不行；需 native build。
-- 開 OpenTelemetry export 或 `DISABLE_TELEMETRY`（關掉 feature flag 抓取）時無法啟動。啟動失敗時 session 頂端與 `/status` 會寫原因，官方文件有原因對照表。
+- 開 OpenTelemetry export 或 `DISABLE_TELEMETRY`（關掉 feature flag 抓取）時無法啟動。**已被取代（2026-11-30）**：v2.1.329 起，關 telemetry、關 feature flag 抓取，或開 OpenTelemetry events／metrics 都能啟動；只有 OpenTelemetry **tracing** 在任何版本都必須關著（[requirements](https://code.claude.com/docs/en/code-mode#requirements)、[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)）。啟動失敗時 session 頂端與 `/status` 會寫原因，官方文件有原因對照表。
 
 ## 權限與 hook：檢查單位改變了
 
@@ -58,9 +58,10 @@ await edit(target, "maxAttempts: 3", "maxAttempts: 5");
 - **auto mode 的 classifier 審的是整段程式、不是每個呼叫**，看不到執行期才算出的值（例如從搜尋結果取出的路徑）。必須管住的呼叫要靠規則或 hook，不能只靠 classifier。其他模式則程式直接開跑、照該模式逐個呼叫詢問。
 - 要審程式本身，`PreToolUse` hook 匹配 `REPL`、讀 `tool_input.code`。
 - shell 指令到 hook 時可能被組合成 `cd 'app' && git push` 這種形式，判斷 shell 的 hook 要逐段檢查（與 [[Claude-Code-Hook-能力邊界]] 談的 hook 輸出契約相關）。
-- hook 失敗行為比平常嚴：程式發出的呼叫遇 `PreToolUse` hook 起不來或逾時，即使沒設 `onFailure` 也會被拒；想放行要顯式設 `"onFailure": "continue"`。背景執行時 `UserPromptSubmit` hook 也會跑在程式輸出上（`source` 為 `poll_event`），可能擋掉輸出。
+- hook 失敗行為比平常嚴：程式發出的呼叫遇 `PreToolUse` hook 起不來或逾時，即使沒設 `onFailure` 也會被拒；想放行要顯式設 `"onFailure": "continue"`。**已被取代（2026-11-30）**：v2.1.329 起，未設 `onFailure` 的 `command`／`http` hook **只有逾時才預設拒絕**；起不來、腳本不存在等其他失敗，呼叫會繼續走權限檢查（少數例外：session 中途關掉 feature flag 抓取後仍可能被拒）。要當硬閘門必須顯式設 `"onFailure": "block"`，同一 hook 出現在多個設定檔時各檔要設同值。`agent` hook 沒給決定就結束，也算未完成而被拒（[官方對照表](https://code.claude.com/docs/en/code-mode#tool-call-ran-after-a-hook-failed)、[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)，未實測）。
+- 背景執行時 `UserPromptSubmit` hook 也會跑在程式輸出上（`source` 為 `poll_event`），可能擋掉輸出。**已被取代（2026-11-30）**：v2.1.328 起 `UserPromptSubmit` hook（含 managed settings 設的）不再收到程式輸出，**靠它檢查或遮蔽輸出的舊寫法會失效**；要改用匹配 `REPL` 的 `PostToolUse` hook，回傳 `updatedToolOutput`（[官方遷移說明](https://code.claude.com/docs/en/code-mode#move-a-check-from-a-userpromptsubmit-hook)）。該 hook 若崩潰、逾時或輸出無效 JSON，Claude 仍會拿到原始輸出。
 
 ## 其他限制
 
-- 前景執行等程式跑完，**上限十分鐘**（含停在權限詢問的時間）；session 以 auto 或 `bypassPermissions` 啟動時程式可轉背景，最長兩小時，期間可繼續對話。
+- 前景執行等程式跑完，**上限十分鐘**（含停在權限詢問的時間。**已被取代（2026-11-30）**：v2.1.328 起，Manual 與 `acceptEdits` 模式下停在工具權限詢問的時間[不計入](https://code.claude.com/docs/en/code-mode#long-running-code)）；session 以 auto 或 `bypassPermissions` 啟動時程式可轉背景，最長兩小時，期間可繼續對話。
 - 不能用 Remote Control、Claude in Chrome、computer use；不能移到 Desktop app 或轉背景 session。

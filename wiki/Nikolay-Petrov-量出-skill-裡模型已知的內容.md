@@ -2,7 +2,7 @@
 title: Nikolay Petrov 量出 skill 裡模型已知的內容
 description: 把 SKILL.md 拆成原子問答、有無 skill 對照量出模型已知內容；附 Dokimi 回查、數字強度與照做步驟
 created: 2026-11-19
-updated: 2026-11-25
+updated: 2026-11-30
 source: https://ai.engineer/code/2026/talks/online-skills-knowledge
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -171,7 +171,7 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 依 README 與 walkthrough（**本次未實跑**；README 用 `dokimi ...`，部分文件用 `python cli.py ...`，以安裝後的 CLI 說明為準）：
 
 1. 免費靜態檢查：`dokimi catalog check --root <skills 目錄> --kind skills`。
-2. 先估價不花錢：`skill novelty analyze ... --estimate-only`；實跑時每一步都加 `--max-usd` 上限。
+2. 先估價不花錢：`skill novelty analyze ... --estimate-only`（**依安裝版本擇一**：main 分支已改名為 `--dry-run`，舊旗標會以 exit 2 結束並印出新指令，見 [changelog 片段](https://github.com/intel/dokimi/blob/main/dokimi/changelog.d/20261118_150000_napetrov_cli-f1b-spend.md)；v0.2.0 尚未包含改名，仍用 `--estimate-only`；2026-11-30 查，未實跑）；實跑時每一步都加 `--max-usd` 上限。
 3. 從 `triage` 等級開始（25 個原子）。文件的實測：一份 19k token 的 skill，triage 約 103 次呼叫、約 1.8 美元；`study` 等級約 1,901 次呼叫、約 14.5 美元。估價會低估，文件說保留樣本最多少算 33%。
 4. 需要 API 金鑰或已登入的 harness；執行型任務還要 container 環境。
 
@@ -206,5 +206,5 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 - **支持 [[Lauren-Tan-把糾正寫進程式庫]] 的排序**：Petrov 承認測驗看不到 agent 會不會真的「停下來等」，等於承認散文層管不住行為。Lauren Tan 把散文放在信任金字塔下層，主張重要規則改成 lint、型別或驗證。
 - **與 [[Roey-Ben-Chaim-讀-skill-看不出它會做什麼]] 互補**：兩人都說光讀 `SKILL.md` 判斷不了效果。Ben Chaim 談安全，要在沙箱實跑看行程與網路；Petrov 談有效性，要有無 skill 對照加任務 eval。Dokimi 也列了沙箱 runtime security，但本次未確認是否已發布。
 - **[[Superpowers]] 的實測**：obra 的 skill 是三個 repo 中已知比例最高的（Sonnet 71%），其中 `test-driven-development` 達 96%。這符合它以流程型 skill 為主的定位，不代表可以精簡。
-- **[[Matt-Pocock-的-PR-瓶頸解法]] 的 skill 被量過**：mattpocock/skills 已知比例最低（Haiku 45%），報告建議保留 122 個兩個模型都不知道的 contract，並附一組 `grilling` 的行為 eval 範例；該 issue 截至 2026-11-19 仍開著、沒有回覆。
+- **[[Matt-Pocock-的-PR-瓶頸解法]] 的 skill 被量過**：mattpocock/skills 已知比例最低（Haiku 45%），報告建議保留 122 個兩個模型都不知道的 contract，並附一組 `grilling` 的行為 eval 範例；該 issue 截至 2026-11-19 仍開著、沒有回覆。2026-11-25 已以 not planned 關閉，[留言](https://github.com/mattpocock/skills/issues/1384)（自標為 AI 分流產生）只說這份報告沒有發現行為 bug、建議改發 Discussions，沒有評論各項建議本身。
 - 這場演講在 [[AI-Engineer-2026-演講精華-AI-工作流程]] 的「skill 設計」主題中被摘要過；本頁是完整版，並修正了該處「任務評測只有 5 題」的說法：5 題是示意例，正式量測是原子問答。

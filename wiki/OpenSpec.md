@@ -2,7 +2,7 @@
 title: OpenSpec
 description: 說明 Fission-AI 輕量規格工具的安裝、目錄、delta spec 與五步工作流，並標示流程可信但效果未實證
 created: 2026-07-16
-updated: 2026-10-29
+updated: 2026-11-30
 source: https://github.com/Fission-AI/OpenSpec
 published: ""
 parent: "[[wiki/01.index]]"
@@ -24,21 +24,21 @@ tags:
 
 ## 版本現況（2026-07-21，high）
 
-npm `@fission-ai/openspec` 最新為 **1.6.0**（2026-07-10 發佈）。~~**已被取代（2026-09-17）**：`npm view` 已到 1.13.1~~ **已被取代（2026-10-29）**：npm 版號已越過 1.13 繼續前進（2026-10 已發到 1.15 系列），不再在此追記版號，現行版本一律回查官方 [CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md)。本頁以下 1.6.0 的實測與描述未針對新版重驗；1.15 起的免 Node 安裝見「安裝與初始化」節。**本頁早期內容寫於 0.x 時代，1.x 後最重要的變化是 OPSX 從實驗選項變成標準工作流**，舊的 `/openspec:*` 指令降級為 legacy 對照組。版本號會續動，具體以官方 changelog 為準。
+npm `@fission-ai/openspec` 最新為 **1.6.0**（2026-07-10 發佈）。~~**已被取代（2026-09-17）**：`npm view` 已到 1.13.1~~ **已被取代（2026-10-29）**：npm 版號已越過 1.13 繼續前進（2026-10 已發到 1.15 系列），不再在此追記版號，現行版本一律回查官方 [CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md)。本頁以下 1.6.0 的實測與描述未針對新版重驗；1.15 起的免 Node 安裝見「安裝與初始化」節。**本頁早期內容寫於 0.x 時代，1.x 後最重要的變化是 OPSX 從實驗選項變成標準工作流**，舊的 `/openspec:*` 指令降級為 legacy 對照組。**已被取代（2026-11-30）**：2.0（2026-11-11）是新的分水嶺，`/opsx:*` 指令檔移除、改為只裝 skills，見「工作流」節開頭的對照與[官方升級說明](https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/help/upgrade-to-2.md)。版本號會續動，具體以官方 changelog 為準。
 
 ## 安裝與初始化（high）
 
-~~前置需求：**Node.js 20.19.0+**（行為關鍵門檻，故保留版本號；其餘版本以官方 changelog 為準）。~~ **已被取代（2026-10-29）**：1.15 起官方提供**免 Node.js 的單檔 binary 安裝**（macOS／Linux 跑官方 `install.sh`、Windows 跑 `install.ps1`），每個 release 附 macOS、Linux（glibc／musl）、Windows 的 x64／arm64 binary 與 `SHA256SUMS`（見官方 [CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md)）。**Node.js 20.19.0+ 現在只是 npm／pnpm／yarn／bun 路徑的門檻**（npm `engines` 仍為 `node >=20.19.0`；行為關鍵門檻，故保留版本號），不再是整個工具的前置需求。
+~~前置需求：**Node.js 20.19.0+**（行為關鍵門檻，故保留版本號；其餘版本以官方 changelog 為準）。~~ **已被取代（2026-10-29）**：1.15 起官方提供**免 Node.js 的單檔 binary 安裝**（macOS／Linux 跑官方 `install.sh`、Windows 跑 `install.ps1`），每個 release 附 macOS、Linux（glibc／musl）、Windows 的 x64／arm64 binary 與 `SHA256SUMS`（見官方 [CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md)）。**Node.js 20.19.0+ 現在只是 npm／pnpm／yarn／bun 路徑的門檻**（npm `engines` 仍為 `node >=20.19.0`；行為關鍵門檻，故保留版本號），不再是整個工具的前置需求。**已被取代（2026-11-30）**：npm 路徑門檻在 1.16 升到 22.12.0、2.1 再升到 **22.20.0**（[package.json](https://github.com/Fission-AI/OpenSpec/blob/main/package.json)、[CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md)），Node 20 不能用；單檔 binary 仍不需 Node。另自 2.1 起，安裝或更新 skill 需要 Git 並連得到 GitHub。
 
 ```bash
 # 單檔 binary，免 Node.js（1.15 起）
 curl -fsSL https://raw.githubusercontent.com/Fission-AI/OpenSpec/main/scripts/binary/install.sh | sh   # macOS / Linux
 irm https://raw.githubusercontent.com/Fission-AI/OpenSpec/main/scripts/binary/install.ps1 | iex       # Windows PowerShell
 
-# 全域安裝（npm 路徑，需 Node.js 20.19+）
+# 全域安裝（npm 路徑，需 Node.js 22.20+）
 npm install -g @fission-ai/openspec@latest
 
-# 其他套件管理器（bun 仍需 Node.js 20.19+ 在 PATH）
+# 其他套件管理器（npm 套件的 Node.js 門檻同上）
 pnpm add -g @fission-ai/openspec@latest
 yarn global add @fission-ai/openspec@latest
 bun add -g @fission-ai/openspec@latest
@@ -94,7 +94,17 @@ concepts.md 逐字：*"Specs are the source of truth — they describe how your 
 
 ## 工作流：OPSX（high）
 
-官方原話：*"Steps 1 and 2 happen in your terminal. The rest happen in your AI assistant's chat."* 前兩步（安裝、初始化）在**終端機**，其餘全在 **AI 助理聊天室**中透過 `/opsx:` 斜線指令進行。
+官方原話：*"Steps 1 and 2 happen in your terminal. The rest happen in your AI assistant's chat."* 前兩步（安裝、初始化）在**終端機**，其餘全在 **AI 助理聊天室**中透過 `/opsx:` 斜線指令進行。**已被取代（2026-11-30）**：2.0 起 OpenSpec 只裝 skills，不再產生 `/opsx:*` 指令檔。`openspec update` 只刪掉它產生且未改過的舊指令檔，使用者改過的會保留並列出，所以升級後仍可能殘留。本節以下的 `/opsx:*` 名稱保留作 1.x 紀錄，2.0 起照下表改叫（依[官方升級說明](https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/help/upgrade-to-2.md)，未實測）：
+
+| 1.x 指令 | 2.0 起的 skill |
+|---|---|
+| `/opsx:propose`、`explore` | `openspec-propose`、`openspec-explore` |
+| `/opsx:apply`、`update`、`archive` | `openspec-apply-change`、`openspec-update-change`、`openspec-archive-change` |
+| `/opsx:sync` | `openspec-sync-specs` |
+| `/opsx:new`、`continue`、`ff`、`verify`、`bulk-archive` | `openspec-new-change`、`openspec-continue-change`、`openspec-ff-change`、`openspec-verify-change`、`openspec-bulk-archive-change` |
+| `/opsx:onboard` | `openspec-onboard` |
+
+Claude Code 等多數工具輸入 `/openspec-propose`，Codex 用 `$openspec-propose`。2.2 另加總入口 skill `openspec`（`/openspec`），任何 profile 都會裝（[CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md)）。
 
 **核心設計是「actions, not phases」**：OPSX 官方對 legacy 流程的批評是它「locked down」——指令硬編在 TypeScript 裡改不動、一個大指令一次生成全部、輸出不好也無法調 prompt。OPSX 把模板外部化成 YAML + Markdown，並用 artifact DAG 取代線性 phase gate。官方對這個設計動機說得直白：*"work isn't linear. OPSX stops pretending it is."*
 
@@ -229,18 +239,24 @@ schema 放 `openspec/schemas/`（專案內、進版控）或 `~/.local/share/ope
 
 ## 與 AI Coding Agent 整合（high）
 
-OpenSpec 原生整合 **30+ 種 AI 助理**（2026-07-21 清點官方 [supported-tools.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/supported-tools.md) 表格為 **34 個 tool ID**），透過各工具的自訂 slash command——明確包含 Claude Code、Cursor、Codex、GitHub Copilot、Cline、Continue、Windsurf、Gemini。Claude Code 的落點是 `.claude/skills/openspec-*/SKILL.md` 與 `.claude/commands/opsx/<id>.md`（**skill 目錄名用 `openspec-` 前綴、指令用 `opsx` 前綴，兩者不同，別混記**）。
+OpenSpec 原生整合 **30+ 種 AI 助理**（2026-07-21 清點官方 [supported-tools.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/supported-tools.md) 表格為 **34 個 tool ID**），透過各工具的自訂 slash command——明確包含 Claude Code、Cursor、Codex、GitHub Copilot、Cline、Continue、Windsurf、Gemini。Claude Code 的落點是 `.claude/skills/openspec-*/SKILL.md` 與 `.claude/commands/opsx/<id>.md`（**skill 目錄名用 `openspec-` 前綴、指令用 `opsx` 前綴，兩者不同，別混記**）。**已被取代（2026-11-30）**：2.0 起不寫 slash command，各工具一律用 skill；落點見下表更新。
 
-執行 `openspec init` 時依所選 profile/workflow 與 delivery mode 為所選工具寫入整合檔：
+執行 `openspec init` 時依所選 profile/workflow 與 delivery mode 為所選工具寫入整合檔（**已被取代（2026-11-30）**：`delivery` 自 2.0 退役，仍接受但不起作用，見 [CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md)）：
 
 | 工具 | 整合檔位置 |
 |---|---|
-| **Claude Code** | `.claude/skills/openspec-*/`（skill 檔）與 `.claude/commands/opsx/<id>.md` |
-| **Cursor** | `.cursor/commands/opsx-*`（部分用 `.cursor/rules`） |
+| **Claude Code** | ~~`.claude/skills/openspec-*/`（skill 檔）與 `.claude/commands/opsx/<id>.md`~~ 已被取代（2026-11-30）：見下段；project 安裝時實體在 `.agents/skills/`，`.claude/skills/` 下放連結 |
+| **Cursor** | ~~`.cursor/commands/opsx-*`（部分用 `.cursor/rules`）~~ 已被取代（2026-11-30）：直接讀 `.agents/skills/` |
+
+**2.0／2.1 起的落點**（[supported-tools](https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md)、[CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md)，2026-11-30 讀、未實測）：
+
+- **新專案預設裝在機器層級**（2.1 起）：`~/.agents/skills/` 或各工具自己的全域 skills 資料夾。加 `--scope project` 才寫進 repo 的 `.agents/skills/`，並對需要自有資料夾的工具放連結；Windows 的 project 安裝用複本。
+- **既有 repo 不會自動改成全域**：要等有人回答 `openspec update` 的詢問；CI 或 agent 執行時不會問，原地更新。
+- ⚠️ **`update` 會整個覆蓋 `.agents/skills/` 內建 skill 資料夾**，手改內容與自己加的檔會無聲消失（[升級說明](https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/help/upgrade-to-2.md)）。先用 `--dry-run` 看；客製內容放 `config.yaml` 的 `context`／`rules`，或另取名的 skill。
 
 （工具數字在官方各頁面浮動：README 同時出現「25+」與「30+」，歷次查證看過 20+/31/40 等說法。**以 supported-tools.md 表格逐列清點才是可靠做法**——2026-07-16 為 31 個，2026-07-21 已成 34 個，1.4–1.6 陸續補進 Kimi CLI、Mistral Vibe、TRAE、Oh My Pi。總數仍在長，引用時標日期。2026-09-17 據審核清點為 40 個。）
 
-**1.6.0 起 CLI 呼叫免逐次授權**：所有產生的 `SKILL.md` 與 Claude Code 的 `/opsx:*` 指令檔，frontmatter 都帶 `allowed-tools: Bash(openspec:*)`。遵循 [Agent Skills](https://agentskills.io) 標準的 agent 會據此自動放行 `openspec` 指令，不再每次跳授權；不認得這個欄位的工具則忽略。**範圍僅限 `openspec` CLI**——該欄位是預先核准而非限制，skill 用到的其他工具仍走你原本的權限設定。
+**1.6.0 起 CLI 呼叫免逐次授權**：所有產生的 `SKILL.md` 與 Claude Code 的 `/opsx:*` 指令檔，frontmatter 都帶 `allowed-tools: Bash(openspec:*)`（已被取代（2026-11-30）：指令檔自 2.0 起已不存在，只剩 [`SKILL.md`](https://github.com/Fission-AI/OpenSpec/blob/main/skills/openspec-propose/SKILL.md) 帶此欄位）。遵循 [Agent Skills](https://agentskills.io) 標準的 agent 會據此自動放行 `openspec` 指令，不再每次跳授權；不認得這個欄位的工具則忽略。**範圍僅限 `openspec` CLI**——該欄位是預先核准而非限制，skill 用到的其他工具仍走你原本的權限設定。
 
 ## 最佳實踐（medium／secondary 來源）
 
@@ -257,10 +273,10 @@ OpenSpec 原生整合 **30+ 種 AI 助理**（2026-07-21 清點官方 [supported
 
 ## 時效性警告
 
-- **命令命名的版本漂移已收斂但仍需留意**：`/opsx:*` 是現行標準，`/openspec:*` 為 legacy；舊教學與舊部落格多半仍寫舊前綴。引用具體斜線指令前回查你安裝版本。
-- **指令是否存在取決於 profile**：`new`／`continue`／`ff`／`verify`／`bulk-archive`／`onboard` 在預設 core profile 下**不會生成**，照抄 expanded 範例會找不到指令。
+- **命令命名的版本漂移已收斂但仍需留意**：`/opsx:*` 是現行標準，`/openspec:*` 為 legacy（**已被取代（2026-11-30）**：`/opsx:*` 已在 1.17 宣告棄用、2.0 移除，現行是 `openspec-*` skills，見 [CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md)）；舊教學與舊部落格多半仍寫舊前綴。引用具體斜線指令前回查你安裝版本。
+- **指令是否存在取決於 profile**：`new`／`continue`／`ff`／`verify`／`bulk-archive`／`onboard` 在預設 core profile 下**不會生成**，照抄 expanded 範例會找不到指令。2.0 起即使在對的 profile 下，`/opsx:*` 寫法也叫不到，要用對應的 skill 名稱（見「工作流」節對照表）。
 - **archive 位置**在 v0.17.2 曾有 doc/command 不一致（issue #412），但正典結構確為 `changes/archive/`。
-- 版本號（Node 20.19+、套件版本）會隨迭代變動，行為關鍵處以官方 changelog 為準。Node 門檻自 1.15 起只適用 npm 等套件管理器路徑，binary 安裝不需 Node。
+- 版本號（npm 路徑的 Node 22.20+、套件版本）會隨迭代變動，行為關鍵處以官方 changelog 為準。Node 門檻自 1.15 起只適用 npm 等套件管理器路徑，binary 安裝不需 Node。
 
 ## 未解問題
 

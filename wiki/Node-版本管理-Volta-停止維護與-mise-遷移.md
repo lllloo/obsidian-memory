@@ -2,7 +2,7 @@
 title: Node 版本管理：Volta 停止維護與 mise 遷移
 description: Volta 停止維護後的替代方案盤點（mise、proto、fnm、nvm 等），以及從 Volta 遷到 mise 的機制差異、限制與隱藏依賴
 created: 2026-09-24
-updated: 2026-10-08
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - nodejs
@@ -28,7 +28,7 @@ Volta 好用的地方與它難除錯的地方是同一件事（一手＋本機�
 
 - **全部走 shim**：`~/.volta/bin` 下的 `node`、`npm` 乃至每個全域 CLI 都是指向 `volta-shim` 的 symlink，執行時才由 Volta 決定用哪個版本、哪份檔案。`which` 只會查到 shim，要用 `volta which <指令>` 才看得到真實路徑。
 - **攔截 `npm i -g`**：全域安裝被導進 `~/.volta/tools/image/packages/`，不在 npm 平常的 global prefix。
-- **好處是全域工具被釘在安裝時的 Node 版本**：換專案、升級預設 Node，全域 CLI 都不受影響——這正是遷走後最常被懷念的功能（見第四節 miseo）。
+- **好處是全域工具被釘在安裝時的 Node 版本**：換專案、升級預設 Node，全域 CLI 都不受影響——這正是遷走後最常被懷念的功能（mise 的對應做法見第四節第 2 點）。
 - 代價是「查問題查到最後才發現是 Volta」。本機實測一例：Volta 沒裝 pnpm 時，shim 沿 PATH 往後找，在 WSL 裡落到 **Windows 端 Volta 的 pnpm 腳本**而報錯——兩層看不見的轉接疊在一起。
 
 ## 三、替代方案怎麼選
@@ -57,11 +57,12 @@ Volta 好用的地方與它難除錯的地方是同一件事（一手＋本機�
 - activate 靠互動 shell 的 prompt hook 運作，**非互動 shell（腳本、SSH exec、IDE 背景程序）拿不到**。官方建議 profile 放 shims、互動 shell 再 activate，後者會把真實路徑排到 shims 前面。
 - 官方建議把 shims 放 `.zprofile`，但那只有 login shell 讀。**若有工具走 non-login 的 SSH exec shell**（如某些 IDE 的遠端 relay），shims 要放 `~/.zshenv` 才涵蓋得到（本機實測）。zsh 讀檔範圍與 [[Yazi-設定與踩雷]] 第二節的 snap PATH 陷阱是同一套規則。
 
-**2. 全域 CLI 不再釘版本（一手：官方 npm backend 文件）**
+**2. 全域 CLI 預設不再釘 Node 版本（一手：官方 npm backend 文件）**
 
 - 用 `"npm:<套件>"` 寫進 `~/.config/mise/config.toml` 可以把全域 CLI 集中宣告，一個檔案看得完。
 - 但**執行時用的是當下目錄生效的 Node**，不是安裝時的版本。在釘了舊 Node 的專案裡跑這些全域 CLI，可能直接壞掉。這是與 Volta 最大的行為差異。
-- 補法：社群工具 [miseo](https://github.com/chancancode/miseo)（[[miseo-README]]）把每個全域 CLI 做成獨立的 mini mise 專案、釘住 runtime，自稱 "Volta lite"。**個人小專案、星數極少，採用前自行評估**；它同樣靠 `~/.miseo/.bin` 的 symlink 轉接。
+- 補法（優先）：2026-11 下旬起（v2026.11.15），npm 工具可加官方的 [`node` 選項](https://github.com/jdx/mise/blob/main/docs/dev-tools/backends/npm.md#node)，把執行用的 Node 與專案的 Node 分開釘，例如 `"npm:<套件>" = { version = "...", node = "26" }`（[PR #16149](https://github.com/jdx/mise/pull/16149)）。限制：只支援內嵌的 aube installer，改用其他 `npm.package_manager` 會報錯；locked 模式尚不支援。官方文件一手，**未在本機實測**；上一點描述的預設行為沒有變。
+- 另一補法：社群工具 [miseo](https://github.com/chancancode/miseo)（[[miseo-README]]）把每個全域 CLI 做成獨立的 mini mise 專案、釘住 runtime，自稱 "Volta lite"。**個人小專案、星數極少，採用前自行評估**；它同樣靠 `~/.miseo/.bin` 的 symlink 轉接。
 
 **3. 專案版本檔不相容（一手：官方 Node 文件）**
 

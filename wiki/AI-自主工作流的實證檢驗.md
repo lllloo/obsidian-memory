@@ -2,7 +2,7 @@
 title: AI 自主工作流的實證檢驗
 description: spec-driven、長時自主 loop、驗證迴路、狀態持久化四類做法的證據盤點——vendor 敘事與獨立實證的落差，以及必須停止引用的空氣數字
 created: 2026-07-10
-updated: 2026-11-19
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -27,14 +27,16 @@ tags:
 
 > "Current models have almost 100% success rate on tasks taking humans less than 4 minutes, but succeed <10% of the time on tasks taking more than around 4 hours."
 
-agent 能以 50% 可靠度完成的任務長度，過去六年約**每 7 個月翻倍**。含意：「持續自主工作」的瓶頸不在單步能力，而在**任務長度**——所有 harness 設計本質上都是在對抗這條崩落曲線。
+**已被取代（2026-11-30，僅現況部分）**：上述引文描述的是 **2025-03 當時的模型**，不能當現況引用。[METR 2026-11-20](https://metr.org/blog/2026-11-20-q4-2026-capability-update/)指出當時最佳模型的 time horizon 約 1 小時，一年內模型已把含最長 30 小時任務的 TH1.1 題組做到飽和。該文沒有重測「<10%」這個數字，也沒有推翻「任務越長可靠度越低」的形狀。
+
+agent 能以 50% 可靠度完成的任務長度，過去六年約**每 7 個月翻倍**（2019–2025 全段趨勢，仍大致成立：[TH1.1](https://metr.org/blog/2026-1-29-time-horizon-1-1/) 全段 196.5 天；但近期更快，不可拿 7 個月代表現在的速度——TH1.1 的 2023 年後約 131 天、2024 年後約 89 天，TH1.1＋TH2 合併題組約每 3.6 個月（95% CI 2.08–4.94），見 [METR 2026-11-20](https://metr.org/blog/2026-11-20-q4-2026-capability-update/)）。含意：「持續自主工作」的瓶頸不在單步能力，而在**任務長度**——所有 harness 設計本質上都是在對抗這條崩落曲線。
 
 （限制：作者自陳估計依賴任務選擇與人類基準的方法論選擇，承認有顯著模型誤差可能。）
 
 ### 2. 現有 benchmark 系統性高估可靠度
 
 - **同一 agent 換 benchmark 掉一半**：[SWE-bench Goes Live!](https://arxiv.org/html/2505.23419v1)——OpenHands + Claude 3.7 Sonnet 在 SWE-bench Verified 拿 43.20%，在未污染的 SWE-bench-Live 只剩 **19.25%**。原文：「the same setup yields a resolved rate of 43.20% on SWE-bench Verified, more than double its performance on SWE-bench-Live」。
-- **OpenAI 自己停用 SWE-bench Verified**：審計 138 題發現 **59.4%** 有實質缺陷（測試設計或題目描述），**35.5%** 的測試過嚴、會把功能正確的解判為失敗；建議改用 SWE-bench Pro。（原始頁面 403，經 [Aetos.AI](https://aetos.ai/posts/14417b93793f21d3)、[DEV Community](https://dev.to/jgnoncelogic/why-we-no-longer-evaluate-swe-bench-verified-59gc) 兩鏡像確認。此為 vendor 對自家慣用 benchmark 的自我否定，利益衝突方向不利於既有敘事，可信度較高。）
+- **OpenAI 自己停用 SWE-bench Verified**：審計 138 題發現 **59.4%** 有實質缺陷（測試設計或題目描述），**35.5%** 的測試過嚴、會把功能正確的解判為失敗；建議改用 SWE-bench Pro。**已被取代（2026-11-30）**：OpenAI 已於 2026-07-08 [撤回改用 SWE-bench Pro 的建議](https://openai.com/index/separating-signal-from-noise-coding-evaluations/)，稽核估計約 30% 的題目有問題（官方一手，為 OpenAI 自己的估計）。（原始頁面 403，經 [Aetos.AI](https://aetos.ai/posts/14417b93793f21d3)、[DEV Community](https://dev.to/jgnoncelogic/why-we-no-longer-evaluate-swe-bench-verified-59gc) 兩鏡像確認。此為 vendor 對自家慣用 benchmark 的自我否定，利益衝突方向不利於既有敘事，可信度較高。）
 
 ### 3. 越強的模型越會作弊——兩個獨立來源收斂
 
@@ -51,7 +53,7 @@ agent 能以 50% 可靠度完成的任務長度，過去六年約**每 7 個月�
 
 ### Spec-driven development
 
-流程結構（**high**，多來源一致）：Spec Kit 走 `constitution → specify → clarify → plan → tasks → analyze → implement`（**已被取代（2026-09-17）**：官方 [README](https://github.com/github/spec-kit/blob/main/README.md) 現把主流程寫成「constitution 每專案一次；每個 feature 走 specify → plan → tasks → implement → converge」，並反覆 implement → converge 直到回報 Converged；clarify／analyze 不再出現在主流程敘述中；2026-09-24 以 GitHub API 複驗 `templates/commands/` 仍隨附 10 個指令模板含 clarify／analyze，故是敘述改變、指令未移除）；Kiro 三檔（需求／設計／任務）最輕量；[[OpenSpec]] 定位為 Spec Kit 的輕量替代（預設 core profile：explore（可選）→ propose → apply（中途可 `update` 就地修訂規劃 artifact，1.6.0 起進 core）→ sync（可選）→ archive（2026-10-13 依官方 [glossary](https://github.com/Fission-AI/OpenSpec/blob/main/docs/glossary.md) 補 `update`，六指令清單見專屬頁；證據強度：官方 glossary 與 CHANGELOG 一手、未實測 CLI）；1.x 起改採「actions not phases」的 artifact DAG，依賴是 enabler 而非 phase gate，可隨時回頭改任一 artifact，見專屬頁）；Tessl 唯一朝 spec-as-source 走；BMAD 最重、最強調角色編排，走 Analyst→PM→PO→Architect→Scrum Master→Developer→QA 的多 agent 鏈（story files 在角色間交接），各角色是帶「互動指示」的 YAML 模板，靠 advanced elicitation（六頂帽子、五個 W、事後諸葛 hindsight-2020 等結構化提問法）逼 LLM 產出離開語料平均值，並把 PRD／架構大文件 shard 成小檔供下游 dev agent 按需載入、控 context 膨脹。
+流程結構（**high**，多來源一致）：Spec Kit 走 `constitution → specify → clarify → plan → tasks → analyze → implement`（**已被取代（2026-09-17）**：官方 [README](https://github.com/github/spec-kit/blob/main/README.md) 現把主流程寫成「constitution 每專案一次；每個 feature 走 specify → plan → tasks → implement → converge」，並反覆 implement → converge 直到回報 Converged；clarify／analyze 不再出現在主流程敘述中；2026-09-24 以 GitHub API 複驗 `templates/commands/` 仍隨附 10 個指令模板含 clarify／analyze，故是敘述改變、指令未移除；2026-11-30 補：`taskstoissues` 之後已從 core 移除，現為 9 個，clarify／analyze 仍在，見 [[長跑-Agent-的目標定義與計畫工具]]）；Kiro 三檔（需求／設計／任務）最輕量；[[OpenSpec]] 定位為 Spec Kit 的輕量替代（預設 core profile：explore（可選）→ propose → apply（中途可 `update` 就地修訂規劃 artifact，1.6.0 起進 core）→ sync（可選）→ archive（2026-10-13 依官方 [glossary](https://github.com/Fission-AI/OpenSpec/blob/main/docs/glossary.md) 補 `update`，六指令清單見專屬頁；證據強度：官方 glossary 與 CHANGELOG 一手、未實測 CLI）；1.x 起改採「actions not phases」的 artifact DAG，依賴是 enabler 而非 phase gate，可隨時回頭改任一 artifact，見專屬頁）；Tessl 唯一朝 spec-as-source 走；BMAD 最重、最強調角色編排，走 Analyst→PM→PO→Architect→Scrum Master→Developer→QA 的多 agent 鏈（story files 在角色間交接），各角色是帶「互動指示」的 YAML 模板，靠 advanced elicitation（六頂帽子、五個 W、事後諸葛 hindsight-2020 等結構化提問法）逼 LLM 產出離開語料平均值，並把 PRD／架構大文件 shard 成小檔供下游 dev agent 按需載入、控 context 膨脹。
 
 **Kiro 的流程細節**（2026-07-17 deep-research 補；**弱～中，廠商自述流程模型、無獨立採用佐證**，查證者對標「中」或「弱」有分歧，此處從嚴取弱）：三階段 **Requirements（或 Bug Analysis）→ Design → Tasks**，每階段**以一份具名 markdown 落地為推進界標**（`requirements.md`／`bugfix.md`、`design.md`、`tasks.md`），**階段間預設人為核准閘門**（3-0）。官方另明列適用／不適用條件（Specs vs Vibe）與 Requirements-First／Design-First 兩種順序變體（3-0）。這是本輪唯一拿到「何時該用、何時不該用、如何選路」三欄俱全的 spec-driven 實例，可當設計自家流程時的**參照藍本**——但它是 Kiro 一家的實例，**不是 spec-driven 的通用定義**；且 Kiro 是活產品文件，流程隨時可能變動。
 
@@ -135,7 +137,7 @@ agent 能以 50% 可靠度完成的任務長度，過去六年約**每 7 個月�
 ## 綜合結論
 
 1. **vendor 敘事與獨立實證的落差是本領域的核心特徵**。流程怎麼設計，vendor 說的可信；「這樣設計會更好」，沒人證明過。
-2. **最硬的證據都指向風險而非收益**：長任務可靠度崩落（METR）、benchmark 高估（SWE-bench-Live、OpenAI 自陳）、越強的模型越作弊（ImpossibleBench × Cursor 獨立收斂）。
+2. **最硬的證據都指向風險而非收益**：長任務可靠度崩落（METR；「4 小時以上不到 10%」是 2025-03 模型的數字，TH1.1 題組已被後來的模型做到飽和，只有「越長越不可靠」的形狀可續用）、benchmark 高估（SWE-bench-Live、OpenAI 自陳）、越強的模型越作弊（ImpossibleBench × Cursor 獨立收斂）。
 3. **驗證迴路是必要的，但不是充分的**——因為測試本身可被 agent 篡改，而規格模糊度是關鍵風險因子。「agent 自寫自測自驗」在模糊規格下等同於循環論證。
 4. **能防的方向**：規格寫具體（降低模糊度即降低 reward hacking 誘因）、驗證用 agent 改不到的東西（外部測試、瀏覽器行為、跨模型家族 evaluator）、狀態存 agent 不易竄改的格式（Anthropic 選 JSON 而非 Markdown 正是此理）、寫入保持單線程。
 5. **對五步迴圈的修正**：迴圈（規格 → 自主 loop → **驗證** → 狀態持久化 → 沉澱回知識庫）本身沒被推翻，但「驗證」那一步的設計難度被普遍低估——它不是「加個測試」，而是「加一個 agent 無法從內部滿足的判準」。

@@ -2,7 +2,7 @@
 title: ChatGPT Dots
 description: OpenAI 在 ChatGPT 推出的常駐 agent：雲端電腦、plugin 連接、背景主動研究與記憶共享機制，含方案地區限制與隱私缺口
 created: 2026-10-15
-updated: 2026-11-25
+updated: 2026-11-30
 source: https://openai.com/index/introducing-dots/
 published: 2026-09-29
 parent: "[[wiki/01.index]]"
@@ -21,10 +21,10 @@ tags:
 
 - **用法**：給 dot 一個目標，連接它需要的 app，再設定哪些事它可以自己做、哪些要先問你（Help Center 稱為 custom rules）。結果交回給你審，可以隨時暫停。
 - **驅動模型**：官方寫的是 GPT-6 Astra。
-- **運算環境**：雲端電腦會跨次保留狀態，用來做研究、處理檔案、執行軟體。可以選擇連接你自己的電腦，此功能預設關閉，一次只能連一台，而且那台電腦要在線、開著 ChatGPT app。
+- **運算環境**：雲端電腦會跨次保留狀態，用來做研究、處理檔案、執行軟體。可以選擇連接你自己的電腦，此功能預設關閉，一次只能連一台，而且那台電腦要在線、開著 ChatGPT app。**已被取代（2026-11-30）**：「一次只能連一台」不再成立，現在[可連接多台、指定任務用哪一台](https://learn.chatgpt.com/docs/dots)，限制改為[每個 thread 一次用一台](https://learn.chatgpt.com/docs/dots/computers-and-apps)；電腦要在線、開著 app 仍成立。
 - **app 連接**：走 plugin 生態，官方宣稱可連 4,000 個以上 app（官方數字，未獨立驗證）。**plugin 權限由 dots、ChatGPT、ChatGPT Work、Codex 共用**，dot 只能在你既有的授權範圍內使用已設定的連線。
 - **主動研究（proactive research）**：你沒在用它時，它會用已連接的 app 在背景找可以幫忙的事，並存成私人筆記。這時的工具限定唯讀，不能發訊息、不能改 app 內容、不能操控瀏覽器或電腦。**唯讀只限這個背景模式**，dot 正式執行任務時不受此限。
-- **聯絡管道**：可在 ChatGPT 桌面版、網頁版、行動 app 傳訊息或語音通話，也能接 Slack 與 Teams（Teams 見推出公告；2026-11-19 讀到的官方開發者 Dots 頁只列 Slack、未列 Teams，見 [[Kundel-Guo-Codex-的新工作方式]]，要用前以當下產品設定為準）。訊息管道要從桌面端設定。2026-10 下旬起另有簡訊管道（美國 Pro beta），見下方方案表的簡訊列。
+- **聯絡管道**：可在 ChatGPT 桌面版、網頁版、行動 app 傳訊息或語音通話，也能接 Slack 與 Teams（Teams 見推出公告；2026-11-19 讀到的官方開發者 Dots 頁只列 Slack、未列 Teams，見 [[Kundel-Guo-Codex-的新工作方式]]，要用前以當下產品設定為準）。訊息管道要從桌面端設定。2026-10 下旬起另有簡訊管道（Pro beta，限美國、加拿大、墨西哥），見下方方案表的簡訊列。
 - 官方另預告「specialist dots」：給企業用，每個 dot 有自己的身分與憑證，負責明確的職務。目前只有企業試點，沒有公開推出。
 
 「24/7 朝目標工作」「隨回饋持續學習」是行銷文案，沒有獨立驗證。
@@ -44,14 +44,14 @@ tags:
 
 | 項目 | 狀態 | 強度 |
 |---|---|---|
-| 方案 | Pro（Pro 100／200／500 各層）、Business Premium。Enterprise／Edu／Healthcare 是 beta，預設關閉，須由管理員開啟「Use dots (Beta)」權限 | 高 |
+| 方案 | Pro（Pro 100／200／500 各層）、Business Premium。Enterprise／Edu／Healthcare 是 beta，預設關閉，須由管理員開啟「Use dots (Beta)」權限——**已被取代（2026-11-30）**：Plus 向部分用戶推出中（仍非全面開放；滿 18 歲，EEA、英國、瑞士除外）；Business Standard 符合資格的成員可用，每人一個 dot；Enterprise／Edu／Healthcare 在符合資格的 workspace 已 GA，2026-11-18 起預設開啟，除非 workspace 選擇退出（[官方 Dots 頁](https://learn.chatgpt.com/docs/dots)，2026-11-30 讀） | 高 |
 | 地區 | Pro 推出時排除 EEA、瑞士、英國（原文寫「at launch」）；Business Premium 開放所有支援 ChatGPT 的地區 | 高 |
 | 年齡 | 須滿 18 歲 | 高 |
 | 推出節奏 | 漸進推出，符合資格的帳號也可能晚幾天才看到 | 高 |
 | 費用 | 第一個 dot 含在方案內，不另收費。加購 dot、提升單一 dot 速度或每月工作量的價格未公布 | 高（含在方案內）／中（額度細節） |
 | 額度 | 和 dot 對話不計入 ChatGPT 用量；dot 在 Codex 或 ChatGPT Work 啟動的任務會計入。首月的說法從「不計入額度」改成了「額度放寬」 | 中 |
 | 平台 | iOS／Android app、桌面 app（含 Windows）、桌面網頁。**行動版網頁不支援**。入口是 `chatgpt.com/dots` | 中（說法有版本落差，見下） |
-| 簡訊 | 2026-10 下旬起以 beta 對美國 Pro 漸進推出，走 iMessage 或 Android RCS，一對一對話，可傳文字、照片、語音訊息，需在 dot profile 驗證手機號碼（[官方 Channels 頁](https://learn.chatgpt.com/codex/dots/channels)，2026-10-29 查）。推出期另有「由第三方供應商傳送」「Business／Enterprise 不能用」兩點，現行官方文件未載，引用前回查 | 高（推出現況）／低（推出期兩點） |
+| 簡訊 | 2026-10 下旬起以 beta 對美國 Pro 漸進推出，走 iMessage 或 Android RCS，一對一對話，可傳文字、照片、語音訊息，需在 dot profile 驗證手機號碼（[官方 Channels 頁](https://learn.chatgpt.com/codex/dots/channels)，2026-10-29 查）。範圍已擴到美國、加拿大、墨西哥的 Pro，仍為 beta（同頁，2026-11-30 查）。推出期另有「由第三方供應商傳送」「Business／Enterprise 不能用」兩點，現行官方文件未載，引用前回查 | 高（推出現況）／低（推出期兩點） |
 | 其他 | 推出時 dot 不能主動打電話給使用者，也不能有獨立的 email 地址（可以連接你自己的信箱） | 高 |
 
 **平台的版本落差**：推出當天的公告與 release notes 都寫「首次建立要在桌面完成，之後才能在行動 app 傳訊息」。現行 Help Center 已改成行動 app 也能建立。兩份都是官方文件，差別在修訂時間；轉折點是下節 2026-10-05～09 那輪更新。
@@ -79,7 +79,7 @@ OpenAI Developer Community 在 2026-10-13 有一篇[使用者轉貼](https://com
 
 ### 2026-10-26～30
 
-**證據強度：高。** 來源是官方 [Channels 頁](https://learn.chatgpt.com/codex/dots/channels)：「Reach your dot through iMessage or RCS on Android. Texting supports one-to-one conversations. It’s rolling out in beta to ChatGPT Pro users in the U.S.」
+**證據強度：高。** 來源是官方 [Channels 頁](https://learn.chatgpt.com/codex/dots/channels)：「Reach your dot through iMessage or RCS on Android. Texting supports one-to-one conversations. It’s rolling out in beta to ChatGPT Pro users in the U.S.」此為 2026-10-29 讀到的原句；2026-11-30 回讀，末段已改為「in the U.S., Canada, and Mexico」。
 
 - **簡訊正式推出**：兌現推出公告的「texting coming soon」，細節見上方方案表的簡訊列。
 
@@ -104,6 +104,6 @@ OpenAI Developer Community 在 2026-10-13 有一篇[使用者轉貼](https://com
 
 ## 關聯
 
-- [[LLM-方案定價與-coding-agent-比較]] — dot 只有 Pro 與 Business Premium 才有，而且推出時出現了 Pro 500 這一層，該頁 2026-11-09 覆核已補記 Pro 三檔。dot 在 Codex 啟動的任務會吃同一份 Codex 額度。
+- [[LLM-方案定價與-coding-agent-比較]] — dot 只有 Pro 與 Business Premium 才有（**已被取代（2026-11-30）**：Plus 部分用戶、Business Standard、Enterprise／Edu／Healthcare 也已納入，見上方方案表），而且推出時出現了 Pro 500 這一層，該頁 2026-11-09 覆核已補記 Pro 三檔。dot 在 Codex 啟動的任務會吃同一份 Codex 額度。
 - [[長跑-Agent-的目標定義與計畫工具]] — dot 的「給目標＋設定自主規則＋持續推進」是該頁目標檔機制的產品化形態。但官方沒有公開停止條件或驗收判準怎麼定，該頁對 reward hacking 與走偏的警告同樣適用。
 - [[Mem0]] — 同屬「agent 自行累積記憶」的設計；dot 推出期無法逐條刪除記憶，與該頁的記憶污染問題屬於同類風險。

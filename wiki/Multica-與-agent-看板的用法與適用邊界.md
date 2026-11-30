@@ -2,7 +2,7 @@
 title: Multica 與 agent 看板的用法與適用邊界
 description: Multica 看板的執行模型、動作語意與 Squad 注入範圍，對照多 agent 分工與跨模型互審的實證，給出續用判準
 created: 2026-09-15
-updated: 2026-10-29
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -33,7 +33,7 @@ multica-cli 的 `SKILL.md` 原文：「Status changes are not cosmetic」「Ment
 
 | 操作 | 實際效果 |
 |---|---|
-| 指派 agent 為 assignee | run 排入佇列就開始 |
+| 指派 agent 為 assignee | 沒有未完成 blocker 時，run 排入佇列就開始。有未完成 blocker（手動設的，或前面 stage 的 sub-issue）時，指派 agent／squad 或移出 `backlog` 都**不會**啟動 run；blocker 全部解除後才自動啟動，issue 仍在 `backlog` 則等它離開；直接 @mention 與留言回覆不受此限（[issues.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/issues.mdx)，2026-11-30 讀；[v0.13.0](https://github.com/multica-ai/multica/releases/tag/v0.13.0) 加入，#10279） |
 | 在留言 @agent | 排入該 agent 的 run，**不改 assignee**（`/docs/agents` 原句 "without changing the issue's assignee"） |
 | @squad | 排入 squad leader 的 run |
 | @member（人） | 只通知 |
@@ -45,18 +45,21 @@ agent 另外沒有 inbox，也收不到 `@all`；對 agent 的 @mention 是執�
 
 **狀態模型**：內建 7 個狀態 `backlog | todo | in_progress | in_review | done | blocked | cancelled`，見 `SKILL.md` 與 `server/migrations/001_init.up.sql` 的 CHECK 約束。後來改成每個 workspace 可自訂狀態：每個自訂狀態對應 7 個 canonical category 之一，看板依 category 分欄，狀態目錄也會注入 agent brief（release notes #7065、#7306）。**已被取代（2026-10-13）**：#7065 的 7-category 模型已由 [PR #8261](https://github.com/multica-ai/multica/pull/8261)（2026-09-14 合併）收斂為 4 個 lifecycle category `unstarted | started | done | closed`，7 個內建狀態仍保留；看板、清單、swimlane、篩選、排序一律依**個別 status** 分欄（`Code Review` 與 `QA` 同屬 started 仍各自一欄），category 只是內部生命週期分類；API wire 層為相容既有 client 仍保留 7 值 category enum。狀態目錄注入 agent brief（#7306）未被推翻。自訂狀態**不繼承**內建 In Review 的 autopilot 完成行為（現行 issues.mdx 明列不繼承 Backlog parking、In Review autopilot completion、Blocked failure、In Progress recovery）。（強度：一手 PR #8261／#8438 與官方 issues.mdx 原句；看板實際 UX 仍未親眼看過）
 
-**人類把關點在 `in_review`**：agent 交付時自己把 issue 移到 `in_review`，不會移到 `done`。README 原句：「nothing ships without a human saying so」。（強度：一手官方文件）
+**人類把關點在 `in_review`**：agent 交付時自己把 issue 移到 `in_review`，不會移到 `done`。README 原句：「nothing ships without a human saying so」。這是預設行為；專案設了 workflow 時，agent 改依該 workflow 的步驟與交接指示，移入帶 handoff 的步驟可能換 assignee 並啟動下一個 agent（[issues.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/issues.mdx)，2026-11-30 讀），`in_review` 這個把關點就不一定存在。（強度：一手官方文件）
 
-## Squad：Squad Instructions 只到 leader
+## Squad：Squad Instructions 只到 leader（已被取代（2026-11-30）：成員也會收到，見下）
 
-依官方文件，Multica 先喚醒 leader，leader 再用 @mention 把工作交給成員，每個被 mention 的成員各自觸發一次新 run。
+依官方文件，Multica 先喚醒 leader，leader 再用 @mention 把工作交給成員，每個被 mention 的成員各自觸發一次新 run。這是預設的「Leader assigns」模式。另有「Members hand off directly」：leader 派第一步並處理例外，成員可直接 @ 下一位而不喚醒 leader；同兩人來回滿 3 輪、一個 issue 24 小時內滿 20 次成員交接、成員 run 失敗，或回覆沒指名下一位時，交回 leader，上限為固定值（[squads.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/squads.mdx)，2026-11-30 讀）。
 
 **原始碼顯示 Squad Instructions 只注入 leader**（強度：一手原始碼，2026-09-15 main）：
+
+> **已被取代（2026-11-30）**：[42fc65ef](https://github.com/multica-ai/multica/commit/42fc65ef)（2026-11-24，#11353）起，agent 成員認領 squad issue 的 run 時也會附上 Squad Member Brief，內含角色、名冊、Squad Instructions（標題「Squad Rules」）與交接方式，由 [`squad_briefing.go`](https://github.com/multica-ai/multica/blob/main/server/internal/handler/squad_briefing.go) 的 `buildSquadMemberBriefing` 產生。條件是 issue 的 assignee 就是該 squad、squad 未封存、認領者是其非 leader 成員；成員在非 squad issue 被 @mention 仍看不到（強度：一手原始碼＋[官方文件](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/squads.mdx)，2026-11-30 讀，未實測）。
+
 - `server/internal/handler/squad_briefing.go` 的 `buildSquadLeaderBriefing` 會在 **leader 的** Instructions 後面附上三段：Squad Operating Protocol（系統規則）、Squad Roster（成員名單與可直接貼上的 mention 字串）、使用者寫的 Squad Instructions。
-- 全 repo 只有 `daemon.go` 在 leader 認領任務的路徑呼叫它，沒有對應成員的注入點。
+- 全 repo 只有 `daemon.go` 在 leader 認領任務的路徑呼叫它，沒有對應成員的注入點。（已被取代（2026-11-30）：現有 `buildSquadMemberBriefing`，見上）
 - leader 身分由結構化欄位判定，不從 Instructions 文字推斷（`execenv.go` 註解，MUL-5811）。
 
-**實務含意**（推論）：寫在 Squad Instructions 的團隊規則（例如「任何成員都不得合併 PR」「不得移到 done」）**只直接約束 leader**。成員 run 只看到自己的 agent Instructions 加上 leader 在留言裡轉述的內容。要讓成員遵守的邊界，必須寫進各成員自己的 agent Instructions。
+**實務含意**（推論）：寫在 Squad Instructions 的團隊規則（例如「任何成員都不得合併 PR」「不得移到 done」）**只直接約束 leader**。成員 run 只看到自己的 agent Instructions 加上 leader 在留言裡轉述的內容。要讓成員遵守的邊界，必須寫進各成員自己的 agent Instructions。**已被取代（2026-11-30）**：squad issue 上的成員 run 現在也會收到 Squad Instructions；只有要在非 squad issue 的 run 也生效的邊界，才仍須寫進各成員自己的 agent Instructions（推論）。
 
 ## Claude run 的啟動參數
 
@@ -90,7 +93,7 @@ agent 另外沒有 inbox，也收不到 `@all`；對 agent 的 @mention 是執�
 - **收益可能來自「乾淨 context」，不是換模型商**。Cognition 在 [Multi-Agents: What's Actually Working](https://cognition.com/blog/multi-agents-working) 自報：Devin Review 即使審 Devin 自己寫的 PR，平均每個 PR 也抓到 2 個 bug、約 58% 屬嚴重。作者把效果歸因於 reviewer 的 context 完全乾淨，並主張同模型只要 context 不同，就不會有「同一個人自己審自己」式的偏誤。同文也說多 agent 可行的形狀是 map-reduce-and-manage，且寫入要保持單執行緒。（強度：廠商自報、無對照組、方法未公開；原句已回查）
 - **同模型自審偏誤的證據好壞參半**。摘要任務上，GPT-4 的自我偏好超出人評的實際品質差距（Panickssery 等，NeurIPS 2024）。有客觀正解的任務上，較強模型的自我偏好多半有道理，但自己答錯時，有害的自我偏好更明顯（[arXiv 2504.03846](https://arxiv.org/html/2504.03846v2)）。兩篇都沒測 Claude/Codex，也不是 agent code review 情境。
 
-**綜合判準**（推論，非實證）：看板式多 agent 流程的價值不在「多個 agent 協作」，因為它們結構上不共享 context。價值在三件事：①把人類把關點（`in_review`、手動合併）制度化；②issue 當非同步工作佇列與稽核紀錄；③每個 run 自帶乾淨 context，天然適合 generator-verifier 迴圈。如果這三件事你不需要，單一強模型自帶 subagent（Multica 的 Claude run 本身也沒禁 subagent）就能拿到 Planner／Reviewer 的大部分收益，而且少掉以下成本：
+**綜合判準**（推論，非實證）：看板式多 agent 流程的價值不在「多個 agent 協作」，因為它們結構上不共享 context。價值在三件事：①把人類把關點（`in_review`、手動合併）制度化（前提是專案沿用預設流程，或自訂 workflow 有保留人工關卡）；②issue 當非同步工作佇列與稽核紀錄；③每個 run 自帶乾淨 context，天然適合 generator-verifier 迴圈。如果這三件事你不需要，單一強模型自帶 subagent（Multica 的 Claude run 本身也沒禁 subagent）就能拿到 Planner／Reviewer 的大部分收益，而且少掉以下成本：
 - 交接失真
 - leader 挑人出錯
 - 各家額度平衡
@@ -104,7 +107,7 @@ agent 另外沒有 inbox，也收不到 `@all`；對 agent 的 @mention 是執�
 
 | 工具 | 喚醒方式 | 隔離方式 | 人類把關點 | 現況 |
 |---|---|---|---|---|
-| Multica | 指派／@mention／狀態變更 | `github_repo` worktree；`local_directory` 預設 in_place | `in_review` → 人工合併 | 活躍 |
+| Multica | 指派／@mention／狀態變更 | `github_repo` worktree；`local_directory` 預設 in_place | `in_review` → 人工合併（專案設了 workflow 時依其步驟） | 活躍 |
 | [Vibe Kanban](https://github.com/BloopAI/vibe-kanban) | 看板 issue → 建 workspace | 每個 workspace 給 agent 一條分支、一個 terminal、一個 dev server | UI 內看 diff、行內評論 → 開 PR | **README 首行宣告 sunsetting**（2026-09-15 回查，repo 未封存） |
 | [GitHub Copilot cloud agent](https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent) | 指派 issue 給 Copilot、PR 留言 @copilot | 雲端執行環境三選一：cloud sandbox、GitHub Actions runner、Remote 自訂環境（都不是本機 worktree）。**已被取代（2026-10-29）**：原寫「GitHub Actions 的暫時性環境」，官方文件現列三種環境 | PR review／merge | 一個 task 只開一個 PR、一次只在一條分支工作；跑在 GitHub Actions 上的 session 最長 59 分鐘（官方只對 Actions session 寫明此上限），cloud sandbox 可跨多個 repo 工作；ruleset／branch protection 擋住時可替 Copilot 設 bypass（2026-10-29 回查官方文件）。**已被取代（2026-10-29）**：原寫「每個 session 最長 59 分鐘硬上限」，現只適用 GitHub Actions session |
 | Kagan（OpenCode 外掛）、briefboard | Backlog → In Progress → Review → Done | 各自 worktree 的專屬分支 | 執行前 intake＋合併前 review | 個位數到十幾星的個人專案，**未回查**，只當模式參考 |
