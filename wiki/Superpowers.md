@@ -2,7 +2,7 @@
 title: Superpowers
 description: obra 的 agentic skills 框架：SessionStart 注入機制、無官方開關的維護者立場、小需求放行與 marketplace 版本落後成因
 created: 2026-10-15
-updated: 2026-10-29
+updated: 2026-11-30
 source: https://github.com/obra/superpowers
 published: ""
 parent: "[[wiki/01.index]]"
@@ -49,7 +49,8 @@ tags:
 
 - **v6.3.0–v6.4.x：三路分流仍要核准。** 來自 [#2063](https://github.com/obra/superpowers/issues/2063) 的 Spike／Bounded／Architectural 路由。小改動歸 Bounded：不寫 spec、不寫 plan 文件，但必須先在對話中給簡短設計並**停下等使用者說 yes**，檔案明寫「approval is as hard a gate as an architectural one」；加上「拿不準就走較重路徑」與「This is too simple to need a design」紅旗，小需求易被拖慢。三路路由前的極端案例見 [#2079](https://github.com/obra/superpowers/issues/2079)（一段規則修改產出 3,061 行、約 10 小時）。
 - **v7.0.0 起：需求完整就直接做。** brainstorming 第一步改為自問「我對對方要什麼知道多少」——需求本身已含所有要素（例：「把 icon 改成 cornflower blue」）即為 quick, clear task，「Do it, and say what you did」；缺要素才開始對話，且第一則訊息須告知「想跳過提問直接開工就說一聲」，對方說了 brainstorming 即結束。
-- 注意：bootstrap 的 1% 規則在 v7.0.0 仍在，所以 brainstorming 仍會被叫起來，差別是叫起後對小需求放行。僅核對了 brainstorming 與 using-superpowers 兩檔，v7 其他 skill 的變動未查。
+- **v7.0.1 起：有缺要素就要走到設計文件核准。** 需求完整即直接做的分支仍在；但只要缺非瑣碎要素，且對方沒有選擇跳過，實作前必須依序：提出做法讓使用者選、寫設計文件（小改動也要短版）、取得核准、進 writing-plans。v7.0.2 再改為：若寫第一則訊息時已無未決事項且只有一種合理做法，前三步合併在同一則訊息，核准後仍要寫短版設計文件並進 writing-plans。跳過提議改為只在 brainstorming 自行啟動時才附，使用者點名要 brainstorming 就不附。（[release notes](https://github.com/obra/superpowers/blob/main/RELEASE-NOTES.md) 與 main 的 [SKILL.md](https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md) 一手，2026-11-30 讀，未實測）
+- 注意：bootstrap 的 1% 規則在 v7.0.0 仍在，所以 brainstorming 仍會被叫起來，差別是叫起後對小需求放行。僅核對了 brainstorming 與 using-superpowers 兩檔，v7 其他 skill 的變動未查。（2026-11-30 補：brainstorming 已另核對到 v7.0.2，見上條；using-superpowers 未重新核對。）
 
 ## 官方 marketplace 為何落後上游
 
@@ -57,7 +58,7 @@ tags:
 - 更新靠 `github-actions[bot]` 驗證（`claude plugin validate`）後開 bump PR，PR 說明明寫「not auto-merged by default」，需 Anthropic 人工審核合併。Superpowers 歷次 bump（如 [#5253](https://github.com/anthropics/claude-plugins-official/pull/5253)）都走此流程。
 - 該 repo 曾停用每夜 bump workflow，改由員工分批手動追版本（[#6284](https://github.com/anthropics/claude-plugins-official/pull/6284) 說明）；落後幅度因此可能拉長。
 - OpenAI 端同理：Codex 版落後時 obra 回「There's a manual review process on the OpenAI side」（[#1790](https://github.com/obra/superpowers/issues/1790)）——作者自己也只能等。
-- **狀態快照（2026-10-15）**：官方 marketplace 釘在 v6.4.1（sha `5bf4e78`），v6.4.2 未曾上架（推斷為手動追版空窗期被略過，無明確紀錄）；bump 到 v7.0.0 的 [#6565](https://github.com/anthropics/claude-plugins-official/pull/6565) 10/13 開出、`REVIEW_REQUIRED` 待審。GitHub 上未見其他使用者抱怨此落差。**已被取代（2026-10-29）**：#6565 已於 2026-10-16 合併，官方 marketplace 現釘在 v7.0.0（sha `bb92a77`，與 v7.0.0 tag 相符）；上游 2026-10-21 已發 v7.0.1，對應 bump PR [#6847](https://github.com/anthropics/claude-plugins-official/pull/6847)（`bb92a777` → `b739a8af`）仍待審——人工審核造成的落後模式依舊（`gh pr view`、`gh api` 直讀一手）。此快照會過期，自行確認方式：
+- **狀態快照（2026-10-15）**：官方 marketplace 釘在 v6.4.1（sha `5bf4e78`），v6.4.2 未曾上架（推斷為手動追版空窗期被略過，無明確紀錄）；bump 到 v7.0.0 的 [#6565](https://github.com/anthropics/claude-plugins-official/pull/6565) 10/13 開出、`REVIEW_REQUIRED` 待審。GitHub 上未見其他使用者抱怨此落差。**已被取代（2026-10-29）**：#6565 已於 2026-10-16 合併，官方 marketplace 現釘在 v7.0.0（sha `bb92a77`，與 v7.0.0 tag 相符）；上游 2026-10-21 已發 v7.0.1，對應 bump PR [#6847](https://github.com/anthropics/claude-plugins-official/pull/6847)（`bb92a777` → `b739a8af`）仍待審——人工審核造成的落後模式依舊（`gh pr view`、`gh api` 直讀一手）。**已被取代（2026-11-30）**：#6847 於 2026-11-12 未合併關閉，同日改由 [#7097](https://github.com/anthropics/claude-plugins-official/pull/7097) 從 `bb92a777` 直接合併到 `22f0b463`（與 v7.0.2 tag 相符），跳過 v7.0.1；查核當日與上游最新 release 無落差（`gh pr view`、`gh api` 直讀一手）。此快照會過期，自行確認方式：
 
 ```bash
 # 官方 marketplace 目前釘的 sha

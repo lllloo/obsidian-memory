@@ -2,7 +2,7 @@
 title: Agent Harness Engineering 框架綜述
 description: 整合 Anthropic 工程論述與原始碼 taxonomy，梳理 agent 外圍基礎設施的範疇、方法、實作比較與演進方向
 created: 2026-07-10
-updated: 2026-11-19
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -98,7 +98,7 @@ Harness 是包裹在 LLM 外圍、負責「模型推理以外一切」的軟體�
 |---|---|---|---|
 | Cursor（Wilson Lin） | [Scaling long-running autonomous coding](https://cursor.com/blog/scaling-agents)，2026-01-14 | 數百個 agent 平行跑好幾週。扁平架構失敗：agent 用鎖互相協調，20 個的產出只等於 2～3 個；換成樂觀並行後，又變成只挑安全的小改動、避開難題。改成 planner 拆任務、worker 各自做不互相協調、judge 每輪決定要不要繼續，每輪從頭開始。原文：「The right amount of structure is somewhere in the middle」「the prompts matter more」 | 原文核對 |
 | Cognition（Walden Yan） | [Multi-Agents: What's Actually Working](https://cognition.com/blog/multi-agents-working)，2026-04-22 | 2025-06〈Don't Build Multi-Agents〉的續篇：「multi-agent systems work best today when writes stay single-threaded」。可行的三種：乾淨 context 的 review 迴圈、卡關時找更強模型（smart friend）、manager 拆任務再收結果 | 原文核對 |
-| OpenAI（Ryan Lopopolo） | [Harness engineering](https://openai.com/index/harness-engineering/)，2026-02-11 | 五個月內部產品，所有程式碼都由 Codex 寫，「Humans steer. Agents execute.」 | 原文 403 打不開，僅二手報導（InfoQ） |
+| OpenAI（Ryan Lopopolo） | [Harness engineering](https://openai.com/index/harness-engineering/)，2026-02-11 | 五個月內部產品，所有程式碼都由 Codex 寫，「Humans steer. Agents execute.」 | 原文 403 打不開，僅二手報導（InfoQ）。**已被取代（2026-11-30）**：原文已可取得，引句「Humans steer. Agents execute.」已對原文核對；其餘欄位未逐項重核 |
 | Mitchell Hashimoto | [My AI Adoption Journey](https://mitchellh.com/writing/my-ai-adoption-journey)，2026-02-05 | 六步，第 5 步「Engineer the Harness」：agent 犯一次錯，就工程化一個解法，讓它不再犯同樣的錯；第 6 步「Always Have an Agent Running」 | 原文核對 |
 | Lauren Tan（Grok Bot／SpaceXSI） | [All Code Is Slop (Except Mine)](https://ai.engineer/code/2026/talks/lauren-tan)，AI Engineer CODE 2026 演講 | 與 Hashimoto 第 5 步同形，但多給優先序：每次糾正 agent 先試改 API／架構，再做 lint／型別／測試，最後才寫進 rules 或 `AGENTS.md`；內圈不穩前不自動化外圈。團隊自報月 11,000 個 PR、revert 約 0.5%。詳見 [[Lauren-Tan-把糾正寫進程式庫]] | 官方逐字稿核對；數字為自報 |
 

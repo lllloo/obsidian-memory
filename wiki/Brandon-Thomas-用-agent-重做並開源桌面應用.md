@@ -2,7 +2,7 @@
 title: Brandon Thomas 用 agent 重做並開源桌面應用
 description: 深讀 Brandon Thomas 演講並回查 GitHub，整理 agent 以 Rust 重做 Photoshop 的做法、自報數字與 Autocraft
 created: 2026-11-19
-updated: 2026-11-25
+updated: 2026-11-30
 source: https://ai.engineer/code/2026/talks/brandon-thomas
 published: 2026-11-12
 parent: "[[wiki/01.index]]"
@@ -104,12 +104,12 @@ tags:
 |---|---|---|
 | 超過 30 萬 GitHub star | **成立，但是全組織加總**：`storytold` 組織所有 repo 的 star 合計約 30.3 萬。單一 repo 最高是 PhotoCraft 約 8 萬，其次 ArtCraft 本體約 4.2 萬、Craft Anything 約 3.7 萬、PdfCraft 約 2.1 萬。另外 SolidCraft 在別的組織（`tangency-labs`），約 1.7 萬 | GitHub API |
 | 爆紅一個月 | **時間對得上**：PhotoCraft、PdfCraft、FilmCraft 等主要 repo 建立於 2026-09-30，WordCraft、GridCraft、CADCraft 等在 10 月上中旬陸續建立，距演講約 6 週 | GitHub API |
-| 重做 Photoshop，功能對等約 60% | **repo 存在，對等百分比查不到**：PhotoCraft README 寫明是「clean-room reimplementation of Adobe Photoshop, rebuilt in pure Rust」，狀態標「early alpha」，支援 macOS、Windows、Linux、FreeBSD 與 Web。README 沒有對等百分比，也沒交代「該做的事」清單怎麼定 | [PhotoCraft README](https://github.com/storytold/photocraft) |
+| 重做 Photoshop，功能對等約 60% | **repo 存在，對等百分比查不到**：PhotoCraft README 寫明是「clean-room reimplementation of Adobe Photoshop, rebuilt in pure Rust」，狀態標「early alpha」，支援 macOS、Windows、Linux、FreeBSD 與 Web。README 沒有對等百分比，也沒交代「該做的事」清單怎麼定。**已被取代（2026-11-30）：**「對等百分比查不到」是當時漏查。README 連到的 [parity assessment](https://github.com/storytold/photocraft/blob/main/docs/target-app-parity.md) 公開了百分比與權重方法：功能廣度約 76%、可真正工作約 45%、核心功能使用者約 61%（該檔標 2026-10-10）。這是專案自評，部分量測、部分估計，未經第三方驗證；演講的 60% 對應哪個口徑仍無法確認 | [PhotoCraft README](https://github.com/storytold/photocraft) |
 | 所有東西 MCP 與 CLI 可操作 | **成立（以 PhotoCraft 為例）**：README 說每個選單、工具和對話框都執行同一個 500 多個命令的 registry，UI、CLI、JSON control channel 和 MCP server 共用；有 `photocraft-cli run`、`batch` 和 `mcp` 子命令 | 同上 |
 | 4,000 位貢獻者 | **無法核實**：PhotoCraft 單一 repo 的 contributors 清單（含匿名）約 600 筆，全組織不重複人數沒有現成數據 | GitHub API |
 | Discord 從 3,000 人成長到比其他 AI 創作社群大 | **成長幅度成立**：ArtCraft Discord 邀請連結回報約 22 萬成員。是否大於 Suno、Higgsfield 沒有查證 | Discord invite API |
 | 每天約 170 萬次下載 | **無法核實，GitHub 數據看起來低很多**：PhotoCraft、PdfCraft、craft-launcher 三個 repo 的 release 下載累計各約 545 萬、457 萬、759 萬，合計約 1,760 萬，分攤到約 7 週約每天 36 萬。他們可能還有其他發行管道，所以這只能說明 GitHub 這部分支撐不了 170 萬／天 | GitHub API（release asset `download_count`） |
-| Adobe 月繳方案退訂要付最多約 200 美元，寫在小字 | **機制成立，細節不準**：FTC 2024 年控告 Adobe，指控對「年約月繳」方案在第一年內取消收**剩餘月費的 50%** 作為提前解約費，並把揭露藏在小字和需要 hover 的圖示裡。是年約，不是他說的 12 或 18 個月；200 美元是他的個人估算。Engadget 2026-03 報導 Adobe 同意和解（7,500 萬美元付給司法部，另提供 7,500 萬美元的免費服務），仍待法院核准 | [FTC 新聞稿](https://ftc.gov/news-events/news/press-releases/2024/06/ftc-takes-action-against-adobe-executives-hiding-fees-preventing-consumers-easily-cancelling)、[Engadget](https://www.engadget.com/big-tech/adobe-agrees-to-pay-settlement-for-making-its-subscriptions-hard-to-cancel-210336635.html) |
+| Adobe 月繳方案退訂要付最多約 200 美元，寫在小字 | **機制成立，細節不準**：FTC 2024 年控告 Adobe，指控對「年約月繳」方案在第一年內取消收**剩餘月費的 50%** 作為提前解約費，並把揭露藏在小字和需要 hover 的圖示裡。是年約，不是他說的 12 或 18 個月；200 美元是他的個人估算。Engadget 2026-03 報導 Adobe 同意和解（7,500 萬美元付給司法部，另提供 7,500 萬美元的免費服務），仍待法院核准。**已被取代（2026-11-30）：**[MLex 2026-04-10 摘要](https://www.mlex.com/mlex/articles/2464188)載法官 Noël Wise 已核准這筆 1.5 億美元和解（只讀到摘要頁，未讀法院文件） | [FTC 新聞稿](https://ftc.gov/news-events/news/press-releases/2024/06/ftc-takes-action-against-adobe-executives-hiding-fees-preventing-consumers-easily-cancelling)、[Engadget](https://www.engadget.com/big-tech/adobe-agrees-to-pay-settlement-for-making-its-subscriptions-hard-to-cancel-210336635.html) |
 | Google 有論文說 Rust 缺陷率低 | **有一手來源，但情境是 Android**：Google 安全部落格〈Rust in Android: move fast and fix things〉說記憶體安全漏洞密度比 Android 的 C／C++ 低約 1000 倍；中大型改動的 rollback 率低約 4 倍；code review 時間少約 25%；同規模改動需要的修訂少約 20%。這是 Google 內部資料，不是同儕審查論文，也不等於桌面創作應用的缺陷率 | [Google 部落格](https://blog.google/security/rust-in-android-move-fast-fix-things/) |
 | Autocraft「很快會開源」 | **已公開**：[`storytold/autocraft`](https://github.com/storytold/autocraft) 已是公開 repo（Apache-2.0；repo 建立日 2026-11-05，比演講早一週，可能先私有後公開，公開日無法確認）。細節見下節 | GitHub |
 
@@ -117,9 +117,9 @@ tags:
 
 README 把它定位為「維護 backlog 很大的 GitHub repo 的 model harness」，比演講的「完全自主軟體工廠」保守很多：
 
-- **流程**：把所有 issue、PR 和留言每分鐘同步到本地 SQLite，再依序跑 Sync → Duplicates → Classify → Priority → Decide → Label → Review → Fix → Fix-up → Verify → Merge queue → Act → Post-merge review。
-- **模型分工**：分類、排序、找重複用一個叫 Jev 的分類模型（README 寫是 TypeSafe 的 Jev，沒有它就由 Haiku 代替）加 Claude Haiku 第二意見、Sonnet／Opus 當仲裁；review 由 Opus 讀整個 repo 給判定和完整修正清單；修 bug 由 Sonnet／Opus 寫 patch、在沙箱測、開 PR。合併前 Opus 會用對抗方式、獨立於第一輪再 review 一次 head commit；合併後 Opus 再做一次 post-merge review，把缺陷開成後續 issue。
-- **人在哪裡**：README 明說「pipeline 是圍繞維護者的判斷建的，那才是稀缺資源，不是 token 成本」。每個階段都有「停下來等人」的條件：重複判定、範圍爭議、不符規則的合併、每個 repo 的寫入權限都要 operator 核准，而且核准只能在 dashboard 上給，不能從 CLI 設。
+- **流程**：把所有 issue、PR 和留言每分鐘同步到本地 SQLite，再依序跑 Sync → Duplicates → Classify → Priority → Decide → Label → Review → Fix → Fix-up → Verify → Merge queue → Act → Post-merge review。**已被取代（2026-11-30）：**現行 [README](https://github.com/storytold/autocraft) 的同步改為 GitHub App webhook 數秒內送達，另有備援輪詢；階段表的 Decide 換成 Conversations，Fix 換成 Implement，其餘階段名與順序不變（僅讀文件，未安裝）。
+- **模型分工**：分類、排序、找重複用一個叫 Jev 的分類模型（README 寫是 TypeSafe 的 Jev，沒有它就由 Haiku 代替）加 Claude Haiku 第二意見、Sonnet／Opus 當仲裁；review 由 Opus 讀整個 repo 給判定和完整修正清單；修 bug 由 Sonnet／Opus 寫 patch、在沙箱測、開 PR。合併前 Opus 會用對抗方式、獨立於第一輪再 review 一次 head commit；合併後 Opus 再做一次 post-merge review，把缺陷開成後續 issue。**已被取代（2026-11-30）：**現行 [README](https://github.com/storytold/autocraft) 的 Implement 只做 maintainer 排入的 issue，由 Opus 規劃並在 workspace session 寫改動與測試；經人核准合併的 PR 不再做 post-merge review，只審沒人核准的合併，或核准後 pipeline 又改過程式碼的合併。後續 issue 也只在開了自動工作的 repo 開，且有安全修正例外。
+- **人在哪裡**：README 明說「pipeline 是圍繞維護者的判斷建的，那才是稀缺資源，不是 token 成本」。每個階段都有「停下來等人」的條件：重複判定、範圍爭議、不符規則的合併、每個 repo 的寫入權限都要 operator 核准，而且核准只能在 dashboard 上給，不能從 CLI 設。**已被取代（2026-11-30）：**依現行 [README](https://github.com/storytold/autocraft)，人對單項下的指令本身就是該項的核准；沒人啟動的項目要該 repo 的自動工作開關為 On，operator 或有寫入權的 maintainer 可從網頁、HTTP API、CLI 或 MCP 工具切換。重複判定只是訊號，不再停下等人。README 並未完全一致：部署步驟仍寫要在 Repos page 逐 repo 核准寫入，「Fix red main」也仍是獨立的 per-repo 核准。
 - **信任邊界**：不可信的程式碼只在另一個 OS 使用者的 rootless Podman 裡跑；會用工具的模型呼叫跑在 bubblewrap 沙箱裡，只拿到唯讀 checkout 和唯讀查詢工具；所有 GitHub 寫入集中在單一檔案 `src/github/write.ts`，有稽核表，而且有測試在別的檔案也寫入時會失敗；有全域與每個 repo 的開關、每一步有每日上限。
 - **依賴**：Node、`gh`、Claude Code CLI（所有 Claude 呼叫都走它）、bubblewrap，Podman 可選。
 - 演講提到的「用決策做 post-training」在我讀到的 README 前半沒有出現，**未確認**。
@@ -157,7 +157,7 @@ agent 產改動的速度一上去，CI 先倒。編譯慢的語言（Rust、C++�
 整套 Autocraft 是為「backlog 很大、有大量外部貢獻者」的開源專案設計的，要跑 dashboard、OAuth App、多個模型帳號，**個人專案用不上**。值得抄的是它的安全設計：
 
 - 所有對外寫入（GitHub comment、label、merge）集中在一個模組，用測試保證沒有別的檔案在寫；
-- 每個 repo 的寫入權限要人在 UI 上開，不能從 CLI 自己打開；
+- 每個 repo 的寫入權限要人在 UI 上開，不能從 CLI 自己打開（已被取代（2026-11-30）：Autocraft 的開關現在也能從 CLI、API 與 MCP 切換，見上節。要抄的是這個較嚴的原則，它已不是 Autocraft 的現況）；
 - 會用工具的模型呼叫在唯讀沙箱裡跑；
 - 合併前由另一個模型呼叫「獨立、對抗式」再看一次。
 
@@ -173,7 +173,7 @@ agent 產改動的速度一上去，CI 先倒。編譯慢的語言（Rust、C++�
 |---|---|
 | 24 小時做出能用的 Photoshop 近似品 | 講者自報、單一案例，無公開可重現的材料 |
 | 啟動比原版快 10 倍 | 講者自報，沒有量測方法 |
-| 功能對等 50% → 60%，最終可達 99.99% | 講者自報；基準清單未公開；99.99% 是推測 |
+| 功能對等 50% → 60%，最終可達 99.99% | 講者自報；基準清單未公開（已被取代（2026-11-30）：專案有公開的[加權自評](https://github.com/storytold/photocraft/blob/main/docs/target-app-parity.md)，但講者的百分比用哪個口徑無法對應）；99.99% 是推測 |
 | star、Discord 規模 | 經 GitHub API、Discord API 部分核實（見回查表） |
 | 4,000 貢獻者、300 多個社群應用、四分之一使用者在 Linux | 講者自報，未核實 |
 | 每天 170 萬次下載 | 講者自報；GitHub release 數據遠低於此，**引用前要重查** |
@@ -193,8 +193,8 @@ agent 產改動的速度一上去，CI 先倒。編譯慢的語言（Rust、C++�
 - 和 [[Lauren-Tan-把糾正寫進程式庫]] **有張力**：Tan 主張先穩內圈（架構、lint、驗證）再自動化，否則自動化只會量產 slop；Thomas 說桌面應用「給 agent 完全信任」。不過從 repo 看，PhotoCraft 其實有 SonarCloud、CodeRabbit 和對照原版輸出的 oracle，Autocraft 也有多層 review 和人工核准。他嘴上說的放手，實際上有一層驗證撐著；演講只是沒講這部分。
 - [[Matt-Pocock-的-PR-瓶頸解法]] 用「單向門／雙向門」判斷 review 強度，和 Thomas 的分流同一個方向。差別是 Matt 提醒小 diff 也可能是單向門，正好反駁「桌面應用不可變」的說法。
 - [[AI-產碼加速下的-review-瓶頸]] 指出 review 之後還有下游佇列；Thomas 的「CI 撐不住、改自架」是瓶頸移到 build／CI 的實例（他的自報經驗）。
-- [[Claude-Code-放手運行的安全與驗證]] 整理了沙箱、deny、CI 的分工；Autocraft 的唯讀 bubblewrap 沙箱、單一寫入模組、per-repo 核准，是同一套思路在多 repo 維運上的做法。
-- [[AI-自主工作流的實證檢驗]] 的結論是 vendor 敘事多、獨立實證少；本場的「60% 對等」「24 小時」正好是沒有定義基準、無法重現的典型。
+- [[Claude-Code-放手運行的安全與驗證]] 整理了沙箱、deny、CI 的分工；Autocraft 的唯讀 bubblewrap 沙箱、單一寫入模組、per-repo 的自動工作開關（2026-11-30 改述，原寫 per-repo 核准），是同一套思路在多 repo 維運上的做法。
+- [[AI-自主工作流的實證檢驗]] 的結論是 vendor 敘事多、獨立實證少；本場的「60% 對等」「24 小時」正好是沒有定義基準、無法重現的典型（2026-11-30 補：專案另有公開的加權自評，但演講的 60% 沒說明口徑，仍對不上）。
 
 ## 張力與限制
 

@@ -2,7 +2,7 @@
 title: 多 agent 的人類監督與介入
 description: 一人同時盯多個 coding agent 的上限、何時打斷、升級與核准機制、卡住偵測訊號與審核點位置，附強度標註
 created: 2026-10-28
-updated: 2026-11-19
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -114,7 +114,7 @@ tags:
 5. 卡住偵測交給規則：同一錯誤重複、同一階段停滯，就自動終止或升級，接受它有誤報。
 6. 定期看自己駁回過幾次。核准率逼近 100%，代表 gate 已經變成橡皮圖章。
 
-工具面：[[Orca]] 的 supervised loop 與 worker 契約、[[Herdr-使用方法]] 的五態 agent 偵測與 `agent wait`，都是第 1、3、5 點的現成落地。
+工具面：[[Orca]] 的 supervised loop 與 worker 契約、[[Herdr-使用方法]] 的五態 agent 偵測與 `agent wait`，都是第 1、3、5 點的現成落地。（2026-11-30 補：Orca 已不要求 worker 定期送 heartbeat，協調者改由訊息喚醒，卡住偵測不能再倚賴心跳，見該頁。）
 
 ## 勿引用
 

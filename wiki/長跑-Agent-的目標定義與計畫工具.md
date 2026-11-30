@@ -37,7 +37,7 @@ spec-kit 與 Kiro 是彼此獨立的生態，結構同構：
 | 設計／計畫 | how，且「grounded by the constitution」 | `plan.md`／`design.md` |
 | 任務 | 離散可追蹤項，獨立者標 `[P]` 可平行 | `tasks.md` |
 
-**抄用注意**：寫成「三個固定分層」而非固定檔名——spec-kit 現行有 7 個 core command（`constitution`／`specify`／`clarify`／`plan`／`tasks`／`analyze`／`implement` 之外還有 `checklist`、`converge`、`taskstoissues`；2026-09-24 以 GitHub API 複驗 `templates/commands/` 仍隨附全部 10 個模板——但官方 README 主流程敘述已改為 specify → plan → tasks → implement → converge，`clarify`／`analyze` 退出主流程敘述、指令本身仍在，見 [[AI-自主工作流的實證檢驗]] Spec-driven 節），Kiro 第一層檔名隨模式變。
+**抄用注意**：寫成「三個固定分層」而非固定檔名——spec-kit 現行有 7 個 core command（`constitution`／`specify`／`clarify`／`plan`／`tasks`／`analyze`／`implement` 之外還有 `checklist`、`converge`、`taskstoissues`；2026-09-24 以 GitHub API 複驗 `templates/commands/` 仍隨附全部 10 個模板（**已被取代（2026-11-30）：**`taskstoissues` 已[從 core 移除](https://github.com/github/spec-kit/blob/main/CHANGELOG.md)，功能移到內建的 `github` extension；`templates/commands/` 現剩 9 個，7 個 core command 的列舉不受影響）——但官方 README 主流程敘述已改為 specify → plan → tasks → implement → converge，`clarify`／`analyze` 退出主流程敘述、指令本身仍在，見 [[AI-自主工作流的實證檢驗]] Spec-driven 節），Kiro 第一層檔名隨模式變。
 
 ⚠️ **這一層有生態內反證**：spec-kit 社群把三份 artifact 描述為**會互相分歧的 peers**（artifact drift），提議 `/speckit.reconcile`（issue #1063）與 constitution-aware 的最終 gate（#1323）。對長跑 agent 而言，**多一層文件就是多一個漂移源**。**已被取代（2026-09-17）**：兩張 issue 其實早在 2026-03-19 就以 completed 關閉（早於本頁研究日）——#1063 經 PR #1844 以社群擴充形式落地 `/speckit.reconcile`，#1323 接續 PR #1925；故「提議中」不成立。漂移風險本身的論點不受影響，但生態已有對應工具，不宜再當「自承缺實作」引用。
 
@@ -215,7 +215,7 @@ GitHub star 數，2026-07-30 以 `gh api`／`gh search` 直查核實（**star �
 
 | 主張 | 票數 | 裁決 |
 |---|---|---|
-| planning-with-files 的「context window = RAM、filesystem = disk」類比、「三檔案 gitignored、不放其他 runtime state」 | 0-3 | **可引用為廠商自述**：2026-10-07 一手複核，兩項皆為 [README 原文](https://github.com/OthmanAdi/planning-with-files/blob/b04ffd9c8f9f93919649d197e5d4ec1bfc06fa14/README.md)逐字所寫（研究當時版本），[現行 README](https://github.com/OthmanAdi/planning-with-files/blob/main/README.md) 仍保留；原 0-3 否決屬 verifier 誤殺 |
+| planning-with-files 的「context window = RAM、filesystem = disk」類比、「三檔案 gitignored、不放其他 runtime state」 | 0-3 | **可引用為廠商自述**：2026-10-07 一手複核，兩項皆為 [README 原文](https://github.com/OthmanAdi/planning-with-files/blob/b04ffd9c8f9f93919649d197e5d4ec1bfc06fa14/README.md)逐字所寫（研究當時版本），[現行 README](https://github.com/OthmanAdi/planning-with-files/blob/master/README.md) 仍保留；原 0-3 否決屬 verifier 誤殺 |
 | 「lifecycle hook 數量為 Claude Code 5／Codex 7／Pi 8」、「goal drift 歸因於 50+ tool calls 後目標被擠出 attention window」 | 0-3 | **可引用為廠商自述**：2026-10-07 一手複核，兩項皆為研究當時 README 逐字原文（goal drift 一項現行 README 仍在），原否決屬 verifier 誤殺；但 goal drift 的**因果歸因是廠商自述、無實證支撐**，不可當成已證實的機制引用 |
 | spec-kit「單一階段只准動自己那層檔案」屬 diff 範圍限制 | 0-3 | **勿引用** |
 | 「同一份規格同時生成實作與測試」 | 1-2 | **勿引用** |

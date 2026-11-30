@@ -2,7 +2,7 @@
 title: 取得 ER 圖的快速途徑
 description: 只想要一張 ER 圖又不想碰 diagram 語法時的三條路：GUI 直開、tbls 產 svg、Azimutt 互動切片，兼談 PlantText 的定位
 created: 2026-08-11
-updated: 2026-08-17
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - diagram-as-code
@@ -42,7 +42,7 @@ tbls doc mysql://user:pass@localhost:3306/mydb docs/schema
 產出整組 markdown 文件＋每張表一個 ER svg，`distance` 預設 1，天然就是切片。兩個提醒（皆出自 [[不讀碼時該看哪些圖]] 的查證）：
 
 - **先確認 schema 有沒有宣告 FK**——如 Laravel migration 沒寫 `foreignId()->constrained()`，圖上會沒有邊；讀圖前先確認每條邊是宣告的還是推論的。
-- 要與 DB 保持一致就把產物 commit，CI 掛 `tbls diff` 抓漂移（diff 才是漂移偵測、lint 是品質檢查；exit code 行為 README 未載明，非開箱即擋 PR）。
+- 要與 DB 保持一致就把產物 commit，CI 掛 `tbls diff` 抓漂移（diff 才是漂移偵測、lint 是品質檢查；exit code 行為 README 未載明，非開箱即擋 PR。**已被取代（2026-11-30）**：[原始碼](https://github.com/k1LoW/tbls/blob/main/cmd/diff.go)顯示 `tbls diff` 有差異即 `os.Exit(1)`，放進 CI 該步驟就會失敗；是否真的擋下合併仍看 repo 的必要檢查設定。讀原始碼、未實跑）。
 
 ### 2.5 SchemaSpy 實測補充（2026-08-11 本機單次實測，非查證研究）
 

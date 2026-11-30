@@ -2,7 +2,7 @@
 title: 用測試約束 AI 產碼
 description: AI 寫的測試為何驗證不到東西、判準的權威來源為何才是分類軸，以及 mutation、property-based 等手段的定位差異與防繞過分層
 created: 2026-08-06
-updated: 2026-11-25
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -83,6 +83,8 @@ coverage 問「這行有沒有被執行」，mutation 問「**把這行弄壞，
 
 ~~同期並列 `Complacency with AI-generated code` blip，整期主題是「回歸工程基本功對抗 cognitive debt」。~~ **已被取代（2026-10-13）**：`Complacency with AI-generated code` 最後一次收錄是前一期 Vol.33（2025-11，Hold），Thoughtworks 官網[該 blip 頁](https://www.thoughtworks.com/radar/techniques/complacency-with-ai-generated-code)明示它不在 Vol.34 上；Vol.34 同期承接同一憂慮的是 Caution 環的 [`Codebase cognitive debt`](https://www.thoughtworks.com/radar/techniques/codebase-cognitive-debt)（其 Related blips 直接回指 Vol.33 的 Complacency）。Vol.34 四個官方 themes 中與此相關的是「Retaining principles, relinquishing patterns」與「Putting coding agents on a leash」，可概括為回歸工程原則以對抗 cognitive debt。（Thoughtworks 官網三個一手頁互相印證，未比對 Vol.34 PDF 全文。）**值得注意的是這一期並未把 property-based、metamorphic、differential 列為 AI 場景的答案**——下面幾項在業界權威層的地位遠不如 mutation。（**medium-high**：資深顧問群體的共識定位，非效果量測；環位與措辭會逐期變動，引用前回查當期 Radar。）
 
+> **已被取代（2026-11-30）**：以上環位是 Vol.34 的歷史紀錄。現行 Vol.35（2026-11）已把 [mutation testing](https://www.thoughtworks.com/radar/techniques/mutation-testing) 升到 **Adopt**，理由仍點名 AI 產碼：「This technique acts as a guardrail, helping ensure generated tests don't simply pass without catching logic changes.」「唯一押注」也不再精確：同期 [techniques 頁](https://www.thoughtworks.com/radar/techniques)的 Human-in-the-loop theater 條目，建議以 mutation testing、property-based testing、形式模型與 agent 輔助的語意審查來引導系統；但 property-based testing 只在該條目內文被提及。仍屬顧問群體共識，非效果量測。
+
 變異運算子的優先序（存活率由高到低，先跑這幾類最划算）：
 
 | 優先 | 類別 | 例 |
@@ -154,7 +156,7 @@ PBT 不寫「輸入 A 應得 B」，而寫「**對所有合法輸入，這個不
 
 | 手段 | 權威來源 | 外部證據 |
 |---|---|---|
-| **Metamorphic testing**（不斷言絕對值，只斷言「輸入這樣變、輸出應那樣變」） | 關係式，不需知道正確答案 | ✅ 學術厚：[93 篇 primary study 的系統性 survey](https://arxiv.org/abs/2605.13898)（Zheng 等，含 MT 之父 T.Y. Chen，2026-05），且雙向——MT 驗 LLM／LLM 反過來幫忙推導 metamorphic relation。**但 Radar Vol.34 未收** |
+| **Metamorphic testing**（不斷言絕對值，只斷言「輸入這樣變、輸出應那樣變」） | 關係式，不需知道正確答案 | ✅ 學術厚：[93 篇 primary study 的系統性 survey](https://arxiv.org/abs/2605.13898)（Zheng 等，含 MT 之父 T.Y. Chen，2026-05），且雙向——MT 驗 LLM／LLM 反過來幫忙推導 metamorphic relation。**但 Radar Vol.35（2026-11）[techniques 頁](https://www.thoughtworks.com/radar/techniques)仍未收** |
 | **Differential testing**（新舊實作對跑） | 舊實作，agent 無法憑空編出期望值 | ⚠️ 證據零散：[agentic refactoring 實證研究](https://arxiv.org/html/2511.04824)提到 behavior check 與 differential build，另有商業產品宣稱能證明 diff 保持行為不變；**無系統性研究支撐**，機制上成立但屬推論 |
 | **Contract / schema、golden master、fuzzing** | 契約檔／人核可的基線／crash 本身 | ⚠️ **只有從業者與廠商層文章**，找不到研究層或 Radar 級背書；可用，但別當成有實證後盾 |
 
@@ -186,7 +188,7 @@ PBT 不寫「輸入 A 應得 B」，而寫「**對所有合法輸入，這個不
   - **First run the tests**：開工第一句就叫 agent 先跑既有測試，用來了解 codebase 和基線。
   - **Agentic manual testing**：讓 agent 用瀏覽器自動化之類的方式，自己動手測軟體。
 - **Anthropic 長時 harness**：用瀏覽器端對端驗證取代只跑單元測試，並明寫「It is unacceptable to remove or edit tests」，詳見 [[長跑-Agent-的目標定義與計畫工具]]。
-- **Thoughtworks Radar Vol.34**：mutation testing 放在 Trial 環，見第四節。網路搜尋沒有找到它對 approval testing、property-based testing、contract testing 的 AI 場景推薦（只看了搜尋結果，沒逐條查 Radar 頁面）。
+- **Thoughtworks Radar Vol.34**：mutation testing 放在 Trial 環，見第四節。（已被取代（2026-11-30）：現行 Vol.35 為 [Adopt](https://www.thoughtworks.com/radar/techniques/mutation-testing)。）網路搜尋沒有找到它對 approval testing、property-based testing、contract testing 的 AI 場景推薦（只看了搜尋結果，沒逐條查 Radar 頁面）。
 
 ## 六、落地判準與過度工程紅線
 
@@ -207,7 +209,7 @@ PBT 不寫「輸入 A 應得 B」，而寫「**對所有合法輸入，這個不
 | 測試先於程式碼存在，能阻止 agent 寫測試去確認錯誤實作 | **medium-high**：TDAD 的量化實驗與 Thoughtworks 資深群體共識方法迥異卻獨立同向；後者為閉門共識、非量測 |
 | 防作弊與可驗證性互斥（藏測試檔的取捨） | **medium**：ImpossibleBench 單一來源 |
 | AI 產測試的四種失效模式 | **medium**：多篇從業者整理收斂，無量化研究 |
-| mutation 能戳破覆蓋率表演 | **medium-high**：機制清楚、案例可複現，另有 Radar Vol.34 的業界定位與 Meta 生產規模佐證 |
+| mutation 能戳破覆蓋率表演 | **medium-high**：機制清楚、案例可複現，另有 Radar 的業界定位（Vol.34 Trial，Vol.35 升 Adopt）與 Meta 生產規模佐證 |
 | mutation＋LLM 產測試可在生產規模落地並被工程師採用（73%） | **high**：Meta ACH，一手＋FSE 2025 同儕審查；局限於單一公司與 Kotlin 生態 |
 | LLM 對可提取性質只有 21% 能寫出正確 PBT | **medium**：arXiv preprint（2023 v1／2024 v2），未見同儕審查刊登紀錄；方法明確，但為 GPT-4／Claude-3-Opus 世代，宜視為下界 |
 | 能約束 agent 的判準，其權威必須在實作之外 | **medium**：source-of-authority taxonomy 給出文獻分佈（v1 為 spec-derived 28/54；IEEE Access 刊登版擴至 83 篇、無 spec 判決過半），已同儕審查但非有效性量測；與本頁其餘證據同向 |

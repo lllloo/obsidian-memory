@@ -2,7 +2,7 @@
 title: 平行 agent 產出的合併與 review
 description: 多個 coding agent 平行產出後的整合面：衝突率實證、切分與合併順序、LLM 解衝突與 best-of-N 的上限、人工 review 變薄
 created: 2026-09-16
-updated: 2026-11-19
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -65,7 +65,7 @@ tags:
 ## 四、review：人工變薄是觀測到的事實
 
 - **產量與 reviewer 的剪刀差**：[2607.01904〈AI Writes Faster Than Humans Can Review〉](https://arxiv.org/abs/2607.01904)（preprint，單一企業觀察研究，因果推論有限）追蹤一家中型企業的「2x」要求，涵蓋 802 名開發者、196,212 件 PR：
-  - 摘要一手：人均吞吐量到 2026-04 達基準的 2.09 倍。
+  - 人均吞吐量到 2026-04 達基準的 2.09 倍（2026-11-30 更新：[v3](https://arxiv.org/abs/2607.01904v3) 摘要已不載此數字，改見[內文 IV-A](https://arxiv.org/html/2607.01904v3)，是估計樣本 564 人的平均每位活躍開發者 PR 數，21.2 到 44.3；作者註明它高於個人內估計，因為含全組織的時間趨勢）。v3 摘要改述：第十個月才達標，個人開始使用 AI 時約 +12%，之後隨累積使用繼續上升；確切效果大小因無隨機分派而不確定。
   - 內文數字經 verifier 讀 PDF 3-0 確認、主 agent 未親核：PR 量增 3.1 倍，reviewer 只增 1.5 倍。
   - 缺口主要由 AI review 吸收：有人工 review 的 PR 從 89% 降到 68%，有 AI review 的從約 19% 升到約 84%。
   - 人工 review 也變薄：有人寫留言的 review 從約 39% 降到約 21%，無留言核准約翻倍。
@@ -107,7 +107,7 @@ tags:
 ## 勿引用與強度警示
 
 - **本輪沒有否決主張**，但研究問題第 (4) 項（Simon Willison、HN、Claude Squad、Conductor 作者的第一手經驗）與「agent 自我 review、跨模型互審、CI gate 先擋的成效」**零條通過驗證**。這些面向的空白是「未查到」，不是「已排除」。第一手經驗改看 [[平行跑多個-coding-agent-的工具選型]] 由主 agent 核對過的那一節。
-- Emdash「把 diff review、PR、CI checks、merge 集中在同一介面」只是 [README](https://github.com/generalaction/emdash) 自述，沒有成效證據。
+- Emdash「把 diff review、PR、CI checks、merge 集中在同一介面」只是 [README](https://github.com/generalaction/emdash) 自述，沒有成效證據。（2026-11-30 補：README 現把這個桌面 app 稱為 Emdash Classic，功能自述仍在。）
 - 「stack 每層約 200 行」「hunk 或 symbol 重疊比檔案重疊準」都是廠商部落格的經驗值，不可當數據引用。
 
 ## 未解問題

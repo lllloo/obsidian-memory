@@ -2,7 +2,7 @@
 title: 平行跑多個 coding agent 的工具選型
 description: Herdr、Multica 以外本機平行跑 coding agent 的四類方案，逐項標各 agent 與 Linux 的支援度、維護狀態
 created: 2026-09-15
-updated: 2026-10-28
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -25,11 +25,11 @@ tags:
 |---|---|---|---|---|---|---|
 | Claude Code 內建 | harness 內建 | 原生 | ✗（worker 皆為 Claude） | ✗ | ✓ | 官方；agent view 為 research preview、agent teams 實驗性 |
 | [Claude Squad](https://github.com/smtg-ai/claude-squad) | 終端 TUI（tmux＋worktree） | 預設 | `-p` 啟動 | 推測可用 `-p`，未驗證 | ✓（有 Linux binary；原生 Windows 跑不起來） | 活躍，AGPL-3.0 |
-| [Emdash](https://github.com/generalaction/emdash) | GUI app | ✓ | ✓ | ✓（原始碼有 `antigravity` provider） | ✓（AppImage／DEB／RPM） | 活躍，Apache-2.0，YC W26 |
+| [Emdash](https://github.com/generalaction/emdash) | GUI app | ✓ | ✓ | ✓（原始碼有 `antigravity` provider） | ✓（AppImage／DEB／RPM） | 活躍，Apache-2.0，YC W26。**已被取代（2026-11-30）**：此桌面 app 已改名 Emdash Classic，仍持續發版但只做修正，新開發移到 Emdash 2.0（[官網](https://emdash.com/)） |
 | [Nimbalyst](https://github.com/nimbalyst/nimbalyst) | GUI workspace | 正式 | 正式 | 未提 | ✓（.deb／AppImage） | 活躍，MIT；承接已棄用的 Crystal |
 | [Conductor](https://www.conductor.build/docs/installation) | GUI app（閉源） | ✓ | ✓ | ✗ | ✗ 僅 macOS | 活躍，但 Linux 使用者不能用 |
 
-**對本環境的結論**：三種 agent 都要原生支援又要 Linux 版，查到的唯一選項是 **Emdash**（一手原始碼證實，WSL2 實際表現未測）。偏終端、想貼近 herdr 手感的是 **Claude Squad**，agy 支援屬推論。
+**對本環境的結論**：三種 agent 都要原生支援又要 Linux 版，查到的唯一選項是 **Emdash**（一手原始碼證實，WSL2 實際表現未測）。（2026-11-30 補：符合條件的是改名後的 **Emdash Classic**，官方只再做修正、新開發移到雲端優先且尚在 early access 的 2.0（[官網](https://emdash.com/)），採用前先考量這個維護狀態；2.0 對三種 agent 與本機 Linux 的支援未查。）偏終端、想貼近 herdr 手感的是 **Claude Squad**，agy 支援屬推論。
 
 ## 一、Claude Code 內建（一手，3-0）
 
@@ -53,7 +53,7 @@ tags:
 
 ## 三、跨平台 GUI app（一手，3-0）
 
-**Emdash**：開源平行 agent 開發環境，約 5.7k 星、2026-09-14 仍有 push。provider 約 37 個是固定清單（「支援任何 provider」是行銷用語），`packages/plugins/src/agents/impl/antigravity/index.ts` 證實原生支援 agy。
+**Emdash**：開源平行 agent 開發環境，約 5.7k 星、2026-09-14 仍有 push。provider 約 37 個是固定清單（「支援任何 provider」是行銷用語），`packages/plugins/src/agents/impl/antigravity/index.ts` 證實原生支援 agy。（2026-11-30 補：repo 的 [README](https://github.com/generalaction/emdash) 標題已改為 Emdash Classic，antigravity provider 原始碼與 Linux 安裝檔仍在。）
 
 **Nimbalyst**：範圍比 Crystal 廣的視覺化 workspace，不只是改名。macOS／Windows／Linux，另有 iOS／Android companion（只能監看與回覆）。約 1.7k 星。Claude Code、Codex 正式；OpenCode、Copilot alpha；有 Gemini provider 但未提 agy。個人免費，Teams $20／人／月（beta）。「local-first」是廠商自述。
 
@@ -63,7 +63,7 @@ tags:
 
 - **Conductor**（Melty Labs，YC S24）：[安裝文件](https://www.conductor.build/docs/installation)明寫「not available for Windows or Linux yet」。支援 Claude Code、Codex、Cursor、OpenCode 四種 harness。Free 只有 Mac 本機平行 workspace；Cloud workspace、協作、API、mobile 要 Pro $50／月或 Teams $60／人／月。「閉源」依據是找不到公開 repo，官方沒明講。
 - **Terragon**：已停止服務（官網標題「Terragon Shutdown」）。
-- **Vibe Kanban**（約 28k 星）、**opcode**（約 22.4k 星）：高星但不建議採用。opcode 活動停滯，最後實質 commit 2025-10-16（之後僅 README 修改）；Vibe Kanban 已宣告 sunsetting，但 main 分支 2026-09 中仍有維護性 commit 與版本 bump（[commit 紀錄](https://github.com/BloopAI/vibe-kanban/commits/main)一手）。
+- **Vibe Kanban**（約 28k 星）、**opcode**（約 22.4k 星）：高星但不建議採用。opcode 活動停滯，最後實質 commit 2025-10-16（之後僅 README 修改）（**已被取代（2026-11-30）**：2026-11-05～06 有一批實質修正，如桌面版串流輸出、專案路徑解析，見 [commit 紀錄](https://github.com/winfunc/opcode/commits/main)；但最新 release 仍停在 2025-08-31）；Vibe Kanban 已宣告 sunsetting，但 main 分支 2026-09 中仍有維護性 commit 與版本 bump（[commit 紀錄](https://github.com/BloopAI/vibe-kanban/commits/main)一手）。
 - 單一廠商快照（CodeAgentSwarm 2026-08-31，自揭利益衝突，數據經 GitHub API 核實）：T3 Code、Superset、Pane、Paseo 在 2026-08 下旬仍有 commit。**這幾個工具對三種 agent 與 Linux 的支援度沒有可靠結論**——同文相關主張 0-3 否決。
 
 ## 值不值得平行跑：第一手經驗（主 agent 補查）

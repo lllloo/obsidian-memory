@@ -2,7 +2,7 @@
 title: AI Engineer 2026 演講精華：AI 工作流程
 description: 綜合 AI Engineer 頻道 28 場近期演講，歸納 merge 瓶頸、驗證證據、skill 設計、多 agent 協作、自主分級與改進迴圈六大主題
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-11-30
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -119,7 +119,7 @@ tags:
 - [[Girish-Konda-把-sub-agent-當分散式系統]] — Konda 把 sub-agent 交接視為分散式系統：部分失敗、逾時、dirty read、fan-out、重試寫入，提出 SAFE handoffs，附 Pacemaker 回查與個人工作流程做法
 - [[Patrick-Debois-多人多-agent-同時合進同一-main]] — Debois 的 concurrent delivery：派工時 claim 並公告預計改動、檢查意圖衝突、跑 speculative merge train、依上線風險決定 review 深度；附 GitLab／Zuul 回查與個人落地做法
 - [[Justin-Schroeder-把整個-harness-標準化]] — Schroeder 主張 agent 可靠性在 harness，發表 Standard Agent Spec 規範整個 agent 與 runtime；回查發現 Builder 閉源、「首個規範」說過頭
-- [[Stephen-Chin-與-Cassandra-Chin-PR-描述要附證據包]] — Chin 主張 PR 描述從確定性證據圖寫成、驗證段由執行紀錄產生，強 writer 配便宜 reviewer；回查發現口述品質數字對不上、token 減半只在 Codex 成立
+- [[Stephen-Chin-與-Cassandra-Chin-PR-描述要附證據包]] — Chin 主張 PR 描述從確定性證據圖寫成、驗證段由執行紀錄產生，強 writer 配便宜 reviewer；回查發現口述品質數字對不上、token 減半只在 Codex 成立（已被取代（2026-11-30）：新版報告成對成本降 Codex 70%、Claude Code 43%，量的是成本而非 token、作者自報）
 - [[Brian-Douglas-把糾正存成團隊-review-資料]] — Brian Douglas（Paper Compute）主張保存 agent session、標記 pushback 等標籤，先把團隊糾正寫成 skill 並用 eval 驗證，再考慮微調 reviewer；附 tapes 與部落格回查
 - [[Ayush-Bhardwaj-把-agent-繞路當成-CLI-的-bug-report]] — 從對話紀錄挖 agent 重複的 pipe 繞路當 CLI bug report：選擇型旗標、fail loudly、skill 同步、重播驗收，含 Infracost／DuckDB 回查與自報數字強度
 - [[Meta-值班團隊-給每個輪替一個-AI-隊友]] — Meta 值班 AI 隊友：每個輪替一個常駐迴圈，自主權以單一行動逐級賺取，記憶屬團隊、可糾正可淘汰；附回查、勿引用數字與個人可照做步驟

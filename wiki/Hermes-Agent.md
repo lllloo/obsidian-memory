@@ -2,7 +2,7 @@
 title: Hermes Agent
 description: Nous Research 開源的自我進化 AI agent：學習迴路自動生成並改良 skill，跨 session 累積記憶與使用者模型
 created: 2026-07-08
-updated: 2026-11-26
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -27,7 +27,7 @@ Nous Research 開源、MIT 授權的**自我進化 AI agent**，標語 *The agen
 | 有界核心記憶（Bounded core memory） | `MEMORY.md`／`USER.md`，各 2,200／1,375 字元上限（官方文件快照值，隨版本可變；出處 [[Hermes-Agent-NousResearch]]），session 開始一次性注入、中途絕不改變（保留 prefix cache）；寫爆時**不自動摘要精簡，直接報錯**，逼 agent 自己合併/刪除過時條目 |
 | Autonomous skill creation | 完成複雜任務（5+ 次工具呼叫）成功、解決錯誤、使用者糾正、或發現非顯而易見流程時觸發，自動把流程萃取成可重用 skill；預設免人工核准即可寫入。**已被取代（2026-10-13）**：「5+ 次工具呼叫」為 2026-07 快照時官方 system prompt 的措辭，現已移除——官方 [`agent/prompt_builder.py`](https://github.com/NousResearch/hermes-agent/blob/main/agent/prompt_builder.py) 註解載明該句在訂閱制 OAuth 憑證下會觸發 Anthropic 伺服端內容過濾、以計費樣貌的 HTTP 400 浮現，現行 prompt 只寫「When you work out a non-trivial workflow, record it with skill_manage for future reuse」；官方 [skills.md](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/skills.md) 列的觸發情境為「值得重複的多步驟流程／遇錯後找到可行路徑／使用者糾正」，無數字門檻（一手來源已回讀，未實測；措辭切換的確切 commit／日期未能定位） |
 | Skill self-improvement | skill 在使用過程中自我修正 |
-| Autonomous Curator | 自主策展人：評分、合併重疊、封存過時、寫每輪報告、保護 pinned skill |
+| Autonomous Curator | 自主策展人：評分、合併重疊、封存過時、寫每輪報告、保護 pinned skill（2026-11-30 補：**預設只依未使用天數標記過時並封存**，LLM 合併重疊是選用，要設 `curator.consolidate: true` 或單次加 `--consolidate`；pinned 只擋刪除與自動狀態轉換，agent 仍可編輯，要完全擋改寫須用 `hermes curator lock`——官方 [curator.md](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/curator.md) 一手，未實測） |
 | `llm-wiki` skill（官方內建；**已被取代（2026-11-09）**：2026-10-29 起移到 `optional-skills/`，仍由官方維護但不再預設載入，需 `hermes skills install` 另行安裝，既有安裝保留——見[移動後位置](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/research/llm-wiki/SKILL.md)） | **逐字複刻 Karpathy 的 LLM Wiki 模式**（raw/wiki/schema 三層），文件明言「Based on Andrej Karpathy's LLM Wiki pattern」——見 [[LLM-Wiki-知識管理模式]]；另維護 append-only `log.md`（超 500 條按年輪替，與 index 並列導航骨幹），在生態中的治理定位見 [[LLM-Wiki-生態實作比較]] |
 | Session search（FTS5） | 所有 session 存進 SQLite `~/.hermes/state.db`，agent 用 `session_search` 工具以 FTS5 全文檢索過往對話做跨 session 回憶（官方 [memory.md](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/memory.md) 一手）；是否經 LLM 摘要兩份官方文件說法相左，見下方更正框 |
 | 外接長期知識庫 | 多個 memory provider 外掛（來源快照時 8 個：Honcho、Mem0、Supermemory、ByteRover 等）可選接，提供知識圖譜、語意檢索、自動事實抽取等，對應核心記憶（大腦）之外的圖書館 |
@@ -98,7 +98,7 @@ Hermes 24/7 長駐（有別於跑完即停的 Claude Code），背景任務、se
 - 原始資料：[[Hermes-Agent-NousResearch]]、[[Hermes-Agent-Kanban]]（任務佇列技術細節）；token 成本拆解與設定細節目前尚未落地 raw／wiki，暫以官方文件為準
 - 同源哲學：[[LLM-Wiki-知識管理模式]]（知識複利 vs. Hermes 的技能複利）
 - `llm-wiki` skill 治理細節與其他實作對照：[[LLM-Wiki-生態實作比較]]——sha256 漂移偵測、封閉 tag taxonomy、矛盾交使用者複核等機制在生態中的定位。
-- 直接競品對照：[[OpenClaw-與-Hermes-Agent-比較]]——與 OpenClaw 2.0 的逐軸比較。關鍵分歧是 skill 自我改良的把關形狀：Hermes 預設免人工核准即寫入，OpenClaw 的 Skill Workshop 走提案—審查—套用——**已被取代（2026-10-29）**：OpenClaw 自穩定版 v2026.10.5 起改為變更立即套用、保留歷史版本、以 Undo 事後回退，與 Hermes 的把關形狀趨同，細節見比較頁「核心分歧」節；兩者互有遷移路徑（`hermes import-agent openclaw` 與 OpenClaw 的 Hermes 記憶匯入）。Hermes 側的遷移工具自 2026-10-22 起移出核心、改放官方 agent-importers plugin（需先 `hermes plugins install agent-importers`；`import-agent` 另支援 claude-code／codex／cursor），`hermes claw migrate` 保留為舊拼法、仍可用；`hermes setup` 首次執行時會偵測 `~/.openclaw`、`~/.claude` 等目錄並提議安裝 plugin 匯入（[官方 README](https://github.com/NousResearch/hermes-agent/blob/main/README.md) 一手，2026-10-29 更新）。
+- 直接競品對照：[[OpenClaw-與-Hermes-Agent-比較]]——與 OpenClaw 2.0 的逐軸比較。關鍵分歧是 skill 自我改良的把關形狀：Hermes 預設免人工核准即寫入，OpenClaw 的 Skill Workshop 走提案—審查—套用——**已被取代（2026-10-29）**：OpenClaw 自穩定版 v2026.10.5 起改為變更立即套用、保留歷史版本、以 Undo 事後回退，與 Hermes 的把關形狀趨同，細節見比較頁「核心分歧」節（**已被取代（2026-11-30）**：趨同只對預設的 `auto` 成立，v2026.11.5 起可另選 `propose` 事前審查，見比較頁）；兩者互有遷移路徑（`hermes import-agent openclaw` 與 OpenClaw 的 Hermes 記憶匯入；2026-11-30 補：`openclaw migrate hermes` 還會匯入設定與 skill，互動模式並詢問是否匯入憑證，見比較頁）。Hermes 側的遷移工具自 2026-10-22 起移出核心、改放官方 agent-importers plugin（需先 `hermes plugins install agent-importers`；`import-agent` 另支援 claude-code／codex／cursor），`hermes claw migrate` 保留為舊拼法、仍可用；`hermes setup` 首次執行時會偵測 `~/.openclaw`、`~/.claude` 等目錄並提議安裝 plugin 匯入（[官方 README](https://github.com/NousResearch/hermes-agent/blob/main/README.md) 一手，2026-10-29 更新）。
 - 記憶架構對照：[[Claude-Code-記憶系統六層比較]]——Hermes 屬「agent 自策展記憶 + skill」路線，且與其中 Level 3 的 OpenClaw 血緣相關（`hermes import-agent openclaw` 自 OpenClaw 匯入；舊拼法 `hermes claw migrate` 仍可用）。
 - 路線定位：[[Agent-記憶兩大路線-知識庫與-memory-bank]]——Hermes 的記憶子系統橫跨該頁兩條路線：`llm-wiki` skill 是路線 A（知識資產複利）的產品化代表，有界核心記憶則偏路線 B 的工作記憶性質。
 - 人類 PKM 對照：[[第二大腦方法論比較]]——Hermes 的「有界核心記憶 vs. 外接 llm-wiki／provider」雙軸結構，與 BASB（資源/專案管理）vs. Zettelkasten（深度連結）的互補分工邏輯同構（中等信心，2026-07-09 對抗式驗證）。

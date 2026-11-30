@@ -2,7 +2,7 @@
 title: 訊息平台到 coding agent 的獨立 gateway
 description: 不綁 Hermes／OpenClaw 的訊息橋接工具盤點：cc-connect、ccgram 與各家官方 channel，依綁定緊密度分三層
 created: 2026-09-23
-updated: 2026-10-13
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -22,7 +22,7 @@ tags:
 |---|---|---|---|---|
 | [cc-connect](https://github.com/chenhg5/cc-connect)（Go） | 約 15.6k／**無 LICENSE 檔**／2026-09-22 | 13 個：Telegram、Slack、Discord、Matrix、LINE、Feishu、DingTalk、WeCom、QQ 等，多數 long polling 免公網 IP | Claude Code、Codex、OpenCode、Copilot、Gemini CLI、Kimi CLI、任何 ACP 相容 agent（README 支援矩陣） | README 大半是中國 API 中繼商贊助廣告；「Pi」在矩陣標為「Cursor Background Agent」，語意待確認 |
 | OpenClaw Gateway | 隨 OpenClaw | OpenClaw 全部通道 | `agentRuntime.id` 可設 `openclaw`（預設，pi SDK 為底）、`codex`、`claude-cli`；`pi` 為舊別名 | 不能單獨裝，但可拿它前置 Claude Code／Codex；信任域設計見 [[OpenClaw-與-Hermes-Agent-比較]] |
-| [claw-orchestrator](https://github.com/Enderfga/claw-orchestrator) | 約 589／MIT／2026-10-11（2026-10-13 更新） | 非訊息 gateway | Claude Code、Codex、Antigravity（agy）、Grok Build、OpenCode 統一 runtime（Cursor 自 2026-08-22 退為 legacy engine，不在文件支援清單；Cursor 另可作 MCP host 接 clawo-mcp——依 [README](https://github.com/Enderfga/claw-orchestrator/blob/main/README.md) 與 commit／CHANGELOG 一手，未實測；2026-10-13 修正原誤列 Cursor 為 engine、漏列 Grok Build），對外 OpenAI 相容端點、MCP server、ACP agent | 是「gateway 底下那層」，不是 gateway 本身 |
+| [claw-orchestrator](https://github.com/Enderfga/claw-orchestrator) | 約 589／MIT／2026-10-11（2026-10-13 更新） | 非訊息 gateway | Claude Code、Codex、Antigravity（agy）、Grok Build、OpenCode、Cursor、任意 ACP agent、A2A agent 與自訂 CLI 統一 runtime（Cursor 自 2026-08-22 退為 legacy engine，不在文件支援清單——**已被取代（2026-11-30）：**Cursor 已回到 [README](https://github.com/Enderfga/claw-orchestrator/blob/main/README.md) 的 engine 清單與相容表，ACP agent、A2A agent 與自訂 CLI 亦列於該表，未實測；Cursor 另可作 MCP host 接 clawo-mcp——依 [README](https://github.com/Enderfga/claw-orchestrator/blob/main/README.md) 與 commit／CHANGELOG 一手，未實測；2026-10-13 修正原誤列 Cursor 為 engine、漏列 Grok Build），對外 OpenAI 相容端點、MCP server、ACP agent | 是「gateway 底下那層」，不是 gateway 本身 |
 
 **勿依賴**：OpenACP（Open-ACP/OpenACP）在搜尋結果常出現，2026-09-23 主 repo 已 404，只剩 2026-04 的 Telegram／Signal／WhatsApp／Mattermost adapter 殘件。
 

@@ -2,7 +2,7 @@
 title: Context 優先與多 agent 的適用邊界
 description: 以 Anthropic、Cognition 與 MAST 證據界定多 agent 的效益與代價，建立 context 優先的實務決策判準
 created: 2026-07-14
-updated: 2026-11-25
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -83,7 +83,7 @@ vault 外的獨立證據，界定「多 agent 何時反而更糟」：
 - 實證脈絡：[[AI-自主工作流的實證檢驗]]——同屬「vendor 敘事 vs 獨立實證」的檢驗路線；本頁的 MAST 失敗率可與該頁的長任務可靠度崩落並讀。
 - 判準的單一工具落地：[[pi-workflow-編排-harness-與本-vault-分野]]——該頁援引本頁（含 Cognition／MAST 反面實證）支撐「不引入一整套命名 workflow 機制」的反過度工程判斷，是本頁「編排需求未必要落成專用機制」在具體工具評估上的一次應用。
 - 成本落地：[[LLM-方案定價與-coding-agent-比較]]——本頁「多 agent 約 15 倍 token」是相對成本，該頁給 coding agent 訂閱月費與 API 按量單價的絕對數字，合看「要不要堆 agent」與「這樣花多少錢」兩個決策軸。
-- 看板工具落地：[[Multica-與-agent-看板的用法與適用邊界]]——本頁判準套到 Multica 看板式多 agent 流程上（成員是互不共享 context 的 headless run、Squad Instructions 只到 leader），並補上本頁沒收的跨模型商互審方向性證據（Claude 審 Codex 有益、反向有害）。
+- 看板工具落地：[[Multica-與-agent-看板的用法與適用邊界]]——本頁判準套到 Multica 看板式多 agent 流程上（成員是互不共享 context 的 headless run、Squad Instructions 只到 leader——**已被取代（2026-11-30）**：成員處理 squad issue 的 run 現在也會收到，見該頁），並補上本頁沒收的跨模型商互審方向性證據（Claude 審 Codex 有益、反向有害）。
 - 人的注意力側：[[多-agent-的人類監督與介入]]。本頁從 agent 失敗率看為什麼不要堆 agent，該頁用監督容量（fan-out ≈ 1+NT/IT、切換成本、保留餘裕）從人這一側補上同一個結論。
 - 指示內容落地：[[Claude-5-世代的指示精簡原則]]——本頁判斷「缺知識就補 context」，該頁延伸到 context 裡該留什麼、該刪什麼，並收錄 Anthropic 把 subagent 收回單一 agent 加 skill 的條件。
 

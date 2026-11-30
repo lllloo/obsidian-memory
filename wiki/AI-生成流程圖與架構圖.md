@@ -2,7 +2,7 @@
 title: AI 生成流程圖與架構圖
 description: 以 Mermaid 為核心，整理程式架構逆向、流程文字轉圖與筆記視覺化的工具選型、工作流及準確度風險
 created: 2026-07-16
-updated: 2026-10-13
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - diagram-as-code
@@ -119,7 +119,7 @@ GitHub 自 **2022-02** 起原生渲染 Mermaid（涵蓋 README/issue/PR/comment/
 - **⚠️ 認站（高信心）**：官方唯一為 **mermaid.live**（對應 repo `mermaid-js/mermaid-live-editor`）；`mermaidonline.org`、`mermaideditor.com` 等為**非官方第三方 clone**，其隱私政策不適用官方站。
 - **❌ 勿引用（本輪對抗查證否決 1-2）**：「Mermaid 不存在付費層」——核心函式庫確為 MIT 開源，但生態**有**付費 Mermaid Chart，兩者須分清。
 
-把生圖接進 vault/coding agent 的實作層，與 [[第二大腦整合的現成工具與做法]]（obsidian-claude-code-mcp、Quartz Syncer 等）同屬「餵知識給 agent、把產物落回 vault」的管道家族；本頁補足其中「生圖」這條。反方向的載體問題見 [[WSL-剪貼簿貼圖到-Claude-Code]]：本頁處理「怎麼把圖給人看」（呈現載體現行為本地 HTML，mermaid.live 固化做法已於 2026-08-06 撤銷，見上節），該頁處理「怎麼把圖給 agent 看」——WSL2 上手動 `Ctrl+V`／`Alt+V` 貼圖這條路徑會因剪貼簿解碼層只給 `image/bmp` 而無聲斷掉（給檔案路徑不受影響）。
+把生圖接進 vault/coding agent 的實作層，與 [[第二大腦整合的現成工具與做法]]（obsidian-claude-code-mcp、Quartz Syncer 等）同屬「餵知識給 agent、把產物落回 vault」的管道家族；本頁補足其中「生圖」這條。反方向的載體問題見 [[WSL-剪貼簿貼圖到-Claude-Code]]：本頁處理「怎麼把圖給人看」（呈現載體現行為本地 HTML，mermaid.live 固化做法已於 2026-08-06 撤銷，見上節），該頁處理「怎麼把圖給 agent 看」——WSL2 上手動 `Ctrl+V`／`Alt+V` 貼圖這條路徑會因剪貼簿解碼層只給 `image/bmp` 而無聲斷掉（舊版實測，2.1.332 取圖鏈已改寫、能否成功未實測；給檔案路徑不受影響）。
 
 ## 五、準確度與 prompt 減錯（生成物一律驗證）
 
@@ -145,7 +145,7 @@ GitHub 自 **2022-02** 起原生渲染 Mermaid（涵蓋 README/issue/PR/comment/
 
 ## 關聯
 
-- [[架構圖框架採用現況與-AI-時代轉向]] — 補上本頁「無獨立 benchmark」缺口的另一半：ArchAgent（arXiv 2601.13007）在 8 個 1k–22k 檔的 production 專案上做**架構恢復**評測，元素層級 F1 0.966 對 DeepWiki 0.860（p=0.0036、30 位資深工程師人工核對）——這是本頁工具類別目前最硬的量化數字，但 ground truth 是「與人寫的架構文件多像」而非執行行為，且論文無 Limitations 章節。該頁另記本頁選型直接相關的生態變動：C4 專用工具鏈 structurizr cli／java／lite 已於 2026-02-01 全數封存，而 C4 語法反被 Mermaid 吸收（仍標 experimental、跑 legacy renderer）。
+- [[架構圖框架採用現況與-AI-時代轉向]] — 補上本頁「無獨立 benchmark」缺口的另一半：ArchAgent（arXiv 2601.13007）在 8 個 1k–22k 檔的 production 專案上做**架構恢復**評測，元素層級 F1 0.966 對 DeepWiki 0.860（p=0.0036、30 位資深工程師人工核對）——這是本頁工具類別目前最硬的量化數字，但 ground truth 是「與人寫的架構文件多像」而非執行行為，且論文無 Limitations 章節。該頁另記本頁選型直接相關的生態變動：C4 專用工具鏈 structurizr cli／java／lite 已於 2026-02-01 全數封存，而 C4 語法反被 Mermaid 吸收（仍標 experimental、跑 legacy renderer——已被取代（2026-11-30）：官方文件自 [2026-10-30](https://github.com/mermaid-js/mermaid/commit/0e805c70) 起不再標 experimental，但該改動是統一 beta 標示，不是宣告 C4 語法已穩定；legacy 部分大致仍成立，[邊線](https://github.com/mermaid-js/mermaid/pull/7883)與[佈局](https://github.com/mermaid-js/mermaid/pull/8042)遷移 PR 仍未合併）。
 - [[不讀碼時該看哪些圖]] — 本頁的**選層對照**：本頁答「用什麼工具生圖、產出什麼語法」，該頁答「該生哪一層、哪一層根本不該生」。兩者在準確度上收斂到同一結論但強度不同——本頁是工具自陳的警訊，該頁補上第三方量化實證，並據此把「自動產的呼叫圖」降級為只能探索、不能當依據。該頁另給出本頁沒有的落地面：從 DB metadata（而非原始碼）反向產 ER 圖這條不受靜態分析限制的路線，以及 `tbls doc` → CI `tbls diff` 的防過期循環。
 
 ## 時效提醒

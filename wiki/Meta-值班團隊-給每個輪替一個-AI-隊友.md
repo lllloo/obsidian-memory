@@ -2,7 +2,7 @@
 title: Meta 值班團隊 給每個輪替一個 AI 隊友
 description: Meta 事故平台團隊的值班 AI 隊友：一個輪替一個常駐迴圈、以單一行動為單位升級自主、團隊記憶可糾正可淘汰，附回查與證據強度
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-11-30
 source: https://ai.engineer/code/2026/talks/online-meta-oncall
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -116,7 +116,7 @@ tags:
 
 他們的規模是全公司值班，個人開發者沒有 alert 洪流，但「以行動為單位放權」「安靜不等於健康」「三態交班」「記憶附出處、可淘汰」都能縮小來用。
 
-1. **把權限按「單一行動」列清單，逐項升級**（對應第 4 段）。在 Claude Code 的 permission 設定裡，不要一次對整個工具放行，而是寫到具體指令，例如 `Bash(gh pr view:*)`、`Bash(npm test:*)`。某個行動要從「每次問」改成「直接允許」，先自問三個條件：錯了代價低嗎？錯了會被測試、CI、review 抓到嗎？我已經核准過它很多次、從沒改過它的做法嗎？三個都是才升級；`git push`、改 production 設定這類就留在 ask 或寫成 deny。Codex 的對應是 approval 與 sandbox 模式設定，粒度較粗，做不到同樣細。auto mode 分類器與 deny 規則的分工細節見 [[Claude-Code-放手運行的安全與驗證]]。
+1. **把權限按「單一行動」列清單，逐項升級**（對應第 4 段）。在 Claude Code 的 permission 設定裡，不要一次對整個工具放行，而是寫到具體指令，例如 `Bash(gh pr view:*)`、`Bash(npm test:*)`。某個行動要從「每次問」改成「直接允許」，先自問三個條件：錯了代價低嗎？錯了會被測試、CI、review 抓到嗎？我已經核准過它很多次、從沒改過它的做法嗎？三個都是才升級；`git push`、改 production 設定這類就留在 ask 或寫成 deny。Codex 的對應是 approval 與 sandbox 模式設定，粒度較粗，做不到同樣細。**已被取代（2026-11-30）**：「做不到同樣細」不成立，屬建頁時漏查——Codex 的 [rules](https://developers.openai.com/codex/rules) 可用 `prefix_rule` 對指令前綴（例如 `gh pr view`）設 allow／prompt／forbidden，粒度可到單一行動；但它管的是「指令能否在 sandbox 外執行」，與 Claude Code 的 permission 規則語意不同，官方並標為 experimental（一手文件，未實測；另見 [[四套-coding-agent-能力差異對照]] 對 `rules` 的說明）。auto mode 分類器與 deny 規則的分工細節見 [[Claude-Code-放手運行的安全與驗證]]。
 2. **長跑或排程任務一定要配一個「健康檢查」**（對應第 7 段第 2 條）。如果有用 `/loop`、排程 routine 或 cron 跑 agent，另外排一個檢查：上次該跑的有沒有跑、有沒有卡住、有沒有失敗後就沒下文。沒有錯誤訊息不代表在跑。最簡單的做法是讓每次 run 結束時寫一行狀態檔（時間、結果），檢查端只看這個檔有沒有更新。
 3. **session 收尾用「三態交班」格式**（對應第 6、7 段）。長 session 或背景 agent 結束時，要求它輸出：
    - 需要我決定的（每項一行，附具體下一步，例如「核准這個 PR」「選 A 或 B」）；

@@ -2,7 +2,7 @@
 title: OKF 與本 vault 的相容性
 description: Open Knowledge Format 對本 vault 的適用邊界：內部維持 Obsidian LLM Wiki，未來需要交換時再建立 OKF 匯出層
 created: 2026-07-11
-updated: 2026-10-07
+updated: 2026-11-30
 source: https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md
 parent: "[[wiki/01.index]]"
 tags:
@@ -36,8 +36,8 @@ tags:
 
 - 要公開或交付一組 wiki 知識給非 Obsidian 消費者。
 - 外部 agent 或工具要求可驗證的標準 bundle。
-- OKF 結束 draft，且出現實際的消費工具或交換案例。（2026-09-17：前半疑似接近觸發——v0.2 標題已無 Draft；後半「實際消費工具或交換案例」未查，條件尚不算滿足，本頁決定不變。）
+- OKF 結束 draft，且出現實際的消費工具或交換案例。（2026-09-17：前半疑似接近觸發——v0.2 標題已無 Draft；後半「實際消費工具或交換案例」未查，條件尚不算滿足，本頁決定不變。**已被取代（2026-11-30）**：後半已有實例——OpenClaw 的 [`wiki okf import`](https://github.com/openclaw/openclaw/blob/main/docs/cli/wiki.md) 可把未打包的 OKF bundle 匯入成 wiki concept 頁（一手文件，未實測）；前半「OKF 結束 draft」仍只是疑似，未重查。此條**待重新評估**，在重判之前不遷移的決定不變。）
 
 ## Citations
 
-[1] [Open Knowledge Format Specification v0.1 Draft](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
+[1] [Open Knowledge Format Specification](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)（2026-11-30 讀取時為 v0.2、標題無 Draft；本頁 2026-07 初稿依 v0.1 Draft 查證，後續對齊 v0.2 之處已就地標日期）

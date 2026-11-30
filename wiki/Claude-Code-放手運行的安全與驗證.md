@@ -2,7 +2,7 @@
 title: Claude Code 放手運行的安全與驗證
 description: 深讀 Lydia Hallie 演講並對照官方文件，整理 auto mode、deny、沙箱、cloud、hook 與 CI 的分工、缺口及落地步驟
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-11-30
 source: https://ai.engineer/code/2026/talks/lydia-hallie
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -64,7 +64,7 @@ Lydia Hallie 是 Anthropic Claude Code 團隊的 Member of Technical Staff（官
 | cloud 預設網路只通套件 registry 與 GitHub | **成立**：新環境預設 Limited 並勾選 Allow package managers，可連預設 allowlist（套件 registry、GitHub、雲端 SDK）加上你列的 domain；環境也可設 setup script 與環境變數 | [Cloud environments](https://code.claude.com/docs/en/cloud-environments) |
 | CI auto-fix 讓 Claude 自動修失敗的檢查 | **成立**：需安裝 Claude GitHub App；可在 cloud session 的 PR 選單開、在終端對 PR 分支跑 `/autofix-pr`，或貼 PR URL 請它接手 | [Claude Code on the web：Auto-fix](https://code.claude.com/docs/en/claude-code-on-the-web) |
 | merge when ready：檢查全過由 GitHub 自動合 | **成立，是 GitHub 自身功能**：auto-merge 在所有必要 review 與 status check 通過後合併，需 repo 先啟用；「Merge when ready」是 merge queue 分支上的變體。沒寫 required checks 的 repo 等於沒有閘門 | [GitHub Docs：Automatically merging a pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/automatically-merging-a-pull-request) |
-| orchestrator 與 thread 可設不同模型，context 自動管理 | **成立，但預設不是她的配置**：Projects 分 **Coordinator model／effort** 與 **Thread model／effort**；新專案預設全用 Opus，thread 高 effort、對話低 effort。「主 session 用 Fable、thread 用 Opus」是她個人偏好。thread 會自動 compact，對話只依近期訊息、近期 thread 與 project memory 運作，絕不能遺失的要寫進 project memory | [Projects](https://code.claude.com/docs/en/claude-projects) |
+| orchestrator 與 thread 可設不同模型，context 自動管理 | **成立，但預設不是她的配置**：Projects 分 **Coordinator model／effort** 與 **Thread model／effort**；新專案預設全用 Opus，thread 高 effort、對話低 effort（**已被取代（2026-11-30）**：現行文件寫新專案仍全用 Opus，但 thread 為 medium effort、對話為 low；重視驗證的工作要自行在 Project settings > General 調高）。「主 session 用 Fable、thread 用 Opus」是她個人偏好。thread 會自動 compact，對話只依近期訊息、近期 thread 與 project memory 運作，絕不能遺失的要寫進 project memory | [Projects](https://code.claude.com/docs/en/claude-projects) |
 
 ## 影片沒講清楚的缺口
 
@@ -75,7 +75,7 @@ Lydia Hallie 是 Anthropic Claude Code 團隊的 Member of Technical Staff（官
 - **無人值守也可能停下**。分類器連續擋 3 次或累計擋 20 次，auto mode 會暫停並改回詢問。
 - **Auto-fix 有副作用**。它需要安裝 Claude GitHub App，回覆會以你的帳號發出並標示來自 Claude Code，可能觸發靠留言驅動的自動化；base branch 前進造成的衝突也不會自動處理。
 - **在對話裡講的邊界會被 compact 掉**。官方文件說 auto mode 分類器每次檢查都從 transcript 重讀使用者講過的邊界，context compaction 若刪掉那則訊息，邊界就失效；要硬保證就寫 deny 規則（[Permission modes](https://code.claude.com/docs/en/permission-modes)）。這正好支持她「做不得錯的事要寫成規則」的準則，但她沒點出這條失效路徑。
-- **hook 壞掉時預設是放行**。她只講了 exit 2；官方文件另說明 hook 本身失敗（路徑打錯、腳本崩潰、逾時）在多數事件上算非阻擋錯誤，動作照常進行，等於政策 hook 失效時全部放行；要改成失敗即阻擋，需在 `command`／`http` hook 設 `"onFailure": "block"`。另外 `Stop`／`TaskCompleted` 用 exit 2 送回 Claude 時，若 hook 自身跑不起來，Claude 也修不了它（[Hooks](https://code.claude.com/docs/en/hooks)）。
+- **hook 壞掉時預設是放行**。她只講了 exit 2；官方文件另說明 hook 本身失敗（路徑打錯、腳本崩潰、逾時）在多數事件上算非阻擋錯誤，動作照常進行，等於政策 hook 失效時全部放行；要改成失敗即阻擋，需在 `command`／`http`／`mcp_tool` hook 設 [`"onFailure": "block"`](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)（`mcp_tool` 需 2.1.328 以上）。另外 `Stop`／`TaskCompleted` 用 exit 2 送回 Claude 時，若 hook 自身跑不起來，Claude 也修不了它（[Hooks](https://code.claude.com/docs/en/hooks)）。
 - **驗證點的測試可能是 Claude 自己寫的**。演講的驗證點設計預設測試本身可信，但若測試也由同一 session 產出，就有循環驗證問題，見下方「張力」。
 
 ## 怎麼落地

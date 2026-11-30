@@ -2,7 +2,7 @@
 title: Kundel 與 Guo 的 Codex 新工作方式
 description: OpenAI 講者示範 Codex 的 context 收集、快速迭代、雲端環境、Sites 與委派，附官方文件回查與可搬做法
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-11-30
 source: https://www.youtube.com/watch?v=IPh9YsWvDQk
 published: 2026-11-17
 parent: "[[wiki/01.index]]"
@@ -140,7 +140,7 @@ tags:
 | Appshots 會一起送畫面外的文字，Mac 和 Windows 都能用 | [Appshots 文件](https://developers.openai.com/codex/appshots) | 相符，但有官方寫明的例外：Google Docs、Gmail、Sheets、Slides 可能只收到可見截圖，要改用對應的 plugin |
 | Computer History 用事件串流不用截圖、可暫停、清除、排除，只有 macOS | [Computer History 文件](https://developers.openai.com/codex/customization/computer-history) | 相符。官方寫明不存截圖、不錄音、不收無痕瀏覽；預設關閉，需要 Memories；是重做的系統，取代先前的 Chronicle 研究預覽 |
 | Codex Cloud 自動設定環境、snapshot、背景更新、Tailscale 與 OIDC | [Cloud 文件](https://developers.openai.com/codex/cloud)、[cloud environments 文件](https://developers.openai.com/codex/environments/cloud-environments) | 相符。官方流程是 Codex 檢查 repo、安裝依賴、測試流程，你看過報告後 publish；repo 在背景自動更新並保留依賴快取。Tailscale 是目前唯一支援的 VPN，auth key 要同時開 Reusable 與 Ephemeral。官方提醒保存的狀態不能取代版本控制 |
-| Dots 可以在 ChatGPT、Slack、Teams、電話、簡訊找到 | [Dots 文件](https://developers.openai.com/codex/dots) | **Teams 只在推出公告**：本次讀到的開發者 Dots 頁只列 ChatGPT、通話、簡訊、Slack；但[官方推出公告](https://openai.com/index/introducing-dots/)原文寫「message your dot in Slack and Teams」，見 [[ChatGPT-Dots]]。簡訊目前是美國 Pro 的 beta。加進 Slack 頻道不等於開始監看，要另外指定要看哪些頻道與事件 |
+| Dots 可以在 ChatGPT、Slack、Teams、電話、簡訊找到 | [Dots 文件](https://developers.openai.com/codex/dots) | **Teams 只在推出公告**：本次讀到的開發者 Dots 頁只列 ChatGPT、通話、簡訊、Slack；但[官方推出公告](https://openai.com/index/introducing-dots/)原文寫「message your dot in Slack and Teams」，見 [[ChatGPT-Dots]]。簡訊是 beta，依[官方 Channels 頁](https://learn.chatgpt.com/docs/dots/channels)（2026-11-30 查）漸進開放給美國、加拿大、墨西哥的 ChatGPT Pro。加進 Slack 頻道不等於開始監看，要另外指定要看哪些頻道與事件 |
 | Annotations API 可以自訂可選範圍 | workshop 頁、GitHub code search | workshop 頁給了 `oai-annotatable` 屬性範例。GitHub 上已有第三方採用：WordPress Playground 的網站原始碼使用了 `oai-annotatable` |
 | 子 agent 可以指定不同模型與推理量 | `openai/codex` 的 `codex-rs/prompts/src/multi_agent_instructions.rs` | 相符，有附帶條件：完整歷史的 fork 不接受模型覆寫，要用 `fork_turns: "none"`，與 `coordinate` skill 的寫法一致 |
 | Daybreak Blue 個人可申請、需要 YubiKey、有折扣 | workshop 頁、[Yubico 合作頁](https://www.yubico.com/openai-and-yubico/) | 部分相符。Yubico 頁有 OpenAI 合作的 YubiKey 組合優惠，但沒有提 Daybreak；「個人可申請」只有 workshop 頁寫，另外要求付費方案與身分驗證 |

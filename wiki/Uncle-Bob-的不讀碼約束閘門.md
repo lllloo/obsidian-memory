@@ -2,7 +2,7 @@
 title: Uncle Bob 的不讀碼約束閘門
 description: 逐項解剖「不讀 agent 產碼、改用測試與度量包圍它」這套主張——每道閘門實際擋住什麼、他自己寫的工具怎麼實作、以及這套方案撐不住的三個地方
 created: 2026-08-09
-updated: 2026-11-25
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -218,7 +218,7 @@ QA 在 `six-pack` 裡是一條完整的鏈，兩份角色檔講得很明白。`s
 
 ### 5. Mutation testing
 
-原始碼層的 mutation 在 [[用測試約束-AI-產碼]] 已有完整證據盤點（Thoughtworks Radar Vol.34 唯一押注的一項、Meta ACH 的生產規模一手、以及待測碼本身可能有 bug 時 MSI 不適用的方法論缺口），此處只記他的增量。
+原始碼層的 mutation 在 [[用測試約束-AI-產碼]] 已有完整證據盤點（Thoughtworks Radar Vol.34 唯一押注的一項（Vol.35 已升 Adopt，見該頁）、Meta ACH 的生產規模一手、以及待測碼本身可能有 bug 時 MSI 不適用的方法論缺口），此處只記他的增量。
 
 他的 `clj-mutate` 用一個**差分機制**解成本問題：原始碼檔尾嵌一份 manifest，預設**只變異上次執行後改動過的 top-level form**——**已被取代（2026-10-13）**：自 2026-09-14 起（commit 1517f95）差分快照改存 `.metrics/mutate/<path>.edn`、不再嵌在原始碼檔尾，殘留的舊 footer 讀一次後即剝除；差分預設改為「重試上輪存活者＋新增／改寫的 top-level form」，未變動 form 的已殺結果不重跑（見 [README「Snapshots」節](https://github.com/unclebob/clj-mutate/blob/master/README.md)；一手 repo git log 與 README 原文核對，未實跑工具驗證）——並支援 `--lines` 只重測上一輪的存活者。這與 Meta ACH「不做全量變異」的方向一致，但手段不同——ACH 靠「只產與特定關注議題相關的 fault」縮範圍，他靠「只測改動過的部分」縮範圍。前者需要人先指定關注議題，後者不需要，代價是不會回頭複驗舊碼（新機制會持續重試存活者，此代價已部分緩解）。
 
@@ -381,5 +381,5 @@ blocked="$(printf '%s\n' "$changed" \
 - [[專案測試流程]] — 一個意外的收斂：`engineering.prompt` 要求「Separate testable modules from environmentally unsuitable modules that open GUIs […] Maximize testable code and minimize the unsuitable boundary」，與該頁「第一個動作不是寫測試而是把判斷抽離框架」是同一條紀律，只是他講的是 GUI、該頁講的是 Vue 元件與 Laravel Controller。第五節的可搬性表則是本頁對該頁的具體回饋。
 - [[AI-自主工作流的實證檢驗]] — 本頁第四節第 1 點的證據基礎（ImpossibleBench 的 76% 作弊率）出自該頁；該頁「驗證迴路必要但不充分，因為測試本身可被 agent 篡改」正是本頁判定 prompt 層護欄不足的依據。
 - [[不讀碼時該看哪些圖]] — 同一處境（不讀 agent 產碼）的另一組答案，且與本頁在**機制上同形**：本頁最高性價比的結論是把驗收規格檔用 CI guard 機械鎖死，該頁則是把架構邊界寫成 CI 上會 fail 的依賴規則——都不是靠人記得檢查，而是把判準外移成機械閘門。差別在射程：本頁的閘門管「行為對不對」，該頁的管「東西有沒有放對地方」，兩者都不可替代對方。
-- [[架構圖框架採用現況與-AI-時代轉向]] — 本頁這套做法的**業界定位**：該頁查證後發現「架構約束當 AI 產碼驗收界面」在 2026 年只到 Thoughtworks Radar 的 **Assess** 級（點名 ArchUnit／Spectral／Spring Modulith，問題定義正是 AI agent 複製劣化模式），實務記述皆無量化數據。也就是說本頁記的 `dependency-checker` 與 acceptance-boundary-guard 不是孤例，方向已有機構背書；但同時也印證本頁第四節的判斷——**沒有人拿得出量測**，「very high confidence」缺外部驗證這個問題是整條路線共有的，不是 Uncle Bob 個人的疏漏。
+- [[架構圖框架採用現況與-AI-時代轉向]] — 本頁這套做法的**業界定位**：該頁查證後發現「架構約束當 AI 產碼驗收界面」在 2026 年只到 Thoughtworks Radar 的 **Assess** 級（Vol 34，2026-04；該條目不在 2026-11 的 Vol 35；點名 ArchUnit／Spectral／Spring Modulith，問題定義正是 AI agent 複製劣化模式），實務記述皆無量化數據。也就是說本頁記的 `dependency-checker` 與 acceptance-boundary-guard 不是孤例，方向已有機構背書；但同時也印證本頁第四節的判斷——**沒有人拿得出量測**，「very high confidence」缺外部驗證這個問題是整條路線共有的，不是 Uncle Bob 個人的疏漏。
 - [[Agent-工作流-Pattern-藍本庫]] — `swarm-forge` 的 two/four/six-pack 是該頁「複雜度為最後手段、單 agent 優先」選用 gate 的一個實例：同一個人針對任務規模提供三種編制，而不是永遠派六個 agent。

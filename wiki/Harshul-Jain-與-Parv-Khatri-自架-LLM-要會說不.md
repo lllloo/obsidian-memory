@@ -2,7 +2,7 @@
 title: Harshul Jain 與 Parv Khatri 自架 LLM 要會說不
 description: 自架 LLM 被 coding agent 灌爆時，在 ingress 先決定收、緩或拒，並以含拒絕數的 goodput 驗證，附 AdmitPerf 回查
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-11-30
 source: https://ai.engineer/talks/ntVpbyDTYaQ-your-self-hosted-llm-needs-say-no
 published: 2026-11-09
 parent: "[[wiki/01.index]]"
@@ -203,7 +203,7 @@ gateway 有左邊、engine 有右邊，**沒有人兩邊都有**，所以 admiss
 | 項目 | 結果 |
 |---|---|
 | AdmitPerf repo | **存在**：[harshuljain13/AdmitPerf](https://github.com/harshuljain13/AdmitPerf)，MIT，回查時 3 顆星、2026-09 建立、已發 0.0.x 版。內建 `kv_threshold`、`queue_depth`、`dual_gate`、`no_admission` 四個 policy |
-| AdmitPerf 現況與演講**不同** | 2026-10-04 起 repo 合併了「retire-harness」，10-07 改成「package-only，cluster 移出」。README 現在明寫「It does not provision, serve, scrape, or generate load」。演講展示的起 GPU／smoke／bench／compare／關機五指令，現況變成 `make up`／`make smoke`（Helm chart，不屬於套件）加 `admitperf watch／report／compare／demo`。「同一個 decide 函式用在 gateway 與 benchmark」與「缺值不當 0」（README：「Absence is never zero」）仍在 |
+| AdmitPerf 現況與演講**不同** | 2026-10-04 起 repo 合併了「retire-harness」，10-07 改成「package-only，cluster 移出」。README 現在明寫「It does not provision, serve, scrape, or generate load」。演講展示的起 GPU／smoke／bench／compare／關機五指令，現況變成 `make up`／`make smoke`（Helm chart，不屬於套件）加 `admitperf watch／report／compare／demo`。**已被取代（2026-11-30）**：[Makefile](https://github.com/harshuljain13/AdmitPerf/blob/main/Makefile) 已無 `up`／`smoke`，只剩 help／test／lint／fmt／demo／dashboard，repo 內也沒有 Helm chart；[README](https://github.com/harshuljain13/AdmitPerf) 寫「Nothing here provisions, serves, or drives load」，叢集已移出 repo、部署與打流量由使用者的 infra 負責，CLI 列 `signals`、`watch`、`report`、`experiments`、`compare`、`dashboard`、`demo`。「同一個 decide 函式用在 gateway 與 benchmark」與「缺值不當 0」（README：「Absence is never zero」）仍在 |
 | A10 實測數字 | **作者自己撤下了真實硬體數字**。README「On real hardware: not yet measured」一節寫：現有數字來自模擬 engine，「Earlier figures from real runs were removed rather than carried forward, because they could not be reproduced」。README 沒指名是哪一組，但演講裡唯一的真實 GPU 結果就是 A10 這組 |
 | 狀態碼對應 | 演講說 pool 全滿回 **529**；AdmitPerf 現行 `reasons.py` 把容量類原因（kv_pressure、queue_depth、deadline_infeasible 等）一律對應 **503**，只有 tenant 配額與 rate limit 回 429，沒有 529。README 的說法是「503 means the server cannot serve anyone right now. 429 means this caller is asking for too much」 |
 | signal liveness 沒人報 | AdmitPerf README 說 16 篇 admission 論文、七個報告項目中，signal liveness 一篇都沒報。這是**作者自己的調查**，調查本身回查時沒找到公開全文（handbook repo 裡沒有對應章節） |

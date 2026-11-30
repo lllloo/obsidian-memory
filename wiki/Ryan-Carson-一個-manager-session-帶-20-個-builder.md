@@ -2,7 +2,7 @@
 title: Ryan Carson 一個 manager session 帶 20 個 builder
 description: Carson 讓不寫碼的 manager session 經排程巡視帶約 20 個 builder，影片驗收與錄影招募，附 Devin 回查
 created: 2026-11-19
-updated: 2026-11-25
+updated: 2026-11-30
 source: https://ai.engineer/talks/BTtyguoPvBU-one-founder-manages-20-ai-coding-agents
 published: 2026-11-09
 parent: "[[wiki/01.index]]"
@@ -105,7 +105,7 @@ tags:
 這場的規模（20 個雲端 builder、多人多 manager）個人搬不動，但其中幾個**機制**可以縮小照做。
 
 1. **一張 ticket 一個 PR，寫好相依關係再開工**。開平行 session 前，先把工作切成每份剛好一個 PR 的大小，各標 depends-on。沒有相依的才平行；有前置的等前面合進去再開。Claude Code 的 agent teams 共享 task list 支援相依，被 block 的任務 teammate 不會自己領（見回查）。
-2. **巡視交給排程，不要靠 agent 自覺**。Claude Code 在 session 內可用 `/loop 15m <prompt>` 或叫它建排程：例如「每 15 分鐘：列出所有子任務狀態；卡超過 2 輪沒進度的，讀它最後輸出、給一句指示或標成需要我；其餘不打擾我」。注意官方文件寫明 session 內排程只在 session 開著且閒置時觸發、週期任務 7 天後自動過期，而且有 jitter（每 10 分鐘的任務會晚 0–5 分鐘）。要不依賴 session 的巡視，改用雲端排程或 GitHub Actions。
+2. **巡視交給排程，不要靠 agent 自覺**。Claude Code 在 session 內可用 `/loop 15m <prompt>` 或叫它建排程：例如「每 15 分鐘：列出所有子任務狀態；卡超過 2 輪沒進度的，讀它最後輸出、給一句指示或標成需要我；其餘不打擾我」。注意官方文件寫明 session 內排程只在 session 開著且閒置時觸發、週期任務 7 天後自動過期（已被取代（2026-11-30）：自 v2.1.330 起改為建立後 30 天，舊版建立的任務仍是 7 天，見[官方文件](https://code.claude.com/docs/en/scheduled-tasks)），而且有 jitter（每 10 分鐘的任務會晚 0–5 分鐘）。要不依賴 session 的巡視，改用雲端排程或 GitHub Actions。
 3. **人只跟一個 lead 講話**。用 Claude Code agent teams 時，問題先由 lead 回答，你不要逐一點進 teammate 改方向，除非 lead 升級上來。這是 Carson「永遠不進 builder session」的單人版。但官方建議 3–5 個 teammate 起步，而且 teammate 不能再開自己的 teammate（沒有巢狀），所以「manager 底下 20 個 builder、每個 builder 再開 reviewer 與 QA 子 session」這種三層結構無法照搬。
 4. **review 寫死輪數上限**。在 builder 的指示裡寫：「完成後請 reviewer subagent 審；最多來回 3 輪；3 輪後仍有 high 等級問題，停止修改，把問題清單回報給 lead（或我），不要繼續改。」上限的目的是不讓 PR 卡著，不是品質保證。
 5. **QA 另開一個 session，不跟 reviewer 混在一起**。reviewer 看 diff，QA 實際跑起 app 操作。UI 改動要求它用 Playwright 之類錄影或截圖附在 PR。
@@ -131,7 +131,7 @@ tags:
 | 張力點：為什麼還需要外部排程 | Devin 文件寫 coordinator 在子 session 完成或需要輸入時會**自動被喚醒**、不必輪詢。Carson 仍另加 15 分鐘排程，理由是「agent 不是確定性的」；這屬他的經驗判斷，演講沒說明自動喚醒哪裡不夠 | 同上；[Devin advanced capabilities](https://docs.devin.ai/work-with-devin/advanced-capabilities) |
 | builder 錄功能使用影片並給綠／紅 | **成立**：Devin 文件的 testing and recordings 寫開 PR 後可在瀏覽器實際操作 app、錄下過程並加註解寄給使用者；可在設定中預先核准免詢問；登入牆或 VPN 擋住時會求助 | [Devin testing and recordings](https://docs.devin.ai/work-with-devin/testing-and-recordings) |
 | GitHub merge queue | **成立，但不處理 migration 編號**：官方文件寫每個排隊 PR 和最新 base 及前面的 PR 組成暫時分支跑必要檢查，失敗就移出並重建後面的分支。文件完全沒提 migration 或任何語意協調，所以撞號仍要靠他的 merge queue manager session | [GitHub Docs](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) |
-| （對照）Claude Code 能否照搬 | agent teams 為實驗功能、預設關閉；lead 指派、teammate 依名字互傳訊息、共享 task list 支援相依；官方建議 3–5 個 teammate 起步、無巢狀 team、in-process teammate 不能 resume。session 內排程（`/loop`、cron 工具）最短 1 分鐘、週期任務 7 天過期、需 session 開著 | [agent teams 文件](https://code.claude.com/docs/en/agent-teams)、[scheduled tasks 文件](https://code.claude.com/docs/en/scheduled-tasks) |
+| （對照）Claude Code 能否照搬 | agent teams 為實驗功能、預設關閉；lead 指派、teammate 依名字互傳訊息、共享 task list 支援相依；官方建議 3–5 個 teammate 起步、無巢狀 team、in-process teammate 不能 resume。session 內排程（`/loop`、cron 工具）最短 1 分鐘、週期任務 7 天過期（已被取代（2026-11-30）：v2.1.330 起為 30 天）、需 session 開著 | [agent teams 文件](https://code.claude.com/docs/en/agent-teams)、[scheduled tasks 文件](https://code.claude.com/docs/en/scheduled-tasks) |
 
 Codex 是否有對應的「巡視排程＋session 互傳」功能，本輪**未查證**。
 
