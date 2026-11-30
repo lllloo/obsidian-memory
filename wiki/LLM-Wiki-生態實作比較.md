@@ -2,7 +2,7 @@
 title: LLM Wiki 生態實作比較
 description: nvk、Hermes、Astro-Han 等 Karpathy LLM Wiki 實作與 Letta MemFS 等相鄰記憶系統的收斂設計、分歧點與實證證據對照
 created: 2026-07-10
-updated: 2026-11-25
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - wiki
@@ -24,7 +24,7 @@ tags:
 | [Astro-Han/karpathy-llm-wiki](https://github.com/Astro-Han/karpathy-llm-wiki) | Agent Skills 標準單一 skill | raw 不可變＋wiki＋index，三動作定義一致 | 跨四工具安裝（Claude Code／Cursor／Codex CLI／OpenCode，自述未獨立驗證——**已被取代（2026-10-13）**：該 repo [README](https://github.com/Astro-Han/karpathy-llm-wiki/blob/main/README.md)／SKILL.md 全歷史（含 2026-07 當時 HEAD 與現行 main）均無「未驗證」自述，Tool Compatibility 表只列安裝方式；「未獨立驗證各工具實際可用」是本 vault 查證時的保留，主詞應為本頁而非該專案。證據強度：clone 該 repo 比對全 git 歷史，一手；各工具實際可用與否仍未實測）、Lint 含自動修復、維護 log.md |
 | [Wuphf](https://github.com/nex-crm/wuphf)（Nex.ai，YC S26） | 本地 git repo＋MCP 工具 | raw markdown＋wiki，另加私有 notebook 暫存層 | git-native 為 canonical、Bleve BM25＋SQLite 為可重建 cache；per-entity append-only fact log（JSONL、deterministic id）與敘述性頁並存；notebook→wiki 的 promotion gate。**已被取代（2026-09-17）**：原 URL 現轉址到 `najmuzzaman-mohammad/gawkbot`，repo 已轉型為工作流自動化 bot（自述「open source grok bot」），上述 wiki 架構在現行 README 查無對應；本列與下方 Wuphf 相關論述僅為 2026-07 的歷史快照 |
 | [llm-wiki-kit](https://github.com/MauricioPerera/llm-wiki-kit) | git-native、Obsidian 相容 | 三層對應 | **explicit supersession chains**（矛盾不靜默覆寫，留取代鏈）；每次 ingest 為單一 atomic commit 可整筆 revert；三層檢索 grep→BM25→embeddings |
-| [wiki-garden](https://github.com/hachiware-labs/wiki-garden) | 分層知識庫 | raw 不可變＋sources／global／projects | 知識**作用域切分**（global 跨專案可重用 vs projects 僅該專案為真）；兩個主動成長動作 `nurture`（挑主題深化）與 `what's up`（點出發育不良的區域）；lint 唯讀只回報。**已被取代（2026-10-29）**：原 repo 已無法開啟（[GitHub API](https://api.github.com/repos/hachiware-labs/wiki-garden) 回 404；帳號 `hachiware-labs` 仍在但公開 repo 數為 0，研判已刪除或轉私有），repo search 亦未找到搬遷位置；本列、Maury 列的「與 wiki-garden 同構」與下方「產出層」表中 wiki-garden 的論述僅為 2026-07／08 的歷史快照，無法回查原文 |
+| [wiki-garden](https://github.com/hachiware-labs/wiki-garden) | 分層知識庫 | raw 不可變＋sources／global／projects | 知識**作用域切分**（global 跨專案可重用 vs projects 僅該專案為真）；兩個主動成長動作 `nurture`（挑主題深化）與 `what's up`（點出發育不良的區域）；lint 唯讀只回報。**已被取代（2026-10-29）**：原 repo 已無法開啟（[GitHub API](https://api.github.com/repos/hachiware-labs/wiki-garden) 回 404；帳號 `hachiware-labs` 仍在但公開 repo 數為 0，研判已刪除或轉私有；2026-11-30 補：wiki-garden 仍 404，帳號已有公開 repo，其中 [knowledge-nest](https://github.com/hachiware-labs/knowledge-nest) 2026-11-08 建立、也做 wiki，但未見自稱為 wiki-garden 後繼），repo search 亦未找到搬遷位置；本列、Maury 列的「與 wiki-garden 同構」與下方「產出層」表中 wiki-garden 的論述僅為 2026-07／08 的歷史快照，無法回查原文 |
 | [arturseo-geo/llm-knowledge-base](https://github.com/arturseo-geo/llm-knowledge-base)（2026-08-11 收錄） | AGENTS.md schema 標準＋範本 | raw＋wiki，另加 `output/` 沙盒層與 `learning/` 學習層 | **sandbox-first promotion**（生成內容預設落 `output/`，升格進 wiki 需人明示或達品質規則——方向與本 vault 相反，見下「產出層」節）；learning 層 FSRS 間隔複習＋自動 flashcards＋缺口追蹤（生態唯一「知識庫兼學習系統」設計）；`insights/` 人寫區 agent 依 schema 不碰 |
 | [SamurAIGPT/llm-wiki-agent](https://github.com/SamurAIGPT/llm-wiki-agent)（2026-08-11 收錄） | 跨四工具 skill（Claude Code／Codex／OpenCode／Gemini CLI） | raw＋wiki，另加 `graph/` 衍生視圖層 | 自動重生成 `graph.json`＋`graph.html`（vis.js 互動圖譜、SHA256-cached）——與快照式產出本質不同（可重生、恆同步）；wiki 內建 `log.md` 與 `overview.md` 活綜合頁 |
 | [Programming-With-Maury/Karpathy-LLM-Wiki](https://github.com/Programming-With-Maury/Karpathy-LLM-Wiki)（2026-08-11 收錄） | AGENTS.md schema | raw＋wiki，**無產出層**——查詢產物直接進 `wiki/domains/<domain>/queries/` | wiki 內部按 **domain 作用域**切分（`global/` 只收跨兩域以上重用頁，與 wiki-garden 同構）；另設 `archive/`（已合併淘汰頁）與 `staging/`（待審草稿） |
