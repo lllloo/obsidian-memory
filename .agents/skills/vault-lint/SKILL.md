@@ -57,7 +57,7 @@ python3 .agents/skills/vault-lint/scripts/semantic_select.py
    - **去重**:新掃出的每一項,跟 BACKLOG 既有項比對(同頁 + 同目標/同議題)→ 已在清單就不重複加。比對用讀進 context 的兩份短文本判斷,不算 hash。
    - **退場**(熔斷未觸發時):BACKLOG 既有項本輪已修掉或掃描不再輸出 → 移除。語意項僅當**該頁本輪列在 `SEMANTIC` 且完成重審後未重現**才移除;未入選 → 保留。
    - **已婉拒 / Agent 已判**:兩節的項本輪一律**跳過不重提、不重修**——本輪掃出的項若已對應到其中任一節的錨點(如 `Agent 已判` 的 RAWGAP clippings 彙總),視為既有;唯該項所依據的頁／基礎實際變動時才重新評估。
-7. 語意層審查:**審 `semantic_select.py` 輸出的全部 `SEMANTIC` 頁**,一輪審完(2026-11-25 使用者拍板:涵蓋優先於單輪成本)。窗口起點是最近一個標題以 `健檢：` 開頭的 commit,所以兩次健檢之間所有變動頁都會被審到一次;不靠日期輪替、不落盤游標。頁數多時依 `semantic_batch` 分批平行,一批審完再派下一批。每個入選頁備妥「目標頁全文 + 鄰接頁全文(wikilink 指到的頁與連入它的頁,各至多 5 頁)」**加上該頁在 BACKLOG 的既有語意項**(供去重)。可用 `Agent` 工具時以 `subagent_type: "general-purpose"` 平行審查,prompt = `references/semantic-review.md` 全文 + 該頁與鄰接頁內容 + 既有語意項(不要叫 subagent 自己讀檔);無 Agent 工具時主 agent 直接照該 reference 逐頁審查。subagent 只審不改;發現去重後交下一步處置。
+7. 語意層審查:**審 `semantic_select.py` 輸出的全部 `SEMANTIC` 頁**,一輪審完(2026-11-25 使用者拍板:涵蓋優先於單輪成本)。窗口起點是最近一個標題以 `健檢完成：` 開頭的 commit,所以兩次健檢之間所有變動頁都會被審到一次;不靠日期輪替、不落盤游標。頁數多時依 `semantic_batch` 分批平行,一批審完再派下一批。每個入選頁備妥「目標頁全文 + 鄰接頁全文(wikilink 指到的頁與連入它的頁,各至多 5 頁)」**加上該頁在 BACKLOG 的既有語意項**(供去重)。可用 `Agent` 工具時以 `subagent_type: "general-purpose"` 平行審查,prompt = `references/semantic-review.md` 全文 + 該頁與鄰接頁內容 + 既有語意項(不要叫 subagent 自己讀檔);無 Agent 工具時主 agent 直接照該 reference 逐頁審查。subagent 只審不改;發現去重後交下一步處置。
 8. 語意修補(主 agent 執行,不交 subagent 改檔):逐條處置語意發現——本層只會有矛盾與明確事實錯誤兩類:
    - **有把握就直接修**:矛盾就地改正或標記、事實錯誤更正。
    - **需要查證就自己查**(WebFetch 官方來源、回讀 `raw/`)再修;查證產出就地標證據強度與限制。
@@ -65,13 +65,13 @@ python3 .agents/skills/vault-lint/scripts/semantic_select.py
    - 符合「真正需要使用者」判準(見開頭)的才進 `待你決定`;判維持現狀的記 `Agent 已判` 錨點。
    - 修補動到的頁同步 `updated`,收尾對當輪動到的頁做輕量自檢(只確認自己的修補沒**引入**新矛盾;交叉引用與孤立頁不在本層職責、不主動查)。
 9. **只在內容真的變了才寫回** `schema/BACKLOG.md`(待決項有增減或既有項內容有改)。有寫回才同步 frontmatter `updated` 為今日。**本輪無任何增減 → 完全不碰該檔**(連 `updated` 也不動),讓檔案層級維持零變更。語意選頁進度不落盤,不會因「審過但無發現」製造 diff。
-10. **止於檔案變更**:不 commit、不 push、不開 PR、不建分支。**語意層窗口靠呼叫端的 commit 標題前移**:全部 `SEMANTIC` 頁審完的一輪,呼叫端 commit 標題以 `健檢：` 開頭;本輪零檔案變更時用 `git commit --allow-empty -m "健檢：無發現"`(空 commit 不動任何檔案,只作窗口錨點)。熔斷或中途停止的一輪不得用 `健檢：` 前綴,否則未審的頁會滑出窗口。跑完照下方「固定回覆」報告即可,git 交由呼叫端處理。**無發現的一輪應留下零檔案變更**——呼叫端(排程 prompt)就是靠「有無變更」決定要不要開 PR,任何無謂的寫入都會變成每日雜訊 PR。修補全數自主,但 review 面不消失:全部變更留在 working tree,由呼叫端的 commit／PR diff 給使用者把關。
+10. **止於檔案變更**:不 commit、不 push、不開 PR、不建分支。**語意層窗口靠呼叫端的 commit 標題前移**:全部 `SEMANTIC` 頁審完的一輪,呼叫端 commit 標題以 `健檢完成：` 開頭;本輪零檔案變更時用 `git commit --allow-empty -m "健檢完成：無發現"`(空 commit 不動任何檔案,只作窗口錨點)。熔斷或中途停止的一輪不得用 `健檢完成：` 前綴,只修個別項的小修也不得用,否則未審的頁會滑出窗口。跑完照下方「固定回覆」報告即可,git 交由呼叫端處理。**無發現的一輪應留下零檔案變更**——呼叫端(排程 prompt)就是靠「有無變更」決定要不要開 PR,任何無謂的寫入都會變成每日雜訊 PR。修補全數自主,但 review 面不消失:全部變更留在 working tree,由呼叫端的 commit／PR diff 給使用者把關。
 
 ## 資源
 
 - `references/semantic-review.md`:語意層審查 prompt(含去重指示)。傳給 subagent 時貼全文。
 - `scripts/lint_scan.py`:機械層掃描,輸出 machine-readable lines + `SCAN:complete`(格式見腳本 docstring)。
-- `scripts/semantic_select.py`:唯讀語意選頁,輸出 `SEMANTIC` + `SELECT:complete`;語意層窗口(上次 `健檢：` commit 之後)的唯一來源。
+- `scripts/semantic_select.py`:唯讀語意選頁,輸出 `SEMANTIC` + `SELECT:complete`;語意層窗口(上次 `健檢完成：` commit 之後)的唯一來源。
 
 ## 固定回覆
 
@@ -81,5 +81,5 @@ python3 .agents/skills/vault-lint/scripts/semantic_select.py
 - 本輪狀態(`ok` / `scan-error` / `no-op`)——**只在回覆裡講,不寫進任何檔案**。
 - `待你決定` 前 3 條(高嚴重度優先)。
 - 語意層窗口起點(`SUMMARY:since`)與審了幾頁;只在回覆中報告。
-- 提醒呼叫端照第 10 步用 `健檢：` 前綴 commit(零變更用 `--allow-empty`)。
+- 提醒呼叫端照第 10 步用 `健檢完成：` 前綴 commit(零變更用 `--allow-empty`)。
 - **本輪實際寫入的檔案清單**(未 commit);零變更時明講「無檔案變更」。本 skill 不開 PR,這份清單就是使用者的 review 入口,也是呼叫端判斷要不要開 PR 的依據。

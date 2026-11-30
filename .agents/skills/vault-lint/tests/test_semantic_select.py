@@ -48,23 +48,34 @@ class SemanticSelectionTests(unittest.TestCase):
         self.write("wiki/舊.md", "old\n")
         self.commit("回存：舊頁")
         self.write("wiki/修補.md", "fixed during review\n")
-        self.commit("健檢：修補一頁")
+        self.commit("健檢完成：修補一頁")
         self.write("wiki/新.md", "new\n")
         self.commit("回存：新頁")
         self.write("wiki/又新.md", "newer\n")
-        self.commit("回存：健檢：不在標題開頭不算")
+        self.commit("回存：健檢完成：不在標題開頭不算")
 
         result = self.run_select()
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.semantic(result), ["wiki/又新.md", "wiki/新.md"])
 
+    def test_partial_fix_commit_does_not_advance_window(self) -> None:
+        self.init_repo()
+        self.write("wiki/A.md", "A\n")
+        self.commit("回存：A")
+        self.write("wiki/B.md", "B\n")
+        self.commit("健檢：只修一頁 description")
+
+        result = self.run_select()
+
+        self.assertEqual(self.semantic(result), ["wiki/B.md", "wiki/A.md"])
+
     def test_empty_review_commit_resets_window(self) -> None:
         self.init_repo()
         self.write("wiki/A.md", "A\n")
         self.commit("回存：A")
         subprocess.run(
-            ["git", "commit", "-q", "--allow-empty", "-m", "健檢：無發現"],
+            ["git", "commit", "-q", "--allow-empty", "-m", "健檢完成：無發現"],
             cwd=self.vault, check=True,
         )
 

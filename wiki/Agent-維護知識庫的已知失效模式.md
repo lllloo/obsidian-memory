@@ -2,7 +2,7 @@
 title: Agent 維護知識庫的已知失效模式
 description: agent 自主維護的 markdown 知識庫會怎麼壞：反覆改寫失真、固化退化、自我引用等機制與盲點，逐條標證據強度
 created: 2026-07-21
-updated: 2026-11-25
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - wiki
@@ -90,7 +90,7 @@ automation bias：人把自動化輸出當認知捷徑，產生 commission error
 
 **場景差距**：受測的是 agent 經驗記憶（ARC-AGI、WebShop、ALFWorld、AppWorld），不是研究型 wiki；它有任務成敗可量，wiki 沒有。
 
-**對本 vault 的推論**：這是第 1 條在「固化」場景的直接實證，也支持現行設計的兩個選擇：`raw/` write-once 保留原始證據、ingest 只動當輪頁而不做全庫反覆重整。若要讓 AI 多做結構整理，應該增加的是**有閘門的觸發點**，不是提高改寫頻率。具名系統的做法對照見 [[AI-自主整理知識庫的機制]]。
+**對本 vault 的推論**：這是第 1 條在「固化」場景的直接實證，也支持現行設計的兩個選擇：`raw/` write-once 保留原始證據、ingest 只動當輪頁與描述到改動主張的連入句而不做全庫反覆重整。若要讓 AI 多做結構整理，應該增加的是**有閘門的觸發點**，不是提高改寫頻率。具名系統的做法對照見 [[AI-自主整理知識庫的機制]]。
 
 ### 6. 自己寫的文件會被自己優先引用（RAG collapse）
 

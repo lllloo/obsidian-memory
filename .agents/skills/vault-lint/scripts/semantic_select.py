@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """為 vault-lint 語意層列出自上次健檢以來變動的 wiki 內容頁。
 
-窗口起點是最近一個標題以 `健檢：` 開頭的 commit（呼叫端收尾時用此前綴 commit，
-無檔案變更的一輪用 --allow-empty）；沒有這種 commit 時涵蓋全部歷史。
+窗口起點是最近一個標題以 `健檢完成：` 開頭的 commit（只給審完全部 SEMANTIC 頁的一輪用，
+無檔案變更的一輪用 --allow-empty）；啟用此前綴前以 BASELINE_COMMIT 為起點，兩者都沒有時涵蓋全部歷史。
 候選頁依最近一次變動由新到舊排列，一輪全部審完；腳本本身不寫入任何檔案。
 
 輸出格式：
@@ -26,7 +26,9 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-REVIEW_PREFIX = "健檢："
+REVIEW_PREFIX = "健檢完成："
+# 改用 REVIEW_PREFIX 前最後一次全審；歷史中出現第一個 REVIEW_PREFIX commit 後可刪
+BASELINE_COMMIT = "36141b91797c5d75cf7209d0caf7f08144396342"
 
 
 def git(root: Path, *args: str) -> str:
@@ -47,7 +49,7 @@ def git(root: Path, *args: str) -> str:
 def last_review_commit(root: Path) -> str | None:
     for line in git(root, "log", "--format=%H%x09%s").splitlines():
         sha, _, subject = line.partition("\t")
-        if subject.startswith(REVIEW_PREFIX):
+        if subject.startswith(REVIEW_PREFIX) or sha == BASELINE_COMMIT:
             return sha
     return None
 
