@@ -3,7 +3,7 @@ title: OKF 與本 vault 的相容性
 description: Open Knowledge Format 對本 vault 的適用邊界：內部維持 Obsidian LLM Wiki，未來需要交換時再建立 OKF 匯出層
 created: 2026-07-11
 updated: 2026-11-30
-source: https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md
+source: https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
 parent: "[[wiki/01.index]]"
 tags:
   - wiki
@@ -13,7 +13,7 @@ tags:
 
 # OKF 與本 vault 的相容性
 
-[Open Knowledge Format（OKF）草案](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)（2026-07 查證時為 0.1、仍處 draft，確切版本回查上游 spec；**已被取代（2026-09-17）**：上游已為 v0.2 並自述取代 v0.1，標題不再帶 Draft 字樣，但未見明確宣告脫離 draft）定義可供人與 agent 讀寫、交換的 Markdown 知識 bundle。它與本 vault 的 [[LLM-Wiki-知識管理模式]] 在 Markdown、YAML frontmatter、Git、索引與交叉連結上方向一致；但它面向跨組織的知識目錄交換，不是持續綜合原始來源的私有 LLM Wiki。
+[Open Knowledge Format（OKF）草案](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)（2026-07 查證時為 0.1、仍處 draft，確切版本回查上游 spec；**已被取代（2026-09-17）**：上游已為 v0.2 並自述取代 v0.1，標題不再帶 Draft 字樣，但未見明確宣告脫離 draft；**已被取代（2026-11-30）**：規格已搬到獨立組織的 [open-knowledge-format](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)，現行為 v0.3，舊的 knowledge-catalog `okf/` 是凍結副本、官方要求停用，中間的 GoogleCloudPlatform/open-knowledge-format 也已標 deprecated）定義可供人與 agent 讀寫、交換的 Markdown 知識 bundle。它與本 vault 的 [[LLM-Wiki-知識管理模式]] 在 Markdown、YAML frontmatter、Git、索引與交叉連結上方向一致；但它面向跨組織的知識目錄交換，不是持續綜合原始來源的私有 LLM Wiki。
 
 ## 對照
 
@@ -36,8 +36,17 @@ tags:
 
 - 要公開或交付一組 wiki 知識給非 Obsidian 消費者。
 - 外部 agent 或工具要求可驗證的標準 bundle。
-- OKF 結束 draft，且出現實際的消費工具或交換案例。（2026-09-17：前半疑似接近觸發——v0.2 標題已無 Draft；後半「實際消費工具或交換案例」未查，條件尚不算滿足，本頁決定不變。**已被取代（2026-11-30）**：後半已有實例——OpenClaw 的 [`wiki okf import`](https://github.com/openclaw/openclaw/blob/main/docs/cli/wiki.md) 可把未打包的 OKF bundle 匯入成 wiki concept 頁（一手文件，未實測）；前半「OKF 結束 draft」仍只是疑似，未重查。此條**待重新評估**，在重判之前不遷移的決定不變。）
+- OKF 結束 draft，且出現實際的消費工具或交換案例。（2026-09-17：前半疑似接近觸發——v0.2 標題已無 Draft；後半「實際消費工具或交換案例」未查，條件尚不算滿足，本頁決定不變。**已被取代（2026-11-30）**：後半已有實例——OpenClaw 的 [`wiki okf import`](https://github.com/openclaw/openclaw/blob/main/docs/cli/wiki.md) 可把未打包的 OKF bundle 匯入成 wiki concept 頁（一手文件，未實測）；前半見下節重判。）
+
+## 重新評估（2026-11-30）
+
+**維持不遷移、也不先做匯出層。** 依據為現行 [SPEC v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) 原文：
+
+- 「結束 draft」這個條件問錯了：規格沒有 draft／stable 之分，真正的穩定度界線是 1.0。§12 明訂 1.0 之前 minor 版可含 breaking change，v0.1→v0.2、v0.2→v0.3 都各有兩項（後者是 path 欄位改從所在檔的目錄解析、只有現行的 verification event 才計入 trust tier）。現在建匯出層，每次改版都要跟著改。
+- 工具面已有實例（OpenClaw 匯入），但前兩個條件都沒發生：沒有要交付給非 Obsidian 消費者，也沒有外部工具要求 bundle。有工具能讀，不等於本 vault 有人要讀。
+
+**第三個條件改寫為**：OKF 到 1.0，**且**有具體消費者要讀本 vault 的內容。只滿足其一不再觸發重評。
 
 ## Citations
 
-[1] [Open Knowledge Format Specification](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)（2026-11-30 讀取時為 v0.2、標題無 Draft；本頁 2026-07 初稿依 v0.1 Draft 查證，後續對齊 v0.2 之處已就地標日期）
+[1] [Open Knowledge Format Specification](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)（2026-11-30 讀取時為 v0.3；上文對照表中的 v0.2 敘述讀自舊 repo，`timestamp` 與 `# Citations` 兩項已對 v0.3 附錄 B 核過仍成立；本頁 2026-07 初稿依 v0.1 Draft 查證，後續對齊 v0.2 之處已就地標日期）

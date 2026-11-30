@@ -2,7 +2,7 @@
 title: Herdr 按鍵設定
 description: 把 agent 面板導覽提升為一等公民的 herdr keys 設定，含官方預設未綁 agent 導覽、改設定必須 reload 兩個踩雷點
 created: 2026-09-02
-updated: 2026-09-15
+updated: 2026-11-30
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -33,7 +33,7 @@ Herdr 是專為 agent 設計的終端多工器（相對於 tmux／zellij），�
 
 ## 兩個踩雷點
 
-**一、agent 導覽官方預設全部 unset。** `focus_agent`、`next_agent`、`previous_agent`、`keys.indexed.agents` 開箱都沒綁——**不是鍵位衝突，是根本沒綁**，要自己設才有。少了這一步會誤以為「這個功能不存在」。
+**一、agent 導覽官方預設全部 unset。** `focus_agent`、`next_agent`、`previous_agent`、`keys.indexed.agents` 開箱都沒綁（2026-11-30 以 `herdr --default-config` 於 0.9.5 複核，仍是 unset；`keys.indexed.*` 已列 legacy，新設定用 `focus_agent`）——**不是鍵位衝突，是根本沒綁**，要自己設才有。少了這一步會誤以為「這個功能不存在」。
 
 **二、改完 `config.toml` 必須 `herdr server reload-config`（或 prefix+shift+r）。** 否則正在跑的實例仍吃舊設定。實際踩過：先前把 `prefix` 改成反引號後按了沒反應，原因就是沒 reload，**不是設定寫錯**——這個誤判很貴，因為它會把人推去反覆檢查一份其實正確的設定檔。
 
