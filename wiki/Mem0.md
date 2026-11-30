@@ -2,7 +2,7 @@
 title: Mem0
 description: AI agent 記憶層工具的整合路徑（plugin／MCP／CLI）、hook 實測消耗與失效模式證據，含本 vault 採 MCP-only 的拍板理由
 created: 2026-07-20
-updated: 2026-10-15
+updated: 2026-11-30
 source: https://github.com/mem0ai/mem0
 parent: "[[wiki/01.index]]"
 tags:
@@ -102,7 +102,7 @@ CLI（`@mem0/cli`）**不是替代品**：原始碼 `cli/node/src/plugin-sync.ts
 採 **MCP-only、不裝 plugin**，定位為**全域隨手記的收件匣**（跨機器、簡單紀錄），嚴謹知識仍走本 vault。理由：
 
 - Plugin 的自動捕捉正是 #4573 垃圾來源前三名（system prompt／cron／架構 dump）的成因；MCP-only 手動叫則不產生這三類（註 2026-10-07：此理由以舊 plugin 的每輪 add 為前提；0.3.x 改為本地 capture、每 5 輪批次 add，自動捕捉仍在但頻率與路徑已變，見「Plugin hook」節開頭。MCP-only 結論本身不受影響，未重新評估）
-- 兩者不爭權威，層級不同——有內容值得長期保存再手動搬進 wiki，同 cards/topics 的人工撿選模式
+- 兩者不爭權威，層級不同——有內容值得長期保存再手動搬進 wiki，同 cards/topics 的人工撿選模式（已被取代（2026-10-13）：cards/topics 已移出本 vault，私人筆記在 Notion；人工撿選的原則不變）
 - 現有 `ask-vault` 已解決「跨專案查詢累積知識」且已 cross-CLI；mem0 補的真缺口只有兩個：**寫入**（ask-vault 唯讀）與**沒有 vault 的機器**
   - **此條前提已變（2026-08-14）**：`ask-vault` 已撤銷（見 [[跨專案第二大腦整合模式]]），「跨專案查詢」不再有現成入口，故 mem0 的相對缺口比當初拍板時大。拍板結論本身未重新評估——它主要靠上面兩條（垃圾來源、層級不爭權威）成立，這條只是佐證
 
