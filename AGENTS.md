@@ -18,13 +18,13 @@
 | `wiki/` | agent 完全掌管的活知識庫：摘要、實體、概念、比較、綜合 | **全權**：自由建頁、改頁、刪頁、交叉引用、維護 index |
 | schema | 本檔（root）+ `schema/SYSTEM-DESIGN.md` + `schema/vault-map.md` + `schema/MEMORY.md` + `schema/BACKLOG.md`（規範 agent 行為 + 跨 session 操作記憶） | 依規則維護 |
 
-`schema/BACKLOG.md` 是 `vault-lint` 的健檢待處理清單:agent **每輪讀回來約束自身行為**的操作狀態(去重、跳過已婉拒、判斷退場),與 `MEMORY.md` 同層,不是給人瀏覽的 feed 產物。lint 發現由 agent 自主修補;**只有真正需要使用者的決策**(需使用者才有的資訊、動 raw write-once、動憲法檔／skill)才進「待你決定」,agent 判定維持現狀／待觸發者則進「Agent 已判」作去重錨點;使用者退回的修法記入「已婉拒」,agent 之後不再重提。寫入該檔時頁面引用一律用反引號、不得用 wikilink(`schema/` 在死連結掃描範圍內)。
+`schema/BACKLOG.md` 是 `vault-lint` 的健檢待處理清單，與 `MEMORY.md` 同為跨 session 操作狀態。提議修法或整理前先讀它：「已婉拒」不再重提，「Agent 已判」只在依據實際變動時重評。分區與寫法見該檔開頭。
 
-**私人筆記已移至 Notion。** 不重建 `topics/`、`cards/`；tmux／git archive 保留原「技術筆記」入口，勿移入新資料庫；私人筆記不納入 Ingest／Query／Lint，也不作為 `raw/`／`wiki/` 的來源。外部入口見 `schema/vault-map.md`。
+**邊界（2026-10-13 使用者拍板）**：本 repo 只供 AI 執行核心流程，只保留 raw／wiki、規範、`vault-lint` 與必要設定（含 Obsidian 設定、Web Clipper、Git bundle）。外部入口與歷史快照集中於 `schema/vault-map.md`。
 
-**Notion 操作邊界（2026-10-13 使用者拍板）**：本 repo 的日常維護與技術查詢只使用本地核心知識庫與規範，不自動連線查讀或修改 Notion。文件中的 Notion 連結是供使用者回看的外部入口，不代表 agent 可自行存取。只有使用者重新明確指定 Notion 任務時，才在該任務授權範圍內操作；既往遷移的授權不延伸為後續操作許可。
-
-**本 repo 只供 AI 執行核心流程（2026-10-13 使用者拍板）**：保留 raw／wiki、規範、`vault-lint` 與必要設定；不重建真人入口 `index.md`、架構讀本或 PR 合併 Discord 通知。公開發佈由外部 repo 管理。本地已移除自動產物與 HTML 呈現層；未經使用者重新指定，不重建 `feeds/`、`docs/architecture/`、`vault-youtube-sync`、`vault-watch`、`vault-page`、`vault-updates-daily`（含輕量版）。歷史快照入口集中於 `schema/vault-map.md`。
+- **Notion**：私人筆記已移至 Notion，不納入 Ingest／Query／Lint，也不作為 raw／wiki 的來源。不自動連線查讀或修改；文件中的 Notion 連結只供使用者回看。只有使用者重新明確指定 Notion 任務時，才在該任務授權範圍內操作，既往遷移的授權不延伸。tmux／git archive 保留原「技術筆記」入口，勿移入新資料庫。
+- **不重建**：`topics/`、`cards/`、真人入口 `index.md`、架構讀本、公開發佈層（由外部 repo 管理）、PR 合併 Discord 通知。
+- **未經使用者重新指定不重建**：自動產物與 HTML 呈現層，包括 `feeds/`、`docs/architecture/`、`vault-youtube-sync`、`vault-watch`、`vault-page`、`vault-updates-daily`（含輕量版）。
 
 ## 守門：無
 
@@ -72,7 +72,7 @@ wiki 的維護就是這三個動作，只在 `raw/` + `wiki/` 上進行；不涵
 
 ### Lint（健檢）
 
-定期健檢只掃 raw/wiki/schema，不掃 Notion 私人筆記。機械層檢查死連結、孤立頁、frontmatter、tag 漂移、raw 消化與索引缺口；語意層審查自上次健檢（標題 `健檢完成：` 開頭的 commit，只給審完全部待審頁的一輪用）以來變動的全部 wiki 頁，只看**矛盾與明確事實錯誤**。**語意層只抓「真的壞了」、不抓「能更好」**（2026-07-22 使用者拍板）：交叉引用缺口（含單向斷鏈）、過時主張（除非構成矛盾）、可改可不改的措辭一律**不報**——這些「能更好」的項任何頁都找得到，報了就永遠改不完，正是使用者要避免的吹毛求疵。交叉引用是核心紀律，但它在 **ingest 新頁時建立**（見上 Ingest 流程第 4、5 步，成本趨近於零的時機），例行健檢不再回頭挖缺口。掃描由 `vault-lint` skill 承載，可手動跑亦可掛排程，行為一致且 skill 本身不碰 git。**健檢即整理：機械項與語意項一律由 agent 自主修補**（與 wiki 全權一致；需要查證就自己查，2026-07-17 拍板取代原「語意項只報告」制）。`schema/BACKLOG.md` 的「待你決定」**只收真正需要使用者決策的項目**——包括需使用者才有的資訊、動 raw write-once／憲法檔／skill，或會推翻使用者已表態方向的項；該節去重維護、解決即移除。「Agent 已判」保留自主判斷的去重錨點，只有所依據的頁／基礎實際變動時才重新評估；使用者退回的修法記入「已婉拒」不再重提。不產快照報告。死連結列機械層之首有實證依據：LLM wiki 的頭號結構錯誤，見 [`LLM-Wiki-生態實作比較`](wiki/LLM-Wiki-生態實作比較.md)。
+健檢由 `vault-lint` skill 承載，流程與判準以其 `SKILL.md` 為準。只掃 raw/wiki/schema：機械層查結構，語意層審上次 `健檢完成：` commit 以來變動的全部 wiki 頁，只報矛盾與明確事實錯誤。該 commit 前綴只給審完全部待審頁的一輪用。發現一律由 agent 自主修補，只有需使用者才有的資訊、動 raw write-once／憲法檔／skill，或會推翻使用者已表態方向的項，才進 `schema/BACKLOG.md` 的「待你決定」。
 
 ## wiki 頁面與索引
 
