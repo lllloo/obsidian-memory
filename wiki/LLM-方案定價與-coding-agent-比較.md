@@ -2,7 +2,7 @@
 title: LLM 方案定價與 coding agent 比較
 description: 主流 LLM 訂閱月費與 coding agent 三方案定價對照，依用途給經濟實惠推薦，含台幣概算、2026-09／11 覆核與第三方工具可用性
 created: 2026-07-08
-updated: 2026-11-30
+updated: 2026-12-01
 parent: "[[wiki/01.index]]"
 tags:
   - llm-pricing
@@ -66,7 +66,7 @@ tags:
 
 | 訂閱 | 給第三方 harness（OpenCode／OpenClaw 等）用 | 現況與依據 |
 |---|---|---|
-| ChatGPT Plus／Pro（Codex） | **允許** | 官方推「Sign in with ChatGPT」供第三方工具登入，另有「Codex for Open Source」計畫點名支援 OpenCode、Cline、pi、OpenClaw；額度受 Codex 本身用量上限約束。**強度**：部落格與計畫聲明，非契約條款，報導本身也如此提醒（[Manifest](https://manifest.build/blog/chatgpt-plus-tokens-third-party-harnesses/)、[explainx](https://explainx.ai/blog/openclaw-chatgpt-plus-pro-openai-anthropic-subscription-2026)、[OpenClaw OAuth 文件](https://docs.openclaw.ai/concepts/oauth)） |
+| ChatGPT Plus／Pro（Codex） | **允許** | 官方推「Sign in with ChatGPT」供第三方工具登入，另有「Codex for Open Source」計畫點名支援 OpenCode、Cline、pi、OpenClaw；額度受 Codex 本身用量上限約束。**強度**：部落格與計畫聲明，非契約條款，報導本身也如此提醒（[Manifest](https://manifest.build/blog/chatgpt-plus-tokens-third-party-harnesses/)、[explainx](https://explainx.ai/blog/openclaw-chatgpt-plus-pro-openai-anthropic-subscription-2026)、[OpenClaw OAuth 文件](https://docs.openclaw.ai/concepts/oauth)）。**2026-12-01 補一手**：[OpenAI 文件](https://developers.openai.com/siwc/token-sharing-open-source)明列開源與本機架設的 app 可經使用者同意使用 ChatGPT 方案額度，付費或遠端託管 app 要另填表；未寫合格方案。OpenBot 的實例見 [[Grok-Bot-與-OpenBot-搭配既有-coding-agent]] |
 | Claude Pro／Max／Team | **禁止** | 2026-01-09 伺服器端先擋掉 OpenCode／Cline 的 OAuth；02-19 條款新增「Free/Pro/Max 的 OAuth token 不得用於第三方工具或 Agent SDK」；04-04 起訂閱額度正式不涵蓋第三方工具。要用得開 extra usage 按量計費或改 API key。**強度**：多家科技媒體轉述，條款原文本頁未直接核對（[DEV](https://dev.to/mcrolly/anthropic-kills-claude-subscription-access-for-third-party-tools-like-openclaw-what-it-means-for-3ipc)、[MLQ](https://mlq.ai/news/anthropic-ends-paid-access-for-claude-in-third-party-tools-like-openclaw/)、[Shareuhack](https://www.shareuhack.com/en/posts/opencode-anthropic-legal-controversy-2026)）。**已被取代（2026-11-30）**：「擋掉 OpenCode」已不完整，**技術可行、合規未明**。2026-10-30 的 [OpenCode v2.2.3 release](https://github.com/anomalyco/opencode/releases/tag/v2.2.3)起內建 Claude Agent provider，由使用者本機已登入的 Claude Code 呼叫模型；[Claude Agent 文件](https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/claude-agent.mdx)（該頁標 noindex）稱訂閱登入「your plan covers it」，這是 OpenCode 單方說法。條款面並未放行：[Anthropic 法務頁](https://code.claude.com/docs/en/legal-and-compliance)寫不允許第三方開發者提供 Claude.ai 登入、也不允許代使用者以 Free／Pro／Max／Ultra 憑證轉送請求，OAuth 僅供 Claude Code 與原生應用的一般使用；同頁又寫這不阻止使用者以自己的訂閱登入未修改的 Claude Code binary。[Agent SDK 文件](https://code.claude.com/docs/en/agent-sdk/overview)另寫除非事先核准，第三方產品不得提供 claude.ai 登入或額度。Anthropic 未明文背書此用法（四份皆一手，未實測） |
 | Google AI Pro／Ultra（Gemini CLI OAuth；入口已由 agy 接手，見下節） | **禁止** | 2026-02 列為違反條款、03-25 起偵測強制執行，有付費 Ultra 用戶因此被停權；Gemini CLI 對 AI Pro／Ultra 的 Google 登入路徑已移除。**強度**：官方 gemini-cli 討論串為一手，其餘為媒體轉述（[gemini-cli #22970](https://github.com/google-gemini/gemini-cli/discussions/22970)、[Trending Topics](https://www.trendingtopics.eu/google-blocks-paying-ai-subscribers-using-third-party-openclaw-tool/)、[Syntackle](https://syntackle.com/blog/google-gemini-ai-subscription-with-opencode/)） |
 

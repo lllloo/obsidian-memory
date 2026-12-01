@@ -2,7 +2,7 @@
 title: 訊息平台到 coding agent 的獨立 gateway
 description: 不綁 Hermes／OpenClaw 的訊息橋接工具盤點：cc-connect、ccgram 與各家官方 channel，依綁定緊密度分三層
 created: 2026-09-23
-updated: 2026-11-30
+updated: 2026-12-01
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -47,3 +47,4 @@ tags:
 - [[OpenClaw-與-Hermes-Agent-比較]]——OpenClaw Gateway 的信任域設計在該頁；本頁補它可前置 Claude Code／Codex 的設定事實。
 - [[四套-coding-agent-能力差異對照]]——四家 client 型態與 headless 入口在該頁；本頁第二、三層的橋都建在那些入口上。
 - [[Herdr-使用方法]]——ccgram 的 herdr 模式對應的本機環境。
+- [[Grok-Bot-與-OpenBot-搭配既有-coding-agent]]——對照：常駐 agent 產品不直接接管本機 CLI session，本頁的橋接才是那個用途。
