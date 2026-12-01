@@ -2,7 +2,7 @@
 title: OpenClaw 與 Hermes 的實地使用心得
 description: HN 使用者對兩套常駐 agent 的第一手證詞：熱度崩落、維護成本吃掉價值、自我進化的複利同時是負債，與少數撐住的日常用例
 created: 2026-09-02
-updated: 2026-09-22
+updated: 2026-12-01
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -88,6 +88,19 @@ tags:
 1. **自主生長的系統會自己把自己壓垮**（見開頭）——OpenClaw 從功能側、Hermes 從 skill 側，殊途同歸。本 vault 的硬上限與「只抓真的壞了」的 lint 紀律是對症的，這兩則證詞是外部支持。
 2. **`igorhvr` 證明 LLM Wiki 撐得住每日 email／Slack 量**，但他沒有原料閘門；本 vault 的手動 ingest 是更保守的一端，兩者的長期品質差異目前無證據可判。
 3. **摘要 vs 完整日誌是真實分歧，不是已解問題**——`sshine` 的反對票值得留著，日後若有人抱怨 vault「記得不夠細」，這就是同一個張力，而不是本 vault 獨有的缺陷。
+
+## 2026-12-01 補：工具太多後如何收斂
+
+deep-research 回存，HN 引句另經 Algolia API 逐則回讀。**強度**：「此人這樣說」強，推論到一般使用者弱。24 位作者中 16 位同出一個 [HN 串](https://news.ycombinator.com/item?id=50366117)，幾乎都沒寫使用時長，也沒有「有沒有後悔」的追蹤。
+
+- **回到原生工具**：[`egrm`](https://news.ycombinator.com/item?id=50384963) 試過 opencode、paseo、orca、openclaw、hermes 等，「always end up returning to the default claude and codex」（同則另說有一套編排工具，利害關係未明）；[`leofree`](https://news.ycombinator.com/item?id=50380407) 每次幾週就停掉 OpenClaw 與花俏設定。
+- **Hermes 用不上**：[`sadilek`](https://news.ycombinator.com/item?id=50370886)「it's just a cronjob」（推廣自製 harness，有利害關係）；[`shepherdjerred`](https://news.ycombinator.com/item?id=50373740) 找不到用途，但用 Herdr 管全部 CLI；[`nkotov`](https://news.ycombinator.com/item?id=50367571)、[`world2vec`](https://news.ycombinator.com/item?id=50368325) 同向；[`RamblingCTO`](https://news.ycombinator.com/item?id=50380583) 因安全顧慮關掉 Hermes web（未經投票，主 agent 回讀）。
+- **Hermes 有用**：[`vekker`](https://news.ycombinator.com/item?id=50377455) 由 OpenClaw 換來，轉錄整理、家人網站，外出時派工給 Claude，理由是它有完整本地 context 與工具；[`tgel0`](https://news.ycombinator.com/item?id=50377290) 與 Grok Bot 併用做監看摘要。
+- **Herdr＋Grok Bot**：[`brightball`](https://news.ycombinator.com/item?id=50367523) 寫程式全在 herdr，非程式事務全給 Grok Bot；未提 Hermes，不是兩者比較的結果。
+- **Herdr 留存**：`paustint`、`jherdman` 等滿意；[`Arubis`](https://news.ycombinator.com/item?id=50373985) 裝了仍主要用 tmux；[`yipinwong`](https://news.ycombinator.com/item?id=50380509) 改由 Hermes 代管。
+- **手機**：[`geeknees`](https://zenn.dev/geeknees/articles/c9d795d232efe7) PC 用 Herdr、外出用 Paseo，主張不必統一；手機終端的評價是可用但不順手。
+
+**可引用的推論（低強度）**：收斂方向一致，常駐聊天 agent 則兩極，差別看來在有沒有固定用途。沒有人描述 Hermes 串 Herdr 的做法。
 
 ## 關聯
 
