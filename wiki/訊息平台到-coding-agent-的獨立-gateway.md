@@ -41,6 +41,19 @@ tags:
 
 三層的差別是「誰持有 session」：第一層由 gateway 起 agent；第二層 session 在你的多工器裡，gateway 只是看得到、按得到；第三層 session 在 agent 自己的 process 裡，channel 是它的 plugin。要「換 agent 不換 gateway」選第一或第二層；要最少元件、且只用一家 agent，第三層官方方案最省事。
 
+## 2026-12-01 補：能不能少一個系統
+
+以「一個工具同時取代聊天入口與 coding agent 管理、沿用本機登入」為標準的 deep-research 回存。**結論：未查到明確勝過「Hermes＋Herdr」的候選**（綜合推論，中強度；全部未實測）。
+
+- [Paseo](https://github.com/getpaseo/paseo)（Apache-2.0，桌面與 iOS／Android）：管 Claude Code、Codex、agy，relay 在新安裝預設關閉；最接近取代 Herdr，但多一個 daemon，文件載明預設 Full access（3-0，廠商自述）。
+- [Codync](https://github.com/leepokai/Codync)（Apache-2.0，iPhone／Android／桌面）：Claude Code 與 Codex 走 ACP adapter，不是直接跑使用者裝的 CLI（3-0，repo 靜態檢視）。
+- [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control)：手機操控本機 session；Team／Enterprise 預設關閉，須 Owner 啟用，訊息與工具活動存於 Anthropic 伺服器（3-0，官方文件）。
+- Omnara 現為 managed agent 平台，不再是同類候選（3-0，repo）。
+- Hermes 內建 [claude-code](https://github.com/NousResearch/hermes-agent/blob/main/skills/autonomous-ai-agents/claude-code/SKILL.md) 與 [codex](https://github.com/NousResearch/hermes-agent/blob/main/skills/autonomous-ai-agents/codex/SKILL.md) skill，以 `claude -p`、`codex exec` 派工，前提是 CLI 在它能執行指令的機器上；codex skill 記載從 gateway 呼叫時沙箱可能失敗，並建議改 `danger-full-access`（官方 repo 直讀，未經投票）。
+- Herdr app 有手機版，但與 TUI 不共用 session，見 [[Herdr-使用方法]]。
+
+**勿引用**（整條 0-3 否決）：「Paseo README 無 Windows／排程說明，不足以取代 Hermes」「Paseo 清單未列 agy 或 Hermes、不儲存也不傳送供應商 API key」。Happy、OpenMausBot、Orca、Conductor、Vibe Kanban 這輪沒有通過查證的主張，不代表不合格。
+
 ## 關聯
 
 - [[Hermes-Agent]]——本頁起點：Hermes 的 messaging gateway 是內含 runtime 的設計，本頁列的是把 gateway 拆出來的替代品。
