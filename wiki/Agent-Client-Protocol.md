@@ -60,5 +60,8 @@ agy 的定位與「被派工」用法見 [[LLM-方案定價與-coding-agent-比�
 ## 連動判讀
 
 - **能互通的條件**：一邊是 ACP 前端、另一邊是 ACP agent。agent 和 agent 之間不是直接透過 ACP 對接。
-- **Claude Code、Codex 本身不是 ACP 前端**，只是被 adapter 包成 ACP agent 讓別人驅動。要從 Claude Code 派工給 agy，ACP 不是現成的路，仍然要走 `agy -p` headless 或其他委派層。（此條是依據兩份清單的推論，未查證 Claude Code 文件。）
+- **Claude Code、Codex 本身不是 ACP 前端**，只是被 adapter 包成 ACP agent 讓別人驅動。（此條是依據兩份清單的推論，未查證 Claude Code 文件。）不過 Claude Code 可以透過 Bash 呼叫 headless 前端 acpx，間接用 ACP 派工給 agy 或 Codex（推論，未實測）。
+- **一個前端同時呼叫 agy 與 Codex**：
+  - [acpx](https://github.com/openclaw/acpx)（headless CLI，pre-1.0，需要 Node.js 22.13 以上）：README 說它內建 30 個 launch profile，包含 `acpx codex …` 和 `acpx antigravity …`；不在清單上的 ACP server 可以用 `acpx --agent '<command>'` 指定。README 沒寫 antigravity profile 實際是不是執行 `agy acp`，custom-agents 文件也讀取失敗（503），兩者都未查證。
+  - [Zed](https://zed.dev/docs/ai/external-agents)（GUI 編輯器）：可以從 ACP Registry 安裝 Codex；agy 要自己在 `agent_servers` 加一筆 `"type": "custom"`，`command` 填 `agy`、`args` 填 `["acp"]`。文件沒有提到 agy，這筆設定是依照文件格式推得的，未實測。
 - **一個前端同時管多家 agent**：Zed、JetBrains、Obsidian 外掛、acpx、cc-connect 這類前端，可以用同一套介面切換 agy（`agy acp`）、Claude（adapter）、Codex（adapter）、Gemini CLI、OpenCode、Hermes。[[訊息平台到-coding-agent-的獨立-gateway]] 裡的 cc-connect 與 claw-orchestrator 就是靠這條路接「任意 ACP agent」。
