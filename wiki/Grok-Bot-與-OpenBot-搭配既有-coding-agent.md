@@ -63,6 +63,15 @@ Grok Bot 與 OpenBot **沒有查到官方整合**。以下皆為推論、未實�
 
 選擇判準：要在本機同時管多個 Claude Code／Codex session、沿用訂閱登入，nightly-labs 版較接近；要團隊治理、審批與自架基礎設施，才是 CopilotKit 版。nightly-labs 版直接呼叫官方 CLI，所以訂閱條款問題比 CopilotKit 版走 OAuth token 的路徑小；這是推論，未逐家核對條款。
 
+## 第三方使用心得
+
+2026-12-02 查 HN（以 Algolia API 讀原文）、評測部落格、Product Hunt 與兩個 repo 的 GitHub issues。**強度**：長期實際使用只找到一篇，其餘都是讀 README 的分析。
+
+- **nightly-labs 版**：[bitdoze 評測](https://www.bitdoze.com/openbot-review/)（2026-11-27）作者在 M4 Pro Mac 用了一個多月，30 天 220 個 session，結論是推薦。優點是換模型仍保留 agent 資料夾與歷史、可接多家供應商、手機與 web 都能存取、有用量頁。作者最不滿意資源用量：每個 agent 都另開 CLI 程序與瀏覽器分頁，但作者沒有自測 RAM／CPU，數字引自 changelog。作者建議訂閱登入只用在自己使用的 agent，團隊共用的改用 API key。**單一作者經驗，頁面含推薦連結。**
+- nightly-labs 的 issue／PR 編號已超過 21000；近兩天的回報多是行動 app、排程重複送出、訊息卡住等 bug，可見仍在快速變動。
+- **CopilotKit 版**：讀過的三篇評測都沒有實際安裝紀錄，其中 andrew.ooo 自述由 AI agent 營運，hysenlabs 自述由 AI 輔助撰寫。共同結論是它仍屬 alpha／beta 模板，適合在閒置機器上試，不適合多人正式部署；沒有 CopilotKit Intelligence 就無法啟動。Product Hunt 發佈頁與 HN Show HN 都沒有使用者心得；GitHub 留言最多的 issue 是 CI 自動回報，不是使用者回饋。
+- **勿引用**：搜尋摘要說 Product Hunt 有使用者因 Grok Bot 故障改用 OpenBot，回讀發佈頁沒有這則留言。摘要也說有 issue 指出 `OPENBOT_DEV_NO_AUTH` 及授權檢查沒被呼叫，讀過的評測頁都沒有這項內容。
+
 ## 被查證否決的主張
 
 - 「個人取得 Grok Bot 的途徑為任一付費 Cursor 方案、連結個人 SuperGrok 或 Grok Business 席位」：0-3 否決，**勿引用**；漏了 The X Subscription 且沒分新舊制（原因為推測）。
