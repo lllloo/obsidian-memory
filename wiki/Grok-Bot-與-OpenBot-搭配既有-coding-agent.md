@@ -2,7 +2,7 @@
 title: Grok Bot 與 OpenBot 搭配既有 coding agent
 description: 常駐 agent 產品 Grok Bot 與 OpenBot（OpenDots 已併入）的用法、接 Claude Code／Codex 的介面與訂閱條款邊界
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -14,7 +14,7 @@ tags:
 
 **一句話**：OpenDots 已停止維護、併入 OpenBot 成為外觀 skin，所以實際只剩兩個產品；兩者都不會直接接管本機的 Claude Code／Codex session，要靠 API、AG-UI 或 webhook 銜接。
 
-同名專案很多：本頁 OpenBot 指 [CopilotKit/OpenBot](https://github.com/CopilotKit/OpenBot)，不是 nightly-labs/openbot；OpenDots 指 [CopilotKit/OpenDots](https://github.com/CopilotKit/OpenDots)。
+同名專案很多：本頁 OpenBot 指 [CopilotKit/OpenBot](https://github.com/CopilotKit/OpenBot)，不是 nightly-labs/openbot（兩者差異見下節「同名的 nightly-labs/openbot」）；OpenDots 指 [CopilotKit/OpenDots](https://github.com/CopilotKit/OpenDots)。
 
 ## 用法
 
@@ -46,6 +46,22 @@ tags:
 ## 互相使用
 
 Grok Bot 與 OpenBot **沒有查到官方整合**。以下皆為推論、未實測：OpenBot 寫腳本打 Grok Bot 的 routine webhook；Grok Bot 打 OpenBot REST API（需公開可達位址）；兩邊接同一個遠端 MCP server 共享資料。共通協定是 MCP（兩邊都當 client），AG-UI 只有 OpenBot 側。
+
+## 同名的 nightly-labs/openbot
+
+2026-12-02 補，依兩 repo 的 README 與 GitHub 中繼資料直讀，未安裝實測。兩者同在 2026-08 建立、同名，但定位相反：
+
+| | [nightly-labs/openbot](https://github.com/nightly-labs/openbot) | CopilotKit/OpenBot |
+|---|---|---|
+| 定位 | local-first 桌面 app，把本機現成的 coding agent CLI 變成常駐「隊友」 | 可自架的團隊 AI 工作區平台，主打企業治理 |
+| agent 來源 | 直接驅動本機 Codex App Server、Claude Code、Grok CLI，其餘（OpenCode、Gemini 經 Antigravity CLI、Cursor、Cline、Kimi、Devin、Copilot CLI、Mistral Vibe、Hermes）走 [[Agent-Client-Protocol]] | 內建 Bot 跑在 OpenBot server；外部 agent 以 AG-UI endpoint 接入 |
+| 認證 | 沿用各 CLI 自己的登入與方案 | 自備模型供應商金鑰或 OpenAI-compatible endpoint |
+| 權限 | agent 以 `danger-full-access`＋`approvalPolicy: never` 執行，首次同意後不逐次確認 | 工具權限、action policy、approval、audit 在 API 層強制 |
+| 協作 | agent 間訊息、檔案傳遞、共享頻道、FIFO 佇列；可選帳號與團隊共享 | 公司登入、角色、多前端（web、行動、Slack、Teams 部分為 early access） |
+| 部署 | macOS／Windows x64／Linux AppImage；另有 headless server、Docker、Nix | 桌面 app（內含 Docker 後端）；團隊用 Kubernetes Helm |
+| 授權 | PolyForm Noncommercial 1.0.0，README 自稱非自由軟體 | 模板 MIT；必要的 CopilotKit Intelligence 另行授權 |
+
+選擇判準：要在本機同時管多個 Claude Code／Codex session、沿用訂閱登入，nightly-labs 版較接近；要團隊治理、審批與自架基礎設施，才是 CopilotKit 版。nightly-labs 版直接呼叫官方 CLI，所以訂閱條款問題比 CopilotKit 版走 OAuth token 的路徑小；這是推論，未逐家核對條款。
 
 ## 被查證否決的主張
 
