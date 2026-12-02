@@ -2,7 +2,7 @@
 title: LLM 方案定價與 coding agent 比較
 description: 主流 LLM 訂閱月費與 coding agent 三方案定價對照，依用途給經濟實惠推薦，含台幣概算、2026-09／11 覆核與第三方工具可用性
 created: 2026-07-08
-updated: 2026-12-01
+updated: 2026-12-02
 parent: "[[wiki/01.index]]"
 tags:
   - llm-pricing
@@ -74,7 +74,7 @@ tags:
 
 上表 Google 那列的「Gemini CLI」已非現行入口。Google 於 I/O 2026 宣布退休開源的 Gemini CLI，**2026-06-18 起對個人／免費層停止服務**，改由 **Antigravity CLI**（指令名 `agy`）接手——閉源 Go 單一 binary，主打多 agent 工作流，企業授權另有緩衝期。禁止第三方 harness 借用訂閱額度的政策未因換入口而改變：Google 池的唯一入口仍是官方 CLI 本身。（強度：科技媒體轉述為主，Google 官方公告原文未逐字核對——[The Register](https://www.theregister.com/ai-ml/2026/05/20/bye-bye-gemini-cli-google-nudges-devs-toward-antigravity/5243605)、[OSTechNix](https://ostechnix.com/google-is-replacing-gemini-cli-with-google-antigravity/)。）
 
-agy 本身內建 subagent、`/schedule` 排程、`/boost` 三層編排，並可在同一份額度下切換 Gemini、Claude Sonnet／Opus 與 GPT-OSS 等模型（2026-09-09 於本機 v1.1.25 以 `agy models` 實測列出）。headless 模式 `agy -p` 在 pipe 下輸出正常（同日實測）——社群 issue #76 回報的 non-TTY 空輸出在此版本未重現，故專為繞過該 bug 的橋接工具未必需要。
+agy 本身內建 subagent、`/schedule` 排程、`/boost` 三層編排，並可在同一份額度下切換 Gemini、Claude Sonnet／Opus 與 GPT-OSS 等模型（2026-09-09 於本機 v1.1.25 以 `agy models` 實測列出）。headless 模式 `agy -p` 在 pipe 下輸出正常（同日實測）——社群 issue #76 回報的 non-TTY 空輸出在此版本未重現，故專為繞過該 bug 的橋接工具未必需要。另有 `agy acp` 模式，讓 agy 可以被 ACP 前端（Zed、Obsidian 外掛、聊天 gateway 等）驅動，見 [[Agent-Client-Protocol]]。
 
 ## 2026-09-09 補記：agy 生態的主流用法是「被派工」，不是「當調度中心」
 
