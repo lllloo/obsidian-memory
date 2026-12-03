@@ -2,7 +2,7 @@
 title: BMAD v6 與 v7 流程差異
 description: 對照 BMAD Method 早期 v6、後期 v6 與 v7 的規劃、實作、狀態追蹤和遷移方式，並列出升級前須確認的相容性斷點
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-03
 source: https://github.com/bmad-code-org/BMAD-METHOD/blob/main/CHANGELOG.md
 published: 2026-11-29
 parent: "[[wiki/01.index]]"
@@ -40,6 +40,7 @@ Clarify → Plan → Build and verify → Learn and adjust。從手上有的輸�
 ## 主要差異
 
 - **追蹤**：`epics.md`＋`sprint-status.yaml` 換成 ticket tree（program／initiative／epic／story），每層資料夾用 `tickets/tickets.toml` 排序，story 狀態放在 `story-*-plan.md`。也可接 GitHub Issues、Jira、Linear、Notion 等。
+- **進度總覽**：沒有 `sprint-status.yaml` 那種單一進度檔；`tickets.toml` 不含狀態。要看全貌跑 `_bmad/method/scripts/tickets.py status [dir]`（輸出 JSON，含各層彙總 counts 與 drift 警告），或 `tickets.py next` 列出可細化、可開工、進行中、卡住的項目；也可直接問 Sofia「what's next?」。狀態值：`draft`、`ready-for-dev`、`in-progress`、`blocked`、`in-review`、`built`、`done`、`dropped`。
 - **完成權**：v6 的 code-review 在問題都處理後可把 story 改成 `done`。v7 的 build 停在 `built`，code-review 不改狀態，只有人或 orchestrator 能標 `done`。
 - **build 路徑**：v7 依預估大小選 `oneshot`（100 行以下、最多 5 個簡單檔，不停下來等核准）或 `full`（核准計畫後才動手）。
 - **審查深度**：改為 `none`／`quick`／`thorough`／`auto`；build 預設 `quick`，code-review 預設 `thorough`。Acceptance Auditor 移除。
