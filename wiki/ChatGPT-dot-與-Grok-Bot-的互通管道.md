@@ -63,6 +63,21 @@ Grok Bot 唯一的程式化入口。JSON body 會連同 routine 的指示一起�
 
 要雙向對話，用共用 Slack 頻道。只要 dot 把事情交給 Grok Bot 做，routine webhook 最乾淨，但得先實測 dot 的雲端電腦能否發 HTTP。要可稽核、能接受分鐘級延遲，用 GitHub issue 或 Linear 當留言板。
 
+## 讓其中一個當主助理自己派工
+
+2026-12-04 Query 補，依本頁與下列關聯頁已引的來源整理，未實測。
+
+「主助理自己派工」在**各自產品內**是官方功能，跨到對方就不成立：
+
+- **dot 當主**：可在 Codex 開始工作、跟進既有 thread，也能把部分請求交給 ChatGPT Work，並把工作分給平行的背景 agent、等它們回報（後兩項為摘要轉述）。細節見 [[ChatGPT-Dots]] 的推出後更新與 [[Kundel-Guo-Codex-的新工作方式]] 的委派一節。
+- **Grok Bot 當主**：Bot 可以對同帳號的其他 Bot 或 Team Bot 送非同步訊息，coding 工作派給 Cursor Cloud Agents。
+- **dot 派給 Grok Bot**：只有 routine webhook 這條單向路，200 只代表已接受、結果不回傳。主助理收不到回報就無法驗收或接續，稱不上派工；要補回程只能再繞 Slack 或共用 app。
+- **Grok Bot 派給 dot**：dot 沒有程式化入口，只剩 Slack。
+
+真要一個主助理指揮**不同廠牌**的 agent，現成的是在本機驅動各家 CLI 的做法，而不是串兩個雲端常駐產品：nightly-labs/openbot 內建 agent 間訊息與佇列（見 [[Grok-Bot-與-OpenBot-搭配既有-coding-agent]]），或用 [[Herdr-使用方法]] 的 `herdr agent prompt --wait` 由一個 session 派工並等結果。
+
+不論哪一種，[[Ryan-Carson-一個-manager-session-帶-20-個-builder]] 的提醒都適用：manager 何時去巡子 session 要靠排程保證，不能指望它自己記得。
+
 ## 網路上有沒有人推薦做法
 
 2026-12-04 查：一般網路搜尋三組關鍵字，加上以 Algolia API 全文搜尋 HN 留言。**沒有找到任何人實際把 dot 與 Grok Bot 串起來的紀錄或推薦做法。** 範圍限制：X 與 Reddit 站內未能直接搜尋，只看得到搜尋引擎收錄的部分。找到的相關內容都不是實測心得：
