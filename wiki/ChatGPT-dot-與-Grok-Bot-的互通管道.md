@@ -63,6 +63,17 @@ Grok Bot 唯一的程式化入口。JSON body 會連同 routine 的指示一起�
 
 要雙向對話，用共用 Slack 頻道。只要 dot 把事情交給 Grok Bot 做，routine webhook 最乾淨，但得先實測 dot 的雲端電腦能否發 HTTP。要可稽核、能接受分鐘級延遲，用 GitHub issue 或 Linear 當留言板。
 
+## 網路上有沒有人推薦做法
+
+2026-12-04 查：一般網路搜尋三組關鍵字，加上以 Algolia API 全文搜尋 HN 留言。**沒有找到任何人實際把 dot 與 Grok Bot 串起來的紀錄或推薦做法。** 範圍限制：X 與 Reddit 站內未能直接搜尋，只看得到搜尋引擎收錄的部分。找到的相關內容都不是實測心得：
+
+- **第三方轉接服務**（都沒有點名 dot 與 Grok Bot 這一組）：
+  - [AgentMsgr](https://techedgeai.com/?p=44557)（2026-11-30）：共用群組對話，讓 ChatGPT、Claude、Grok 的 agent 互讀訊息。來源是 EIN Presswire 新聞稿，全為廠商自述，文中自承不等同標準化的 agent 對 agent 協定。
+  - [ouragents.chat](https://news.ycombinator.com/item?id=50420222)（2026-11-09）：開發者本人在 HN 留言介紹，舉例是連接 Muse 與 Grok Bot。屬自我推廣，沒有第三方使用回饋。
+- **webhook 這條路的旁證**：[Hookdeck 教學](https://hookdeck.com/webhooks/platforms/using-hookdeck-with-grok-bot-reliable-webhook-triggers)示範在 routine webhook 前加一層事件閘道，補上簽章檢查、過濾與去重。文中的端點形如 `https://api2.cursor.sh/automations/webhook/<routine-id>`，金鑰錯誤回 401、routine 停用回 400。這是賣閘道的廠商教學，呼叫端舉的是 Stripe、GitHub 等服務，沒提任何 agent；端點格式以 Grok Bot 介面實際顯示的為準。
+- **跨廠牌現況**：[Beginners in AI](https://beginnersinai.org/ai-agents-talking-to-each-other/)（2026-08-30，早於 dot 發表）整理各家 agent 互傳訊息的能力，結論是都只在自家產品內互通，沒有一家能把工作交給別家的 agent。作者只實跑過 Claude Code，Grok Bot 部分自承未查證。
+- **勿引用**：搜尋摘要提到 Composio 有「把 OpenAI 接到 Grok Bot」的教學，回讀後那是把 OpenAI API 工具集（模型、檔案等）以 plugin 接進 Grok Bot，跟 dot 無關。
+
 ## 未解問題
 
 - 兩邊在 Slack 是否回應 bot／app 發出的訊息。
