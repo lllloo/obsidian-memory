@@ -1,0 +1,70 @@
+---
+title: ChatGPT dot 與 Grok Bot 的互通管道
+description: ChatGPT dot 與 Grok Bot 無官方直連，整理 Slack、routine webhook、email、共用 app 四類間接管道與審批限制
+created: 2026-12-04
+updated: 2026-12-04
+parent: "[[wiki/01.index]]"
+tags:
+  - ai-agent
+---
+
+2026-12-04 Query 回存，依兩邊官方文件直讀。**強度**：Grok Bot 側四頁為全文逐字讀取；dot 側多數頁面過長被截斷，標「摘要轉述」者是截斷後的模型摘要、不是逐字原文，引用前回官方頁確認。**所有串接方式都是由兩邊文件推論、未安裝實測。**「未載」只限讀過的頁面。
+
+**一句話**：兩邊都沒有對方的官方整合，也都不當 MCP server、不支援 A2A 之類的跨廠牌 agent 協定；能做的是借第三方管道間接傳話，其中 Slack 是唯一兩個方向都落在官方入口上的。
+
+產品本身見 [[ChatGPT-Dots]] 與 [[Grok-Bot-與-OpenBot-搭配既有-coding-agent]]；本頁只處理兩者之間怎麼傳訊息。
+
+## 兩邊各自開了哪些口
+
+| | ChatGPT dot | Grok Bot |
+|---|---|---|
+| 人可用的管道 | ChatGPT app／桌面瀏覽器、語音、Slack、簡訊（[Channels](https://learn.chatgpt.com/codex/dots/channels)） | 桌面與行動 app、語音、X（tag 與 X Chat）、Slack、Teams（[FAQ](https://docs.grok.com/grok-bot/faq)、[chat](https://docs.grok.com/grok-bot/chat-and-collaboration)） |
+| 程式可打的入口 | 未載 API 或 webhook | routine webhook：POST＋`Authorization: Bearer`，可帶 JSON body；200 只代表已接受，結果留在 Bot 的對話裡，不回傳也沒有 callback（[routine triggers](https://docs.grok.com/grok-bot/routine-triggers)） |
+| 事件觸發 | 排程，或「連接的服務支援事件監看時」回應特定事件；文件舉的例子只有 Slack 頻道（[tasks and memory](https://learn.chatgpt.com/codex/dots/tasks-and-memory)，摘要轉述） | Schedule、Slack、GitHub、Teams、Linear、Sentry、PagerDuty、Bot email、Gmail、Webhook、Watch an app（預設每 10 分鐘輪詢） |
+| email | 沒有自己的地址，透過 Gmail plugin 以你的信箱收發 | 每個帳號可領一個 `mail.grokbot.com` 地址，任何人都能寄信進來；email trigger 可限定寄件人或網域（[computer and apps](https://docs.grok.com/grok-bot/computer-and-apps)） |
+| 對外工具 | 帳號已安裝啟用的 plugin；plugin 可內含 MCP server。能否以 URL 自行加遠端 MCP server、自訂 plugin 能否給 dot 用，未載（[plugins](https://learn.chatgpt.com/codex/plugins)，摘要轉述） | MCP client：Streamable HTTP、舊式 SSE、stdio（跑在雲端電腦）；可用 URL 或指令自行加 server，支援 OAuth 與自訂 header（[MCP](https://docs.grok.com/grok-bot/mcp)） |
+| 當 MCP server／A2A | 未載 | 未載 |
+| Slack 身分 | 可用成員自己的 Slack 帳號，或給 dot 獨立的 Slack 身分（管理員指南，摘要轉述） | 個人 Bot 以你連接的 Slack 使用者身分發文；Team Bot 有自己的 Slack app 與 handle |
+
+Grok Bot 文件裡的「Bot 對 Bot 非同步訊息」只限同帳號的 Bot 或 Team Bot，不含外部 agent。
+
+## 四類間接管道
+
+### 1. 共用 Slack 頻道（兩個方向都有官方入口）
+
+- **Grok Bot → dot**：dot 可以被 DM，或加入頻道後在 thread 裡被 mention；預設只回應擁有者本人，可以指示它也回應其他人（摘要轉述）。個人 Grok Bot 是以你的 Slack 身分發文，所以它在頻道 mention dot，在 dot 眼中等同你本人發的訊息——這是推論，未實測。
+- **dot → Grok Bot**：Slack trigger 可設成 Bot 被 mention、出現關鍵字、有人按 emoji，或頻道有任何新訊息時啟動 routine，並可依頻道、寄件人、文字縮小範圍。前提是頻道裡要邀請 Cursor app（Team Bot 則邀它自己的 app），否則永遠不觸發。
+- **缺口**：兩邊文件都沒寫 bot 或 app 發的訊息算不算數。Grok Bot 的 Slack trigger 聽不到 DM，只能改成定時查。
+
+### 2. dot 打 Grok Bot 的 routine webhook（單向）
+
+Grok Bot 唯一的程式化入口。JSON body 會連同 routine 的指示一起交給 Bot。限制：單一 routine 每小時 200 次、全帳號 300 次，超過的請求失敗且不重試。
+
+卡點在 dot 這邊：讀過的 dot 文件只說雲端電腦可做研究、文件、資料分析與軟體工作，沒有明寫能從雲端電腦發 HTTP 請求；管理員指南列有「Allow network access」（摘要轉述）。能不能打得出去要實測。
+
+### 3. email（實際上只有 dot → Grok Bot 可自動化）
+
+- **dot → Grok Bot**：dot 用 Gmail plugin 寄到你的 `mail.grokbot.com` 地址，email trigger 啟動 routine。Gmail plugin 的讀與寫權限分開，寄信要另外放行。
+- **Grok Bot → dot**：routine 發起的信一律停在草稿等你按 Send，官方明寫沒有無人值守寄出的選項。dot 側是否支援「收到新信」事件也未載。這個方向不能全自動。
+
+### 4. 共用第三方 app 當留言板（非同步）
+
+兩邊都連同一個 GitHub repo、Linear 或文件，一方寫入、另一方被觸發或定時來看。Grok Bot 有 GitHub、Linear、Gmail trigger 與 Watch an app；dot 用排程或事件監看。延遲最高，但每一步都有紀錄可查，也不依賴「bot 訊息算不算數」這個缺口。
+
+共用同一個自訂遠端 MCP server 只在 Grok Bot 側有文件支持，dot 側未載。
+
+## 審批會擋住全自動
+
+- Grok Bot 對外訊息預設先擬稿，卡片顯示 Needs approval；由 routine 或其他 Bot 訊息啟動的工作，審批約 30 分鐘過期。
+- dot 會在「可能影響帳號或分享資訊」的動作前做自動審查，結果可能是放行、要你批准或要你自己做；請它擬回覆不等於允許它送出（[Controls](https://learn.chatgpt.com/codex/dots/controls)）。
+- 所以預設狀態下每一輪傳話都會停下來等人。要放寬得在兩邊各自改規則；放寬後要自己防兩個 agent 互相觸發形成迴圈，兩邊文件都沒有提供跨產品的迴圈保護。
+
+## 判斷
+
+要雙向對話，用共用 Slack 頻道。只要 dot 把事情交給 Grok Bot 做，routine webhook 最乾淨，但得先實測 dot 的雲端電腦能否發 HTTP。要可稽核、能接受分鐘級延遲，用 GitHub issue 或 Linear 當留言板。
+
+## 未解問題
+
+- 兩邊在 Slack 是否回應 bot／app 發出的訊息。
+- dot 的雲端電腦能否對任意網址發 HTTP 請求。
+- dot 的事件監看支援哪些服務；自訂 MCP server 能否給 dot 用。
