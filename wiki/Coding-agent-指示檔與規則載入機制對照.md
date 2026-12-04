@@ -1,8 +1,8 @@
 ---
 title: Coding agent 指示檔與規則載入機制對照
-description: Claude Code、Codex、OpenCode、pi 與 Cursor、Copilot 的指示檔階層、多規則檔與 glob 條件載入支援度，附各家替代做法
+description: Claude Code、Codex、OpenCode、pi、agy、Cursor、Copilot 的指示檔階層、多規則檔與 glob 條件載入支援度及替代做法
 created: 2026-09-22
-updated: 2026-11-30
+updated: 2026-12-04
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -12,7 +12,7 @@ tags:
 
 2026-09-22 三輪 Query 的回存：起點是「plugin 大多只支援 Claude Code 與 Codex，pi 與 OpenCode 呢」，追到「Codex 不支援 rules」，再追到「rules 是不是 Claude Code 獨有」。來源全為各家官方文件與 GitHub 原始 repo 當日查得，強度「高」；「為什麼分兩群」一節是本頁判讀，非文件說法。
 
-**一句話**：「多個規則檔＋glob 條件載入」不是 Claude Code 獨有，是 IDE 型 agent（Cursor、Copilot）的既有設計，Claude Code 是跟進者；**缺這功能的是終端 CLI 那一群**——Codex、OpenCode、pi 都只有目錄層級的 AGENTS.md 串接。
+**一句話**：「多個規則檔＋glob 條件載入」不是 Claude Code 獨有，是 IDE 型 agent（Cursor、Copilot）的既有設計，Claude Code 是跟進者；**缺這功能的是終端 CLI 那一群**——Codex、OpenCode、pi 都只有目錄層級的 AGENTS.md 串接。2026-12-04 補查的 Antigravity CLI（agy）是第二個有 glob 條件規則的 CLI，見下。
 
 ## 對照表
 
@@ -21,11 +21,33 @@ tags:
 | Claude Code | `~/.claude/CLAUDE.md`＋專案 `CLAUDE.md`／`AGENTS.md`，`@` 匯入 | `.claude/rules/*.md` | 原生 frontmatter `paths` | 啟動載全域與專案檔；子目錄 CLAUDE.md／AGENTS.md 與 path-scoped rules 在 session 中途依接觸檔案延遲載入 |
 | Codex | `~/.codex/AGENTS.md`＋git root 到 cwd 每層一檔 | 無（每目錄只取一檔） | 無 | 啟動時一次建鏈 |
 | OpenCode | `~/.config/opencode/AGENTS.md`＋每層 `AGENTS.md`；某目錄沒有 `AGENTS.md` 就讀該目錄的 `CLAUDE.md`，全域沒有就讀 `~/.claude/CLAUDE.md`（原記「v2 不再 fallback `CLAUDE.md`」**已被取代（2026-11-30）**，見下） | `instructions` 陣列（檔案／glob／`~/` 路徑／HTTP(S) URL），v1、v2 都會載入，排在 AGENTS.md 之後（原記「v2 接受但不解析」**已被取代（2026-10-29）**，見下） | 無 glob 條件；v2 子目錄 `AGENTS.md` 在讀檔或列目錄時延遲載入（目錄層級按需） | v1 啟動一次載入；v2 全域與往上找到的 AGENTS.md 在 session 中編輯會於下一請求前注入，子目錄檔延遲載入、載入後再改不會自動重注入（需開新 session）（原記「v2 子目錄檔 session 中編輯下一請求生效」**已被取代（2026-10-29）**） |
+| Antigravity CLI（agy） | `~/.gemini/AGENTS.md`／`GEMINI.md`＋從啟動資料夾往上到 repo root 每層 `AGENTS.md` 或 `GEMINI.md`，全部累加 | `.agents/rules/*.md`（必有 frontmatter `trigger`） | `trigger: glob`＋`globs` | prompt 展開時評估，`always_on` 每輪注入；工作區以下的子資料夾不載 |
 | pi | `~/.pi/agent/AGENTS.md`＋從 cwd 往上每層串接 | 無原生 | 無原生；extension 可自製 | 啟動時載入；extension 可在工具呼叫時介入 |
 | Cursor | `AGENTS.md`（純 markdown） | `.cursor/rules/*.mdc` | frontmatter `globs`＋`alwaysApply`＋`description` 三模式 | 依編輯器開啟檔案觸發 |
 | GitHub Copilot | `.github/copilot-instructions.md`＋就近 `AGENTS.md` | `.github/instructions/*.instructions.md` | frontmatter `applyTo` glob | 依接觸檔案觸發 |
 
 ## 各家細節
+
+### Claude Code（2026-12-04 補）
+
+來源為[官方 memory 文件](https://code.claude.com/docs/en/memory)與[官方 CHANGELOG](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md) 當日一手，未實測。
+
+- **`AGENTS.md` 預設是「沒有 `CLAUDE.md` 才讀」**：cwd 或任一上層有 `CLAUDE.md`、`.claude/CLAUDE.md` 或 `CLAUDE.local.md`，就只讀 CLAUDE.md 系列。`~/.claude/CLAUDE.md`、managed `CLAUDE.md` 與 `.claude/rules/` 不算在內。`CLAUDE.local.md` 也算，加一個就會讓 `AGENTS.md` 停讀。
+- **`/config` 的 Project instructions 有四種模式**：`claude-md-or-agents-md`（預設）、`claude-md-and-agents-md`（兩者都讀，每層 CLAUDE.md 在前、AGENTS.md 在後，已被匯入或 symlink 指到的 AGENTS.md 不重複讀）、`claude-md`、`managed-only`。
+- **AGENTS.md 讀哪些**：啟動時讀 cwd 與上層每個 `AGENTS.md` 與 `.claude/AGENTS.md`；子目錄的 `AGENTS.md` 要 Claude 用 Read 工具開該處檔案、且該子目錄沒有自己的 CLAUDE.md 系列檔才載入。不讀 `AGENTS.local.md`、`AGENTS.override.md` 與 `.agents/` 底下的任何檔。AGENTS.md 內的 `@` 匯入會展開，`claudeMdExcludes` 也適用。
+- **子目錄 CLAUDE.md 與 path-scoped rules 的觸發**：Read、Write、Edit，以及算作讀取的單檔 Bash 指令（如 `cat`、`head`）。
+- **大小**：啟動時載入的檔 4 MiB 以內整份給，超過整檔跳過。子目錄 CLAUDE.md 與按需載入的 rules 檔另有單檔字元上限（200K context 為 40,000 字元），超過只給開頭，並附一句要 Claude 自己用 Read 讀其餘部分。`@` 匯入最多四層。
+
+### Antigravity CLI（agy）（2026-12-04 補）
+
+來源為[官方 Rules 文件](https://antigravity.google/docs/rules)與 `agy changelog` 當日一手，未實測。
+
+- **位置**：從啟動 `agy` 的資料夾往上到 repo root，每層讀 `AGENTS.md` 或 `GEMINI.md`、`.agents/AGENTS.md` 或 `.agents/GEMINI.md`、`.agents/rules/*.md`（舊路徑 `.agent/rules/`）。全域讀 `~/.gemini/AGENTS.md`、`~/.gemini/GEMINI.md`、`~/.gemini/config/` 下的同名檔與 `~/.gemini/config/rules/*.md`。找到的全部累加，不互相取代。文件沒有列 `CLAUDE.md`。同一層 `AGENTS.md` 與 `GEMINI.md` 並存時是否兩個都讀，文件只寫「or」，未明說。
+- **不往下找**：工作區以下的子資料夾不載，即使 agent 讀寫到那裡的檔案。
+- **兩種檔的差別**：`AGENTS.md`／`GEMINI.md` 整份常駐。`rules/` 內每個檔必須有 frontmatter `trigger`（`always_on`、`model_decision`、`glob`、`manual`），缺 frontmatter 或 `trigger` 值不合法會被靜默丟棄。只掃 `rules/` 的直屬檔，子資料夾要在 `.agents/rules.json` 登記才載。CLI 不支援 `manual` 規則的 `@` 提及。
+- **`@` 語法與 Claude Code 不同**：`@[label](path)` 才會把目標檔內容內嵌；單純的 `@filename` 不內嵌，只改寫成絕對路徑參照。所以 Claude Code 式的 `@path` 匯入行，在 agy 不會帶入內容。
+- **上限**：單檔超過 24,000 bytes 會被截斷。全域與 `always_on` 規則共用 20,000 token 預算，超過時最大的檔被降成「路徑＋description」指標，由 agent 按需讀取。
+- **近期變動**（版本見 `agy changelog`）：獨立的 `AGENTS.md`／`GEMINI.md` 可加選用的 frontmatter `description`（或 `summary`），供被降成指標時顯示；預算截斷改為先淘汰全域 `~/.gemini` 的項目，再淘汰工作區的。Rules 文件仍寫這兩個檔不用 frontmatter，與 changelog 不一致。
 
 ### Codex
 
@@ -53,7 +75,7 @@ Cursor `.cursor/rules/*.mdc` 要求必有 frontmatter，純 `.md` 會被規則�
 
 ## 為什麼分兩群（本頁判讀）
 
-IDE 隨時知道使用者開著哪個檔，路徑條件是自然的觸發點；終端 CLI 只在啟動時知道 cwd，所以三家都停在「目錄層級」的 AGENTS.md 串接（OpenCode v2 子目錄檔已改延遲載入，見上）。Claude Code 是 CLI 卻做了 rules，靠的是在 session 中途看工具讀寫到哪個檔再注入——這是它與其他三家在機制上的實質差異，也是把 `~/.claude/rules/` 那套搬到其他 harness 時會直接撞到的牆。
+IDE 隨時知道使用者開著哪個檔，路徑條件是自然的觸發點；終端 CLI 只在啟動時知道 cwd，所以三家都停在「目錄層級」的 AGENTS.md 串接（OpenCode v2 子目錄檔已改延遲載入，見上）。Claude Code 是 CLI 卻做了 rules，靠的是在 session 中途看工具讀寫到哪個檔再注入——這是它與 Codex、OpenCode、pi 在機制上的實質差異，也是把 `~/.claude/rules/` 那套搬到其他 harness 時會直接撞到的牆。agy 也是 CLI 而有 `trigger: glob`，它的規則系統與 Antigravity IDE、App 共用同一份文件；這條支持「路徑條件源自 IDE 型產品」的判讀，但 agy 不會像 Claude Code 那樣載入子目錄的指示檔。
 
 ## Plugin 分發層的對應現象
 
