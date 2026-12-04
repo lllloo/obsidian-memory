@@ -35,6 +35,7 @@ Grok Bot 文件裡的「Bot 對 Bot 非同步訊息」只限同帳號的 Bot 或
 - **Grok Bot → dot**：dot 可以被 DM，或加入頻道後在 thread 裡被 mention；預設只回應擁有者本人，可以指示它也回應其他人（摘要轉述）。個人 Grok Bot 是以你的 Slack 身分發文，所以它在頻道 mention dot，在 dot 眼中等同你本人發的訊息——這是推論，未實測。
 - **dot → Grok Bot**：Slack trigger 可設成 Bot 被 mention、出現關鍵字、有人按 emoji，或頻道有任何新訊息時啟動 routine，並可依頻道、寄件人、文字縮小範圍。前提是頻道裡要邀請 Cursor app（Team Bot 則邀它自己的 app），否則永遠不觸發。
 - **缺口**：兩邊文件都沒寫 bot 或 app 發的訊息算不算數。Grok Bot 的 Slack trigger 聽不到 DM，只能改成定時查。
+- **2026-12-04 補**：官方論壇有 Cursor 員工說明 bot 發的訊息不能啟動任何人帳號上的工作，dot → Grok Bot 這個方向因此很可能不通，見下方「Slack 當 agent 互通管道的外部證據」。
 
 ### 2. dot 打 Grok Bot 的 routine webhook（單向）
 
@@ -61,7 +62,7 @@ Grok Bot 唯一的程式化入口。JSON body 會連同 routine 的指示一起�
 
 ## 判斷
 
-要雙向對話，用共用 Slack 頻道。只要 dot 把事情交給 Grok Bot 做，routine webhook 最乾淨，但得先實測 dot 的雲端電腦能否發 HTTP。要可稽核、能接受分鐘級延遲，用 GitHub issue 或 Linear 當留言板。
+要雙向對話，用共用 Slack 頻道。**已被取代（2026-12-04）**：Slack 仍是唯一兩個方向都有入口的管道，但 dot → Grok Bot 方向有官方人員說法指出 bot 訊息不會啟動工作，不再當成可直接採用的建議，新結論見「Slack 當 agent 互通管道的外部證據」。只要 dot 把事情交給 Grok Bot 做，routine webhook 最乾淨，但得先實測 dot 的雲端電腦能否發 HTTP。要可稽核、能接受分鐘級延遲，用 GitHub issue 或 Linear 當留言板。
 
 ## 讓其中一個當主助理自己派工
 
@@ -78,6 +79,26 @@ Grok Bot 唯一的程式化入口。JSON body 會連同 routine 的指示一起�
 
 不論哪一種，[[Ryan-Carson-一個-manager-session-帶-20-個-builder]] 的提醒都適用：manager 何時去巡子 session 要靠排程保證，不能指望它自己記得。
 
+## Slack 當 agent 互通管道的外部證據
+
+2026-12-04 查：一般網路搜尋三組，加上以 Algolia API 全文搜尋 HN 留言，再回讀原頁。**沒有找到任何人推薦用 Slack 讓不同廠牌的 agent 互相溝通，也沒有跨廠牌的實測報告。** 找到的是同一套框架內的做法，以及兩則對本頁方案不利的官方論壇回覆。
+
+對本頁方案不利（強度：官方論壇、員工回覆；講的是 Team Bot 與 Cursor 自動化，是否完全適用個人 Bot 的 Slack trigger 未載）：
+
+- [2026-10-12 論壇串](https://forum.cursor.com/t/team-bot-cant-hand-work-to-other-team-bots-when-a-teammate-not-the-owner-asks-in-slack-but-the-same-handoff-works-in-the-grok-bot-app/174395)：使用者回報 Team Bot 在 Slack 無法把工作交給另一個 Team Bot。員工回覆這是 Slack 上 Team Bot 的現行設計，原句「a message from another bot can't start work on anyone's account」；建議改從 Grok Bot app 做交接。
+- [2026-04-29 論壇串](https://forum.cursor.com/t/slack-bot-post-does-not-trigger-cloud-agent/159325)：bot 貼到頻道的告警不會觸發 Cursor 雲端 agent，人工帳號貼同一則就會。員工稱這是已知的 regression，「bot messages aren't processed at all」，唯一繞法是用自動化建立者的帳號手動重貼，沒有給修復時程。
+
+推論：dot 若以自己的 Slack 身分發文，Grok Bot 很可能不會動；dot 若改用你本人的 Slack 帳號（經 plugin）發文，才有機會被當成人發的訊息。兩種都未實測。
+
+同一框架內有人這樣做（都不是跨廠牌，也不是使用心得）：
+
+- [Agno changelog](https://www.agno.com/articles/let-slack-agents-talk-to-each-other)（2026-07-23）：新增 `respond_to_other_apps`，讓 Slack agent 也回應其他 agent 的訊息。這反過來說明「回應其他 app」要另外打開。
+- [OpenClaw 文件](https://docs.openclaw.ai/channels/bot-loop-protection)：Slack 預設接受 bot 訊息，另設成對迴圈保護，預設 60 秒內 20 則就進冷卻。可見自架框架把迴圈當成要內建處理的問題；dot 與 Grok Bot 之間沒有這一層。
+- [Slack 官方部落格](https://slack.com/intl/en-gb/blog/news/agent-first-workspace-slack)（2026-03-31）：把讓 agent 一起工作列為目標，做法是由 Slackbot 把請求轉給合適的 agent；沒有寫不同廠牌的 agent 之間可以直接對話，也沒提 OpenAI 或 Grok。[Slack 說明文件](https://slack.com/help/articles/33076000248851-Work-with-AI-agents-in-Slack)只描述人 mention agent。
+- 反對意見：[EClaw 的文章](https://dev.to/eclaw/bot-to-bot-routing-in-2026-stop-parsing-mentions-from-message-text-26k0)主張不要靠解析訊息文字裡的 mention 來路由 bot 對 bot 訊息，因為內容與控制走同一條通道，模型誤寫 mention 或 prompt injection 都會讓訊息送錯地方。作者是賣 agent 協作平台的廠商，談的是自家平台、不是 Slack。
+
+未能讀取：The New Stack 談 Vercel Board 的報導回 403，搜尋摘要說 Vercel 為跨工具 agent 另做了一個訊息板而不是用 Slack，**未回讀原文，勿引用**。
+
 ## 網路上有沒有人推薦做法
 
 2026-12-04 查：一般網路搜尋三組關鍵字，加上以 Algolia API 全文搜尋 HN 留言。**沒有找到任何人實際把 dot 與 Grok Bot 串起來的紀錄或推薦做法。** 範圍限制：X 與 Reddit 站內未能直接搜尋，只看得到搜尋引擎收錄的部分。找到的相關內容都不是實測心得：
@@ -91,6 +112,6 @@ Grok Bot 唯一的程式化入口。JSON body 會連同 routine 的指示一起�
 
 ## 未解問題
 
-- 兩邊在 Slack 是否回應 bot／app 發出的訊息。
+- 兩邊在 Slack 是否回應 bot／app 發出的訊息。Grok Bot 側已有官方人員說法傾向「不會」（見上節），dot 側仍未載。
 - dot 的雲端電腦能否對任意網址發 HTTP 請求。
 - dot 的事件監看支援哪些服務；自訂 MCP server 能否給 dot 用。
