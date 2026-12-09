@@ -2,7 +2,7 @@
 title: Joey Wang agent 量放大後壞掉的周邊系統
 description: Harvey 內部 agent 平台 Spectre 量放大後，壞掉的是 alert 觸發、叢集容量與 merge，附 follow-up loop 與限流做法
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-09
 source: https://www.ai.engineer/talks/ktbAVYsAxpk-agents-were-fine-everything-around-them-broke
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -159,3 +159,4 @@ Joey Wang 是 Harvey（法律 AI 公司）的 engineering lead（[Background Age
 - **「筆電 5–10 個」與人類監督上限的關係**：[[多-agent-的人類監督與介入]] 整理的經驗值是人能主動盯的約 2–4 個、背景任務另計。Wang 的 5–10 是機器與環境的限制，不是注意力限制；他的解法是把多出來的工作推上雲、並用另一個 agent 收集待答問題回來給人，也就是把「盯」這件事交給 agent。這不代表人能審的量跟著變大，merge 端的瓶頸正好說明了這點。
 - **與 [[Lauren-Tan-把糾正寫進程式庫]] 的落點不同**：Tan 主張先穩內圈（程式庫與確定性檢查）再自動化外圈；Wang 談的幾乎全是外圈（觸發、佇列、限流、合併）。Wang 的「每 20 個 merge 只有 1 個附證明」正是 Tan 會警告的狀態：外圈已經放大，驗證層還沒跟上。兩場可以互相補足，但 Wang 沒有談內圈品質。
 - **「harness 才是產品」與 [[Agent-Harness-Engineering-框架綜述]]**：那頁把 harness 定義為模型外圍的基礎設施；Wang 的版本更往外延伸到組織層（排隊公平性、merge、稽核），是「多人共用 harness」才會遇到的問題。
+- **「派工前先設上限」的本機落地**：[[平行-agent-同時跑測試的-CPU-超額分配]] 把上限從派工數延伸到測試 worker 數，用計數號誌讓多個 agent 的測試排隊，處理的是 Wang 所說「筆電撐不住」的那一段。

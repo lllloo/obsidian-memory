@@ -2,7 +2,7 @@
 title: 多 agent 的人類監督與介入
 description: 一人同時盯多個 coding agent 的上限、何時打斷、升級與核准機制、卡住偵測訊號與審核點位置，附強度標註
 created: 2026-10-28
-updated: 2026-11-30
+updated: 2026-12-09
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -138,6 +138,7 @@ tags:
 - 適用邊界：[[Context-優先與多-agent-的適用邊界]]。本頁的 fan-out 邏輯從人的注意力這一側，補上「為什麼不要堆 agent」。
 - 目標與驗收：[[長跑-Agent-的目標定義與計畫工具]]。規格與完成條件是提高 NT 的主要手段。
 - 同源失效機制：[[Agent-維護知識庫的已知失效模式]]。automation bias 讓例行核准退化成橡皮圖章。
+- 機器側上限：[[平行-agent-同時跑測試的-CPU-超額分配]]。本頁談人盯得住幾個，該頁談本機 CPU 撐得住幾個測試同時跑。
 - 工具落地：[[Orca]]、[[Herdr-使用方法]]。
 
 ## AI Engineer 2026 相關演講
