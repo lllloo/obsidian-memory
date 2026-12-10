@@ -2,7 +2,7 @@
 title: ChatGPT Dots
 description: OpenAI 在 ChatGPT 推出的常駐 agent：雲端電腦、plugin 連接、背景主動研究與記憶共享機制，含方案地區限制與隱私缺口
 created: 2026-10-15
-updated: 2026-12-04
+updated: 2026-12-10
 source: https://openai.com/index/introducing-dots/
 published: 2026-09-29
 parent: "[[wiki/01.index]]"
@@ -89,7 +89,16 @@ OpenAI Developer Community 在 2026-10-13 有一篇[使用者轉貼](https://com
 
 ## 評價：證據不足
 
-查證後沒有留下任何關於實測品質、錯誤率或使用者口碑的主張。媒體報導多半只是轉述官方規格，DataCamp 明說推出時沒有獨立第三方評測。官方自己也警告 dot 會犯錯，包括在遵循你設定的規則時，重要工作要自行審閱。來源清單裡有 DevDay 現場出包、實務者存疑之類的報導，但相關主張都沒有通過查證，本頁不引用。
+查證後沒有留下任何關於實測品質、錯誤率或使用者口碑的主張。**已被取代（2026-12-10）**：已找到兩篇第一手使用心得，見下方「使用者負評」。媒體報導多半只是轉述官方規格，DataCamp 明說推出時沒有獨立第三方評測。官方自己也警告 dot 會犯錯，包括在遵循你設定的規則時，重要工作要自行審閱。來源清單裡有 DevDay 現場出包、實務者存疑之類的報導，但相關主張都沒有通過查證，本頁不引用。
+
+### 使用者負評（2026-12-10 補）
+
+2026-12-10 Query 補：做了一般網路搜尋並回讀原頁。下面兩篇是**實際用過的單一使用者心得，不是系統性評測**。兩篇的結論都是「方向對，但現在不可靠」，並不是說它完全不能用。
+
+- [Mete Polat〈ChatGPT Dot Review: Your Chief of Staff is Still an Intern〉](https://metedata.substack.com/p/chatgpt-dot-review-your-chief-of)（2026-10-15，作者推出後每天試用）：結論是「Not quite」，說 dot 是「basically a light wrapper on top of Codex」，目前「you're babysitting」。他列的問題有：語音通話粗糙；工作入口太多（chat、Codex thread、dot 三選一）；Codex 瀏覽器開著的頁面 dot 看不到；在 chat 給過的審批不會帶到其他 thread；本機只能配對一台；任務被派進錯的 thread，定期任務無聲停掉；看不出 dot 有沒有在做事。不過他也認為這「is just the right next shape for agentic AI」。
+- [OpenAI Developer Community 使用者回饋](https://community.openai.com/t/feedback-on-dots-core-reliability-workflow-design-computer-control-and-user-experience/1415064)（2026-11-11，自述用了數週）：核心抱怨是 dot「frequently fails to retrieve or incorporate information from previous conversations」，連為了彌補記憶而寫的筆記也常忘了讀。其他問題：看不出工作狀態；安全限制會中斷瀏覽器 session；部分網站在雲端電腦上回 404；UI 像「Codex with a simple animated avatar attached」。
+
+**勿引用**：搜尋摘要歸給 dot 評測的「20 到 30 分鐘才做完頭像」「call button didn't work」「isn't worth switching to yet」「Claude, Grok Bot and Hermes already do the job better」，回讀上面兩篇與 Emergent 彙整頁時都找不到原句。Emergent 的〈ChatGPT Dots Review 2026〉轉述了 Reddit 上的「incredibly slow and lazy」「repeatedly loses permissions」，但那是 SEO 彙整頁、作者沒有實測，只能算二手來源。
 
 ## 查證翻案紀錄（2026-10-15）
 
