@@ -2,7 +2,7 @@
 title: Matt Pocock 的 PR 瓶頸解法
 description: 查證 Matt Pocock 演講與 AI懶人報 EP412，整理自動檢查、AI review、人工 review 三層做法，並對照其 skills 實作差異
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-11
 source: https://www.youtube.com/watch?v=T-5FW3KRpgI
 published: 2026-10-02
 parent: "[[wiki/01.index]]"
@@ -58,4 +58,5 @@ Matt 建議不要把自動 review 完全外包，因為通用工具不是太泛�
 - 瓶頸判斷：[[AI-產碼加速下的-review-瓶頸]]——該頁檢驗「瓶頸在 review」這個前提，本頁是前提成立時的一套流程。
 - 放手運行：[[Claude-Code-放手運行的安全與驗證]]——該頁說明 session 無人值守時的安全與驗證層，本頁處理 PR 產出後的 review 分流。
 - 指示精簡：[[Claude-5-世代的指示精簡原則]]——兩頁都主張縮小常駐指示，但對專案慣例該留多少有不同取捨。
+- 單向門的出處與測試面：[[單向門與雙向門-用可逆性決定驗證強度]]——該頁回查這組詞的原始出處，並把同一個判準用在測試強度上；本頁用在 review 強度。
 - 同場延伸：[[AI-Engineer-2026-演講精華-AI-工作流程]]——綜合 28 場 AI Engineer 演講，第 1、2 節從 merge queue、CI 容量與「附證據」角度補充本頁的 PR 瓶頸。
