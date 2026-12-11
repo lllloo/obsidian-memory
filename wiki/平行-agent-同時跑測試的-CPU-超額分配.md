@@ -1,8 +1,8 @@
 ---
 title: 平行 agent 同時跑測試的 CPU 超額分配
-description: 多個 coding agent 各自跑平行測試造成 CPU 超額分配的成因與解法：減量、限 worker、計數號誌排隊、環境隔離與外移
+description: 多個 coding agent 各自跑平行測試造成 CPU 超額分配的成因與解法：減量、限 worker、號誌排隊、cgroup 總量上限、環境隔離與外移
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-11
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -10,11 +10,11 @@ tags:
   - testing
 ---
 
-本頁回答：在本機同時開 A、B、C、D 多個 coding agent，每個都跑測試，CPU 被吃滿怎麼辦。技術棧以 Node／前端（Vitest、Jest、Playwright）與 Laravel／PHP（Pest、ParaTest）為主。2026-12-09 輕量查證：主 agent 直接讀官方文件，沒有跑對抗式驗證；強度逐條標註。
+本頁回答：在本機同時開 A、B、C、D 多個 coding agent，每個都跑測試，CPU 被吃滿怎麼辦。技術棧以 Node／前端（Vitest、Jest、Playwright）與 Laravel／PHP（Pest、ParaTest）為主。2026-12-09 輕量查證：主 agent 直接讀官方文件，沒有跑對抗式驗證；強度逐條標註。2026-12-11 再上網補一輪：新增現成排隊工具、不改指令的限 worker 做法、cgroup 總量上限與遠端外移工具，同樣是主 agent 回讀原文加本機實測，沒有對抗式驗證。
 
 ## 一句話
 
-問題出在兩層平行相乘：外層有 N 個 agent，每個測試在內層又開 M 個 worker。解法照效益排序：先減少要跑的量，再固定每份測試的 worker 數，接著用**計數號誌**限制同時跑幾份，最後才考慮外移到 CI 或雲端。
+問題出在兩層平行相乘：外層有 N 個 agent，每個測試在內層又開 M 個 worker。解法照效益排序：先減少要跑的量，再固定每份測試的 worker 數，接著用**計數號誌**限制同時跑幾份；要硬性保住桌面不卡，再加一層 cgroup 總量上限；最後才考慮外移到 CI 或雲端。
 
 ## 成因：巢狀平行造成超額分配
 
@@ -25,7 +25,7 @@ tags:
   - Laravel `--parallel`：「as many processes as there are available CPU cores」（[Laravel Testing](https://laravel.com/docs/testing)，一手）；Pest `--parallel` 同樣每個核心開一個 process（[Pest Optimizing Tests](https://pestphp.com/docs/optimizing-tests)，一手）
   - Playwright：官方平行頁沒寫預設值，只示範 `--workers`（[Playwright Parallelism](https://playwright.dev/docs/test-parallel)，一手）
   - 以 14 核機器為例，4 個 agent 同時跑 Vitest 或 Jest，最多可能開到 4 × 13 = 52 個 worker（依上列預設值推算）
-- 記憶體常常比 CPU 先撐不住：每個 worker 都會把整套測試環境載入記憶體，一旦開始 swap，卡頓會比 CPU 滿載嚴重。（**推論，未實測。**）
+- 記憶體常常比 CPU 先撐不住：每個 worker 都會把整套測試環境載入記憶體，一旦開始 swap，卡頓會比 CPU 滿載嚴重。（**本機未實測。** 2026-12-11 補兩篇第一手經驗佐證，都是單一作者經驗、非量測：[koenvg](https://dev.to/koenvg/when-worktrees-share-ram-gba) 描述兩個 agent 先後跑 type-check 就把機器推進 swap，並指出 `tsc`、Vitest、帶型別規則的 ESLint 都可能各佔數 GB；[hopbox 作者](https://hackernoon.com/i-built-hopbox-to-stop-claude-code-from-killing-my-laptop)在 8 GB 筆電上被 OOM killer 砍程序。）
 
 ## 解法一：減少要跑的量（效益最大）
 
@@ -55,6 +55,15 @@ Pest `--tia` 的限制（同一頁）：
 | Playwright | `--workers 4`，或 config 寫 `workers: 4` |
 
 依據同上表的官方頁。注意百分比是對整台機器的核心數算，不知道還有幾個 agent 同時在跑，所以多 agent 的情況下用固定數字比較好。
+
+### 不改測試指令的做法（2026-12-11 補）
+
+- **環境變數**：Vitest 讀 `VITEST_MAX_WORKERS`。官方效能指南的分片範例直接用它（[Vitest Improving Performance](https://vitest.dev/guide/improving-performance)，一手），原始碼 `packages/vitest/src/node/config/resolveConfig.ts` 也搜得到這個名稱。寫進 shell profile 或 agent 的環境設定，所有 worktree 都會套用。ParaTest 沒有對應的環境變數：`src/Options.php` 只有 `--processes` 與 `--max-processes` 兩個選項，未見讀取環境變數（2026-12-11 讀原始碼）。
+- **CPU 親和性**：用 `taskset -c 0-3 <測試指令>` 把測試釘在 4 顆核心上。依核心數決定 worker 數的工具會跟著縮小，同時測試最多只吃這 4 顆，其餘核心留給桌面和 agent 本身。
+  - **實測（2026-12-11，WSL2，14 核，Node 24）**：`nproc` 由 14 變 4；Node 的 `os.availableParallelism()` 由 14 變 4，`os.cpus().length` 仍是 14。所以效果取決於工具用哪個 API 數核心。
+  - libuv 文件寫明 Linux 上會檢查呼叫執行緒的 CPU 親和性（[libuv misc](https://docs.libuv.org/en/v1.x/misc.html)，一手）。Jest 的 `packages/jest-config/src/getMaxWorkers.ts` 搜得到 `availableParallelism`（GitHub 程式碼搜尋命中，未逐行讀）。Vitest 與 Playwright 的同一搜尋沒有結果，**是否跟著縮小未確認**。
+  - ParaTest 用 `fidry/cpu-core-counter` 的 `getCount()` 數核心（`src/Options.php`），該套件 README 說 Linux 上預設先用的 `nproc` 與 CPU 親和性 finder 會把計數限制在可用的 CPU（[cpu-core-counter README](https://github.com/theofidry/cpu-core-counter)，一手）。**推論 `taskset` 對 Laravel／Pest 平行測試同樣有效，本機沒有 PHP、未實測。**
+  - 限制：所有 agent 的測試擠在同一組核心上，彼此仍會互搶，只是不拖累其他核心；記憶體不受限。
 
 ## 解法三：計數號誌限制同時跑幾份
 
@@ -88,6 +97,10 @@ done
   - 不要用它包 dev server 這類常駐程序，會一直佔著名額
   - 包住的指令如果自己 fork 出背景常駐子程序，子程序會繼承鎖、一直不釋放
   - 排隊時間算在指令的執行時間內。Composer script 有預設逾時，排隊久了可能被中斷，要另外調高（**依記憶，未查 Composer 文件**）
+- **現成工具（2026-12-11 補）**，兩個都是互斥鎖，同名的鎖一次只放行 1 份，不是多名額：
+  - [agent-flock](https://github.com/koenvg/agent-flock)：Rust 寫的小型 CLI，可經 npm 安裝（`@koenvg/agent-flock`），用法是 `agent-flock --lock high-memory -- vitest run`。鎖放在 `/tmp/agent-flock-<uid>`，跨所有 worktree 與 repo；等待沒有逾時；exit code 原樣回傳。作者建議依瓶頸命名鎖，例如型別檢查、測試、lint、build 共用一把 `high-memory`。（README 一手。**強度：2026-08 建立、查詢時 0 顆星，作者自述還在個人 repo 試用。**）
+  - [claude-code-merge-queue](https://github.com/funador/claude-code-merge-queue) 的 `build-lock -- <指令>`：以 repo 為單位的 FIFO 鎖，不設逾時，改用持有者 PID 是否還活著判斷鎖有沒有失效，所以 `kill -9` 之後不會卡死。它主要是本機 merge queue，鎖只是其中一個指令。（README 與[作者文章](https://dev.to/jesse_heaslip/does-your-git-log-look-like-a-rebase-fight-club-for-claude-agents-514h)，一手；查詢時 132 顆星。）
+  - 取捨：互斥鎖最省記憶體，但 3 分鐘的測試排 4 份就是 12 分鐘。機器核心多、記憶體夠時，上面的多名額腳本吞吐量較高；記憶體吃緊時用互斥鎖。
 - 另一個選擇是 GNU parallel 的 `sem`（`sem --fg --id <名稱> -j 3 <指令>`）。**參數未核對**：官方頁抓取時回 429，本機也沒安裝。
 - 正統名稱：這類全域名額池在 build 系統裡叫 **jobserver**（GNU make）。主流測試工具不支援，所以實務上用外層號誌代替。依當下負載決定要不要開跑的 **load-based scheduling** 有先搶先贏和 thundering herd 的問題，不建議用。（**通用知識，未另查。**）
 
@@ -98,6 +111,18 @@ done
 - dev server 與 E2E 測試的 port 也要每個 worktree 各自分配，否則可能測到別的 worktree 的 server。
 - 新建的 worktree 不會帶出 `.env`、`node_modules` 這類 untracked 檔案，每個都要重新複製和安裝，而重新安裝本身也吃 CPU。
 
+## 解法四之二：用 cgroup 設總量上限（2026-12-11 補）
+
+排隊靠的是每個指令都乖乖走包裝腳本；cgroup 是作業系統強制的上限，繞不過去，適合當最後一道保險。
+
+- **systemd slice**：把所有 agent 的測試丟進同一個 slice，上限設在 slice 上，裡面不管開幾個 worker，合計都超不過。
+  - 設上限：`systemctl --user set-property agent-tests.slice CPUQuota=800% MemoryMax=12G`
+  - 跑測試：`systemd-run --user --scope --quiet --slice=agent-tests.slice <測試指令>`
+  - `CPUQuota` 的百分比以單顆核心為單位，800% 就是 8 顆核心的量（[systemd.resource-control](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html)，一手，本輪讀的是搜尋摘要轉述的 man page 內容）。
+  - **實測（2026-12-11，WSL2，systemd user session）**：slice 設 `CPUQuota=200%` 後，在裡面開 2 個 scope、共 8 個忙迴圈跑 4 秒，slice 的 `cpu.stat` 只累計約 8.2 秒 CPU 時間（不設上限約 32 秒）；`memory.max` 也寫入成功；被包住的指令 `exit 7`，外層拿到 7。
+  - 限制：cgroup 只限用量，不會讓測試工具少開 worker，所以 worker 仍然超開、只是被節流，測試會變慢但機器不卡。要搭配解法二。超過 `MemoryMax` 的程序會被 OOM kill，測試會以失敗收場。
+- **WSL2 整機上限**：`%UserProfile%\.wslconfig` 的 `[wsl2]` 區段可設 `processors`（預設等於 Windows 的邏輯處理器數）與 `memory`（預設為 Windows 總記憶體的 50%）（[Microsoft WSL 設定文件](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)，一手）。把 `processors` 設得比實體核心少，Windows 端就一定留有核心，而且 WSL 裡所有工具看到的核心數都跟著變小，worker 數自動縮。代價是 WSL 裡所有工作都受限，改完要 `wsl --shutdown` 重啟。（**重啟一事依記憶，未在該頁核對。**）
+
 ## 解法五：在 agent 層設上限
 
 - Claude Code 有環境變數 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`，限制單一 session 同時跑的 subagent 數（預設至少 20），workflow 另有 `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`（[env-vars 文件](https://code.claude.com/docs/en/env-vars)）。**強度：抓取時頁面被截斷，這兩條來自摘要、不是逐字原文。**
@@ -106,6 +131,7 @@ done
 ## 解法六：外移
 
 - 把 build 和測試交給 CI，或在遠端 VM、雲端環境跑 agent 本身。這是成本與設定最高的一步，前面幾條仍不夠時才考慮。
+- **只外移重指令，agent 留在本機（2026-12-11 補）**：[hopbox](https://github.com/Itz-Agasta/hopbox) 把指令前面加上 `hopbox run`，就會用 rsync 把 repo 同步到一台 SSH 連得到的機器、在那邊跑、把輸出串回來並回傳原 exit code。每個 worktree 在遠端各有一份副本，每個工作跑在自己的 systemd scope 裡並設記憶體上限；遠端連不上時直接報錯，不會偷偷改在本機跑。作者列出自己手寫 `rsync`＋`ssh` 時踩過的坑：多個 agent 同步到同一個遠端資料夾互相蓋檔、每個新 worktree 都是冷啟動 build、本機 ssh 被砍後遠端工作繼續佔記憶體、用 `| tail` 截輸出會把失敗的 exit code 蓋成 0。（[作者文章](https://hackernoon.com/i-built-hopbox-to-stop-claude-code-from-killing-my-laptop)，一手、單一作者經驗；**repo 2026-11 建立、查詢時 3 顆星，作者的例子是 Rust 專案，Node／PHP 專案未見實例。**）文中另提到同類工具 `rr` 與 [Offload](https://github.com/srawlin/offload)，本輪只確認 Offload 的 repo 存在，沒有讀內容。
 - The New Stack 有一篇報導，講開發者同時跑 50 個 agent 後 Mac 成為瓶頸，以及 Vercel 把 build／測試移到遠端 sandbox 的做法（[The New Stack](https://thenewstack.io/ai-agents-remote-sandboxes/)）。**本輪抓不到內文，細節來自搜尋摘要，引用前先回讀。**
 
 ## 勿引用
