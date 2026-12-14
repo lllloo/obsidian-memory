@@ -132,6 +132,7 @@ agy 本身內建 subagent、`/schedule` 排程、`/boost` 三層編排，並可�
 - **用完後**：先用 base 再用 flex（docs 說 flex 額度日後可能調整）；每月 1 日 UTC 重置、不累積。用完可升級、設預算付超額（75／90／100% 提醒），或設 $0 預算擋超額。用自動選模型扣點打 9 折。
 - **舊制**：2026-06-01 前訂年繳 Pro／Pro+ 且選擇留在舊制的人，仍用 premium requests（Pro 300、Pro+ 1,500／月，超額 $0.04／次），不提供新模型，年約到期後降為 Free（[舊制說明](https://docs.github.com/en/copilot/reference/copilot-billing/request-based-billing-legacy/what-changed-with-billing)）。
 - **未證實（勿引用）**：第三方定價站說 Max 新訂閱在 2026-06 暫停，官方頁沒有這句；年繳價格在官方頁也沒查到。
+- **改制後評價（2026-12-14 查，僅二手報導、未讀到開發者原帖）**：普遍負面，主要不滿是**難預估費用**。[evermx](https://evermx.com/case/github-copilot-metered-billing-backlash-june-2026)（2026-06-04）轉述 Reddit／X 個案：Pro+ 用戶兩小時用掉約 8% 月額度、一次修改要求花掉超過 $6、一輪 session 用掉約 16% 月額度。[yet-another-changelog](https://www.yet-another-changelog.ai/changelog/github-copilot-usage-based-billing-ai-credits-max-plan) 稱重度 agent 用戶實際成本約為舊制的 10–50 倍，但沒附來源，屬單方說法；GitHub 官方[社群討論串](https://github.com/orgs/community/discussions/192948)收到大量倒讚。辯護方說法：補全仍不限量，輕度用戶不受影響；用量差異大時按量計費比較公平（[GAPVelocity](https://www.gapvelocity.ai/blog/github-copilots-new-usage-based-billing-what-changed-why-developers-are-upset-and-what-it-means)）。GitHub 的回應是補預算、用量報表、折扣與 Max 檔，沒有撤回改制。搜尋摘要中「單次請求 622.97 credits」在讀到的原文裡找不到，勿引用。
 
 ## 三、依用途的經濟實惠推薦
 
