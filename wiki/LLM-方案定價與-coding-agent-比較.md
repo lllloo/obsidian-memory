@@ -143,6 +143,7 @@ agy 本身內建 subagent、`/schedule` 排程、`/boost` 三層編排，並可�
 - **併用玩法** → OpenCode Go（跑量）+ Claude Pro（硬任務攻堅），約 $30/月涵蓋「便宜跑量 + 頂級攻堅」。
 - **一般聊天/寫作** → 任一 $20 訂閱即足，省錢用 ChatGPT Go $8 或 Google AI Plus $4.99。
 - **大量自動化（API 按量、成本敏感）** → 走 API 用經濟型模型：GPT-5-nano、Gemini Flash-Lite、grok-4-fast、DeepSeek，每百萬 token 輸入可低至 $0.05–0.25，比旗艦便宜 20–100 倍。
+- **2026-12-14 補記：網路上的訂閱組合推薦**（三篇部落格，單一作者意見、非調查）：三篇共識是先選 Claude 或 ChatGPT。寫程式只訂一家時，首選 Claude Pro（年繳每月約 $17），其次 Copilot Pro $10、ChatGPT Plus $20；重度使用者推薦 ChatGPT Pro 100 + Claude Max，理由是兩家的週額度分開計算，一家用完可以換另一家（[Flavio Copes](https://flaviocopes.com/best-value-ai-subscription/)，2026-12-13 更新）。Grok 方面，[MemoryPlugin](https://blog.memoryplugin.com/best-ai-subscriptions/)（2026-11-15）說 X Premium $30 只值得為 Grok Bot 而訂，且 Grok Bot、Grok 聊天與 Grok Build 共用週額度；Flavio 也是為 Grok Bot 訂 Premium，並說 Grok Build 12-02 起加入 GPT-6，但新方案仍要另按 API 價付費。便宜的第二家可選 GLM Lite $18 或 OpenCode Go $10（[Agentpedia](https://agentpedia.codes/blog/best-ai-coding-plans-claude-max-chatgpt-pro-glm-kimi-minimax-2026)，2026-11-25）。
 
 ## 注意事項
 
