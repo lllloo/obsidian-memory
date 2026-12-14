@@ -109,6 +109,7 @@ agy 本身內建 subagent、`/schedule` 排程、`/boost` 三層編排，並可�
 
 - **公司層**：SpaceX 於 2026-02 併購 xAI，2026-08-14 完成約 $60B 的 Cursor 收購，Cursor 團隊轉做 Grok 相關產品（[Bloomberg](https://www.bloomberg.com/news/articles/2026-08-14/spacex-completes-its-60-billion-cursor-acquisition)；併購 xAI 一事為 Wikipedia 等轉述）。官網品牌現為 SpaceXSI（docs 頁標題一手），媒體名稱不一。
 - **X Subscription**（2026-10-12，[官方公告](https://x.ai/news/x-subscription)一手）：Free／Plus $8／Premium $30／Super $100／Ultra $200，一份訂閱同時涵蓋 Grok、Cursor 與 X 權益。Premium、Super、Ultra 的用量分別是 Plus 的 4、15、50 倍；Grok 額度在 Grok app、X 的 Grok 分頁與 Cursor 共用一池，超出按 API 牌價 top-up。Premium 以上的 Cursor 仍可用第三方模型（媒體轉述：Claude／GPT 不吃額度、按 API 價計費）。舊 SuperGrok／Cursor／X Premium 訂戶可保留原方案，或轉換並按比例退款。
+- **2026-12-14 補記：改名與評價**（二手評測站加 Wikipedia，未實測）：據 [Wikipedia](https://en.wikipedia.org/wiki/Cursor_(code_editor))，Cursor app 已於 2026-11-30 改名 **Grok Build**，12-07 起 Slack／GitHub 改用 `@Build` 呼叫。各評測站仍肯定編輯器本身（Tab 補全、多檔 agent、cloud agents、Bugbot），評分約 4.0–4.2/5（[Hackceleration](https://hackceleration.com/labs/review/cursor)、[AImiracle](https://www.aimiracle.ai/ai-tool-review/cursor-ai-review)）。負評集中在計費與歸屬：新方案的 Claude／GPT 要另按 API 價付費，被說成「付兩次錢」；舊 Pro 用戶從 $20 調到 $30 時沒收到通知；客服先由 AI 回覆、退款難；還有人說改名正是轉走的時機（[CodeMySpec](https://codemyspec.com/blog/cursor-review-2026) 引論壇與 HN，2026-12-11 更新）。據 AImiracle，Trustpilot 評分 1.5/5（337 則），未附連結。OpenAI 模型去留說法互相矛盾：AImiracle（10-05）說 11-12 下架，CodeMySpec 說 12-02 已撤回下架；兩者都未查一手來源，勿引用。搜尋摘要中「單日 $1,500」「每天 $20–30」在讀到的原文裡找不到，勿引用。
 
 **對推薦的影響**：主推薦不變。xAI 經 X Subscription 也成了「訂閱綁 coding agent（Cursor／Grok Build）」的一家，但本頁三方比較未納入、未實測；要評估得另查 Grok 模型在 Cursor 的實際表現。
 
