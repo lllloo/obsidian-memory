@@ -2,7 +2,7 @@
 title: Herdr 使用方法
 description: herdr TUI 的層級、持久化、狀態偵測、CLI 委派、worktree 與 SSH 用法，另記 Herdr app 與 Windows 接 WSL
 created: 2026-09-15
-updated: 2026-11-25
+updated: 2026-12-14
 source: https://herdr.dev/docs/
 parent: "[[wiki/01.index]]"
 tags:
@@ -118,7 +118,7 @@ herdr 內建 worktree 指令（官方 cli-reference 原始檔＋本機 `--help`�
 **與 TUI 的主要差異**（官方首頁 FAQ、herdr-core README 一手）：
 
 - **狀態來源不同**：core 不讀畫面猜狀態、也不認 agent 品牌，只收程式自己用 OSC 7501（Program Status Protocol）回報的 working／done／blocked；不回報的程式照跑但沒有狀態，也不進 agent 清單。Claude Code（[官方 CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)）與 Codex（`openai/codex` 的 `terminal_program_status.rs`）已內建回報；agy 本輪未查。
-- **重開機不接回 agent**：重開機或 core 停止後 pane 回到原資料夾的新 shell，agent 不重啟也不 resume——TUI 的原生 agent session 還原在 app 沒有對應。
+- **重開機不接回 agent**：重開機或 core 停止後 pane 回到原資料夾的新 shell，agent 不重啟也不 resume——TUI 的原生 agent session 還原在 app 沒有對應。已被取代（2026-12-14）：core 2026-12-01 版起，程式若用 OSC 7577 告訴終端怎麼重啟自己，重開機、crash 或 core 停止後會在原資料夾重新啟動；changelog 舉的例子是 pi，Claude Code、Codex 有沒有支援本輪未查（[herdr-core CHANGELOG](https://github.com/herdrdev/herdr-core/blob/main/CHANGELOG.md) 一手、未實測）。
 - **agent 派工內建回報**：agent 可用 `hc run` 起 helper、`hc send` 改任務，helper 的報告、結束與求助自動回到派工的 agent。
 - **手機版與多機**：iPhone／iPad／Android 直連你的機器（無帳號、不經 Herdr 伺服器），SSH 機器的 agent 併入同一側欄。
 - **介面可改**：layout、側欄、按鍵、主題都是 `~/.config/herdr-app` 下的檔案，mod 是 JavaScript 小程式，官方有 layout／mod gallery。
@@ -139,6 +139,8 @@ distro 名用 `wsl -l -q` 查。WSL 裡沒有 `hc` 時，在互動終端下會�
 
 等不到新版的繞法是改走 SSH：WSL 開 sshd、Windows 公鑰放進 WSL 的 `authorized_keys`，WSL 裡用官方 `install.sh` 裝 core，Windows 的 `~/.ssh/config` 加一個 `HostName localhost` 的 Host，再 `hc machine add <該 Host>`（或在 app 的 Add machine 點選）。非互動 SSH 的 PATH 沒有 `~/.local/bin` 也沒關係，core 找不到時會退回 `$HOME/.local/bin/herdr-core`（herdr-core `machines.rs` 原始碼）。2026-11-10 本機實測連得上（WSL NAT 模式）。代價是 SSH 不會幫你開機：WSL 關機或閒置停掉後要先開一個 WSL 終端，`--via wsl.exe` 則會自己把 distro 帶起來。
 
+2026-12-03 起 Windows app 多了第三條路：Settings › Machines 直接選 WSL distro 並重啟，terminal、agent 與檔案都跑在 Linux 端，app 仍是 Windows 程式；不必手動 `hc machine add`（[herdr-app CHANGELOG](https://github.com/herdrdev/herdr-app/blob/main/CHANGELOG.md) 一手、未實測）。同版也改了整體版面（tab、header、程式合成一個面，狀態列拿掉）。
+
 ### 從 TUI 遷移到 app
 
 官方沒有獨立的遷移指南，唯一的遷移指引在 app 歡迎畫面：workspace 一律不搬（「Your herdr workspaces stay where they are; nothing moves over」），按鍵與設定則交給 agent 轉，官方給的提示句是「Read `herdr-app --skill`, then migrate my keybinds and settings from ~/.config/herdr/config.toml」。FAQ 說 TUI「keeps working」，兩邊不共用 agent，可以並存；沒提 TUI 是否繼續開發。（herdr-app `defaults/frame/welcome/main.js` 原始碼、[官方 FAQ](https://herdr.dev/faq) 一手，2026-11-11 讀）
@@ -153,6 +155,8 @@ distro 名用 `wsl -l -q` 查。WSL 裡沒有 `hc` 時，在互動終端下會�
 **TUI 會不會併進 core：官方未決**（2026-11-11 查）。主要維護者在 [herdr-app #63](https://github.com/herdrdev/herdr-app/issues/63) 回覆（2026-10-29）：兩邊刻意分開、目前不能共用 agent、app 不會接 TUI 的 server，「whether the tui moves onto herdr-core later is still open」，決定後會在該 issue 更新。之後同類請求持續出現且都沒有維護者回應：[herdr-core #115](https://github.com/herdrdev/herdr-core/issues/115)（下游整合開發者問該對哪套 API 開發）、[herdr #5944](https://github.com/herdrdev/herdr/issues/5944)（手機端不知道讀哪個 runtime）。#63 裡有人提議做 `hc import` 之類的單向匯入，維護者未回應。
 
 2026-11-24 再查：仍無官方表態。#63 是 2026-10-29 就以 completed 關閉、之後沒有維護者更新；新開的 [herdr-core #369](https://github.com/herdrdev/herdr-core/issues/369)（同機 TUI 與 app 共用一套 runtime）與累積十多則 +1 的 [herdr-core #25](https://github.com/herdrdev/herdr-core/issues/25)（要一個 core 用的終端 client，SSH 進 headless Linux 用）都沒有維護者回覆。TUI 自 2026-10-14 後沒有新發佈，repo 只零星合併修正（GitHub commits 與 CHANGELOG 一手；只看得出開發放緩，不代表官方說要停）。社群的暫代做法：非官方 [hc-tui](https://github.com/followcat/hc-tui) 直接接官方 `hc`，提供側欄、tab／split 與 `--remote` SSH，並讀 app 的 space／tab 資料（作者自述，那份資料的格式並非公開契約，未實測）；另有人在 TUI pane 裡跑 `hc attach` 做單向鏡像（#25 留言）。
+
+2026-12-14 再查：TUI 正式版仍停在 2026-10-14，但 2026-12-05 出了一個 preview build，內容是 TUI 開始認 OSC 7501（core 用的 Program Status Protocol）、讓自行回報的 agent 自己決定 pane 身分與狀態，另修 Copilot CLI 狀態偵測（GitHub releases 與 commits 一手）。狀態回報協定往 core 靠攏，但官方仍未表態 TUI 是否併進 core。同期 core 與 app 持續約每週發版。
 
 使用者反應（[HN 發表串](https://news.ycombinator.com/item?id=50298436) 與上述 issue，個人意見、非實證）：阻礙遷移的主要是要在新 core 重建所有 workspace（含 worktree），以及失去 TUI 經 SSH 從手機操作的能力；app 目前只有 GUI，偏好終端的人繼續用 TUI。HN 上「TUI 不太會再開發」是使用者推測，**勿引用為官方立場**。
 
