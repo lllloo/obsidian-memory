@@ -2,7 +2,7 @@
 title: 平行 agent 同時跑測試的 CPU 超額分配
 description: 多個 coding agent 各自跑平行測試造成 CPU 超額分配的成因與解法：減量、限 worker、號誌排隊、cgroup 總量上限、環境隔離與外移
 created: 2026-12-09
-updated: 2026-12-11
+updated: 2026-12-14
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -100,6 +100,7 @@ done
 - **現成工具（2026-12-11 補）**，兩個都是互斥鎖，同名的鎖一次只放行 1 份，不是多名額：
   - [agent-flock](https://github.com/koenvg/agent-flock)：Rust 寫的小型 CLI，可經 npm 安裝（`@koenvg/agent-flock`），用法是 `agent-flock --lock high-memory -- vitest run`。鎖放在 `/tmp/agent-flock-<uid>`，跨所有 worktree 與 repo；等待沒有逾時；exit code 原樣回傳。作者建議依瓶頸命名鎖，例如型別檢查、測試、lint、build 共用一把 `high-memory`。（README 一手。**強度：2026-08 建立、查詢時 0 顆星，作者自述還在個人 repo 試用。**）
   - [claude-code-merge-queue](https://github.com/funador/claude-code-merge-queue) 的 `build-lock -- <指令>`：以 repo 為單位的 FIFO 鎖，不設逾時，改用持有者 PID 是否還活著判斷鎖有沒有失效，所以 `kill -9` 之後不會卡死。它主要是本機 merge queue，鎖只是其中一個指令。（README 與[作者文章](https://dev.to/jesse_heaslip/does-your-git-log-look-like-a-rebase-fight-club-for-claude-agents-514h)，一手；查詢時 132 顆星。）
+  - [block/agent-task-queue](https://github.com/block/agent-task-queue)（2026-12-14 補）：Block 開源的 MCP server，agent 呼叫 `run_task` 工具送指令，排進 SQLite 管理的 FIFO 佇列；另有 CLI `tq` 給人手動排同一個佇列。預設所有指令共用一個全域佇列、一次 1 份；可用 `queue_name` 分佇列並行，或用 `--queue-capacity` 讓同一類佇列合計最多 N 份。排隊沒有逾時，逾時只從開始執行算起；agent 程序死掉時，下一個任務會偵測到、清掉孤兒程序與失效的鎖。完整輸出寫進檔案，只回傳一行結果，失敗時附最後 50 行，用來省 token。走 MCP 而不是包裝腳本的理由：agent 工具的 shell 有內建逾時，排隊久了會被砍。**繞過問題**：Claude Code 若有 `Bash(./gradlew:*)` 這類允許規則，agent 會直接用 Bash 跑、完全不經佇列，README 要求刪掉這類規則並在 `CLAUDE.md` 要求優先用 MCP 工具；沒有用 hook 強制擋。（README 與 [Block 部落格 2026-01-14](https://engineering.block.xyz/blog/the-missing-piece-for-local-ai-development)，一手。**強度**：Block 自述「平常不到 3 分鐘的 build 被拖到 15 分鐘」、上線後「同時跑兩三個 agent 機器仍順」，屬單一公司自述、非量測報告；README 的「第二份 build 快 6 倍」作者自己歸因於 Gradle 快取，不是佇列本身。查詢時 82 顆星；README 列 macOS／Linux，沒列 Windows。）
   - 取捨：互斥鎖最省記憶體，但 3 分鐘的測試排 4 份就是 12 分鐘。機器核心多、記憶體夠時，上面的多名額腳本吞吐量較高；記憶體吃緊時用互斥鎖。
 - 另一個選擇是 GNU parallel 的 `sem`（`sem --fg --id <名稱> -j 3 <指令>`）。**參數未核對**：官方頁抓取時回 429，本機也沒安裝。
 - 正統名稱：這類全域名額池在 build 系統裡叫 **jobserver**（GNU make）。主流測試工具不支援，所以實務上用外層號誌代替。依當下負載決定要不要開跑的 **load-based scheduling** 有先搶先贏和 thundering herd 的問題，不建議用。（**通用知識，未另查。**）
@@ -138,6 +139,16 @@ done
 - 把 build 和測試交給 CI，或在遠端 VM、雲端環境跑 agent 本身。這是成本與設定最高的一步，前面幾條仍不夠時才考慮。
 - **只外移重指令，agent 留在本機（2026-12-11 補）**：[hopbox](https://github.com/Itz-Agasta/hopbox) 把指令前面加上 `hopbox run`，就會用 rsync 把 repo 同步到一台 SSH 連得到的機器、在那邊跑、把輸出串回來並回傳原 exit code。每個 worktree 在遠端各有一份副本，每個工作跑在自己的 systemd scope 裡並設記憶體上限；遠端連不上時直接報錯，不會偷偷改在本機跑。作者列出自己手寫 `rsync`＋`ssh` 時踩過的坑：多個 agent 同步到同一個遠端資料夾互相蓋檔、每個新 worktree 都是冷啟動 build、本機 ssh 被砍後遠端工作繼續佔記憶體、用 `| tail` 截輸出會把失敗的 exit code 蓋成 0。（[作者文章](https://hackernoon.com/i-built-hopbox-to-stop-claude-code-from-killing-my-laptop)，一手、單一作者經驗；**repo 2026-11 建立、查詢時 3 顆星，作者的例子是 Rust 專案，Node／PHP 專案未見實例。**）文中另提到同類工具 `rr` 與 [Offload](https://github.com/srawlin/offload)，本輪只確認 Offload 的 repo 存在，沒有讀內容。
 - The New Stack 有一篇報導，講開發者同時跑 50 個 agent 後 Mac 成為瓶頸，以及 Vercel 把 build／測試移到遠端 sandbox 的做法（[The New Stack](https://thenewstack.io/ai-agents-remote-sandboxes/)）。**本輪抓不到內文，細節來自搜尋摘要，引用前先回讀。**
+
+## 主流做法：照規模分三級（2026-12-14 補）
+
+公開資料幾乎都是廠商部落格與個人心得，沒有系統性調查，以下是常見的實務做法，不是有數據的業界標準。
+
+1. **少量 agent：本機 worktree＋少開幾個。** 多數文章停在這一級。Northflank 的建議是少開幾個或換更強的機器（[Northflank](https://northflank.com/blog/how-to-run-multiple-coding-agents-in-parallel)，廠商文章）；Emdash 文件建議盯著 CPU、記憶體並錯開啟動（[Emdash docs](https://www.mintlify.com/generalaction/emdash/concepts/parallel-execution)，**本輪只看到搜尋摘要**）。同時開幾個的經驗值多落在 3–4 個（[gitworktree.org Codex 指南](https://gitworktree-org.pages.dev/ai-tools/codex-docker)、[jcamarate](https://dev.to/jcamarate/claude-code-worktrees-parallel-agents-without-the-conflicts-3fnl)，**都是作者意見、非量測，本輪只看到搜尋摘要**）。
+2. **中量 agent：本機排隊，重指令輪流跑。** 有公司級實例的是上面的 block/agent-task-queue；其餘是 agent-flock、claude-code-merge-queue 這類個人專案，以及針對模擬器的 [mic-lock](https://github.com/Michael23Magdy/mic-lock)（**本輪只看到搜尋摘要**）。共同弱點是 agent 可以繞過：只有經過包裝腳本或 MCP 工具的指令才會排隊。
+3. **大量 agent：重指令外移到遠端 sandbox。** Vercel 讓 agent 留在本機、build 與測試送到遠端（[The New Stack](https://thenewstack.io/ai-agents-remote-sandboxes/)，**仍只有搜尋摘要**）。sandbox 供應商有 E2B、Daytona、Modal 等，比較文多由 Modal 自己寫，偏向明顯（[Modal](https://modal.com/resources/best-code-execution-sandboxes-ai-agents)）。
+
+每個 worktree 各起一組 Docker Compose 時，Compose 會依專案目錄區分 container、volume、network，剩下要處理的是寫死的主機 port（[Atomic Object](https://spin.atomicobject.com/?p=3674367)，**本輪只看到搜尋摘要**）。這是最重也最完整的隔離；另一派主張共用一組 stack、只依 worktree 分 DB 名稱與快取 namespace，以免每份都複製一套資料庫（[piechowski.io](https://piechowski.io/post/setup-script-git-worktrees/)，**本輪只看到搜尋摘要**）。現成工具有 [worktree-compose](https://www.producthunt.com/p/worktree-compose)、[binky](https://github.com/andreisilva1/binky)（未讀內容）。
 
 ## 勿引用
 
