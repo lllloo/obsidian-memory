@@ -2,7 +2,7 @@
 title: LLM 方案定價與 coding agent 比較
 description: 主流 LLM 訂閱月費與 coding agent 三方案定價對照，依用途給經濟實惠推薦，含台幣概算、2026-09／11 覆核與第三方工具可用性
 created: 2026-07-08
-updated: 2026-12-02
+updated: 2026-12-14
 parent: "[[wiki/01.index]]"
 tags:
   - llm-pricing
@@ -111,6 +111,27 @@ agy 本身內建 subagent、`/schedule` 排程、`/boost` 三層編排，並可�
 - **X Subscription**（2026-10-12，[官方公告](https://x.ai/news/x-subscription)一手）：Free／Plus $8／Premium $30／Super $100／Ultra $200，一份訂閱同時涵蓋 Grok、Cursor 與 X 權益。Premium、Super、Ultra 的用量分別是 Plus 的 4、15、50 倍；Grok 額度在 Grok app、X 的 Grok 分頁與 Cursor 共用一池，超出按 API 牌價 top-up。Premium 以上的 Cursor 仍可用第三方模型（媒體轉述：Claude／GPT 不吃額度、按 API 價計費）。舊 SuperGrok／Cursor／X Premium 訂戶可保留原方案，或轉換並按比例退款。
 
 **對推薦的影響**：主推薦不變。xAI 經 X Subscription 也成了「訂閱綁 coding agent（Cursor／Grok Build）」的一家，但本頁三方比較未納入、未實測；要評估得另查 Grok 模型在 Cursor 的實際表現。
+
+## 2026-12-14 補記：GitHub Copilot 改成 AI Credits 計費
+
+注意：上表「Copilot Pro $19.99 綁 Microsoft Office」是 **Microsoft Copilot**，與本節的 **GitHub Copilot** 是不同產品。
+
+2026-06-01 起，GitHub Copilot 各方案從 premium requests 改為用量計費，單位是 **GitHub AI Credits**，1 credit = US$0.01，依所選模型的 token 單價扣點（[計費說明](https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing)、[模型單價](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing)）。強度：2026-12-14 讀 GitHub 官方 docs 與[方案頁](https://github.com/features/copilot/plans)，未實測扣點。
+
+| 方案 | 月費 | 每月額度（credits） |
+|---|---|---|
+| Free | $0 | 2,000 次補全；只能用自動選模型；有少量 credits，官方頁未寫數字 |
+| Pro | $10 | 1,000 base + 500 flex = 1,500（約 $15） |
+| Pro+ | $39 | 3,900 + 3,100 = 7,000（約 $70） |
+| Max | $100 | 10,000 + 10,000 = 20,000（約 $200） |
+| Business | $19／人 | 1,900／人，組織內共用 |
+| Enterprise | $39／人 | 3,900／人，組織內共用 |
+
+- **不扣點**：付費方案的程式碼補全與 next edit suggestions 不限量。
+- **扣點**：Chat、CLI、cloud agent、Spaces、Spark、第三方 coding agent、code review。官方估一次 code review 平均約 $0.25（Lite）到 $10（Max）。
+- **用完後**：先用 base 再用 flex（docs 說 flex 額度日後可能調整）；每月 1 日 UTC 重置、不累積。用完可升級、設預算付超額（75／90／100% 提醒），或設 $0 預算擋超額。用自動選模型扣點打 9 折。
+- **舊制**：2026-06-01 前訂年繳 Pro／Pro+ 且選擇留在舊制的人，仍用 premium requests（Pro 300、Pro+ 1,500／月，超額 $0.04／次），不提供新模型，年約到期後降為 Free（[舊制說明](https://docs.github.com/en/copilot/reference/copilot-billing/request-based-billing-legacy/what-changed-with-billing)）。
+- **未證實（勿引用）**：第三方定價站說 Max 新訂閱在 2026-06 暫停，官方頁沒有這句；年繳價格在官方頁也沒查到。
 
 ## 三、依用途的經濟實惠推薦
 
