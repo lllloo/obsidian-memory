@@ -125,6 +125,10 @@ done
 - **測試跑在容器裡時，主機端的限制管不到**：每個 worktree 各起一組 Docker Compose 時，測試程序是 Docker daemon 的子孫，不是你下指令那個 shell 的子孫，所以主機端的 `taskset` 和 `systemd-run` 都套不上去。
   - **實測（2026-12-11，WSL2＋Docker Desktop）**：主機用 `taskset -c 0-3 docker exec <容器> nproc`，容器內仍回報 14。
   - 上限要改設在 Compose 的 service 上：`cpuset: "0-3"` 指定可用的核心，`cpus` 設 CPU 配額，`mem_limit` 設記憶體上限（[Compose 檔案參考](https://docs.docker.com/reference/compose-file/services/)，一手，讀的是 docker/docs 原始檔）。要讓測試工具跟著少開 worker，用 `cpuset`：`cpu-core-counter` README 明寫 `nproc` 與親和性 finder 會反映 `docker run --cpuset-cpus`；`cpus` 配額是否被各工具偵測到沒有確認。
+  - **跨所有 Compose 專案的總量上限（2026-12-14 實測）**：Docker 的 `--cgroup-parent`（Compose 的 `cgroup_parent`）可以把各 worktree 的容器放進同一個父 cgroup，再對父 cgroup 設上限，等於 Docker 版的 systemd slice。
+    - **實測（WSL2＋Docker Desktop，cgroup v2、cgroupfs 驅動）**：兩個容器都用 `--cgroup-parent=/agenttest`、合計 8 個忙迴圈；不設上限時 4 秒累計約 27 秒 CPU，對父 cgroup 寫 `cpu.max` 為 `200000 100000`（2 顆核心）後降到約 8.1 秒。
+    - 設上限要進 Docker Desktop 的 VM：開一個 `--privileged --cgroupns=host` 的容器，在裡面 `mount -t cgroup2 none /m`，再寫 `/m/agenttest/cpu.max`、`memory.max`。直接 bind mount `/sys/fs/cgroup` 看不到這個目錄，因為 Docker Desktop 的 dockerd 本身跑在容器裡。
+    - 限制：父 cgroup 在第一個容器啟動時才建立；Docker Desktop 重啟後設定是否保留**未測，推論會消失**，要在啟動流程裡重設。和 systemd slice 一樣只節流、不讓工具少開 worker，要搭配 `cpuset` 或解法二。
   - 排隊腳本不受影響：把 `docker compose exec ... <測試指令>` 整條包進解法三的腳本即可，鎖由主機端的 docker CLI 程序持有。（**推論，未實測。**）
   - 每組 Compose 本身也佔記憶體，閒置的 worktree 環境要記得 `docker compose down`。
 - **WSL2 整機上限**：`%UserProfile%\.wslconfig` 的 `[wsl2]` 區段可設 `processors`（預設等於 Windows 的邏輯處理器數）與 `memory`（預設為 Windows 總記憶體的 50%）（[Microsoft WSL 設定文件](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)，一手）。把 `processors` 設得比實體核心少，Windows 端就一定留有核心，而且 WSL 裡所有工具看到的核心數都跟著變小，worker 數自動縮。代價是 WSL 裡所有工作都受限，改完要 `wsl --shutdown` 重啟。（**重啟一事依記憶，未在該頁核對。**）
