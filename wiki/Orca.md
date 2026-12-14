@@ -2,7 +2,7 @@
 title: Orca
 description: Orca multi-agent IDE 的架構與運作機制：worktree 隔離、terminal 管理、supervised loop 與協調合約
 created: 2026-09-24
-updated: 2026-11-30
+updated: 2026-12-14
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -103,6 +103,8 @@ run-create ──> task-create ──> worker-start ──> check --wait
   - 任務完成或確定無法繼續時，必須且只能發送一次 `worker_done`。
   - 內容規則：`--body` 必須是精確的 3 句話摘要（做了什麼、發現什麼、剩下什麼），並依真實狀況標註 `--outcome succeeded` 或 `--outcome failed`，嚴禁無聲退出或僅在文字中說失敗。其中 `failed` 只表示 worker **無法完成**（例如沒有 repo 權限）；工作做完但結果不好（例如測試抓到 bug）要報 `succeeded`，問題寫在 `--body`（[commit 2aa68a43](https://github.com/stablyai/orca/commit/2aa68a43)，2026-11-25，與[現行 preamble](https://github.com/stablyai/orca/blob/main/src/main/runtime/orchestration/workers/launch/worker-dispatch-preamble.ts) 一致）。因為 succeeded 會解鎖相依 Task，若後續 Task 要結果良好才開始，[guide](https://github.com/stablyai/orca/blob/main/skill-guides/orchestration.md) 要協調者讀完報告再自己啟動，不設相依。
   - 送出 `worker_done` 後立即結束回合進入閒置（idle），不得繼續輪詢或自行關閉終端。
+
+2026-12 的補強（GitHub commit 標題一手，未讀實作、未實測）：協調者可用 `send --interrupt` 打斷 chat 型與 Antigravity 終端 worker 的當前回合（[#53791](https://github.com/stablyai/orca/pull/53791)、[#58787](https://github.com/stablyai/orca/pull/58787)）；chat worker 的工具呼叫長時間沒動靜時會通知協調者（[#55191](https://github.com/stablyai/orca/pull/55191)），沉默兩小時的 chat worker 會再被追問一次（[#65117](https://github.com/stablyai/orca/pull/65117)）；worker 指定的 model 找不到時，會提示更新該 agent 的 CLI（[#66332](https://github.com/stablyai/orca/pull/66332)）。另修了多個信件靜默遺失、重啟後協調者沒被喚醒的問題（如 [#56256](https://github.com/stablyai/orca/pull/56256)、[#62573](https://github.com/stablyai/orca/pull/62573)）。
 
 ## 與相鄰工具的定位對照
 
