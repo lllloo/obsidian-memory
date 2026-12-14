@@ -148,6 +148,8 @@ done
 2. **中量 agent：本機排隊，重指令輪流跑。** 有公司級實例的是上面的 block/agent-task-queue；其餘是 agent-flock、claude-code-merge-queue 這類個人專案，以及針對模擬器的 [mic-lock](https://github.com/Michael23Magdy/mic-lock)（**本輪只看到搜尋摘要**）。共同弱點是 agent 可以繞過：只有經過包裝腳本或 MCP 工具的指令才會排隊。
 3. **大量 agent：重指令外移到遠端 sandbox。** Vercel 讓 agent 留在本機、build 與測試送到遠端（[The New Stack](https://thenewstack.io/ai-agents-remote-sandboxes/)，**仍只有搜尋摘要**）。sandbox 供應商有 E2B、Daytona、Modal 等，比較文多由 Modal 自己寫，偏向明顯（[Modal](https://modal.com/resources/best-code-execution-sandboxes-ai-agents)）。
 
+**agent 廠商沒有官方的本機資源協調方案**（2026-12-14 查，**依搜尋摘要，未逐頁讀原文**）：Claude Code（[worktrees 文件](https://code.claude.com/docs/en/worktrees)）、Codex（[worktrees](https://developers.openai.com/codex/app/worktrees)、[local environments](https://developers.openai.com/codex/app/local-environments)）、Cursor（[multi-agent 說明](https://cursor.com/help/ai-features/multi-agent)）的官方文件都只用 worktree 隔離檔案，再加上新 worktree 的 setup script，沒有提到同時跑測試的 CPU、記憶體排程。三家官方對重負載的答案都是第 3 級：把 agent 整個移到雲端環境跑（Codex 的 [cloud environments](https://developers.openai.com/codex/cloud/environments)、Cursor 的 cloud agents）。所以「官方」只存在於元件層：測試工具的 worker 參數、Compose 的資源限制、systemd／cgroup、`.wslconfig`，要自己組起來。
+
 每個 worktree 各起一組 Docker Compose 時，Compose 會依專案目錄區分 container、volume、network，剩下要處理的是寫死的主機 port（[Atomic Object](https://spin.atomicobject.com/?p=3674367)，**本輪只看到搜尋摘要**）。這是最重也最完整的隔離；另一派主張共用一組 stack、只依 worktree 分 DB 名稱與快取 namespace，以免每份都複製一套資料庫（[piechowski.io](https://piechowski.io/post/setup-script-git-worktrees/)，**本輪只看到搜尋摘要**）。現成工具有 [worktree-compose](https://www.producthunt.com/p/worktree-compose)、[binky](https://github.com/andreisilva1/binky)（未讀內容）。
 
 ## 勿引用
