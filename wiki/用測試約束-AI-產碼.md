@@ -2,7 +2,7 @@
 title: 用測試約束 AI 產碼
 description: AI 寫的測試為何驗證不到東西、判準的權威來源為何才是分類軸，以及 mutation、property-based 等手段的定位差異與防繞過分層
 created: 2026-08-06
-updated: 2026-11-30
+updated: 2026-12-17
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -246,4 +246,4 @@ PBT 不寫「輸入 A 應得 B」，而寫「**對所有合法輸入，這個不
 
 ## AI Engineer 2026 相關演講
 
-以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Kush-Agrawal-用-agent-佇列補測試]]、[[Dmitry-Buykin-每週小幅修剪取代大重寫]]、[[Ara-Khan-讓-agent-自動爬升-harness-與選題]]。
+以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Kush-Agrawal-用-agent-佇列補測試]]、[[Dmitry-Buykin-每週小幅修剪取代大重寫]]、[[Ara-Khan-讓-agent-自動爬升-harness-與選題]]。2026-12-17 測試與驗證批次見 [[AI-Engineer-2026-演講精華-AI-測試與驗證實戰]]：[[Max-Kanat-Alexander-程式碼品質為何仍關鍵]]、[[Ben-Holmes-AI-agent-如何藏錯與抓錯]]、[[Laurie-Voss-數據檢視-code-review-瓶頸]]、[[Addy-Osmani-與-Manish-Kapur-日合三萬筆變更的驗證管線]]、[[Nick-Nisi-與-Zack-Proser-讓-agent-交出完成證據]]、[[Varun-Pant-工程師視角的-Lean4-形式化驗證]]。
