@@ -48,4 +48,6 @@ python3 -m jot list
 
 **數字怎麼讀。** 100 筆是練習資料量。答案列 13 張 bug 主卡、19 筆重複件。[27:46](https://www.youtube.com/watch?v=5jxA7FRxFso&t=1666s) 畫面上的 fixer 因記憶體不足仍在排隊。[32:34](https://www.youtube.com/watch?v=5jxA7FRxFso&t=1954s) 講者回顧約十二件帶有重現證據的 bug，勿引用成現場修好十二件。這次只實跑範例 CLI，未操作 Crew 或量測分類準確率。
 
+工作坊限制修補輪數，Crew 團隊另有一套[判斷哪些意見會擋住合併的做法](https://www.youtube.com/watch?v=dhlpFrzDyoU&t=733s)。六位審查者如何分工見 [[Doug-Clauson-用-Kiro-Crew-決定審查何時結束]]。
+
 對照 [[Taylor-Luttrell-Williams-用-Gitar-驗證票務變更]]，兩邊都能由失敗範例決定修補是否有效，合併權分配不同。跨場交接問題見 [[AI-Engineer-2026-12-演講精華-從重現到合併]]。
