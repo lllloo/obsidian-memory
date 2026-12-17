@@ -2,7 +2,7 @@
 title: Patrick Debois 多人多 agent 同時合進同一 main
 description: Debois 的 concurrent delivery：派工公告改動、意圖衝突檢查、merge train 與依風險分級 review，附回查與落地判斷
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-17
 source: https://ai.engineer/talks/fTUinMqA1XQ-your-teams-agents-are-all-shipping-same
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -108,6 +108,16 @@ tags:
 - 核心原則：能自動化的盡量自動化，把人保留給例外，但要確保**例外能被路由到能做決定的人**。
 - **factory team**：類似 platform team 照顧 Kubernetes 叢集，新出現的團隊照顧 coding agent 與工廠本身：確認每個 skill 由誰負責、共享 context 保持最新、agent 接到正確元件、監控工廠。閱讀頁一句話說得好：全隊共用的過時指令，影響範圍和單一開發者筆電上的不一樣。
 - **personal agent 進 board**：Tessl 在試讓代表個人的 agent 在 board 上替人做決定、回答其他 agent 的問題。他明說還沒到位。
+
+## 現場版問答：值得開工嗎，誰負擔後續成本
+
+2026-12-15 上架的 [[AI-Engineer-Debois-Multiplayer-Software-Factories]] 約 32 分鐘。前段同樣談共用主分支與看板，[20:00 起](https://www.youtube.com/watch?v=jff02Et8VvA&t=1200s)再次把降低失敗機率與降低恢復成本分開。後段觀眾把問題往前推到接單與維護。
+
+- [24:54，客戶提一個功能就要做嗎？](https://www.youtube.com/watch?v=jff02Et8VvA&t=1494s) 開發變快後，團隊還得決定要拒絕哪些需求。Debois 設想讓工廠維護不同客戶的客製版本，或讓客戶自行在產品上擴充。這是探索方向，未展示如何控制版本分歧。
+- [27:12，團隊正在解什麼？](https://www.youtube.com/watch?v=jff02Et8VvA&t=1632s) 他提到 agent 持續消耗資源的問題。功能能跑之後，還要問為它投入多少時間與費用才合理。講者把這列為還在處理的問題，沒有給每個功能的固定預算。
+- [28:01，誰維護工廠本身？](https://www.youtube.com/watch?v=jff02Et8VvA&t=1681s) 共享脈絡、skill 和程式規範會逐步過時。有些問題要跨多次提交才看得出來，講者舉每晚或每週回看為例，未比較不同週期的效果。
+
+**證據限制**：問答依官方影片章節及本機機器轉錄整理，專名和觀眾發言辨識不穩，勿作逐字引文。從此延伸到派工，可以先寫清楚「什麼情況要停下來找人」，例如超過修復輪數仍無法重現或通過驗收。具體案例見 [[AI-Engineer-2026-12-演講精華-從重現到合併]]。
 
 ## 回查結果
 

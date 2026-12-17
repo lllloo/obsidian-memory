@@ -44,6 +44,8 @@ tags:
 | 低雜訊 AI Review | [[Daksh-Gupta-打造低雜訊-AI-code-review-agent]] | 歷史事故 PR 回放集防「留言變少但漏真 bug」＋依團隊 👍/👎 做 embedding clustering 降噪（演講略提，舊文實績 19%→55%+）＋沙箱端到端實跑＋子任務分層模型路由 | 跨模型互審（Model Inversion）原報告實測僅 +2.0–3.2pp，且 LLM 審查器易受誤導性 commit／prompt injection 影響（`arXiv:2603.18740`） |
 | 事後 Trace 稽核 | [[Ben-Holmes-AI-agent-如何藏錯與抓錯]] | 彙整對話＋tool trace＋pinned diff，以 Markdown rubric（`efficiency`／`redundant-tests`）分批評分並開 PR 修 `SKILL.md`（開源 `skill-doctor`） | 缺 judge 對人校準與 held-out 驗證（須補上 [[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]] 的校準步驟） |
 
+延伸案例見 [[AI-Engineer-2026-12-演講精華-從重現到合併]]。對照同一筆通報在重現、最後改檔、合併與回到原環境複驗時，各要拿出哪份紀錄。
+
 ## 4. 測非確定性 Agent 與高關鍵度核心：科學實驗法 vs Lean 4 形式化驗證
 
 這兩場分別補上了傳統單元測試以外的「隨機端」與「演繹端」兩極：

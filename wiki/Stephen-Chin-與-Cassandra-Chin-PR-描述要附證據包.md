@@ -2,7 +2,7 @@
 title: Stephen Chin 與 Cassandra Chin PR 描述要附證據包
 description: Chin 主張 PR 描述該從預先算好的證據圖寫成、驗證段由執行紀錄產生；強 writer 配便宜 reviewer，附自家 benchmark 數字回查落差
 created: 2026-11-19
-updated: 2026-11-30
+updated: 2026-12-17
 source: https://ai.engineer/code/2026/talks/online-stephen-cassandra
 published: 2026-11-12
 parent: "[[wiki/01.index]]"
@@ -112,6 +112,16 @@ Cassandra 說這個專案源自她支援的一項學術研究：學生用 AI 寫
 - judge 一致率 Codex 77%（κ 0.61）、Claude Code 57%（κ 0.33）（**已被取代（2026-11-30）**：[61 PR 報告](https://tracetoon.ai/evidence-graph-61.html)新版為 69%（κ 0.50）、52%（κ 0.27））；Codex 的 judge 之一與 writer 是同一個模型。
 - Claude Code 上有圖版本更常忽略事實表裡的不確定性（58% 對 65%）（**已被取代（2026-11-30）**：新版為 57% 對 66%），作者自稱是主要的品質缺口；每個 PR 的耗時約 1.6 倍。
 - 5 PR 報告：只有一個 repo 的 5 個 PR，held-out 還沒跑；同一版本在 Codex 重跑一次，分數差就從 +3.5 變成 +5.2。
+
+## 現場版補充：二十筆 PR 的數字怎麼讀
+
+2026-12-15 上架的 [[AI-Engineer-Chin-Warning-This-Pull-Request-Contains-Graphic-Content]] 再用 Tracetoon 的第 8 號 PR，這回明確說出樣本量。[8:04](https://www.youtube.com/watch?v=8DEN90VhnRo&t=484s) 的順序問題尤其實用。測試確實跑過，測試確實通過，兩個真句合起來仍可能讓人誤以為最後提交的版本已驗證。最後一次改檔若晚於該次測試，就要把相應驗證重新列為待辦。
+
+- [19:22](https://www.youtube.com/watch?v=8DEN90VhnRo&t=1162s) 講者說用 20 筆不同的 PR，比較有圖和原始流程，反覆執行並平行評分。百分制的品質分數，Claude 增加 2 分，Codex 增加 4.4 分。這是**作者自報的分數差**，不能換算成錯誤率降幅。
+- [19:51](https://www.youtube.com/watch?v=8DEN90VhnRo&t=1191s) 報告的是產生 PR 描述的成本，Codex 降 41%。Claude 的口述中途改口，逐字稿無法可靠判定，**勿引用確切百分比**。這一場沒有解決上一場「token 減半」的證據缺口。
+- 2026-12-17 回查[另一次 61 PR 實驗](https://tracetoon.ai/evidence-graph-61.html)，確認錯誤數的分母是**每份草稿**，每個平台的每種流程各 183 份。Codex 從 30/183 增到 61/183，Claude Code 從 154/183 降到 86/183。樣本和指標都不同，不能拿其中一組數字去補另一組口述。
+
+實務上，把「描述是否好讀」和「宣稱的測試是否涵蓋這次改動」拆開評。後者要回查執行紀錄，接到 [[AI-Engineer-2026-12-演講精華-從重現到合併]] 的交接表。
 
 ## 證據強度與限制
 
