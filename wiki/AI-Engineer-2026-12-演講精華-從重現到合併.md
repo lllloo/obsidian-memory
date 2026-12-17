@@ -28,6 +28,8 @@ tags:
 | [[Stephen-Chin-與-Cassandra-Chin-PR-描述要附證據包]] | [檢查執行與最後改動的順序](https://www.youtube.com/watch?v=8DEN90VhnRo&t=484s)，讓 reviewer 知道測的是哪一版 | 把早於最終修改的綠燈抄進 PR |
 | [[Patrick-Debois-多人多-agent-同時合進同一-main]] | [驗證排隊中的改動組合](https://www.youtube.com/watch?v=jff02Et8VvA&t=701s)，再看上線後能否恢復 | 每個分支單獨過關，就假設合在一起也能用 |
 
+從「證據是否對應最後一版」再往前問，測試資料能不能讓錯誤現形？[Omnigent 工作坊](https://www.youtube.com/watch?v=TqWEJhxcWzk&t=2016s)的 CSV 案例說明單一持有人的資料為何驗不出越界，跨場對照見 [[AI-Engineer-2026-12-演講精華-從審查到放權]]。
+
 ## 綠燈之後，誰能合併
 
 [Kiro 練習](https://github.com/kirodotdev-labs/sample-kiro-crew-app-workshop#what-the-app-may-and-may-not-do)把綠燈當作交給人看的時機，agent 留下本機差異，維護者自己合併。[Gitar 第三階段](https://github.com/sonar-samples/workshop-gitar-nov#stage-3-ci-failure-then-auto-apply-and-auto-merge)允許替指定 PR 寫修補並啟用自動合併，前提是把必要測試設在目標分支。兩邊即使拿到相同的測試結果，下一步能做的動作也不同。

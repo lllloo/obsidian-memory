@@ -45,6 +45,8 @@ tags:
 - **共同紀律**：三邊不約而同把「未驗證的探索脈絡」與「可交付的程式碼狀態」分離（Martin 的 `Notes` vs `Landed`、Horthy 的共享資料夾 vs Git、Lebedev 的報告分流 vs PR），並對防範大量 agent 互相踩踏設硬邊界（Horthy 的 2 PR 上限、Lebedev 的 15 分鐘聚合緩衝與去重），呼應 [[Girish-Konda-把-sub-agent-當分散式系統]] 與 [[Joey-Wang-agent-量放大後壞掉的周邊系統]]。
 - **核心張力**：Martin 的千人湧現協作高度依賴 Lean 編譯器這類免費且無歧義的確定性預言機，一般產品開發沒有這層條件——連 Martin 同場後半的記憶實驗，在多 agent 共寫同一張合約表時都立刻發生覆蓋（57 項事實掉到 41 項）。Horthy 與 Lebedev 在真實軟體團隊裡反而走「限流＋人工守最終合併」，與前批 [[Walden-Yan-軟體工廠與給-agent-長期-job]]「預設全自駕、日合數十 PR」形成明確路線分歧。
 
+另一種分工發生在同一個 agent 內。[[Francisco-Arceo-保留-harness-自架推論]] 追蹤 [Responses 往返](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1079s)，判斷哪個工具由遠端閘道執行，哪個必須回到持有工作目錄的客戶端。
+
 ## 3. 記憶、Wiki 與防劣化：Dreaming 與 LLM Wiki 的實戰訊號
 
 本批有兩場直接碰到與本 vault（[[LLM-Wiki-知識管理模式]]）高度重疊的「agent 維護 Markdown 知識庫」機制：
