@@ -2,7 +2,7 @@
 title: Agent Harness Engineering 框架綜述
 description: 整合 Anthropic 工程論述與原始碼 taxonomy，梳理 agent 外圍基礎設施的範疇、方法、實作比較與演進方向
 created: 2026-07-10
-updated: 2026-11-30
+updated: 2026-12-17
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -135,4 +135,4 @@ Cursor 文另記一條模型分工的觀察：該團隊認為 GPT-5.2 較適合�
 
 ## AI Engineer 2026 相關演講
 
-以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Ara-Khan-讓-agent-自動爬升-harness-與選題]]、[[Justin-Schroeder-把整個-harness-標準化]]、[[Ayush-Bhardwaj-把-agent-繞路當成-CLI-的-bug-report]]、[[Joey-Wang-agent-量放大後壞掉的周邊系統]]、[[Galletta-與-Felisola-Caso-可信任財務分析-harness-五原則]]。
+以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Ara-Khan-讓-agent-自動爬升-harness-與選題]]、[[Justin-Schroeder-把整個-harness-標準化]]、[[Ayush-Bhardwaj-把-agent-繞路當成-CLI-的-bug-report]]、[[Joey-Wang-agent-量放大後壞掉的周邊系統]]、[[Galletta-與-Felisola-Caso-可信任財務分析-harness-五原則]]。2026-12-17 批次見 [[AI-Engineer-2026-12-演講精華-Harness-與委派實戰]]：[[Philipp-Schmid-刪掉九成-harness-反而更好]]、[[Tejas-Kumar-從空迴圈建立-coding-agent-harness]]。

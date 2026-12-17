@@ -2,7 +2,7 @@
 title: AI Engineer 2026 演講精華：AI 工作流程
 description: 綜合 AI Engineer 頻道 28 場近期演講，歸納 merge 瓶頸、驗證證據、skill 設計、多 agent 協作、自主分級與改進迴圈六大主題
 created: 2026-11-19
-updated: 2026-11-30
+updated: 2026-12-17
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -22,7 +22,7 @@ tags:
 - 文中所有數字都是講者**自報**，沒有外部對照；多數講者是廠商或自家產品團隊，有推廣立場。
 - 本頁是二手綜合；要引用單一主張前，回對應的逐場深讀頁與其 raw 原文確認原句。
 
-已有專頁的相關演講：[[Lauren-Tan-把糾正寫進程式庫]]（同屆 CODE 2026，糾正要變成確定性檢查）、[[Matt-Pocock-的-PR-瓶頸解法]]（AI Engineer Paris，三層 review），本頁第 1、2、6 節是它們的延伸。Hallie 場另有專頁 [[Claude-Code-放手運行的安全與驗證]]。
+已有專頁的相關演講：[[Lauren-Tan-把糾正寫進程式庫]]（同屆 CODE 2026，糾正要變成確定性檢查）、[[Matt-Pocock-的-PR-瓶頸解法]]（AI Engineer Paris，三層 review），本頁第 1、2、6 節是它們的延伸。Hallie 場另有專頁 [[Claude-Code-放手運行的安全與驗證]]。後續 2026-11 底至 12 月中 6 場熱門演講（Schmid、Kumar、Liu、Cefalu & Horthy、Martin、Lebedev）見 [[AI-Engineer-2026-12-演講精華-Harness-與委派實戰]]。
 
 ## 1. 瓶頸從寫 code 移到 merge 與周邊系統
 

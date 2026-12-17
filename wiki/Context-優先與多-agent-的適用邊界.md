@@ -2,7 +2,7 @@
 title: Context 優先與多 agent 的適用邊界
 description: 以 Anthropic、Cognition 與 MAST 證據界定多 agent 的效益與代價，建立 context 優先的實務決策判準
 created: 2026-07-14
-updated: 2026-11-30
+updated: 2026-12-17
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -89,4 +89,4 @@ vault 外的獨立證據，界定「多 agent 何時反而更糟」：
 
 ## AI Engineer 2026 相關演講
 
-以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Walden-Yan-軟體工廠與給-agent-長期-job]]、[[Kundel-Guo-Codex-的新工作方式]]、[[Diogo-Almeida-助理不等於自動化]]、[[Girish-Konda-把-sub-agent-當分散式系統]]、[[Justin-Schroeder-把整個-harness-標準化]]、[[Stephen-Chin-與-Cassandra-Chin-PR-描述要附證據包]]、[[Prasanna-Sankar-雲端-agent-的瓶頸一路移到開工]]。
+以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Walden-Yan-軟體工廠與給-agent-長期-job]]、[[Kundel-Guo-Codex-的新工作方式]]、[[Diogo-Almeida-助理不等於自動化]]、[[Girish-Konda-把-sub-agent-當分散式系統]]、[[Justin-Schroeder-把整個-harness-標準化]]、[[Stephen-Chin-與-Cassandra-Chin-PR-描述要附證據包]]、[[Prasanna-Sankar-雲端-agent-的瓶頸一路移到開工]]。2026-12-17 批次見 [[AI-Engineer-2026-12-演講精華-Harness-與委派實戰]]：[[Lance-Martin-千個-agent-形式化費馬最後定理]]、[[Ross-Cefalu-與-Dex-Horthy-從提示轉向委派]]、[[Tejas-Kumar-從空迴圈建立-coding-agent-harness]]。
