@@ -97,7 +97,7 @@ agy 本身內建 subagent、`/schedule` 排程、`/boost` 三層編排，並可�
 - **改名**：原 Max 5x（$100）改叫 Max，原 Max 20x（$200）改叫 Ultra。多數媒體報導日期為 2026-10-30，有一家寫 11-03（媒體轉述，如 [The New Stack](https://thenewstack.io/claude-ultra-session-limit/)、[Windows Report](https://windowsreport.com/anthropic-renames-claude-max-5x-and-20x-plans-removes-ultras-5-hour-limit/)）。
 - **限制結構**（2026-11-09 讀 [官方定價頁](https://claude.com/pricing)，一手、高信心）：Free、Pro、Max 仍標「every 5 hours and every week」雙層；Ultra 標「No 5-hour limit」，註腳寫「No 5-hour limit for verified accounts」，週額度 10x Pro 照舊。
 - **取消的是節奏，不是總量**：週上限沒動，一週能用的總量不變，只是不用再每 5 小時被打斷。
-- **怎樣算「已驗證」**：官方定價頁沒說明。媒體轉述 Help Center 的說法是 Anthropic 自動驗證，驗證完成前先套暫時的 5 小時限制；註冊時驗證手機號碼不算帳號驗證；驗證條件未公開（媒體轉述，中信心，未讀到 Help Center 原文）。另有單一指南稱 Settings > Usage 看不到「Current session」條就代表已驗證（低信心）。
+- **怎樣算「已驗證」**：官方定價頁沒說明。媒體轉述 Help Center 的說法是 Anthropic 自動驗證，驗證完成前先套暫時的 5 小時限制；註冊時驗證手機號碼不算帳號驗證；驗證條件未公開（媒體轉述，中信心，未讀到 Help Center 原文）。另有單一指南稱 Settings > Usage 看不到「Current session」條就代表已驗證（低信心）。**2026-12-18 補一手**：讀到 [Help Center「What is the Ultra plan?」](https://support.claude.com/en/articles/17728952)原文，上述幾點都對得上，信心升為高——自動驗證的依據是「factors like your account and payment history」，沒列更細的條件；未驗證前套暫時限制，驗證後自動移除、使用者不用做任何事；結帳時驗證手機號碼是另一步、不會移除限制；Settings > Usage 看不到「Current session」條即已驗證。多久驗證完、會不會寄信通知，該頁沒寫（媒體說會寄信，未證實）。
 
 ### ChatGPT：Pro 拆三檔，Pro 200 砍量翻案
 
@@ -105,6 +105,7 @@ agy 本身內建 subagent、`/schedule` 排程、`/boost` 三層編排，並可�
 - **Pro 200 砍量翻案**：9-29 的 email 預告 Pro 200 額度下修；10-29 宣布取消下修，同時 Pro 100 與 Pro 500 的 Work／Codex 額度加倍，Pro 200 低額度訂戶也拉到同一水準。官方說額度不對應固定則數，實際消耗看模型、context、推理量、工具呼叫與速度模式（Help Center 與 release notes，經搜尋摘要轉述，中高信心）。
 - **Free／Go 也能碰 Codex**：官方定價頁列 Free 與 Go 在桌面版可有限度使用 Work 與 Codex（一手）。
 - **用量窗口依方案不同（2026-12-18 覆核）**：使用者問「Codex 的 5 小時限制還在嗎」，答案是 **Plus 與 Business Standard 還有，Pro 三檔與 Business Premium 沒有、只剩週額度**。依據是 [Help Center「Using Codex with your ChatGPT plan」](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)原句「On Plus and Business Standard, shared usage has both five-hour and weekly limits. On Pro and Business Premium, only the weekly limit applies.」（一手、高信心）；[官方定價頁](https://learn.chatgpt.com/docs/pricing)也寫 Pro 目前沒有 five-hour limit，但該頁方案段落是經工具摘要讀到的、非逐字（中信心）。Free／Go 的窗口兩頁都沒寫。Plus 的 5 小時限制曾在 2026-07 暫時取消、8 月下旬恢復（[9to5Mac](https://9to5mac.com/2026/08/25/openai-restores-5-hour-codex-and-work-limits-for-chatgpt-plus-users/)、[TechRepublic](https://www.techrepublic.com/article/news-openai-five-hour-codex-limit-chatgpt-plus/)，只讀到標題與搜尋摘要、未回讀原文，中信心）。與 Claude 對照：兩家都是高價檔才拿掉 5 小時窗口，週額度都還在。
+- **ChatGPT 與 Codex 共用一份額度（2026-12-18 覆核）**：Pro 與 Business 的 Standard／Premium seat 已共用，Plus 推出中、部分帳號還沒看到（[Using Codex with your ChatGPT plan](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)、[Managing usage with GPT-6 Astra in ChatGPT and Codex](https://help.openai.com/en/articles/20001516)，Help Center 一手、高信心）。Instant 的純文字回覆不扣額度；Codex 任務、較高推理、Voice、產圖都扣同一份。窗口規則沒因此改變：Plus 與 Business Standard 要 5 小時與週兩層都有餘額，Pro 三檔與 Business Premium 只有週額度。instant reset 的購買目前暫停。**未證實**：第三方部落格稱額度改以 token 計、Pro 自 12-14 與 Plus 自 12-15 起推出；官方兩頁只說額度不對應固定則數，沒寫單位也沒寫日期（搜尋摘要轉述、未回讀原文，低信心）。
 
 ### xAI：改賣 X Subscription，Grok 與 Cursor 綁在一起
 
