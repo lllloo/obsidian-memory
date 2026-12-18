@@ -98,6 +98,7 @@ agy 本身內建 subagent、`/schedule` 排程、`/boost` 三層編排，並可�
 - **限制結構**（2026-11-09 讀 [官方定價頁](https://claude.com/pricing)，一手、高信心）：Free、Pro、Max 仍標「every 5 hours and every week」雙層；Ultra 標「No 5-hour limit」，註腳寫「No 5-hour limit for verified accounts」，週額度 10x Pro 照舊。
 - **取消的是節奏，不是總量**：週上限沒動，一週能用的總量不變，只是不用再每 5 小時被打斷。
 - **怎樣算「已驗證」**：官方定價頁沒說明。媒體轉述 Help Center 的說法是 Anthropic 自動驗證，驗證完成前先套暫時的 5 小時限制；註冊時驗證手機號碼不算帳號驗證；驗證條件未公開（媒體轉述，中信心，未讀到 Help Center 原文）。另有單一指南稱 Settings > Usage 看不到「Current session」條就代表已驗證（低信心）。**2026-12-18 補一手**：讀到 [Help Center「What is the Ultra plan?」](https://support.claude.com/en/articles/17728952)原文，上述幾點都對得上，信心升為高——自動驗證的依據是「factors like your account and payment history」，沒列更細的條件；未驗證前套暫時限制，驗證後自動移除、使用者不用做任何事；結帳時驗證手機號碼是另一步、不會移除限制；Settings > Usage 看不到「Current session」條即已驗證。多久驗證完、會不會寄信通知，該頁沒寫（媒體說會寄信，未證實）。
+- **$20 與 $100 之間沒有個人方案（2026-12-18 覆核）**：個人方案只有 Free、Pro $20、Max $100、Ultra $200（[官方定價頁](https://claude.com/pricing)一手）。想落在中間有兩條路。一是 Pro 開 usage credits：超出方案額度後按標準 API 費率計費，可自訂每月花費上限，2026-12-07 起購買的 credits 12 個月後到期（[Help Center](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)一手）。二是 Team 的 Standard seat：$25／人／月（年繳 $20），每個 session 的額度是 Pro 的 1.25 倍，但至少要 2 人；Premium seat $125（年繳 $100）、6.25 倍（[Help Center](https://support.claude.com/en/articles/9266767-what-is-the-team-plan)一手）。ChatGPT 個人方案同樣沒有中間檔：台灣區定價頁 Plus NT$690 之上直接是 Pro NT$3,300 起（[chatgpt.com/pricing](https://chatgpt.com/pricing) 一手；該頁沒列 Business 席位價），Plus 要多用只能另買 credits。
 
 ### ChatGPT：Pro 拆三檔，Pro 200 砍量翻案
 
