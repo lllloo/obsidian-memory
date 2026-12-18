@@ -2,7 +2,7 @@
 title: AI Engineer 2026-12 演講精華：從審查到放權
 description: 綜合五場演講，從工具回傳、測試反例與操作畫面一路追到合併後監看，判斷哪些決定能交給 agent
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -33,7 +33,7 @@ tags:
 
 **減少模型往返和減少人的介入要分開量。** Factory 的批次搬單讓模型少讀中間結果，實際操作數量保持不變。Meijer 則讓程式停在驗收位置，省下人重新走到那一步的操作。前者可記模型請求與 token，後者可觀察人接手後還要做幾步才能判斷。兩種改善都不能單獨證明適合自動合併。
 
-如果只委派調查，還得確認接手的工具能做哪些事。下一批 [[AI-Engineer-2026-12-演講精華-人離開後的任務邊界]] 用同一個退票問題，從[語音改口](https://www.youtube.com/watch?v=G1vNAkHrKIQ&t=12s)一路追到實際送出的操作。
+如果只委派調查，還得確認接手的工具能做哪些事。下一批 [[AI-Engineer-2026-12-演講精華-人離開後的任務邊界]] 用同一個退票問題，從[語音改口](https://www.youtube.com/watch?v=G1vNAkHrKIQ&t=12s)一路追到實際送出的操作。合併前該由誰審、規則和權限上限由誰保護，見 [[AI-Engineer-2026-12-演講精華-合併前的風險與權限]]。
 
 ## 用前一批的票務例子試一遍
 

@@ -2,7 +2,7 @@
 title: AI 產碼加速下的 review 瓶頸
 description: 「瓶頸從寫碼移到 review」這個共識的認知與觀測互相矛盾，四條主流約束路線的定位、適用條件與各自的證據強度
 created: 2026-08-06
-updated: 2026-12-17
+updated: 2026-12-18
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -127,4 +127,4 @@ DORA 的質化分析給了一個比「速度變快」更有解釋力的框架：
 
 ## AI Engineer 2026 相關演講
 
-以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Walden-Yan-軟體工廠與給-agent-長期-job]]、[[Simon-Willison-2026-LLM-三個轉折點]]、[[Brandon-Thomas-用-agent-重做並開源桌面應用]]、[[Diogo-Almeida-助理不等於自動化]]、[[Kush-Agrawal-用-agent-佇列補測試]]、[[Dmitry-Buykin-每週小幅修剪取代大重寫]]、[[Stephen-Chin-與-Cassandra-Chin-PR-描述要附證據包]]、[[Brian-Douglas-把糾正存成團隊-review-資料]]、[[Meta-值班團隊-給每個輪替一個-AI-隊友]]、[[Prasanna-Sankar-雲端-agent-的瓶頸一路移到開工]]、[[Chetas-Joshi-Robinhood-資料-PR-混合審查]]。2026-12-17 批次見 [[AI-Engineer-2026-演講精華-AI-測試與驗證實戰]] 與 [[AI-Engineer-2026-12-演講精華-Harness-與委派實戰]]：[[Laurie-Voss-數據檢視-code-review-瓶頸]]、[[Daksh-Gupta-打造低雜訊-AI-code-review-agent]]、[[Addy-Osmani-與-Manish-Kapur-日合三萬筆變更的驗證管線]]、[[Max-Kanat-Alexander-程式碼品質為何仍關鍵]]、[[Varun-Pant-工程師視角的-Lean4-形式化驗證]]、[[Ross-Cefalu-與-Dex-Horthy-從提示轉向委派]]、[[Alex-Lebedev-用產品遙測驅動-agent-產出功能]]、[[Jason-Liu-執行免費後的企圖心與責任]]。
+以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Walden-Yan-軟體工廠與給-agent-長期-job]]、[[Simon-Willison-2026-LLM-三個轉折點]]、[[Brandon-Thomas-用-agent-重做並開源桌面應用]]、[[Diogo-Almeida-助理不等於自動化]]、[[Kush-Agrawal-用-agent-佇列補測試]]、[[Dmitry-Buykin-每週小幅修剪取代大重寫]]、[[Stephen-Chin-與-Cassandra-Chin-PR-描述要附證據包]]、[[Brian-Douglas-把糾正存成團隊-review-資料]]、[[Meta-值班團隊-給每個輪替一個-AI-隊友]]、[[Prasanna-Sankar-雲端-agent-的瓶頸一路移到開工]]、[[Chetas-Joshi-Robinhood-資料-PR-混合審查]]。2026-12-17 批次見 [[AI-Engineer-2026-演講精華-AI-測試與驗證實戰]] 與 [[AI-Engineer-2026-12-演講精華-Harness-與委派實戰]]：[[Laurie-Voss-數據檢視-code-review-瓶頸]]、[[Daksh-Gupta-打造低雜訊-AI-code-review-agent]]、[[Addy-Osmani-與-Manish-Kapur-日合三萬筆變更的驗證管線]]、[[Max-Kanat-Alexander-程式碼品質為何仍關鍵]]、[[Varun-Pant-工程師視角的-Lean4-形式化驗證]]、[[Ross-Cefalu-與-Dex-Horthy-從提示轉向委派]]、[[Alex-Lebedev-用產品遙測驅動-agent-產出功能]]、[[Jason-Liu-執行免費後的企圖心與責任]]。2026-12-18 批次見 [[AI-Engineer-2026-12-演講精華-合併前的風險與權限]]：[[Itamar-Friedman-用合併風險決定誰來審]] 依風險分流自動核准與人審，[[Ankit-Jain-把審查從讀-diff-移到決策紀錄]] 把人審的對象從 diff 換成意圖、證據與決策紀錄。
