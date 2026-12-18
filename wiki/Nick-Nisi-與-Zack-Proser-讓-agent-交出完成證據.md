@@ -57,7 +57,7 @@ tags:
 
 ### 4. 寫驗證函式、三種 Exit Code 與「不要過度規定路徑」（29:47–37:46）
 
-- **編寫 `prove.ts`（29:47–32:40，對照閱讀頁缺漏第 04 節）**：官方閱讀頁從第 `03` 節直接跳到 `05` 節，漏了這一整段。（**已被取代（2026-12-18）**：現行官方閱讀頁有第 04 節（28:04），是本 vault 的 raw 落地時漏抓，不是官方漏節）依逐字稿與 repo 的 `lab/exercises/prove.ts`、`lab/solution/prove.ts`，練習要求在乾淨瀏覽器 context 中走完整使用者路徑：檢查初始 `none` → 填表按按鈕 → 等候 `waitlisted` → 記下確認文案 → `page.reload()` → 用 `check(label, actual, expected, hint)` 檢查四件事（狀態、email、確認文案、`localStorage`）。關鍵設計原則：
+- **編寫 `prove.ts`（29:47–32:40，對照閱讀頁缺漏第 04 節）**：官方閱讀頁從第 `03` 節直接跳到 `05` 節，漏了這一整段。（**已被取代（2026-12-18）**：現行官方閱讀頁有第 04 節（28:04），是本 vault 的 raw 落地時漏抓，不是官方漏節；漏抓段落已補為 [[AI-Engineer-Nisi-Proser-Teach-Your-Agent-To-Prove-Its-Done-Supplement]]。官方第 04 節〈Turn behavior into repeatable feedback〉講的是把行為轉成可重跑的回饋與 Playwright 候補名單驗證，不是 `prove.ts`；本節內容仍依逐字稿與 repo）依逐字稿與 repo 的 `lab/exercises/prove.ts`、`lab/solution/prove.ts`，練習要求在乾淨瀏覽器 context 中走完整使用者路徑：檢查初始 `none` → 填表按按鈕 → 等候 `waitlisted` → 記下確認文案 → `page.reload()` → 用 `check(label, actual, expected, hint)` 檢查四件事（狀態、email、確認文案、`localStorage`）。關鍵設計原則：
   - **不要靠截圖當唯一證明**：截圖可能來自使用者走不到的捷徑或伴隨副作用；必須同一次執行從頭走到尾並驗副作用。
   - **缺少紀錄是發現，不是崩潰（check, don't throw）**：三種 exit code 分工明確——`0`＝通過、`1`＝待測程式失敗（JSON 附具體修復 hint 叫 agent 去修）、`2`＝環境或流程無法判定（沒開 session、腳本拋錯、或執行中途檔案變動；絕不把缺證據當成過關）。
   - **好的錯誤訊息是給 agent 看的**：詳述預期與實際狀態以及怎麼修，agent 才能自己閉環重試，不必等開發者回頭手動催促。
