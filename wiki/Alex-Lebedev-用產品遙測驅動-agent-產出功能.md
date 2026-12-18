@@ -2,7 +2,7 @@
 title: Alex Lebedev 用產品遙測驅動 agent 產出功能
 description: PostHog 自駕開發管線：串接錯誤追蹤、Session Replay 與排程 Scout 產出優先報告與 PR，附現場 demo、評測與數字回查
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://ai.engineer/talks/bQp756z71R0-our-agents-shipped-6-000-prs-now
 published: 2026-12-15
 parent: "[[wiki/01.index]]"
@@ -133,6 +133,8 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
 - **StampHog 類自動蓋章核准**：依賴團隊規模的歷史貢獻統計與檔案所有權模型，個人專案直接放行等於撤掉唯一把關點。
 
 ## 回查結果（2026-12-17）
+
+> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：`Sol`／`Luna`／`Astra` 屬於哪個模型系列、GLM-5.3-Flash 的廠商與發布時間（第 7 節的「GPT-6 系列」同此）。
 
 | 演講說法／數字 | 回查結果 | 依據 |
 |---|---|---|

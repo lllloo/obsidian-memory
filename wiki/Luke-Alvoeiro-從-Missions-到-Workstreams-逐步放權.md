@@ -2,7 +2,7 @@
 title: Luke Alvoeiro 從 Missions 到 Workstreams 逐步放權
 description: 把選題、開 PR 和合併分開授權，對照 Factory 的主線核准規則與合併後要追的回退和補修
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://ai.engineer/talks/PEkRWqhBbl4-earning-autonomy-from-missions-workstreams
 published: 2026-12-12
 parent: "[[wiki/01.index]]"
@@ -40,7 +40,7 @@ Factory 的 Droid 可以寫完一個 PR，工作仍可能全程由人決定。�
 
 - **模型與工具呼叫。** [5:09 投影片](https://www.youtube.com/watch?v=PEkRWqhBbl4&t=309s)搬移並驗證 150 張 Linear 工單，兩邊都是 300 次工具呼叫。改由小程式批次執行並只回傳必要結果，模型請求從 30 次降到 2 次，讀取量從約一百萬降到 61,000 tokens。口述約六萬是同一例的取整，不能推廣成所有工作都能省同樣比例。
 - **寫出 PR。** [13:31](https://www.youtube.com/watch?v=PEkRWqhBbl4&t=811s)講者說十月某週約 800 個 PR 進開發分支，Droid 寫了 99%，審查全部。這裡計的是作者和審查者。
-- **發起工作。** [14:02](https://www.youtube.com/watch?v=PEkRWqhBbl4&t=842s)口述當時交付的 PR 有 52% 來自 Workstreams，其中只有部分完全自主。未說與上項採相同一週，勿拿兩者相乘估算無人合併量。
+- **發起工作。** [14:02](https://www.youtube.com/watch?v=PEkRWqhBbl4&t=842s)口述當時交付的 PR 有 52% 來自 Workstreams，其中只有部分完全自主。投影片（13:29）把 52% 與「十月某一週約 800 個 PR」放在同一張，但口述說的是「right now」，兩者口徑不一致，仍勿拿兩者相乘估算無人合併量。
 - **交付後果。** [12:33](https://www.youtube.com/watch?v=PEkRWqhBbl4&t=753s)以合併後不用回退或補修的比例（regret-free merge rate）比較不同作者。圖是示意，沒給實際比率、追蹤多久或工作難度分布，勿引用成 agent 已優於人。
 
 每週回看哪些審查意見被採納，每天追溯回退、緊急修補和新錯誤。前者改進審查準則，後者才有機會找出放行的漏網案例。[[Karan-Vaidya-讓多個-agent-協作值班]] 提供部署後通知負責人的具體例子，[[AI-Engineer-2026-12-演講精華-從審查到放權]] 整理這些紀錄各自能支持哪一步放權。

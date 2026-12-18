@@ -2,7 +2,7 @@
 title: Kush Agrawal 用 agent 佇列補測試
 description: Duolingo 以 Temporal 排程 coding agent 補 iOS 單元測試：選檔評分、PR 生命週期狀態機、防作弊三層與自報數字的回查落差
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-18
 source: https://ai.engineer/code/2026/talks/online-duolingo-tests
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -21,7 +21,7 @@ tags:
 
 ## 講者與立場
 
-Kush Agrawal，Duolingo 平台團隊 staff engineer，負責為 100 多位 client app 工程師做開發工具與 AI 輔助流程；自述之前在 Stripe、Uber 待了近十年。他講的是**內部工具**，沒有對外販售的產品要推；但演講與部落格最後都帶到徵才，且全部數字都是 Duolingo 自己量的。用到的外部工具（Temporal、Claude Code、Codex、GitHub、Datadog）都是現成服務，沒有為哪家背書的跡象。
+Kush Agrawal，Duolingo 平台團隊 staff engineer，負責為 100 多位 client app 工程師做開發工具與 AI 輔助流程；自述之前在 Stripe、Uber 待了近十年。他講的是**內部工具**，沒有對外販售的產品要推；但部落格最後帶到徵才（演講結尾只有致謝與 LinkedIn，沒有徵才），且全部數字都是 Duolingo 自己量的。用到的外部工具（Temporal、Claude Code、Codex、GitHub、Datadog）都是現成服務，沒有為哪家背書的跡象。
 
 ## 演講脈絡（按順序）
 

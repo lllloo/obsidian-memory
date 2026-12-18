@@ -2,7 +2,7 @@
 title: Brian Douglas 把糾正存成團隊 review 資料
 description: Brian Douglas 主張保存 agent session、標記 pushback，先把團隊糾正寫成 skill 驗證，再考慮微調 reviewer
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-18
 source: https://ai.engineer/code/2026/talks/online-brian-douglas
 published: 2026-11-12
 parent: "[[wiki/01.index]]"
@@ -84,6 +84,8 @@ Brian Douglas（網路代號 bdougie），Paper Compute 共同創辦人（Paper 
 當互動裡有一個有價值的糾正時，保存那個 session，標上發生了什麼。團隊本來就在產生好的工程判斷範例，記錄下來，才能教會下一個 agent，而不是讓同一位資深工程師在每個 PR 重講一次。最後推薦《The Creative Act》與 Addy Osmani 的系列文章。
 
 ## 回查結果（2026-11-19）
+
+> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Paper 部落格作者頁上的職稱。
 
 | 主張 | 回查 | 結果 |
 |---|---|---|

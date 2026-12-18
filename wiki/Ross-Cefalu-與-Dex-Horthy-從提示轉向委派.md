@@ -2,7 +2,7 @@
 title: Ross Cefalu 與 Dex Horthy 從提示轉向委派
 description: Factory 工作坊示範協調者、共享資料夾與沙箱委派多 agent，搭配前置規格、PR 導覽與 lint 規則，附回查結果與個人可搬做法
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://ai.engineer/talks/OU0iA4Xo3Xw-stop-prompting-start-delegating
 published: 2026-12-04
 parent: "[[wiki/01.index]]"
@@ -120,6 +120,8 @@ tags:
 - **自動改寫 repo skill 的閉環**：講者自己也答不出「怎麼評測自動修改後的 skill 沒有造成其他任務退步」，個人直接讓 agent 自動改寫共用 skill 風險高，應維持人工審核候選改動。
 
 ## 回查結果（2026-12-17）
+
+> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Cefalu 的 Lumetric 背景與被 Factory 收購、Factory 收購 HumanLayer 的日期、Kyle Mistele 全名、HumanLayer 授權、`oxlint-plugin-jev` 作者。
 
 | 演講／閱讀頁說法 | 回查結果 | 依據 |
 |---|---|---|

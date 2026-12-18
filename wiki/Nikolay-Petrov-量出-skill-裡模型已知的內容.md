@@ -2,7 +2,7 @@
 title: Nikolay Petrov 量出 skill 裡模型已知的內容
 description: 把 SKILL.md 拆成原子問答、有無 skill 對照量出模型已知內容；附 Dokimi 回查、數字強度與照做步驟
 created: 2026-11-19
-updated: 2026-11-30
+updated: 2026-12-18
 source: https://ai.engineer/code/2026/talks/online-skills-knowledge
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -122,6 +122,8 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 把 `SKILL.md` 當程式碼測試的工具：Novelty map、有無 skill 的 A/B eval（品質、token、時間）、context impact、routing（agent 會不會選到你的 skill）、成本預估、縮短、Evolve（用 GEPA 改寫 skill，由封存的 eval set 把關）、merge or split、沙箱執行的 runtime security、judge panel。結尾一句：「去寫更好的 skill。」
 
 ## 回查結果
+
+> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：只從投影片截圖讀出的數字（TDD skill 96%、367 個 proposition、有害條目 1/398 與 0/478、5,360 次呼叫與模型分工、信賴區間、contract 類 77%、三個 repo 的比例表、60 個 skill 與 1,537 個原子、「30 行就要 30 輪」）；可由 issue #1384 佐證的只有 661、245、50%、Haiku 45% 與 Sonnet 53%。
 
 | 演講說法 | 查證結果 | 依據 |
 |---|---|---|

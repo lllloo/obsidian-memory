@@ -2,7 +2,7 @@
 title: Ayush Bhardwaj 把 agent 繞路當成 CLI 的 bug report
 description: 深讀 Bhardwaj 演講並回查一手來源：從對話紀錄挖 agent 重複的 pipe 繞路來改 CLI，附照做步驟與數字強度
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-18
 source: https://ai.engineer/code/2026/talks/online-ayush-cli
 published: 2026-11-12
 parent: "[[wiki/01.index]]"
@@ -20,7 +20,7 @@ tags:
 
 ## 講者與立場
 
-Ayush Bhardwaj，所屬 Allos AI（演講標題的公司名，演講中沒有介紹）。他寫了 `chat-history`：讓 coding agent 搜尋自己在 Claude Code、Codex、Cursor 的歷史對話的 Rust CLI，附一份 skill 讓 agent 自己決定何時呼叫。演講的案例幾乎都來自改這個工具的過程，結尾也直接推薦它（「check out Chat History on Cargo or GitHub」）。
+Ayush Bhardwaj（官方講者資料的公司欄是空的，演講中也沒有介紹所屬；本頁先前寫的「Allos AI」在 raw 與官方頁都找不到，2026-12-18 移除）。他寫了 `chat-history`：讓 coding agent 搜尋自己在 Claude Code、Codex、Cursor 的歷史對話的 Rust CLI，附一份 skill 讓 agent 自己決定何時呼叫。演講的案例幾乎都來自改這個工具的過程，結尾也直接推薦它（「check out Chat History on Cargo or GitHub」）。
 
 **立場**：有推自家工具，但這個工具是 MIT 開源、個人規模的專案（查詢當下 GitHub 十幾顆 star、crates.io 數百次下載），演講的方法本身不依賴它。要警覺的是：他所有關於「改 CLI 之後 agent 行為變好」的數字，都是在自己的工具、自己的對話紀錄上量的。
 

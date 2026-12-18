@@ -2,7 +2,7 @@
 title: Diogo Almeida 助理不等於自動化
 description: TypeSafe AI 執行長的主張：好用的助理不等於可無人值守的自動化，要先挑對任務、把判斷縮成可靠原語放進程式，附回查與證據強度
 created: 2026-11-19
-updated: 2026-11-25
+updated: 2026-12-18
 source: https://ai.engineer/code/2026/talks/diogo-almeida
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -82,7 +82,7 @@ tags:
 閱讀頁明說這些是**提議的方向，不是演講中示範的 Jev 現有能力**。
 
 1. **KV cache 的暴政**：agent 設計很僵化，很多嘗試失敗都是因為和 KV cache 對抗、變得沒效率。他的問題：
-   - 為什麼記憶是 O(n)？為什麼不能每次呼叫都帶上所有 coding agent 的歷史？他說這就是 continual learning 的做法，記憶體夠，缺的是能對記憶做 map-reduce、決定該記什麼的「智慧」；也可以用 log 或更好的 lookup。
+   - 為什麼記憶是 O(n)？為什麼不能每次呼叫都帶上所有 coding agent 的歷史？他說這就是 continual learning 的做法，記憶體夠，缺的是能對記憶做 map-reduce、決定該記什麼的「智慧」；也可以做到 O(log n) 或更好的查找（逐字稿辨識為「login or even better lookups」，依上下文判為 log n）。
    - 為什麼同時開多個 agent，它們不能共享狀態，而要一再重新探索同一個 codebase 的模式？
    - 為什麼非天真的 routing 和 subagent 做不起來（他說連天真的 routing 都不行）？為什麼大型 lab 對 subagent 有沒有用反覆改口？他的答案是：工程上很優雅，但和 KV cache 衝突；若圍繞這點重新設計 agent，可以做更多。
    - 閱讀頁註明：這些是設計問題，**他沒有提出完整架構**。

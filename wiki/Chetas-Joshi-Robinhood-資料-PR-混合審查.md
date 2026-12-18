@@ -2,7 +2,7 @@
 title: Chetas Joshi Robinhood 資料 PR 混合審查
 description: Robinhood 資料平台的 data PR 審查分三層：腳本查事實、agent 判風險、人管保護決策；含整場論證、可照做步驟、回查與自報數字強度
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-18
 source: https://www.ai.engineer/talks/MQiojLnK-E0-60-our-data-prs-now-merge-no
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -15,7 +15,7 @@ tags:
 
 # Chetas Joshi Robinhood 資料 PR 混合審查
 
-來源：AI Engineer 演講〈60% of Our Data PRs Now Merge With No Human Review〉的官方閱讀頁與整場機器逐字稿（約 28 分鐘），落地於 [[AI-Engineer-Joshi-Data-PRs-Merge-No-Human-Review]]；YouTube `MQiojLnK-E0`，2026-11-10 上傳。閱讀頁缺第 05 段（回饋迴圈與加密欄位例），本頁該段依逐字稿整理。逐字稿把 ingestion 辨識成 injection、linter 辨識成 linder，引用時要自行還原。另於 2026-11-19 回查 Robinhood 官方工程部落格、Apache Iceberg 規格、OpenLineage 文件與 GitHub 文件，結果見「回查」一節。
+來源：AI Engineer 演講〈60% of Our Data PRs Now Merge With No Human Review〉的官方閱讀頁與整場機器逐字稿（約 28 分鐘），落地於 [[AI-Engineer-Joshi-Data-PRs-Merge-No-Human-Review]]；YouTube `MQiojLnK-E0`，2026-11-10 上傳。閱讀頁缺第 05 段（回饋迴圈與加密欄位例）（**已被取代（2026-12-18）**：現行官方閱讀頁有此節，是 raw 落地時漏抓），本頁該段依逐字稿整理。逐字稿把 ingestion 辨識成 injection、linter 辨識成 linder，引用時要自行還原。另於 2026-11-19 回查 Robinhood 官方工程部落格、Apache Iceberg 規格、OpenLineage 文件與 GitHub 文件，結果見「回查」一節。
 
 **一句話**：PR 已經能用機器速度開出來，但「這個改動進 production 安不安全」仍要靠少數知道誰在讀這張表的人來判斷。Robinhood 的解法是把審查拆成三種答案、交給三種審查者：能對照權威來源回答是非的事實交給腳本，需要讀程式碼推理的風險交給 agent，少數保護性決策永遠交給人。
 
@@ -98,7 +98,7 @@ agent 產出的形狀跟好的人類 reviewer 一樣：
 2. **看起來改變意圖的 migration**：改的是資料「代表什麼」，而不只是怎麼搬、怎麼存。
 3. **agent 自己沒信心的判決**：沒有找到具體問題，不代表可以「四捨五入成核准」。
 
-### 9. 回饋迴圈與加密欄位例（17:39–20:11，閱讀頁缺此段）
+### 9. 回饋迴圈與加密欄位例（17:39–20:11；本 vault 的 raw 缺此段，現行官方閱讀頁第 05 節（17:50）有，2026-12-18 更正）
 
 - 流程：agent 的判決與理由寫在 review comment；人回覆同意或不同意，**並說明原因**。講者強調原因才讓回饋有用，否則只是投票。回覆每天收集；每週由 on-call 讀回饋、**手動**更新 review 規則。
 - 講者明說這是手動的：沒有東西自動重訓，也沒有規則自動改。有個想法是讓事故調查 agent 協助每週這一輪，但**尚未實作**。沒有回饋，每次改規則都只是猜。

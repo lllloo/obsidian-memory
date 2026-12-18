@@ -2,7 +2,7 @@
 title: Brandon Thomas 用 agent 重做並開源桌面應用
 description: 深讀 Brandon Thomas 演講並回查 GitHub，整理 agent 以 Rust 重做 Photoshop 的做法、自報數字與 Autocraft
 created: 2026-11-19
-updated: 2026-11-30
+updated: 2026-12-18
 source: https://ai.engineer/code/2026/talks/brandon-thomas
 published: 2026-11-12
 parent: "[[wiki/01.index]]"
@@ -99,6 +99,8 @@ tags:
 把各種平台重新做成真正的協定，「擁有我們的應用、基礎設施、協定、模型」；徵才，強調全部程式碼開源、員工有時間做自己的專案。
 
 ## 回查結果（2026-11-19）
+
+> **2026-12-18 審核註記**：「依據」欄標 GitHub API、Discord invite API 的讀數（star、contributors、下載數、Discord 成員數、repo 建立日）是 2026-11-19 查詢當下的數字，沒有留下查詢網址，raw 也沒有；會隨時間變動，引用前須重新查詢。
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|

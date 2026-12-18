@@ -2,7 +2,7 @@
 title: AI Engineer 2026 演講精華：AI 測試與驗證實戰
 description: 綜合 AI Engineer 8 場測試與驗證演講，整理品質光譜、證據式交付、抓藏錯、審查降噪、科學化評測與 Lean 4 邊界，附回查總表
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -20,7 +20,7 @@ tags:
 
 - 本頁為跨場比較入口；單場脈絡、可搬做法、逐項回查依據與勿引用清單見文末「逐場深讀頁」，**引用任何數字或主張前請回對應專頁與 raw 原文核對**。
 - 8 場裡僅 Jarmak、Kanat-Alexander 較偏向純方法論，其餘多帶產品或贊助立場（Warp、Arize AI、Sonar＋Anthropic、Greptile、WorkOS、AWS）；多數產出與降噪數字為**廠商自報**，獨立實證集中在外部論文回查（如 METR 2026-03、NBER／CEPR、`arXiv:2603.18740`、`arXiv:2609.30266`）。
-- 本批演講在數據引用與閱讀頁改寫上踩雷比例極高（包含講者把自家報告結論說反、把 Copilot 誤報為人類 reviewer、贊助語境被刪與章節漏編），集中列於第 6 節。
+- 本批演講在數據引用與閱讀頁改寫上踩雷比例極高（包含講者把自家報告結論說反、把 Copilot 誤報為人類 reviewer、贊助語境被刪與章節漏編——後者 2026-12-18 審核確認多為本 vault raw 落地時漏抓，不是官方漏節），集中列於第 6 節。
 
 ## 1. 先決定「值不值得嚴格測」：可拋棄與耐用的光譜
 
@@ -72,7 +72,7 @@ tags:
 | Osmani & Kapur | 「Anthropic 靠本場流程日合 30,000 個 PR」「CircleCI 證明團隊 CI 吞吐普遍 +59%」「31% 程式碼未審查上線」 | 30,000 筆實為自研 VCS **Scion** 的 changesets，現場根本未拆解；CircleCI 中位數團隊僅 **+4%**、main branch 反而 **−7%**（+59% 由前 5% 拉高）；Faros AI 實為無審查合併 PR **數增 +31.3%**。本場實為 Sonar 贊助對談（閱讀頁全數濾除）。 |
 | Jarmak | 「1% 誤報造成 10,000 筆人工審查」「grep 案例 F1 = 0.025295」「便宜 28%＋分數 +0.0048 代表等價省錢」 | 10,000 筆是 Slide 10 明標之教學算術示例（非線上實測）；0.025295 實為 **F0.5**（口誤成 F1）；`t = 0.27` 不顯著不等於品質等價且未達成使用 MCP 主目標。閱讀頁正文漏掉第 05 節。 |
 | Pant | 「Back-Driven Development」「`lean-zip` 無條件對任意大小成立」「Cedar Rust 生產碼經 Lean 證明」「Strata 已支援全工具鏈」 | `Back-Driven Development` 是 ASR 誤辨 `spec-driven development`；`lean-zip` 往返定理帶 `< 1 GiB` 前提；Cedar 的 Rust 碼僅靠每晚 ~1 億次 DRT 對跑而非演繹證明；Strata 目前僅落地 SMT 介面。 |
-| Nisi & Proser | 「驗證迴路可防止 PocketOS 9 秒刪正式庫」「Jev 兩天後 Cloudflare 推 Clef」「`0.01/0.02` vs `0.98/0.98` 當 judge 基準」 | PocketOS 根因是過權 token 暴露（repo 自承工作坊無法解權限隔離）；Jev 與 Clef 相隔約 16 天；0.01/0.98 為 README 明標非 benchmark 的假文案。閱讀頁漏編第 04 節。 |
+| Nisi & Proser | 「驗證迴路可防止 PocketOS 9 秒刪正式庫」「Jev 兩天後 Cloudflare 推 Clef」「`0.01/0.02` vs `0.98/0.98` 當 judge 基準」 | PocketOS 根因是過權 token 暴露（repo 自承工作坊無法解權限隔離）；Jev 與 Clef 相隔約 16 天；0.01/0.98 為 README 明標非 benchmark 的假文案。閱讀頁漏編第 04 節（已被取代（2026-12-18）：是 raw 落地漏抓，官方閱讀頁有此節）。 |
 | Holmes | 「40%/100% 測試過多」「每日 200 場／50 場失敗」「效率 50%→60% 拐點」 | 舉手目測與失去畫面後的教學假設值，整場無實測前後改善數據；標題亦不可誤引為「agent 惡意改測試作弊證據」。 |
 | Kanat-Alexander | 「可拋棄軟體多 10 萬倍」「所有 postmortem 都歸結於理解困難」「既有大專案一次開 maximum strictness」 | 皆為口頭誇飾或純個人經驗框架，全場零實證數據；maximum strictness 講者明言是新專案 up front，舊碼須分步清帳或只攔新增。 |
 

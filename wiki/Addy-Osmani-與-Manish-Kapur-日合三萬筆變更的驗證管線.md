@@ -2,7 +2,7 @@
 title: Addy Osmani 與 Manish Kapur 日合三萬筆變更的驗證管線
 description: Anthropic 與 Sonar 談軟體工廠驗證：agent 初審與瀏覽器證據、三層檢查與沙箱治理，並回查 Scion 口徑與調查落差
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://ai.engineer/talks/AnsXWH2_EBU-anthropic-merges-30-000-code-changes-day
 published: 2026-10-28
 parent: "[[wiki/01.index]]"
@@ -105,6 +105,8 @@ tags:
 - **企業級數百上千 agent 的身份與遙測平台**：單人同時跑的 session 數量小，用本機沙箱、git 紀錄與 CI log 即可覆蓋，不需引入重型治理產品。
 
 ## 回查結果（2026-12-17）
+
+> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Osmani 在 Google 的年資與加入 Anthropic 的時間、Sonar 收購 Gitar 與 CEO 姓名、claude.ai 改版的 3.1 倍等細節、Opus 5.5 與 Code Review 的發布日期。
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|

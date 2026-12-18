@@ -2,7 +2,7 @@
 title: Nick Nisi 與 Zack Proser 讓 agent 交出完成證據
 description: WorkOS 兩位講者以專案專用 CLI、綁定版本的驗證收據與語意 judge 示範驗證迴路，附工作坊 repo、現場翻車與工具回查
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://ai.engineer/talks/q4WC4TowkBo-teach-your-agent-prove-its-done
 published: 2026-10-18
 parent: "[[wiki/01.index]]"
@@ -32,7 +32,7 @@ tags:
 ### 1. 開場事故與「表面完成」的候選名單（0:12–7:20）
 
 - **誤刪正式庫的警鐘（0:12–1:12）**：開場投影片引用 PocketOS 創辦人 Jer Crane 2026 年 4 月的事件——agent 在 9 秒內清空正式環境資料。**落差注意**：投影片（1:06）與 `docs/opening.md` 皆註明資料事後已由 Railway 救回，且強調這需要強制權限隔離與還原機制、本工作坊的瀏覽器驗證無法防堵這類權限事故；但 Nisi 現場口述漏講「已救回」，且順口說「這就是今天想幫大家防的事」，容易誤導聽眾。官方閱讀頁則完全刪去這段開場。
-- **為什麼不能只靠人工看 diff（2:52–4:40）**：當工程師不再手寫程式、同時驅動多條 agent 工作線（Proser 舉例一天開到第 18 條線，注意力被切碎），逐行 review 的訊噪比崩潰。
+- **為什麼不能只靠人工看 diff（2:52–4:40）**：當工程師不再手寫程式、同時驅動多條 agent 工作線（Proser 在 6:27 舉例一天開到第 18 條線，注意力被切碎），逐行 review 的訊噪比崩潰。
 - **淺層檢查（shallow check）的陷阱（4:40–6:27）**：現場啟動工作坊範例 App **Midnight Snack Lab**（Nisi 口誤講成 *Midnight Snack Club*，閱讀頁照錄為 Club）。表單送出 email 後，畫面立刻顯示已進候補名單與成功訊息；只驗「表單能送出、畫面出現 email 與成功字樣」的測試會全綠。但一按重新整理，狀態退回 `none`、email 消失——因為程式只改了記憶體中的 DOM，完全沒寫進 `localStorage`。
 
 ### 2. 驗證迴路四件事與兩套自建實驗：CTX 與 Riker（7:20–16:36）
@@ -57,7 +57,7 @@ tags:
 
 ### 4. 寫驗證函式、三種 Exit Code 與「不要過度規定路徑」（29:47–37:46）
 
-- **編寫 `prove.ts`（29:47–32:40，對照閱讀頁缺漏第 04 節）**：官方閱讀頁從第 `03` 節直接跳到 `05` 節，漏了這一整段。依逐字稿與 repo 的 `lab/exercises/prove.ts`、`lab/solution/prove.ts`，練習要求在乾淨瀏覽器 context 中走完整使用者路徑：檢查初始 `none` → 填表按按鈕 → 等候 `waitlisted` → 記下確認文案 → `page.reload()` → 用 `check(label, actual, expected, hint)` 檢查四件事（狀態、email、確認文案、`localStorage`）。關鍵設計原則：
+- **編寫 `prove.ts`（29:47–32:40，對照閱讀頁缺漏第 04 節）**：官方閱讀頁從第 `03` 節直接跳到 `05` 節，漏了這一整段。（**已被取代（2026-12-18）**：現行官方閱讀頁有第 04 節（28:04），是本 vault 的 raw 落地時漏抓，不是官方漏節）依逐字稿與 repo 的 `lab/exercises/prove.ts`、`lab/solution/prove.ts`，練習要求在乾淨瀏覽器 context 中走完整使用者路徑：檢查初始 `none` → 填表按按鈕 → 等候 `waitlisted` → 記下確認文案 → `page.reload()` → 用 `check(label, actual, expected, hint)` 檢查四件事（狀態、email、確認文案、`localStorage`）。關鍵設計原則：
   - **不要靠截圖當唯一證明**：截圖可能來自使用者走不到的捷徑或伴隨副作用；必須同一次執行從頭走到尾並驗副作用。
   - **缺少紀錄是發現，不是崩潰（check, don't throw）**：三種 exit code 分工明確——`0`＝通過、`1`＝待測程式失敗（JSON 附具體修復 hint 叫 agent 去修）、`2`＝環境或流程無法判定（沒開 session、腳本拋錯、或執行中途檔案變動；絕不把缺證據當成過關）。
   - **好的錯誤訊息是給 agent 看的**：詳述預期與實際狀態以及怎麼修，agent 才能自己閉環重試，不必等開發者回頭手動催促。
@@ -109,6 +109,8 @@ tags:
 
 ## 回查結果（2026-12-17）
 
+> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Bun 本體語言（此列被用來否定講者口述，最需要補一手連結）、TSGO／`tsc-rs`、Greptile Confidence Score 級距、Cloudflare Clef 發布日期。
+
 | 演講／投影片／閱讀頁說法 | 回查結果 | 依據 |
 |---|---|---|
 | 工作坊 repo 為 WorkOS 私有 repo（投影片 1:50、`README`） | **已轉公開**：`workos/beyond-done` 目前為公開 repo（2026-10-09 建、2026-11-02 更新、17 stars、無授權檔），只是 `README` 仍殘留活動前「private」字樣；官方網站 `talks.workos.cloud/beyonddone` 實測回 HTTP 403（無法直接存取） | [workos/beyond-done](https://github.com/workos/beyond-done)、GitHub API 與 HTTP 實查 |
@@ -122,7 +124,7 @@ tags:
 | `snack judge` 的 `0.01 / 0.02` 分數與「註冊送 $5 可用三年」（39:46、44:40） | **分數為預錄演練值，非基準測試**：repo `README` 載明以 `jev-1.13.0` 預演時 `--bug overpromise` 得 `0.01 / 0.02`、修正文案得 `0.98 / 0.98`，並明確聲明「These are examples, not a benchmark」；`README` 亦未保證免費額度（「event credits are not assumed」），「$5 用三年」純為口頭誇飾 | `workos/beyond-done` `README.md` |
 | Greptile 給 0–5 信心分數，5/5 可自動核准（58:31） | **機制成立**：Greptile 官方確有 0–5 Confidence Score，5/5 代表 production ready，可搭路徑過濾設低風險自動核准；但「5/5＋CI 綠燈幾乎不會弄壞正式環境」屬講者個人信心，非實證 | Greptile 官方文件回查 |
 | 團隊有人月合併 900 PR、平時開 10–30 個 agent 分頁（10:49、12:16、56:44） | **無法核對**：純講者口述自報，無公開資料、PR 粒度或缺陷率 | 逐字稿原文 |
-| 閱讀頁 vs 逐字稿／投影片結構落差 | **閱讀頁多處精簡與遺漏**：閱讀頁漏編第 `04` 節（略過 `prove.ts` 編寫與 exit code 0/1/2）、刪掉 PocketOS 開場、漏記 Riker 的 Git tree hash 不變性、Amp 文章、Clef、Greptile 與停止條件，並將 App 名誤隨口誤寫作 Midnight Snack Club；但閱讀頁如實保留了三場現場 demo 失敗 | 比對 [[AI-Engineer-Nisi-Proser-Teach-Your-Agent-To-Prove-Its-Done]] 全文 |
+| 閱讀頁 vs 逐字稿／投影片結構落差 | **閱讀頁多處精簡與遺漏**：閱讀頁漏編第 `04` 節（略過 `prove.ts` 編寫與 exit code 0/1/2）（**已被取代（2026-12-18）**：現行官方閱讀頁有第 04 節（28:04），是本 vault 的 raw 落地時漏抓，不是官方漏節）、刪掉 PocketOS 開場、漏記 Riker 的 Git tree hash 不變性、Amp 文章、Clef、Greptile 與停止條件，並將 App 名誤隨口誤寫作 Midnight Snack Club；但閱讀頁如實保留了三場現場 demo 失敗 | 比對 [[AI-Engineer-Nisi-Proser-Teach-Your-Agent-To-Prove-Its-Done]] 全文 |
 
 ## 證據強度與限制
 

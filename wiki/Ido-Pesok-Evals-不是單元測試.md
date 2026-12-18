@@ -2,7 +2,7 @@
 title: Ido Pesok Evals 不是單元測試
 description: Vercel v0 講者以籃球場比喻拆解應用層 AI eval：真實資料、共用前處理、確定性計分與 CI 回歸報表，附回查
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://ai.engineer/talks/L8OoYeDI_ls-evals-are-not-unit-tests
 published: 2025-08-06
 parent: "[[wiki/01.index]]"
@@ -42,7 +42,7 @@ tags:
 Pesok 用一個虛構的嘲諷小應用 **Fruit Letter Counter**（玩「strawberry 有幾個 r」的梗，以 ChatGPT 做 logo、v0 寫 UI 與後端、Vercel AI SDK `streamText` 呼叫 **GPT-4.1**、部署在開啟 Fluid Compute 的 Vercel）示範兩階段失敗：
 
 1. **試兩次全對就上線**：問「strawberry 有幾個 r」連測兩次都答 `3`，部署後使用者 John 回報同一題竟答 `2`——LLM 天生非確定性，讓 AI 應用非常「demo savvy」，展示看起來完美，一進正式環境就出錯。
-2. **改完 prompt 連測 10 次全對仍失敗**：改寫長篇人設＋推理 prompt（Slide 18 顯示要求去除非字母、轉小寫、逐字拼出並累計；逐字稿僅口唸人設開頭，閱讀頁也略去正規化步驟），在 ChatGPT 連測 10 次皆對後再次上線。John 改問 8 種水果名單（`strawberry, banana, pineapple, mango, kiwi, dragon fruit, apple, raspberry`，實際含 **8** 個 `r`），應用卻答 `5`。
+2. **改完 prompt 連測 10 次全對仍失敗**：改寫長篇人設＋推理 prompt（Slide 18 顯示要求去除非字母、轉小寫、逐字拼出並累計；逐字稿僅口唸人設開頭，閱讀頁正文略去正規化步驟，只在投影片章節摘要 3:45 提到），在 ChatGPT 連測 10 次皆對後再次上線。John 改問 8 種水果名單（`strawberry, banana, pineapple, mango, kiwi, dragon fruit, apple, raspberry`，實際含 **8** 個 `r`），應用卻答 `5`。
 
 - **核心轉折（4:34）**：Pesok 用修辭比喻點出與傳統測試的落差——應用 **95% 的外圍軟體**可以靠 unit tests（每個函式）與 E2E tests（登入、驗證、登出）做到 100% 正常，但真正決定產品能不能用的**關鍵 5% LLM 行為**仍會失靈（閱讀頁已註明 95%/5% 為修辭切分，非實測值）。
 

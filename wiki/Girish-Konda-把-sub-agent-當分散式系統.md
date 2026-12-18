@@ -2,7 +2,7 @@
 title: Girish Konda 把 sub-agent 當分散式系統
 description: 深讀 Girish Konda 演講：以分散式系統失效模型看 sub-agent 交接，整理 SAFE handoffs、Pacemaker 回查與可照做步驟
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-18
 source: https://ai.engineer/talks/DxP5aW4VknQ-your-sub-agents-are-distributed-system-treat
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -53,7 +53,7 @@ tags:
 ### 3. 逾時只是懷疑，不是事實（4:54–7:28）
 
 - timeout 觸發時，orchestrator 只知道等了多久。三種情況看起來一樣：sub-agent 還在跑、它 crash 了、它做完了但回覆遺失。
-- 理論依據：FLP（1985）說在非同步系統中只要有一個程序可能失敗，共識就可能無法完成；Chandra & Toueg（1996）的答案是**會出錯的失效偵測器**，只能「懷疑」。（逐字稿把 asynchronous 辨識成 a synchronous，閱讀頁正確。）他強調這是理論極限，不是工具缺口。
+- 理論依據：FLP（1985）說在非同步系統中只要有一個程序可能失敗，共識就可能無法完成；Chandra & Toueg（1996）的答案是**會出錯的失效偵測器**，只能「懷疑」。（逐字稿把 asynchronous 辨識成 a synchronous；閱讀頁沒用這個詞，只寫「process may fail and messages may be delayed」。）他強調這是理論極限，不是工具缺口。
 - Pacemaker 的兩個方向相反的實例：
   - **慢不是死**：第一次執行會自我下載的 server 撞上一般的 30 秒呼叫 timeout，看起來壞掉了。修法：給 `initialize` 自己的 timeout。
   - **死被誤記成慢**：server 在呼叫中途 crash，呼叫後來逾時，timeout 記錄**覆寫**了說明 crash 原因的 exit code。修法：只有 server 還活著時才記 timeout，已退出就保留更有資訊的原因。
@@ -216,7 +216,7 @@ Claude Code sub-agent 回到主對話的是最後一則**文字**報告，官方
 - **Pacemaker 事件**：單一作者、單一專案的自報經驗，CHANGELOG 有紀錄但無外部重現；且 Pacemaker 是 MCP bridge，不是 sub-agent 系統，演講是把 bridge 的教訓**類比**到 sub-agent。
 - **SAFE 模型**：講者自提、自用，沒有評估、沒有對照、沒有與其他做法比較成效。他自己說不是通用模型。
 - **經典理論的套用**：FLP、quorum、RPC 語意等在原領域是嚴格結果，套到 LLM agent 是類比。例如「sub-agent 讀共享 context＝dirty read」在結構上成立，但 agent 沒有 commit／rollback 語意，類比只到「未經確認的內容可被讀取」這層。
-- **沒有數字主張需要標「勿引用」**：演講幾乎不給量化成效，Pacemaker 的設定值都與 repo 文件一致。唯一需注意：逐字稿說 FLP 針對「a synchronous system」，是語音辨識錯誤，原論文是非同步系統，引用時以閱讀頁為準。
+- **沒有數字主張需要標「勿引用」**：演講幾乎不給量化成效，Pacemaker 的設定值都與 repo 文件一致。唯一需注意：逐字稿說 FLP 針對「a synchronous system」，是語音辨識錯誤，原論文是非同步系統（FLP 原論文的事實，閱讀頁沒有提到同步或非同步）。
 
 ## 與 vault 既有頁的張力與互補
 

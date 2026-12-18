@@ -2,7 +2,7 @@
 title: Varun Pant 工程師視角的 Lean4 形式化驗證
 description: AWS 講者主張人守規格、機器管碼與證明，以 lean-zip、Cedar、Verus／Aeneas、Strata 對照四條驗證路線與邊界，附回查
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://ai.engineer/talks/lRa9sPaMyy4-youtube-a4fdf8b98776965fc286
 published: 2026-08-28
 parent: "[[wiki/01.index]]"
@@ -28,7 +28,7 @@ tags:
 
 ## 講者與立場
 
-Varun Pant 是 AWS 軟體開發經理與 AI 產品負責人，在 AWS 帶領 Automated Reasoning 與形式化驗證相關團隊（Carnegie Mellon University 背景，現居西雅圖），亦擔任 NeurIPS **VeriCodeGen**（AI for Verifiable Coding）競賽共同主席與 Lean 黑客松評審。
+Varun Pant 是 AWS 軟體開發經理與 AI 產品負責人，在 AWS 帶領 Automated Reasoning 與形式化驗證相關團隊。（以下背景未附出處，官方講者頁只寫「builds AI products and leads formal-verification teams at AWS」：Carnegie Mellon University 背景、現居西雅圖、NeurIPS **VeriCodeGen** 競賽共同主席、Lean 黑客松評審、「軟體開發經理」職稱。）
 
 **立場**：屬 AWS 自動推理陣營的布道型短講（10 分鐘導覽），順帶帶出自家生態的 **Kiro**、**Cedar**（Amazon Verified Permissions／AWS Verified Access）與開源專案 **Strata**。相較一般商業簡報，他沒有捏造自家效果百分比，也明確標註 Strata 是 work in progress；但因篇幅極短，對形式化驗證最現實的**證明維護成本、規格錯誤風險、工具不支援的語言特性**幾乎沒有展開，容易讓工程師低估導入門檻。
 

@@ -2,7 +2,7 @@
 title: Laurie Voss 數據檢視 code review 瓶頸
 description: Arize AI 講者彙整寫碼與發布落差、mergeability 基準、自動審查機制與生產 evals，附多項研究回查與口述誤植清單
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://ai.engineer/talks/_mi3alkqy4s-death-code-review-what-data-actually-says
 published: 2026-09-30
 parent: "[[wiki/01.index]]"
@@ -20,7 +20,7 @@ tags:
 
 ## 講者與立場
 
-- **Laurie Voss**（he/him；官方閱讀頁與投影片摘要多處誤用「She／her」）：現任 **Arize AI** 開發者關係主管（Head of Developer Relations），此前曾任 **npm, Inc.** 共同創辦人與 **LlamaIndex** 開發者關係副總裁。
+- **Laurie Voss**（he/him；官方閱讀頁與投影片摘要多處誤用「She／her」）：現任 **Arize AI** 開發者關係主管（Head of Developer Relations），此前曾任 **npm, Inc.** 共同創辦人與 **LlamaIndex** 開發者關係副總裁（npm 與 Arize 之外的經歷及代名詞為外部背景，raw 與官方頁沒有，本頁未附出處，2026-12-18 審核標記）。
 - **二手綜述性質**：本場演講雖以「What the Data Actually Says」為題，但**沒有 Arize AI 的原創實證數據**，全場屬於對外部經濟學論文、基準報告、廠商部落格與業界案例的二手串講。因此每條數字的可信度完全取決於其一手原研究，以及講者轉述是否走樣。
 - **利益衝突方向**：Voss 在演講尾聲開玩笑稱「不會在這裡推銷 Arize，這場大會的推銷已經夠多了」，但整場論證的終點——「當合併前審查全由機器接手，**生產環境的執行軌跡（trajectory）追蹤與 production evals 是最後一道防線**」——正好精準導向 Arize AI 的核心產品品類（LLM observability、tracing 與 evaluation）。該結論屬架構判斷，現場未提供生產 evals 攔截自動審查漏網之魚的實證數據。
 
@@ -105,6 +105,8 @@ tags:
 - **用大規模人類接受／拒絕訊號訓練審查器（Cursor／Graphite 規模）**：需要百萬級 PR 標註與專用評測管線；個人只能透過維護 linter、測試與精簡 review prompt 逐次收斂。
 
 ## 回查結果（2026-12-17）
+
+> **2026-12-18 審核註記**：下表「依據」欄標「經搜尋彙整」而未附 URL 的細節（如 SmartBear 50 名開發者、METR 296 件、CriticGPT 逾 60%、SWR-Bench F1、Graphite 併購、Carlini 成本與行數、Bun PR 編號與 commit 數、Steinberger／Guo 發文時間），在 raw 與官方頁都查不到，當時的查證網址也沒留下。各列的判定方向可參考，具體數字引用前須回查一手來源。
 
 | 演講／閱讀頁說法 | 回查結果 | 依據 |
 |---|---|---|

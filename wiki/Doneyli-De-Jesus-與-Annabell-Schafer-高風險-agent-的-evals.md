@@ -2,7 +2,7 @@
 title: Doneyli De Jesus 與 Annabell Schafer 高風險 agent 的 evals
 description: 以銀行助手示範高風險 agent 的評測閉環：前置真值、PII 遮罩、專家註記轉維度、混合評分與 CI 閘門，拆離工具與方法論並附回查
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://ai.engineer/talks/obfPzbapMIM-evals-high-stakes-ai-agents
 published: 2026-10-18
 parent: "[[wiki/01.index]]"
@@ -27,7 +27,7 @@ tags:
 
 ## 演講脈絡（依順序）
 
-> 註：官方閱讀頁將廠商工作坊改寫成偏中性的文章，略去了開場自報規模與結尾推廣，但**敏銳補出了講者口述沒說破的兩個破綻**（CI 是在貼上 `production` 標籤後才觸發、89 筆投資建議標記是護欄篩查而非確認違規）；另一方面，Slide 23 顯示 `correctness` 在 GitHub 檢核中僅為 `advisory`（參考性）、Slide 18 的西班牙文回歸數據與 Slide 24–26 的多組數字未完整寫進逐字稿或閱讀頁。以下對照投影片、閱讀頁與逐字稿完整還原。
+> 註：官方閱讀頁將廠商工作坊改寫成偏中性的文章，略去了開場自報規模與結尾推廣，但**敏銳補出了講者口述沒說破的兩個破綻**（CI 是在貼上 `production` 標籤後才觸發、89 筆投資建議標記是護欄篩查而非確認違規）；另一方面，Slide 23 顯示 `correctness` 在 GitHub 檢核中僅為 `advisory`（參考性）、Slide 18 的西班牙文回歸數據與 Slide 24–26 的多組數字未完整寫進逐字稿或閱讀頁正文（2026-12-18 更正：閱讀頁的投影片章節圖說有收錄這些數字）。以下對照投影片、閱讀頁與逐字稿完整還原。
 
 ### 1. 開場破題：傳統指標全綠，退款卻從未發生（0:12–3:54）
 
@@ -138,6 +138,8 @@ De Jesus 以虛構銀行 **Northwind Bank** 客服助手示範高風險系統的
 - **ROI 商業儀表板（省下多少客服時薪）**：僅適合對企業利害關係人做方向性溝通，無法當作個人工程品質指標。
 
 ## 回查結果（2026-12-17）
+
+> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Langfuse 改 MIT 授權的日期與版本、Hobby 方案額度、Fortune 50 家數、「110B+」，以及 Data Masking、Code Evaluators、Webhooks 三份文件的內容。
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|

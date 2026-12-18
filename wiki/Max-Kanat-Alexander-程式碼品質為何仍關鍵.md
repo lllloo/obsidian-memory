@@ -2,7 +2,7 @@
 title: Max Kanat-Alexander 程式碼品質為何仍關鍵
 description: Capital One 講者以理解與安全修改重定工程品質，用四因子畫出耐用與可拋棄光譜，主張設計可拋棄性並壓低嚴謹成本，附背景與逐字稿回查
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://ai.engineer/talks/bU5gDVyu_28-does-code-quality-still-matter-it-depends
 published: 2026-10-21
 parent: "[[wiki/01.index]]"
@@ -38,7 +38,7 @@ tags:
   2. **安全修改**：如何正確且安全地改變這個行為。
 - **規模放大後的結構問題**：
   - 單行 `Hello, World` 改成 `Hi, World`，讀那一行就同時知道行為與改法。
-  - 換成真實系統如 Chromium（投影片展示整個 codebase map），元件間的互動組合趨近無窮，不可能把整個瀏覽器的行為一次講清；能被描述與推理的單位是**元件**，例如 Chromium 的 URL parser（逐字稿 3:11 展示拆解 scheme、authority、path、query 的函式樹）。
+  - 換成真實系統如 Chromium（投影片展示整個 codebase map），元件間的互動組合趨近無窮，不可能把整個瀏覽器的行為一次講清；能被描述與推理的單位是**元件**，例如 Chromium 的 URL parser（投影片 3:18 展示拆解 scheme、authority、path、query 的函式樹）。
   - 接著用兩份在 Linux 上都能印出 `Hello, World` 的程式對照（逐字稿未念出語言，閱讀頁與投影片補出左邊是 `print("Hello World")`，右邊是直接操作暫存器與系統呼叫的 Linux 組合語言）：同樣的輸出，前者看得出「它是 Hello World」的辨識度與結構，後者只是一串指令。放到數百萬或數十億行規模時，沒有可辨識的結構就無法理解。
   - 結論：過去講可讀性、可測性好像是服務人類的品味，真正核心其實是**系統必須具備可理解的結構**。
 
@@ -116,7 +116,7 @@ tags:
 | 演講說法或脈絡 | 回查結果 | 依據 |
 |---|---|---|
 | 講者身分：Capital One、長年做降低嚴謹成本的工作 | **對得上**：Max Kanat-Alexander 現任 Capital One Executive Distinguished Engineer；曾任 Bugzilla 首席架構師、Google Code Health 技術主管、LinkedIn Developer Productivity & Happiness 技術主管；著有 *Code Simplicity*（O'Reilly，2012）與 *Understanding Software*（Packt，2017），並為 *Software Engineering at Google*（O'Reilly，2020）Style Guides 與 Code Review 相關內容貢獻者 | [AI Engineer 講者頁](https://ai.engineer/speakers/max-kanat-alexander)、O'Reilly 與 codesimplicity.com 公開資料 |
-| 演講場次與發佈日期 | **需區分上傳日與錄製日**：YouTube `bU5gDVyu_28` 上傳日為 2026-10-21（長約 16:23）；但官方閱讀頁投影片圖片路徑落在 `assets.ai.engineer/sites/aiecode2025/...`，raw 正文與逐字稿均未明說實際錄製場次日期，不應把 2026-10-21 當成演講發生日 | [[AI-Engineer-Kanat-Alexander-Does-Code-Quality-Still-Matter]] |
+| 演講場次與發佈日期 | **需區分上傳日與錄製日**：YouTube `bU5gDVyu_28` 上傳日為 2026-10-21（長約 16:23）；raw 正文與逐字稿均未明說實際錄製場次（**已被取代（2026-12-18）**：現行官方網頁的場次欄寫明是 AI Engineer New York 2026，2026-10-12 至 14，講者所屬 Capital One；raw 漏抓這一欄。`aiecode2025` 只是素材站路徑前綴，2025 年的場次也用，不能據以判斷年份），不應把 2026-10-21 當成演講發生日 | [[AI-Engineer-Kanat-Alexander-Does-Code-Quality-Still-Matter]] |
 | 「理解＋執行」與複雜度複利框架 | **是講者既有著作脈絡的 AI 時代延伸**：他 2012 年 *Code Simplicity* 已提出軟體設計方程式 `D = V / (E + M)`（價值除以實作加維護投入）、Law of Change 與 Law of Defect Probability，核心皆是把維護與修改難度當一等問題；本場再補入「可拋棄 vs 耐用」光譜 | *Code Simplicity*（O'Reilly，2012）公開摘要與 codesimplicity.com |
 | Chromium 整體過於複雜，但 URL parser 可作為獨立可理解元件 | **對得上**：Chromium 整體規模約 3,500–4,300 萬行等級，其中 `url/` 目錄（含 `GURL`、`url_parse.*`、`url_canon*`）確為相對獨立、專責拆解與正規化 URL 各段的子元件，是貼切的舉例 | Chromium 原始碼目錄結構與公開行數估計 |
 | 每個服務提供 in-memory fake 讓測試快速且確定性 | **有成熟的業界前例**：這正是 Google 測試文化的核心做法之一（*Software Engineering at Google*「Test Doubles」章主張高保真 fake 優於 mock，且通常由真實服務擁有者維護）；但「用 coding agent 生成並大規模推廣 in-memory fake」在演講中沒有附成效或漂移率數據 | *Software Engineering at Google*（O'Reilly，2020） |
@@ -124,7 +124,7 @@ tags:
 | 可拋棄軟體將「比任何其他軟體多十萬倍」（逐字稿 6:12 段） | **口頭誇飾，無依據**：閱讀頁改寫為「dramatically more common」，未保留十萬倍數字 | 逐字稿與閱讀頁比對 |
 | 「我讀過的所有事故檢討都能歸結為這兩個理解因子」（逐字稿 5:12 段） | **個人經驗歸納，非實證**：閱讀頁未收錄這句全稱斷言 | 逐字稿與閱讀頁比對 |
 | 「1 億到 5 億行大型主機程式碼庫」「100 萬行碼開 linter 變 10 萬行改動」 | **皆為口頭示意量級**：閱讀頁已將後者明標為 illustrative example，兩者均無對應研究或案例來源 | 逐字稿與閱讀頁比對 |
-| 閱讀頁 vs 逐字稿措辭差異（vibe coding、必定會壞） | **閱讀頁有中性化改寫**：逐字稿在 10:00 明確講「vibe code」且稱「crappy little vibe coded thing fails, which it will fail」；閱讀頁改寫成「generate more efficient front ends」並弱化「必然失敗」語氣；但閱讀頁補齊了逐字稿未念出的投影片畫面（Python vs Linux 組語、兩條成本曲線） | 逐字稿與閱讀頁比對 |
+| 閱讀頁 vs 逐字稿措辭差異（vibe coding、必定會壞） | **閱讀頁有中性化改寫**：逐字稿在 10:00 明確講「vibe code」且稱「crappy little vibe coded thing fails, which it will fail」；閱讀頁改寫成「generate more efficient front ends」並弱化「必然失敗」語氣；但閱讀頁補齊了逐字稿未念出的投影片畫面（`print("Hello World")` vs Linux 組語、兩條成本曲線） | 逐字稿與閱讀頁比對 |
 
 ## 證據強度與限制
 
@@ -150,5 +150,5 @@ tags:
 - **「可拋棄軟體將比其他所有軟體多 100,000 倍」**：逐字稿口頭誇飾，無任何推算依據；連官方閱讀頁都已刪去此數字。
 - **「所有事故檢討（every postmortem）都能歸結為理解困難」**：講者個人經驗的全稱口述，非統計結論；閱讀頁亦未收錄。
 - **「1 億到 5 億行大型主機程式碼庫」與「100 萬行碼庫開 linter 會產生 10 萬行清理」**：均為口頭舉例的示意量級，不可當作實測數據引用。
-- **把 `2026-10-21` 當成演講現場錄製日期**：該日期是 YouTube 影片 `bU5gDVyu_28` 的上架日；閱讀頁投影片資產路徑帶 `aiecode2025`，實際錄製日未在來源載明。
+- **把 `2026-10-21` 當成演講現場錄製日期**：該日期是 YouTube 影片 `bU5gDVyu_28` 的上架日；實際場次是 AI Engineer New York 2026（2026-10-12 至 14，見回查表）。
 - **把「maximum strictness」直接等同「在既有大型專案一次全開最嚴 linter」**：講者明確講的是從起點先開（up front），且前提是低誤報；既有專案硬開與 Google Tricorder 實務及講者自己舉的十萬行清理反例相悖。

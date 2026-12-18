@@ -2,7 +2,7 @@
 title: Philipp Schmid 別在沒有 evals 前上線 skill
 description: DeepMind 講者談 skill 分層、寫法與輕量評測，涵蓋負向測試、刪 no-op、regex 斷言與退場消融，附數據與工具回查
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://ai.engineer/talks/0vphxNt4wyk-dont-ship-skills-without-evals
 published: 2026-07-14
 parent: "[[wiki/01.index]]"
@@ -21,7 +21,7 @@ tags:
 
 **閱讀頁與逐字稿的出入**：
 
-- **官方閱讀頁漏掉整整一節（04 直接跳 06）**：正文編號從 `04`（9:03）直接跳至 `06`（14:32），完全略過 `12:21–14:31` 的 **Gemini Interactions API skill 案例研究**（117 題評測集、JSON 測試結構與 Gemini CLI 腳本），只剩頂部 Slide 15 圖說與文末逐字稿保留該段。
+- **官方閱讀頁漏掉整整一節（04 直接跳 06）**：正文編號從 `04`（9:03）直接跳至 `06`（14:32），完全略過 `12:21–14:31` 的 **Gemini Interactions API skill 案例研究**（117 題評測集、JSON 測試結構與 Gemini CLI 腳本），只剩頂部 Slide 15 圖說與文末逐字稿保留該段。（**已被取代（2026-12-18）**：現行官方閱讀頁有第 05 節（12:35），是本 vault 的 raw 落地時漏抓，不是官方漏節）
 - **投影片圖說多出逐字稿沒口述的關鍵數字**：① Slide 1 的 `+35.2% skill lift`（標題示意指令）；② Slide 2 的 `47k+ unique skills across 6,300 repos`（逐字稿口述成 `over 50,000 skills from GitHub`，閱讀頁正文跟著寫 50,000 卻連到實際採 201 萬筆快照的 SkillsBench 1.1）；③ Slide 5 的 `200–500-line` 與 `above 1,000 lines` 表格；④ Slide 7 的「只改 description 就修掉 7 個失敗裡的 5 個」（實出自講者 3 月部落格的 ~20 題原型，而非 117 題）；⑤ Slide 14 的對照卡（`94% vs 32%` 與 `96% vs 95%`）；⑥ Slide 15 的 `6.8–28.2% → 89.7–96.6%`（逐字稿只口述 `almost 90%`）。
 - **閱讀頁自行補寫範例碼**：閱讀頁第 `06` 節給出 `evaluate_case(case, output, skill_read)` 的 `required`/`forbidden` 字典範例，將觸發檢查與輸出檢查寫在同一個函式裡；實際上講者在 Slide 16 與 `philschmid.de/testing-skills` 使用的是 `CHECK_REGISTRY` 對應具名函式的架構，未在該函式檢查 `skill_read`（觸發追蹤出現在 DeepMind 內部腳本驗證器段落）。
 - **機器逐字稿辨識誤差**：`[18:20]` 的 `create outcomes, not paths` 實為 **grade outcomes, not paths**；`[19:41]` 的 `create your eval` 實為 **graduate your evals**（對應 Slide 17 與部落格第 9 條）；`[20:36]` 的 `writing create skills, from Matt` 實為 Matt Pocock 的 **`writing-great-skills`**（現已收編更名為 `writing-for-agents`）。此外，逐字稿建議每題跑 **3–6 次**（`[18:59]`），而講者兩篇部落格寫的是 **3–5 次**。

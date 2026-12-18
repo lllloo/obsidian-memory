@@ -2,7 +2,7 @@
 title: Stephanie Jarmak 像科學家一樣測試 AI agent
 description: Omni 講者談以實驗設計評測 agent：模型與 harness 交互作用、工具管線追蹤、程式碼閘門、獨立紀錄稽核與 shadow 驗證，附回查
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://ai.engineer/talks/A3FL_zTQKU0-dont-trust-your-ai-agents-test-them
 published: 2026-10-23
 parent: "[[wiki/01.index]]"
@@ -26,7 +26,7 @@ Stephanie Jarmak 為 Omni Analytics 的 AI Engineer（演講時剛入職數週�
 
 ## 演講脈絡（依順序）
 
-> 註：官方閱讀頁正文編號從 **04 直接跳到 06**（漏掉 05 節，該處對應投影片 Slide 8 的 295 檔 grep 計分稽核），且多處略去投影片上的統計值（如 `t = 0.27`）、實驗限制註記（如「explicitly not measured traffic」）與公式；逐字稿亦有個資與指標口誤（將 F0.5 說成 F1）。以下對照投影片摘要、閱讀頁與逐字稿原話還原完整順序，出入處就地標明。
+> 註：官方閱讀頁正文編號從 **04 直接跳到 06**（漏掉 05 節，該處對應投影片 Slide 8 的 295 檔 grep 計分稽核）（**已被取代（2026-12-18）**：現行官方閱讀頁這一節完整存在，是本 vault 的 raw 落地時漏抓，不是官方漏節），且多處略去投影片上的統計值（如 `t = 0.27`）、實驗限制註記（如「explicitly not measured traffic」）與公式（**已被取代（2026-12-18）**：這些都寫在閱讀頁的投影片章節圖說裡，只是正文沒帶）；逐字稿亦有個資與指標口誤（將 F0.5 說成 F1）。以下對照投影片摘要、閱讀頁與逐字稿原話還原完整順序，出入處就地標明。
 
 ### 1. 開場案例：便宜 28%，但工具根本還是沒被用（0:12–2:41）
 
@@ -154,8 +154,8 @@ Stephanie Jarmak 為 Omni Analytics 的 AI Engineer（演講時剛入職數週�
 | 場次日期與標題：AI Engineer NYC 2026-10-13，投影片〈Lies, Damned Lies, and Evals〉 | **成立**：演講於 2026-10-13 在 AI Engineer NYC 發表，YouTube 單場剪輯於 2026-10-23 上架並改題〈Don't Trust Your AI Agents. Test Them Like a Scientist〉 | `sjarmak.ai` 演講紀錄、AI Engineer 官方閱讀頁 |
 | Sourcegraph MCP 實驗：成本降 28%、主分數 +0.0048（t = 0.27）、耗時 +3.9%，仍未呼叫工具 | **僅能核對講者自述，無獨立重現資料**：`sjarmak.ai` 與專論脈絡中有相同實驗論述，但該次內部評測完整 trace 與樣本數未公開，屬講者自報 | Slide 2、`sjarmak.ai`、arXiv 2608.13867 |
 | Terminal-Bench 4 有 63 題 non-GPU 任務；OpenHands（36 vs 31，57.1% vs 49.2%）與 PI（19 vs 38，30.2% vs 60.3%）排名反轉 | **基準架構與算術成立，但第三方原始來源未公開定位**：Terminal-Bench 4（4.0/4.1）確有 66 題分為 63 題 non-GPU＋3 題 GPU，且 OpenHands 與 Pi 均為可用 harness；36/63=57.1%、31/63=49.2%、19/63=30.2%、38/63=60.3% 算術完全正確。演講未具名該第三方報告，網路回查未找到完全對應的原始 4 格跑分頁，且每題僅 1 次計分 | Terminal-Bench 4 文件、[tbench.ai](https://www.tbench.ai/)、自行驗算 |
-| Claude grep 回傳 295 檔含 6 個標準答案，recall 1.0、precision 0.020339、F-beta（β=0.5）0.025295（逐字稿說成 F1） | **算術完全正確，但逐字稿指標名口誤且閱讀頁漏節**：6/295 = 0.020339，F0.5 = 1.25×(6/295)/(0.25×6/295+1) = 0.025295（F1 會是 0.0399）。官方閱讀頁正文編號 04 直接跳 06，遺漏此段細節；實測本身為講者單次執行自報 | Slide 8、逐字稿 8:05–9:53、自行驗算 |
-| 1% 誤報率 × 100 萬合法動作 = 10,000 筆人工審查 | **純算術示例，非實測流量**：投影片 Slide 10 明寫「worked example — not measured traffic」；逐字稿稱源自另一系統稽核 LLM-as-a-judge 的經驗，閱讀頁未保留「非實測流量」限定，易被誤讀為線上實測數字 | Slide 10、逐字稿 11:05、閱讀頁第 06 節比對 |
+| Claude grep 回傳 295 檔含 6 個標準答案，recall 1.0、precision 0.020339、F-beta（β=0.5）0.025295（逐字稿說成 F1） | **算術完全正確，但逐字稿指標名口誤且閱讀頁漏節**：6/295 = 0.020339，F0.5 = 1.25×(6/295)/(0.25×6/295+1) = 0.025295（F1 會是 0.0399）。官方閱讀頁正文編號 04 直接跳 06，遺漏此段細節（**已被取代（2026-12-18）**：現行官方閱讀頁這一節完整存在，是本 vault 的 raw 落地時漏抓，不是官方漏節）；實測本身為講者單次執行自報 | Slide 8、逐字稿 8:05–9:53、自行驗算 |
+| 1% 誤報率 × 100 萬合法動作 = 10,000 筆人工審查 | **純算術示例，非實測流量**：投影片 Slide 10 明寫「worked example — not measured traffic」；逐字稿稱源自另一系統稽核 LLM-as-a-judge 的經驗，閱讀頁第 06 節正文未帶「非實測流量」限定（投影片章節圖說有），易被誤讀為線上實測數字 | Slide 10、逐字稿 11:05、閱讀頁第 06 節比對 |
 | 28/28 植入變動：自檢 hash 全過（漏抓），獨立紀錄比對全抓 | **獨立文獻同向佐證風險，但 28/28 實測細節未找到獨立原始報告**：Jeremy Qin 等人 [arXiv 2609.30266](https://arxiv.org/abs/2609.30266)（2026-09，〈LLM Agents Can Easily Tamper With Their Own Traces〉）獨立證實多數本機 coding agent（Claude Code、Codex、OpenCode、Grok Build 等）可輕易修改或刪除自身執行紀錄，建議採用代理外獨立攔截紀錄；但「28/28 hash vs 獨立比對」此一具體實驗數值在公開網路僅見於 Jarmak 本場演講與 `sjarmak.ai` 相關脈絡，未能核對其 hash 覆蓋與注入細節 | Slide 11、[arXiv 2609.30266](https://arxiv.org/abs/2609.30266) |
 | 結尾 GitHub repo `Coding Agent Workflows` 與約 300 頁專論／書 | **確實存在且規模對得上**：[sjarmak/coding-agent-workflows](https://github.com/sjarmak/coding-agent-workflows) 存在，提供跨 Claude Code／Codex／Amp 的標準、角色與 skills；專論《Engineering Reliable Coding Agents: Evaluating and Operating the System Around the Model》已於 2026-08-14 上架 [arXiv 2608.13867](https://arxiv.org/abs/2608.13867)（亦維護於 `sjarmak/engineering-reliable-coding-agents`），彙整 164 篇學術論文、100 筆實務紀錄、29 筆 benchmark 與 17 筆作者案例，含 206 條可靠性紀錄，擴展版約 300+ 頁（preprint，未經同儕審查） | [arXiv 2608.13867](https://arxiv.org/abs/2608.13867)、[github.com/sjarmak/coding-agent-workflows](https://github.com/sjarmak/coding-agent-workflows) |
 

@@ -2,7 +2,7 @@
 title: Kundel 與 Guo 的 Codex 新工作方式
 description: OpenAI 講者示範 Codex 的 context 收集、快速迭代、雲端環境、Sites 與委派，附官方文件回查與可搬做法
 created: 2026-11-19
-updated: 2026-11-30
+updated: 2026-12-18
 source: https://www.youtube.com/watch?v=IPh9YsWvDQk
 published: 2026-11-17
 parent: "[[wiki/01.index]]"
@@ -22,7 +22,7 @@ tags:
 
 - **Charlie Guo、Dominik Kundel**：兩人都在 OpenAI 開發者體驗團隊，工作包括寫文件、做發表影片與上台演講。Guo 提到他上次出現在 AIE 是年中的 World's Fair workshop。
 - **立場**：這是 OpenAI 員工介紹自家產品的場次，內容幾乎都是產品功能導覽與 demo，沒有和其他工具比較，也沒有失敗案例或量化成效。適合拿來了解 Codex 有哪些功能和官方建議怎麼用，不適合當成「這樣做比較好」的證據。
-- 場地是 CODE Summit 2026，影片描述與 workshop 頁都這樣寫。字幕裡把場次稱為 AIE。
+- 場地是 CODE Summit 2026，影片描述這樣寫（workshop 頁正文沒有這個名稱）。字幕裡把場次稱為 AIE。
 
 ## 演講脈絡（依演講順序）
 

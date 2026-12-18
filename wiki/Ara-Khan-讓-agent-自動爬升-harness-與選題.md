@@ -2,7 +2,7 @@
 title: Ara Khan 讓 agent 自動爬升 harness 與選題
 description: Cline 讓監督 agent 跑 eval、改 harness 再重跑的實驗與選題建議，附 PR、prompt 回查與數字強度
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-18
 source: https://ai.engineer/code/2026/talks/online-cline-rsi
 published:
 parent: "[[wiki/01.index]]"
@@ -111,7 +111,7 @@ Cline 每次新模型發布都會 hill climb，想把該模型在自家 harness 
 
 - 「please move closer to the RSI loop」。他認為做營建 agent、某某 agent 這類垂直應用是「見樹不見林」，很多題目「只差一次模型發布就會被完全抹掉」，而且整天說「Claude 幫我做這個」也不怎麼有智識上的刺激。
 - 建議方向：模型還不足的端到端管線，例如推論、post-training、實體互動、硬體、網路、資料管線。他觀察到做資料管線和實體硬體的公司都在募資。
-- 他引用一張 Anthropic 某人的投影片（逐字稿為「Sasha」，本頁未查到出處）：假設你只剩一到五年能對世界做出貢獻，偏好有野心、目標明確、快速的合作；把給自己的時程大幅壓縮。
+- 他引用一張某位講者的投影片（逐字稿為「Sasha topic」，「topic」可能是 Anthropic 的辨識錯誤，未查證）：假設你只剩一到五年能對世界做出貢獻，偏好有野心、目標明確、快速的合作；把給自己的時程大幅壓縮。
 - 但也要權衡：題目太有野心時，是否該等下一代 frontier 模型出來再做，而不是現在硬做繁複的 workaround。
 - 選題準則：**受益於規模、但不會單靠規模就被解掉**的題目；最好本身就是改進管線的一部分。
 - 如果你發現日常工作 Claude 一次就做完、自己只是個「proxy」，值得退一步想：哪裡是你真正有貢獻、經得起時間的題目。

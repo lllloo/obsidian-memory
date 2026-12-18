@@ -2,7 +2,7 @@
 title: Lance Martin 千個 agent 形式化費馬最後定理
 description: Anthropic 談多 agent 以 Git 與 SQL 自治協作，及記憶分層、dreaming 與 wiki 整理實驗，附一手回查
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 source: https://ai.engineer/talks/wrfbI5eyLAI-1-000-claude-agents-formalized-fermats-last
 published: 2026-11-25
 parent: "[[wiki/01.index]]"
@@ -98,6 +98,8 @@ Lance Martin 是 Anthropic 的 Member of Technical Staff（研究與應用團隊
 - **每輪全自動無閘門 dreaming**：演講沒提的原文副作用（wiki 膨脹 1.77 倍、共寫覆蓋）與外部研究（反覆固化導致記憶退化，見下方張力）都說明，離線整理必須有明確觸發點與單一寫入邊界，不宜盲目排程狂跑。
 
 ## 回查結果（2026-12-17）
+
+> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Anthropic 工程文的 28.7 小時、約 1/7 產出、約 1/3 output tokens、約 20 億 tokens、定價、47 個既有引理、逾百萬次工具呼叫，以及 Buzzard 部落格的編譯通過、零 `sorry`、三條公理。
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
