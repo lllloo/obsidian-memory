@@ -2,7 +2,7 @@
 title: LLM 方案定價與 coding agent 比較
 description: 主流 LLM 訂閱月費與 coding agent 三方案定價對照，依用途給經濟實惠推薦，含台幣概算、2026-09／11 覆核與第三方工具可用性
 created: 2026-07-08
-updated: 2026-12-14
+updated: 2026-12-18
 parent: "[[wiki/01.index]]"
 tags:
   - llm-pricing
@@ -104,6 +104,7 @@ agy 本身內建 subagent、`/schedule` 排程、`/boost` 三層編排，並可�
 - **Pro 分三檔**：Pro 100（$100）、Pro 200（$200）、Pro 500（$500），只有 Pro 500 含 Ultrafast；Ultrafast 先從內含額度以 8 倍速率扣，扣完再以 6 倍速率扣 credits。官方定價頁一手確認 Pro 有「3 usage tiers」（2026-11-09 讀取）；各檔價格與 Ultrafast 規則出自 Help Center「About ChatGPT Pro tiers」，該頁擋爬（403），內容經搜尋摘要轉述，中高信心。
 - **Pro 200 砍量翻案**：9-29 的 email 預告 Pro 200 額度下修；10-29 宣布取消下修，同時 Pro 100 與 Pro 500 的 Work／Codex 額度加倍，Pro 200 低額度訂戶也拉到同一水準。官方說額度不對應固定則數，實際消耗看模型、context、推理量、工具呼叫與速度模式（Help Center 與 release notes，經搜尋摘要轉述，中高信心）。
 - **Free／Go 也能碰 Codex**：官方定價頁列 Free 與 Go 在桌面版可有限度使用 Work 與 Codex（一手）。
+- **用量窗口依方案不同（2026-12-18 覆核）**：使用者問「Codex 的 5 小時限制還在嗎」，答案是 **Plus 與 Business Standard 還有，Pro 三檔與 Business Premium 沒有、只剩週額度**。依據是 [Help Center「Using Codex with your ChatGPT plan」](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)原句「On Plus and Business Standard, shared usage has both five-hour and weekly limits. On Pro and Business Premium, only the weekly limit applies.」（一手、高信心）；[官方定價頁](https://learn.chatgpt.com/docs/pricing)也寫 Pro 目前沒有 five-hour limit，但該頁方案段落是經工具摘要讀到的、非逐字（中信心）。Free／Go 的窗口兩頁都沒寫。Plus 的 5 小時限制曾在 2026-07 暫時取消、8 月下旬恢復（[9to5Mac](https://9to5mac.com/2026/08/25/openai-restores-5-hour-codex-and-work-limits-for-chatgpt-plus-users/)、[TechRepublic](https://www.techrepublic.com/article/news-openai-five-hour-codex-limit-chatgpt-plus/)，只讀到標題與搜尋摘要、未回讀原文，中信心）。與 Claude 對照：兩家都是高價檔才拿掉 5 小時窗口，週額度都還在。
 
 ### xAI：改賣 X Subscription，Grok 與 Cursor 綁在一起
 
