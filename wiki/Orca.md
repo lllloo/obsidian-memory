@@ -116,6 +116,7 @@ Orca 有 iOS 與 Android 的 companion app（官方標為 beta），在桌面版
 - **能做的事**：開 workspace 與啟動 agent、送 prompt 或直接打進終端、看終端輸出、處理工具授權請求、看 diff、stage 與 commit、收 agent 完成的推播。文件提醒配對後的手機可以讀檔並送終端輸入，不是唯讀或限定 repo 的沙箱。
 - **語音是聽寫，不是對話**：點麥克風說話，轉成文字填進 chat 或終端，Live 模式下文字直接進終端但不會替你按 Return。文件沒有喚醒詞、連續聆聽、說完自動送出或朗讀回覆。
 - **辨識在哪跑**：Android 與 iOS 26 以上可以在手機本機辨識，其餘退回電腦端；偏好可設成自動、只用手機或用電腦（[路由選擇原始碼](https://github.com/stablyai/orca/blob/main/mobile/src/hooks/mobile-dictation-device-engine.ts)）。手機本機辨識的語系取手機的第一語言；電腦端的模型清單含支援中文的本地模型（[model-catalog](https://github.com/stablyai/orca/blob/main/src/main/speech/model-catalog.ts)、[dictation-language](https://github.com/stablyai/orca/blob/main/src/shared/speech/models/dictation-language.ts)），另有走 OpenAI API 的雲端轉寫（依檔名與 release notes 判斷，未讀實作）。中文辨識品質未實測。
+- **踩雷：WSL 主機只會列出 GPT Transcribe**：電腦端只在找得到本地語音引擎套件時才把本地模型列給手機，找不到就只剩雲端模型（[runtime-mobile-speech-catalog](https://github.com/stablyai/orca/blob/main/src/main/runtime/speech/runtime-mobile-speech-catalog.ts)、[stt-worker-paths](https://github.com/stablyai/orca/blob/main/src/main/speech/stt-worker-paths.ts)）。2026-12-21 本機檢查：Windows 安裝目錄內有引擎套件，WSL 內的 Orca 背景服務沒有，也沒有收到指向引擎的環境變數；手機實際看到的選項只有 GPT Transcribe，與此相符（原始碼讀的是 main 分支，與本機安裝版可能有出入）。不想接 API 就改用手機本機辨識。
 
 ## 與相鄰工具的定位對照
 
