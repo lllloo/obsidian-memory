@@ -71,6 +71,7 @@ Muse 是 Meta 在 2026-09 推出的個人 agent，有獨立 app，也能在 What
 
 - **有的**：這版的重點是 Siri AI。官方列的是單次請求可處理最多 1,000 封信、訊息、照片與檔案；個人脈絡延伸到 Health 與 Fitness；Messages、Mail、Safari 有更多可執行的動作；一句話控制多個智慧家電與場景。語言新增繁體中文、越南文、土耳其文、挪威文。這讓 Siri 自己更接近上面三家「幫你做事」的定位。
 - **限制**：官方寫「Siri AI is not available in the EU or mainland China」，機型要 iPhone 15 Pro 或 iPhone 16 以後。部分功能有每日用量上限，特定 iCloud+ 方案可提高。台灣是否在開放地區，讀過的頁面沒有點名，以 Apple 的 feature availability 頁為準。
+- **台灣現況（2026-12-21 續查）**：Apple 台灣官網的 [Apple Intelligence 頁](https://www.apple.com/tw/apple-intelligence/)標示「Siri AI 適用於繁體中文」，註腳寫 Siri AI Beta 版隨 27.3 推出，裝置須設為支援的語言。繁體中文在 27.3 才加入，所以台灣使用者要到這版才有 Siri AI。[台灣版功能適用範圍頁](https://www.apple.com/tw/ios/feature-availability/)列出繁體中文可用的有 Siri AI、使用 Siri 撰寫、視覺智慧、相機的 Siri 模式；Siri 的「生動聲音」只列英文。[台灣版更新說明](https://support.apple.com/zh-tw/149076)的 27.3 一節沒有列出英文版的「單次 1,000 筆」與 Health 脈絡兩項，繁體中文是否適用**未確認**。iCloud+ 提高用量的[官方頁](https://support.apple.com/en-us/127901)列的排除地區是中國、巴西、歐盟、英國、南韓，沒有台灣。
 - **沒有的**：讀過的官方頁與四篇媒體報導都沒有提到讓第三方 app 當預設語音助理、接管側鍵或喚醒詞。上面「手機背景喚醒詞」那一列不因這版而改變。
 - **第三方 app 接 Siri AI 還在開發者預覽**：release notes 寫明 Siri AI Developer Preview 只對開發簽署與 TestFlight 內部測試的 app 生效；上架 App Store 的 app，Siri AI「understands only actions and content that fit system-defined app schema domains」。所以現在叫 Siri 去操作 dot、Grok Bot 或 Muse，仍然只能靠各家既有的捷徑動作。[Beebom](https://gadgets.beebom.com/news/ios-27-3-developer-beta-siri-ai-third-party-app-support)（2026-11-04）報導 App Store 送審預計春季開放，單一媒體來源、未見 Apple 官方時程，**引用前回查**。
 - 媒體報導正式版在 2026-12-14 推出（MacRumors、9to5Mac，由 subagent 讀取）。
