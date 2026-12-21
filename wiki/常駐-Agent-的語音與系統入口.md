@@ -75,6 +75,7 @@ Muse 是 Meta 在 2026-09 推出的個人 agent，有獨立 app，也能在 What
 - **沒有的**：讀過的官方頁與四篇媒體報導都沒有提到讓第三方 app 當預設語音助理、接管側鍵或喚醒詞。上面「手機背景喚醒詞」那一列不因這版而改變。
 - **第三方 app 接 Siri AI 還在開發者預覽**：release notes 寫明 Siri AI Developer Preview 只對開發簽署與 TestFlight 內部測試的 app 生效；上架 App Store 的 app，Siri AI「understands only actions and content that fit system-defined app schema domains」。所以現在叫 Siri 去操作 dot、Grok Bot 或 Muse，仍然只能靠各家既有的捷徑動作。[Beebom](https://gadgets.beebom.com/news/ios-27-3-developer-beta-siri-ai-third-party-app-support)（2026-11-04）報導 App Store 送審預計春季開放，單一媒體來源、未見 Apple 官方時程，**引用前回查**。
 - 媒體報導正式版在 2026-12-14 推出（MacRumors、9to5Mac，由 subagent 讀取）。
+- **Siri 與 ChatGPT 的合作仍在，形式是「延伸功能」**（2026-12-21 續查，[台灣版 iPhone 使用手冊](https://support.apple.com/zh-tw/guide/iphone/iph00fd3c8c2/ios) iOS 27 版直讀）：在「設定 → Siri → 延伸功能」開啟 ChatGPT，可選擇是否登入 ChatGPT 帳號。使用 Siri AI 時不能設成自動轉送，手冊寫「你必須先詢問 ChatGPT，才能將提示、照片或檔案傳送給 ChatGPT」，舊版 Siri 那種「答不出來就建議改問 ChatGPT」的提示在 Siri AI 下也不適用。這個延伸功能是把單次問題交給 ChatGPT 回答，手冊沒有提到 dot，不等於用 Siri 叫你的 dot。手冊該頁只列 ChatGPT 一個延伸功能；媒體在 2026 年 3 到 6 月報導 Apple 計畫讓 Gemini、Claude 也成為延伸功能、以及 Siri AI 底層採用 Gemini 系模型，這兩點在讀過的 Apple 官方頁都沒有出現，**未確認，引用前回查**。
 
 ## 關聯
 
