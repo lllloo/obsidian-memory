@@ -2,7 +2,7 @@
 title: Orca
 description: Orca multi-agent IDE 的架構與運作機制：worktree 隔離、terminal 管理、supervised loop 與協調合約
 created: 2026-09-24
-updated: 2026-12-14
+updated: 2026-12-21
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -105,6 +105,8 @@ run-create ──> task-create ──> worker-start ──> check --wait
   - 送出 `worker_done` 後立即結束回合進入閒置（idle），不得繼續輪詢或自行關閉終端。
 
 2026-12 的補強（GitHub commit 標題一手，未讀實作、未實測）：協調者可用 `send --interrupt` 打斷 chat 型與 Antigravity 終端 worker 的當前回合（[#53791](https://github.com/stablyai/orca/pull/53791)、[#58787](https://github.com/stablyai/orca/pull/58787)）；chat worker 的工具呼叫長時間沒動靜時會通知協調者（[#55191](https://github.com/stablyai/orca/pull/55191)），沉默兩小時的 chat worker 會再被追問一次（[#65117](https://github.com/stablyai/orca/pull/65117)）；worker 指定的 model 找不到時，會提示更新該 agent 的 CLI（[#66332](https://github.com/stablyai/orca/pull/66332)）。另修了多個信件靜默遺失、重啟後協調者沒被喚醒的問題（如 [#56256](https://github.com/stablyai/orca/pull/56256)、[#62573](https://github.com/stablyai/orca/pull/62573)）。
+
+2026-12 中旬的續補（2026-12-21 讀 PR 說明一手，未讀實作、未實測）：chat worker 撞到用量上限時會通報協調者，Task 維持開啟，由協調者決定等或轉派，同一上限的自動重試不重複通報（[#71043](https://github.com/stablyai/orca/pull/71043)）；任務內容明寫要 worker 等 CI 或 review 時，這條指示優先於 preamble 預設的「在等 CI 或 review 就先送 `worker_done`」（[#73743](https://github.com/stablyai/orca/pull/73743)）；worker 的權限請求轉給協調者時，worker 端支援的話，卡片多一個「本次 session 都允許」，不必每次呼叫都按一次（[#70756](https://github.com/stablyai/orca/pull/70756)）；bot 的委派指示改為對自己派出的 worker（含已完成、已關閉的）用 `orchestration send --to dispatch:<id>` 接續原對話，無關的工作、盲審與明確要求重開的才另派新 worker（[#72576](https://github.com/stablyai/orca/pull/72576)）。
 
 ## 與相鄰工具的定位對照
 
