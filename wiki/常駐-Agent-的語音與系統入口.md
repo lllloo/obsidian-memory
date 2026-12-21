@@ -65,6 +65,16 @@ Muse 是 Meta 在 2026-09 推出的個人 agent，有獨立 app，也能在 What
 - **未確認，引用前回查**：搜尋摘要另稱喚醒詞是「Hey Meta」或「Hey Muse」、眼鏡一次只能啟用一個助理、誤喚醒錄音 90 天內刪除。回讀 TechCrunch 該篇找不到這三句，Meta 官方頁沒有讀，不能確認也不能否定。
 - Muse Charm 這個穿戴裝置在 11 月初的報導裡還是「upcoming」，現況未查。手機喚醒詞與 Android 預設助理都未見。
 
+## iOS 27.3：變強的是 Siri 自己，沒有開放第三方入口
+
+2026-12-21 補。來源是 Apple 官方 [About iOS 27 Updates](https://support.apple.com/en-us/149076) 與開發者 [iOS 27.3 Release Notes](https://developer.apple.com/documentation/ios-ipados-release-notes/ios-ipados-27_3-release-notes)，兩頁直讀原句；發佈日與 App Store 開放時程來自媒體，強度中。
+
+- **有的**：這版的重點是 Siri AI。官方列的是單次請求可處理最多 1,000 封信、訊息、照片與檔案；個人脈絡延伸到 Health 與 Fitness；Messages、Mail、Safari 有更多可執行的動作；一句話控制多個智慧家電與場景。語言新增繁體中文、越南文、土耳其文、挪威文。這讓 Siri 自己更接近上面三家「幫你做事」的定位。
+- **限制**：官方寫「Siri AI is not available in the EU or mainland China」，機型要 iPhone 15 Pro 或 iPhone 16 以後。部分功能有每日用量上限，特定 iCloud+ 方案可提高。台灣是否在開放地區，讀過的頁面沒有點名，以 Apple 的 feature availability 頁為準。
+- **沒有的**：讀過的官方頁與四篇媒體報導都沒有提到讓第三方 app 當預設語音助理、接管側鍵或喚醒詞。上面「手機背景喚醒詞」那一列不因這版而改變。
+- **第三方 app 接 Siri AI 還在開發者預覽**：release notes 寫明 Siri AI Developer Preview 只對開發簽署與 TestFlight 內部測試的 app 生效；上架 App Store 的 app，Siri AI「understands only actions and content that fit system-defined app schema domains」。所以現在叫 Siri 去操作 dot、Grok Bot 或 Muse，仍然只能靠各家既有的捷徑動作。[Beebom](https://gadgets.beebom.com/news/ios-27-3-developer-beta-siri-ai-third-party-app-support)（2026-11-04）報導 App Store 送審預計春季開放，單一媒體來源、未見 Apple 官方時程，**引用前回查**。
+- 媒體報導正式版在 2026-12-14 推出（MacRumors、9to5Mac，由 subagent 讀取）。
+
 ## 關聯
 
 - [[ChatGPT-Dots]]：dot 的整體介紹；本頁補的是它在手機、手錶上的語音入口。
