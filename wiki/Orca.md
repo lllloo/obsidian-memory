@@ -108,6 +108,15 @@ run-create ──> task-create ──> worker-start ──> check --wait
 
 2026-12 中旬的續補（2026-12-21 讀 PR 說明一手，未讀實作、未實測）：chat worker 撞到用量上限時會通報協調者，Task 維持開啟，由協調者決定等或轉派，同一上限的自動重試不重複通報（[#71043](https://github.com/stablyai/orca/pull/71043)）；任務內容明寫要 worker 等 CI 或 review 時，這條指示優先於 preamble 預設的「在等 CI 或 review 就先送 `worker_done`」（[#73743](https://github.com/stablyai/orca/pull/73743)）；worker 的權限請求轉給協調者時，worker 端支援的話，卡片多一個「本次 session 都允許」，不必每次呼叫都按一次（[#70756](https://github.com/stablyai/orca/pull/70756)）；bot 的委派指示改為對自己派出的 worker（含已完成、已關閉的）用 `orchestration send --to dispatch:<id>` 接續原對話，無關的工作、盲審與明確要求重開的才另派新 worker（[#72576](https://github.com/stablyai/orca/pull/72576)）。
 
+## 手機 app 與語音聽寫
+
+Orca 有 iOS 與 Android 的 companion app（官方標為 beta），在桌面版 Settings › Mobile 掃 QR 配對。強度：[官方 mobile 文件](https://orca.dev/docs/mobile)、[remote-servers 文件](https://orca.dev/docs/remote-servers) 與 main 分支原始碼一手，2026-12-21 讀，未在本機實測。
+
+- **連線**：同一 LAN、Tailscale，或官方的 Orca Relay 三條路。Relay 走行動網路也能連，但電腦端要先登入 Orca 帳號；文件建議有 Relay 就優先用它配對。文件只提到 HTTPS 與 WSS，沒有說明是否端對端加密。
+- **能做的事**：開 workspace 與啟動 agent、送 prompt 或直接打進終端、看終端輸出、處理工具授權請求、看 diff、stage 與 commit、收 agent 完成的推播。文件提醒配對後的手機可以讀檔並送終端輸入，不是唯讀或限定 repo 的沙箱。
+- **語音是聽寫，不是對話**：點麥克風說話，轉成文字填進 chat 或終端，Live 模式下文字直接進終端但不會替你按 Return。文件沒有喚醒詞、連續聆聽、說完自動送出或朗讀回覆。
+- **辨識在哪跑**：Android 與 iOS 26 以上可以在手機本機辨識，其餘退回電腦端；偏好可設成自動、只用手機或用電腦（[路由選擇原始碼](https://github.com/stablyai/orca/blob/main/mobile/src/hooks/mobile-dictation-device-engine.ts)）。手機本機辨識的語系取手機的第一語言；電腦端的模型清單含支援中文的本地模型（[model-catalog](https://github.com/stablyai/orca/blob/main/src/main/speech/model-catalog.ts)、[dictation-language](https://github.com/stablyai/orca/blob/main/src/shared/speech/models/dictation-language.ts)），另有走 OpenAI API 的雲端轉寫（依檔名與 release notes 判斷，未讀實作）。中文辨識品質未實測。
+
 ## 與相鄰工具的定位對照
 
 在多 agent 開發與平行執行的工具光譜中，Orca 的定位如下：
