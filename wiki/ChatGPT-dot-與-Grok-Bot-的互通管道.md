@@ -2,7 +2,7 @@
 title: ChatGPT dot 與 Grok Bot 的互通管道
 description: ChatGPT dot 與 Grok Bot 無官方直連，整理 Slack、routine webhook、email、共用 app 四類間接管道與審批限制
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-21
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -21,7 +21,7 @@ tags:
 | 人可用的管道 | ChatGPT app／桌面瀏覽器、語音、Slack、簡訊（[Channels](https://learn.chatgpt.com/codex/dots/channels)） | 桌面與行動 app、語音、X（tag 與 X Chat）、Slack、Teams（[FAQ](https://docs.grok.com/grok-bot/faq)、[chat](https://docs.grok.com/grok-bot/chat-and-collaboration)） |
 | 程式可打的入口 | 未載 API 或 webhook | routine webhook：POST＋`Authorization: Bearer`，可帶 JSON body；200 只代表已接受，結果留在 Bot 的對話裡，不回傳也沒有 callback（[routine triggers](https://docs.grok.com/grok-bot/routine-triggers)） |
 | 事件觸發 | 排程，或「連接的服務支援事件監看時」回應特定事件；文件舉的例子只有 Slack 頻道（[tasks and memory](https://learn.chatgpt.com/codex/dots/tasks-and-memory)，摘要轉述） | Schedule、Slack、GitHub、Teams、Linear、Sentry、PagerDuty、Bot email、Gmail、Webhook、Watch an app（預設每 10 分鐘輪詢） |
-| email | 沒有自己的地址，透過 Gmail plugin 以你的信箱收發 | 每個帳號可領一個 `mail.grokbot.com` 地址，任何人都能寄信進來；email trigger 可限定寄件人或網域（[computer and apps](https://docs.grok.com/grok-bot/computer-and-apps)） |
+| email | 沒有自己的地址，透過 Gmail plugin 以你的信箱收發。**已被取代（2026-12-21）**：dot 現在可設定自己的 email 地址，能收信也能用該地址寄信，官方寫只有你本人能給它指示（[What's new 2026-12-14～18](https://learn.chatgpt.com/docs/whats-new)），細節見 [[ChatGPT-Dots]] | 每個帳號可領一個 `mail.grokbot.com` 地址，任何人都能寄信進來；email trigger 可限定寄件人或網域（[computer and apps](https://docs.grok.com/grok-bot/computer-and-apps)） |
 | 對外工具 | 帳號已安裝啟用的 plugin；plugin 可內含 MCP server。能否以 URL 自行加遠端 MCP server、自訂 plugin 能否給 dot 用，未載（[plugins](https://learn.chatgpt.com/codex/plugins)，摘要轉述） | MCP client：Streamable HTTP、舊式 SSE、stdio（跑在雲端電腦）；可用 URL 或指令自行加 server，支援 OAuth 與自訂 header（[MCP](https://docs.grok.com/grok-bot/mcp)） |
 | 當 MCP server／A2A | 未載 | 未載 |
 | Slack 身分 | 可用成員自己的 Slack 帳號，或給 dot 獨立的 Slack 身分（管理員指南，摘要轉述） | 個人 Bot 以你連接的 Slack 使用者身分發文；Team Bot 有自己的 Slack app 與 handle |
@@ -46,7 +46,7 @@ Grok Bot 唯一的程式化入口。JSON body 會連同 routine 的指示一起�
 ### 3. email（實際上只有 dot → Grok Bot 可自動化）
 
 - **dot → Grok Bot**：dot 用 Gmail plugin 寄到你的 `mail.grokbot.com` 地址，email trigger 啟動 routine。Gmail plugin 的讀與寫權限分開，寄信要另外放行。
-- **Grok Bot → dot**：routine 發起的信一律停在草稿等你按 Send，官方明寫沒有無人值守寄出的選項。dot 側是否支援「收到新信」事件也未載。這個方向不能全自動。
+- **Grok Bot → dot**：routine 發起的信一律停在草稿等你按 Send，官方明寫沒有無人值守寄出的選項。dot 側是否支援「收到新信」事件也未載。這個方向不能全自動。2026-12-21 補：dot 有了自己的 email 地址後，本節兩個方向的做法都可能改變，但官方寫只有你本人能給 dot 指示，Grok Bot 寄來的信會不會被當成指示未查證、未實測，本節結論暫不改。
 
 ### 4. 共用第三方 app 當留言板（非同步）
 

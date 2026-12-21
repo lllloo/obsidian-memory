@@ -2,7 +2,7 @@
 title: Grok Bot 與 OpenBot 搭配既有 coding agent
 description: 常駐 agent 產品 Grok Bot 與 OpenBot（OpenDots 已併入）的用法、接 Claude Code／Codex 的介面與訂閱條款邊界
 created: 2026-12-01
-updated: 2026-12-04
+updated: 2026-12-21
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -79,6 +79,7 @@ Grok Bot 與 OpenBot **沒有查到官方整合**。以下皆為推論、未實�
 ## 關聯
 
 - [[ChatGPT-dot-與-Grok-Bot-的互通管道]]——延伸：Grok Bot 與 OpenAI dot 之間怎麼傳話；該頁另列出 webhook 以外的 routine trigger（Slack、Bot email、GitHub 等）與 MCP transport 細節。
+- [[常駐-Agent-的語音與系統入口]]——延伸：Grok Bot 在 iPhone 上的 Siri 捷徑、Action Button 通話與操作手機 app 的限制，與 dot、Muse 對照。
 - [[訊息平台到-coding-agent-的獨立-gateway]]——若目的只是從手機叫本機 Claude Code／Codex，該頁的橋接工具比本頁兩者更直接。
 - [[LLM-方案定價與-coding-agent-比較]]——訂閱額度給第三方工具用的全貌；本頁只處理 OpenBot 一例。
 - [[OpenClaw-與-Hermes-Agent-比較]]——同屬常駐 agent；該頁是自架 personal agent，本頁是雲端託管與團隊平台。

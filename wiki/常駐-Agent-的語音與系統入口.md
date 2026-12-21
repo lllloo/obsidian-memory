@@ -1,0 +1,73 @@
+---
+title: 常駐 Agent 的語音與系統入口
+description: dot、Grok Bot、Muse 三個常駐 agent 能否像 Siri 那樣用：語音通話、Siri 捷徑、Action Button、手錶與眼鏡喚醒詞現況
+created: 2026-12-21
+updated: 2026-12-21
+parent: "[[wiki/01.index]]"
+tags:
+  - ai-agent
+---
+
+2026-12-21 Query 回存。**強度**：dot 與 Grok Bot 兩節是官方文件直讀原句；Muse 一節只讀到媒體報導與 App Store 版本說明，未讀到 Meta 官方說明頁，強度中。**全部未安裝實測。**「未載」只限讀過的頁面。入口變動很快，要用前回官方頁確認。
+
+**一句話**：三家在手機上都沒有「Hey XXX」背景喚醒詞。最接近 Siri 的是 Grok Bot（官方 Siri 捷徑、Action Button 一鍵通話），dot 次之（Apple 捷徑的通話模式、Action Button、Apple Watch），Muse 有真正的喚醒詞，但只在 Meta 眼鏡上。
+
+## 對照
+
+| | ChatGPT dot | Grok Bot | Meta Muse |
+|---|---|---|---|
+| 即時語音通話 | 行動 app、桌面 app、桌面瀏覽器 | 桌面、iPhone、Android | Muse app（手機、web、Mac），限美國 |
+| 手機背景喚醒詞 | 未載 | 無 | 未見 |
+| Siri／Apple 捷徑 | 「Open your dot」動作，有通話模式；文件未提 Siri | 官方寫明可從 Siri、Spotlight、Shortcuts 執行 | 第三方捷徑庫列有通話與聽寫捷徑，是否官方動作不明 |
+| Action Button | 可綁存好的捷徑 | 可直接綁「Start Voice Chat」 | 僅見第三方捷徑 |
+| Apple Watch | 有：讀訊息、聽寫、通話、錶面捷徑 | 未推出 | 有：通話、文字、聽寫（另有 Wear OS） |
+| CarPlay | 未載 | 未載 | App Store 版本說明稱已支援 |
+| 眼鏡／穿戴喚醒 | 無 | 無 | Meta 眼鏡，喚醒詞是自訂名字，美國 beta |
+| 操作手機內建 app | 聯絡人、提醒事項、Apple Home、鬧鐘 | 行事曆、聯絡人、位置、鬧鐘；iPhone 另有提醒事項、Home | 未查 |
+| agent 主動打給你 | 官方寫「planned for after launch」 | 未載 | 未見 |
+
+## ChatGPT dot
+
+來源是官方 [Channels 頁](https://learn.chatgpt.com/codex/dots/channels)與 [What's new](https://learn.chatgpt.com/docs/whats-new)，2026-12-21 直讀原句。
+
+- **通話**：在對話內按電話鍵，行動 app、桌面 app、桌面瀏覽器都可以；通話中可以同時打字。結束通話不會中斷已交辦的工作。dot 主動來電仍是「Calls initiated by your dot are planned for after launch」。
+- **Apple 捷徑**：ChatGPT 提供一個「Open your dot」動作，有三種 Mode：Messaging（開對話，預設）、Dictation（開始語音轉文字）、Call（開始通話或回到進行中的通話）。存成捷徑後可以綁到 Action Button，或從 Shortcuts 的 widget 執行。官方寫明「The action opens ChatGPT and requires authentication」，所以它是開 app 進入該模式，不是在背景回答。
+- **Siri**：官方頁沒有出現 Siri。iOS 的捷徑一般可以用 Siri 喊名稱執行，這是 Apple 平台的通則、不是 OpenAI 文件所載；鎖定畫面下能否全程免手**未實測**。
+- **Home Screen widget**：「Your dot」widget 點了開對話；另可打開訊息鍵與電話鍵，預設關閉。
+- **Apple Watch**（2026-12 中旬起對 Plus、Pro、Business 漸進推出）：讀訊息、聽寫回覆、通話；錶面可放 Open Chat、Start Dictation、Call Dot 三種捷徑。系統版本需求以官方頁為準。
+- **Mac 選單列**：可以不切換 app 直接傳訊息給主要的 dot，看得到電話鍵時也能通話。
+- **操作 iPhone app**：安裝 Contacts、Reminders、Apple Home、Alarms 這幾個 plugin 後，可以叫 dot 查聯絡人、關燈、設鬧鐘、加提醒事項。官方寫 Plus 與 Pro 可用。
+- **未載**：喚醒詞、CarPlay、Android 預設助理。Android 在讀過的頁面只出現在簡訊（RCS）管道。
+
+## Grok Bot
+
+來源是官方 [mobile 頁](https://docs.grok.com/grok-bot/mobile)、[chat and collaboration](https://docs.grok.com/grok-bot/chat-and-collaboration)、[FAQ](https://docs.grok.com/grok-bot/faq)、[deep links](https://docs.grok.com/grok-bot/deep-links)，2026-12-21 直讀原句。
+
+- **通話（voice chat）**：桌面、iPhone、Android 都有。輸入框清空時才會出現「Start voice chat」。一次只能跟一個 Bot 通話，群組不支援；手機上有來電或其他 app 佔用音訊時通話會結束。
+- **Siri 與捷徑（iPhone）**：官方提供四個捷徑，可從 Siri、Spotlight 或 Shortcuts 執行：List Bots、Send Message、Start Dictation、Start Voice Chat。官方舉的例子是對 Siri 說「Send a message in Grok Bot」。Start Dictation 可以不開 app 就聽寫訊息給 Bot，條件是 iPhone 已解鎖；進行中會在鎖定畫面與動態島顯示 Live Activity。
+- **Action Button**：在 iPhone 設定把 Action Button 指到 Grok Bot 的 Start Voice Chat，按一下開始通話，通話中再按一下掛斷。
+- **操作手機 app**：iPhone 與 Android 都能讀寫行事曆、查聯絡人、讀位置、設鬧鐘與計時器；iPhone 另有提醒事項與 Apple Home。**限制**：Grok Bot app 必須開著，關掉或退到背景時 Bot 碰不到手機 app。這一點跟 Siri 差很多。
+- **deep link**：`grokbot://app/v1/prompt?id=<bot-id>&text=<message>` 會開啟對話並把文字填進輸入框，不會自動送出。
+- **喚醒詞**：沒有。Cursor 論壇 [2026-10-02 的回覆](https://forum.cursor.com/t/hey-grok-equivalent-for-hey-google-or-hey-siri-is-this-even-possible/173550)說「iOS and Android only let the built-in assistant listen for a wake word in the background, not regular apps」。回覆者口吻像官方但頁面沒有 staff 標記，強度中。這個限制是平台層的，三家的手機 app 都受它約束。
+- **Android 預設助理**：同一串有使用者在 2026-10-23 說 Grok Bot 已於 10-20 成為 Android 預設助理選項。只有這一則使用者貼文，官方 mobile 頁未載，**未確認，引用前回查**。
+- **Apple Watch**：未推出，論壇 2026-12-07 的回覆只說在評估。CarPlay 有功能請求串，未讀內容。
+- Bot 可以代你打電話給商家（官方寫美國、加拿大、英國），也能在對話裡傳語音訊息。Bot 主動打給使用者，讀過的頁面未載。
+
+## Meta Muse
+
+Muse 是 Meta 在 2026-09 推出的個人 agent，有獨立 app，也能在 WhatsApp 裡用。本節來源是媒體與 App Store，由 subagent 讀取後回報、未逐字核對原頁，**強度中**。
+
+- **通話**：2026-11 初加入即時語音，從 app 右上角的電話圖示開始，手機、web、Mac 都有，[報導](https://www.androidauthority.com/meta-muse-real-time-voice-chat-mode-3732321/)寫明限美國。
+- **手錶**：[TechCrunch 2026-11-10](https://techcrunch.com/2026/11/10/metas-ai-agent-muse-lands-on-apple-watch/) 報導 Apple Watch 與 Wear OS 可以通話、傳文字、聽寫。
+- **CarPlay 與 widget**：[App Store](https://apps.apple.com/app/6760173601) 的版本說明有「Muse is now on Apple CarPlay」（2026-12 上旬）與 Home Screen 的 Feed widget。CarPlay 上怎麼啟動沒有查到。
+- **捷徑**：[Matthew Cassinelli 的捷徑庫](https://matthewcassinelli.com/new-shortcuts-library-muse-meta/)（2026-11-06）列了八個 Muse 捷徑，包含 Start a call with Muse、Dictate and send to Muse。文章沒說這些是 app 官方提供的動作還是變通做法，也沒提 Siri；App Store 版本說明同樣沒提 Siri 或 Shortcuts。
+- **眼鏡喚醒詞**：[TechCrunch 2026-12-16](https://techcrunch.com/2026/12/16/muse-arrives-on-meta-ai-glasses-in-the-us/) 寫「The agent will be activated by a wake word, which is whatever name users choose to call their Muse」，美國 beta。存取敏感資訊時仍要先解鎖手機。這是三家裡唯一真正「喊名字就醒」的入口，但要有 Meta 眼鏡。
+- **未確認，引用前回查**：搜尋摘要另稱喚醒詞是「Hey Meta」或「Hey Muse」、眼鏡一次只能啟用一個助理、誤喚醒錄音 90 天內刪除。回讀 TechCrunch 該篇找不到這三句，Meta 官方頁沒有讀，不能確認也不能否定。
+- Muse Charm 這個穿戴裝置在 11 月初的報導裡還是「upcoming」，現況未查。手機喚醒詞與 Android 預設助理都未見。
+
+## 關聯
+
+- [[ChatGPT-Dots]]：dot 的整體介紹；本頁補的是它在手機、手錶上的語音入口。
+- [[Grok-Bot-與-OpenBot-搭配既有-coding-agent]]：Grok Bot 的方案資格與接 coding agent 的介面；本頁只談人怎麼用語音叫它。
+- [[ChatGPT-dot-與-Grok-Bot-的互通管道]]：兩家 agent 之間怎麼傳話，是本頁的反面（agent 對 agent，而不是人對 agent）。
+- [[訊息平台到-coding-agent-的獨立-gateway]]：若目的是從手機語音叫本機的 coding agent，該頁的橋接工具才對題，本頁三者都不直接做這件事。

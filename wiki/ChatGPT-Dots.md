@@ -2,7 +2,7 @@
 title: ChatGPT Dots
 description: OpenAI 在 ChatGPT 推出的常駐 agent：雲端電腦、plugin 連接、背景主動研究與記憶共享機制，含方案地區限制與隱私缺口
 created: 2026-10-15
-updated: 2026-12-10
+updated: 2026-12-21
 source: https://openai.com/index/introducing-dots/
 published: 2026-09-29
 parent: "[[wiki/01.index]]"
@@ -52,7 +52,7 @@ tags:
 | 額度 | 和 dot 對話不計入 ChatGPT 用量；dot 在 Codex 或 ChatGPT Work 啟動的任務會計入。首月的說法從「不計入額度」改成了「額度放寬」 | 中 |
 | 平台 | iOS／Android app、桌面 app（含 Windows）、桌面網頁。**行動版網頁不支援**。入口是 `chatgpt.com/dots` | 中（說法有版本落差，見下） |
 | 簡訊 | 2026-10 下旬起以 beta 對美國 Pro 漸進推出，走 iMessage 或 Android RCS，一對一對話，可傳文字、照片、語音訊息，需在 dot profile 驗證手機號碼（[官方 Channels 頁](https://learn.chatgpt.com/codex/dots/channels)，2026-10-29 查）。範圍已擴到美國、加拿大、墨西哥的 Pro，仍為 beta（同頁，2026-11-30 查）。推出期另有「由第三方供應商傳送」「Business／Enterprise 不能用」兩點，現行官方文件未載，引用前回查 | 高（推出現況）／低（推出期兩點） |
-| 其他 | 推出時 dot 不能主動打電話給使用者，也不能有獨立的 email 地址（可以連接你自己的信箱） | 高 |
+| 其他 | 推出時 dot 不能主動打電話給使用者，也不能有獨立的 email 地址（可以連接你自己的信箱）。**已被取代（2026-12-21）**：email 部分不再成立，dot 現在可以設定自己的地址，見下方「2026-12-14～18」；主動來電仍未推出，[官方 Channels 頁](https://learn.chatgpt.com/codex/dots/channels)寫「planned for after launch」 | 高 |
 
 **平台的版本落差**：推出當天的公告與 release notes 都寫「首次建立要在桌面完成，之後才能在行動 app 傳訊息」。現行 Help Center 已改成行動 app 也能建立。兩份都是官方文件，差別在修訂時間；轉折點是下節 2026-10-05～09 那輪更新。
 
@@ -75,13 +75,22 @@ OpenAI Developer Community 在 2026-10-13 有一篇[使用者轉貼](https://com
 
 **證據強度：中。** 來源是官方 learn.chatgpt.com 的 what's new（2026-10-29 時效核對時讀到，本頁未保存該期原句）。
 
-- **iOS 入口**：新增「Your dot」Home Screen widget，以及 Apple Shortcuts 的「Open your dot」動作；需較新版 iOS app（官方寫明 1.2026.279 以上，最低版本以官方 what's new 為準）。
+- **iOS 入口**：新增「Your dot」Home Screen widget，以及 Apple Shortcuts 的「Open your dot」動作；需較新版 iOS app（官方寫明 1.2026.279 以上，最低版本以官方 what's new 為準）。2026-12-21 回讀補：「Open your dot」動作有 Messaging、Dictation、Call 三種模式，存成捷徑後可綁 Action Button，各入口的對照見 [[常駐-Agent-的語音與系統入口]]。
 
 ### 2026-10-26～30
 
 **證據強度：高。** 來源是官方 [Channels 頁](https://learn.chatgpt.com/codex/dots/channels)：「Reach your dot through iMessage or RCS on Android. Texting supports one-to-one conversations. It’s rolling out in beta to ChatGPT Pro users in the U.S.」此為 2026-10-29 讀到的原句；2026-11-30 回讀，末段已改為「in the U.S., Canada, and Mexico」。
 
 - **簡訊正式推出**：兌現推出公告的「texting coming soon」，細節見上方方案表的簡訊列。
+
+### 2026-12-14～18
+
+**證據強度：高。** 來源是官方 [What's new](https://learn.chatgpt.com/docs/whats-new)，2026-12-21 直讀原句。
+
+- **Apple Watch**：「Read messages, dictate replies, or call your dot without taking out your iPhone」，錶面可加捷徑；對 Plus、Pro、Business 漸進推出。
+- **dot 自己的 email 地址**：可以寄信給 dot、轉寄或 CC 它，dot 也能用自己的地址寄信給別人並讀回信；官方寫「Only you can give your dot instructions」。Pro 與 Business 可用，Plus 漸進推出。推翻推出期「不能有獨立 email 地址」的說法。
+- **Mac 選單列**：不切換 app 就能傳訊息給主要的 dot。
+- **操作 iPhone app**：透過 Contacts、Reminders、Apple Home、Alarms plugin 查聯絡人、控制家電、設鬧鐘；官方寫 Plus 與 Pro 可用。
 
 ### 首月額度
 
@@ -116,4 +125,5 @@ OpenAI Developer Community 在 2026-10-13 有一篇[使用者轉貼](https://com
 - [[LLM-方案定價與-coding-agent-比較]] — dot 只有 Pro 與 Business Premium 才有（**已被取代（2026-11-30）**：Plus 部分用戶、Business Standard、Enterprise／Edu／Healthcare 也已納入，見上方方案表），而且推出時出現了 Pro 500 這一層，該頁 2026-11-09 覆核已補記 Pro 三檔。dot 在 Codex 啟動的任務會吃同一份 Codex 額度。
 - [[長跑-Agent-的目標定義與計畫工具]] — dot 的「給目標＋設定自主規則＋持續推進」是該頁目標檔機制的產品化形態。但官方沒有公開停止條件或驗收判準怎麼定，該頁對 reward hacking 與走偏的警告同樣適用。
 - [[ChatGPT-dot-與-Grok-Bot-的互通管道]] — 延伸：dot 沒有公開 API 或 webhook 入口，要跟 Grok Bot 這類外部 agent 傳話只能借 Slack、email 或共用 app。
+- [[常駐-Agent-的語音與系統入口]] — 延伸：dot 的通話、Apple 捷徑、Action Button、Apple Watch 入口，與 Grok Bot、Muse 的對照。
 - [[Mem0]] — 同屬「agent 自行累積記憶」的設計；dot 推出期無法逐條刪除記憶，與該頁的記憶污染問題屬於同類風險。
