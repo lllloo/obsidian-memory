@@ -2,7 +2,7 @@
 title: Diogo Almeida 助理不等於自動化
 description: TypeSafe AI 執行長的主張：好用的助理不等於可無人值守的自動化，要先挑對任務、把判斷縮成可靠原語放進程式，附回查與證據強度
 created: 2026-11-19
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://ai.engineer/code/2026/talks/diogo-almeida
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -14,7 +14,7 @@ tags:
 
 # Diogo Almeida 助理不等於自動化
 
-來源：AI Engineer CODE 2026 主舞台 keynote（2026-11-11），官方閱讀頁場次名〈Beyond Better Assistants: Software That Can Make a Decision〉，講者自題「I love you so jevving much」，開場第一個主題是「where is all the automation」。官方閱讀頁正文與機器逐字稿落地於 [[AI-Engineer-Almeida-Beyond-Better-Assistants]]；影片為 Day 1 直播（YouTube `ZZ19zhYnDKY`，約 5:06:58–5:29:53）。全場約 23 分鐘，講者自承超時、多張投影片跳過。
+來源：AI Engineer CODE 2026 主舞台 keynote（2026-11-11），官方閱讀頁場次名〈Beyond Better Assistants: Software That Can Make a Decision〉，講者自題「I love you so jevving much」，開場第一個主題是「where is all the automation」。官方閱讀頁正文與機器逐字稿落地於 [[AI-Engineer-Almeida-Beyond-Better-Assistants]]；影片為 Day 1 直播（YouTube `ZZ19zhYnDKY`，約 5:06:58–5:29:53）。全場約 23 分鐘，講者自承超時、多張投影片跳過。 同年年中 World's Fair 的前一場見 [[Diogo-Almeida-RLHF-為何讓模型離不開人]]：該場逐字稿沒有出現 Jev，談的是 RLHF 為何把人留在迴圈裡。
 
 **一句話**：現在的 LLM 是為「協助人」最佳化的，人會在旁邊解讀、修正、決定要不要用；無人值守的自動化則要求每次都做對。後者不是「更快的前者」，要先挑對訓練任務，再把可靠的語意判斷當成新的程式原語放進程式的控制流程裡，而不是在軟體旁邊掛一個聊天框。
 

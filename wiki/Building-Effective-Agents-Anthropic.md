@@ -2,7 +2,7 @@
 title: Building Effective Agents（Anthropic）
 description: 整理 workflows 與 agents 的架構分界、五種編排模式、augmented LLM 基石，以及由簡入繁的實作原則
 created: 2026-07-14
-updated: 2026-11-19
+updated: 2026-12-22
 source: "https://www.anthropic.com/engineering/building-effective-agents"
 published: 2024-12-19
 parent: "[[wiki/01.index]]"
@@ -98,3 +98,5 @@ agent 通常就是**在 loop 中依環境回饋使用工具的 LLM**：從人的
 ## AI Engineer 2026 相關演講
 
 以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Diogo-Almeida-助理不等於自動化]]、[[Rohan-Pandey-用貝氏最佳化找-serving-設定]]、[[Raymond-Weitekamp-遞迴決策模型與分類器當根節點]]、[[Meta-值班團隊-給每個輪替一個-AI-隊友]]。
+
+作者之一 Barry Zhang 在 2025 年 2 月 AI Engineer Summit 的演講版本見 [[Barry-Zhang-先問該不該做-agent-再求簡單]]（2026-12-22 補）。

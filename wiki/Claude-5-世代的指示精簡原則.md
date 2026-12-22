@@ -28,7 +28,7 @@ tags:
 | `/checkup` 是 `/doctor` 別名，`prompt-audit` 先報告、確認才改 | **成立**：預設涵蓋 `CLAUDE.md`、`CLAUDE.local.md`、`AGENTS.md`，以及 `.claude/` 與 `~/.claude/` 下的 rules、skills、commands、subagents、output styles；需要較新版本，確切版本見官方文件 | [Commands](https://code.claude.com/docs/en/commands)、[Memory](https://code.claude.com/docs/en/memory) |
 | Opus 5.5 預設 `medium`，追平或超過 Opus 5 `high` | **成立**：這是 Anthropic 自測；同一等級下 Opus 5.5 每輪想得更多，不要沿用舊設定 | [Prompting Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5)、[Model config](https://code.claude.com/docs/en/model-config) |
 | 工單測試第一步換 Opus 5.5 low，成本砍半 | **順序與歸因不精確**：第一步其實是 prompt audit；省下的錢也有一部分來自 Opus 5.5 單價較低。2026-12-22 補：演講口述的第一步是換到 Opus 5 low（不是 5.5），原話只說 "a minor reduction in cost"，沒有砍半；投影片圖說把換模型與稽核 prompt 併成同一步（[[AI-Engineer-Martin-Your-Old-Prompts-Are-Making-Claude-Worse]]，約 17:20）。演講與部落格對第一步的寫法不同，兩者並列 | [Lance Martin 部落格](https://claude.dev/blog/automating-eval-design-and-hillclimbing) |
-| 最終成本約五分之一，未看過題目答對率 79% → 90% | **成立，樣本小**：holdout 只有 14 張工單（78.6% → 90.5%），最終設定是 Sonnet 5 low 加上改良 prompt。2026-12-22 補：演講口述與官方閱讀頁寫的是成本降 90%，和部落格的約五分之一不一致，處理方式見下方「勿引用」的更新 | 同上 |
+| 最終成本約五分之一，未看過題目答對率 79% → 90% | **成立，樣本小**：holdout 只有 14 張工單（78.6% → 90.5%），最終設定是 Sonnet 5 low 加上改良 prompt。2026-12-22 補：演講口述與官方閱讀頁寫的是成本降 90%，部落格全文沒有這個數字，見下方「勿引用」的更新 | 同上 |
 | subagent 只在三種情況保留 | **條件正確，情境被延伸**：原文談企業在 Claude Platform 上建的 agent，不是個人 Claude Code 的 subagent 配置 | [Applied AI 文章](https://www.claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop) |
 | 快取讀取約一般輸入的十分之一，Opus 5.5、Sonnet 5.5 更便宜 | **成立**：多數模型 0.1 倍，這兩款 0.05 倍 | [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) |
 | 把快取用對，成本最多降 72% | **成立但是上限**：演講說部分內部 harness 原本沒用好快取，已用好的專案不會有這種幅度 | Lance Martin 演講約 7:30–8:00（機器字幕）；2026-12-22 核對官方閱讀頁一致，投影片圖說的範圍是 24.3% 到 72.9%（[[AI-Engineer-Martin-Your-Old-Prompts-Are-Making-Claude-Worse]]） |
@@ -83,7 +83,7 @@ tags:
 
 ## 勿引用
 
-- **已被取代（2026-12-22）：新結論見 [[Lance-Martin-舊提示讓新模型變貴變差]]。** 原句：「Hillclimb 省下 90% 成本」：演講機器字幕出現此數字，部落格寫的是約五分之一成本（約省 80%）。**勿引用 90%**，以部落格為準。新結論：90% 不是字幕辨識誤差，主辦方逐字稿 17:39 與官方閱讀頁的導言、第 09 節都寫成本降 90%（[[AI-Engineer-Martin-Your-Old-Prompts-Are-Making-Claude-Worse]]）。演講與部落格的數字不一致，原因未查明；引用時兩個數字都寫並各自註明出處。
+- 「Hillclimb 省下 90% 成本」：**勿引用 90%**，成本以部落格的每張工單金額為準。結論不變，理由更正過一次：**已被取代（2026-12-22）**的原句是「演講機器字幕出現此數字，部落格寫的是約五分之一成本（約省 80%）。勿引用 90%，以部落格為準。」其中「字幕」這個理由不成立，主辦方逐字稿 17:39 與官方閱讀頁的導言、第 09 節都寫成本降 90%（[[AI-Engineer-Martin-Your-Old-Prompts-Are-Making-Claude-Worse]]），是講者口述，見 [[Lance-Martin-舊提示讓新模型變貴變差]]。同日重讀[部落格](https://claude.dev/blog/automating-eval-design-and-hillclimbing)：全文沒有把 90% 用在成本上，成本只寫每張工單 4.6¢（Opus 4.8、預設 effort、原 prompt）降到約 1¢（Sonnet 5 low、改良 prompt），以及 held-out 工單上「about one fifth of the cost」；文中唯一接近 90% 的數字是 held-out 正確率 90.5%。4.6¢ 到 1¢ 換算約降 78%（本頁自行計算），演講的 90% 在書面來源查無依據。
 - 「精簡 CLAUDE.md 能省 X% 額度」：本次查到的來源沒有這個數字。72% 是 API 快取，80% 是 system prompt 字數，都不能套用。
 
 ## 交叉引用
@@ -98,3 +98,6 @@ tags:
 以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Kundel-Guo-Codex-的新工作方式]]、[[Nikolay-Petrov-量出-skill-裡模型已知的內容]]、[[Dmitry-Buykin-每週小幅修剪取代大重寫]]、[[Ayush-Bhardwaj-把-agent-繞路當成-CLI-的-bug-report]]。
 
 本頁多處引用的 Lance Martin 演講在 2026-12-22 依官方閱讀頁寫成深讀頁 [[Lance-Martin-舊提示讓新模型變貴變差]]，補上投影片數字、effort 與 eval 設計的問答；同批的跨場整理見 [[AI-Engineer-2026-演講精華-模型變強後的-harness-與提示]]。
+
+Thariq Shihipar 在 2026 年年中的演講版見 [[Thariq-Shihipar-用-Fable-前先鬆綁模型並找出未知]]（2026-12-22 補）；該場投影片寫 Claude Code 的 system prompt 拿掉 80%。
+

@@ -76,3 +76,5 @@ LiteParse 是低延遲那一格的工具（[17:07](https://www.youtube.com/watch
 - 「最快的開源解析器」「不用 VLM 的解析器中最準」。這是講者口頭的最高級說法，閱讀頁註明錄影沒有量化比較；投影片的表也顯示 24 頁與 60 頁是 PyMuPDF 較快。
 
 [[Jeffrey-Pinner-用-ATLAS-找出搜尋漏掉的答案]] 把搜尋錯誤分成「漏了誰」和「哪一格填錯」；Liu 的引用與信心分數處理的是後者，grep 截斷那個例子屬於前者，兩種錯要分開追。[[George-Fraser-讓資料團隊為-AI-提供脈絡]] 處理的是倉儲裡結構化資料的脈絡，Liu 補的是文件這一側，兩人都把「agent 自己決定怎麼查」當前提。跨場對照見 [[AI-Engineer-2026-演講精華-領域規則與文件脈絡]]，同批另一場文件模型見 [[Krishna-Prasad-Srinivasan-從零訓練印度語文件-OCR-模型]]。
+
+Liu 在 2023、2024、2025 年的三場分別見 [[Jerry-Liu-上線-RAG-先建評估再調切塊與檢索]]、[[Jerry-Liu-知識助理從-RAG-走向-agent-服務]]、[[Jerry-Liu-文件-agent-要有工具箱與工作流]]，按年對照見 [[AI-Engineer-熱門演講精華-RAG-與文件處理的演進]]。

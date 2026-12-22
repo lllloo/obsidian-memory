@@ -13,7 +13,7 @@ tags:
 
 # Dex Horthy 軟體工廠的十二條做法與反 slop 宣言
 
-Coding agent 可以讓今天的測試全過，同時留下讓下一個功能更難加的抽象。Dex Horthy 在 [[AI-Engineer-Horthy-12-Rules-for-a-Software-Factory]] 先澄清立場（[1:35 起](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=95s)）：前一場〈Why Software Factories Fail〉讓他被當成反軟體工廠的人，他說自己其實喜歡軟體工廠，要講的是哪些做法會讓它失敗。這和 [[Ross-Cefalu-與-Dex-Horthy-從提示轉向委派]] 記下的同一段澄清一致。本場前半給十二條做法，後半發表 Anti-Slop Manifesto。
+Coding agent 可以讓今天的測試全過，同時留下讓下一個功能更難加的抽象。Dex Horthy 在 [[AI-Engineer-Horthy-12-Rules-for-a-Software-Factory]] 先澄清立場（[1:35 起](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=95s)）：前一場〈Why Software Factories Fail〉（深讀見 [[Dex-Horthy-軟體工廠為何失敗與訓練訊號的缺口]]）讓他被當成反軟體工廠的人，他說自己其實喜歡軟體工廠，要講的是哪些做法會讓它失敗。這和 [[Ross-Cefalu-與-Dex-Horthy-從提示轉向委派]] 記下的同一段澄清一致。本場前半給十二條做法，後半發表 Anti-Slop Manifesto。
 
 ## 要對付的問題：程式庫逐關變差
 
@@ -56,7 +56,7 @@ Coding agent 可以讓今天的測試全過，同時留下讓下一個功能更�
 - **來源**：反覆繞過問題而不修、偏好新增而不刪減的工具，以及公司要求產出更多的壓力。
 - **做法**：agent 寫的東西要轉給別人前，標明來源並自己先確認品質；收到沒審過的草稿，客氣地請對方先審。
 
-審查位置（[18:17](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=1097s)）：模型變強後，人可能不再讀大部分程式碼，改審計畫、設計或結果；agent reviewer、linter、verifier 有用但不足夠，審哪一部分看風險高低。他要團隊看的是出了什麼、誰在用、幫到什麼，行數、合併 PR 數與平行 agent 數只是活動量。
+審查位置（[18:17](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=1097s)）：模型變強後，人可能不再讀大部分程式碼，改審計畫、設計或結果；agent reviewer、linter、verifier 有用但不足夠，審哪一部分看風險高低。他要團隊看的是出了什麼、誰在用、幫到什麼，行數、合併 PR 數與平行 agent 數只是活動量。 他一年前談研究、計畫與人審位置的版本見 [[Dex-Horthy-用刻意壓縮-context-在既有程式庫解難題]]。
 
 ## 強度與限制
 

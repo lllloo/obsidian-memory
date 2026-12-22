@@ -2,7 +2,7 @@
 title: Simon Willison 2026 LLM 三個轉折點
 description: Willison 以三個轉折點回顧 2026：coding agent 日常化、給目標與工具就能長跑、生成遊戲變好玩，附回查結果與可照做步驟
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-22
 source: https://ai.engineer/code/2026/talks/simon-willison
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -31,7 +31,7 @@ Simon Willison，獨立開發者，長年在 [simonwillison.net](https://simonwi
 
 - coding agent 不是新東西，Claude Code、Codex 早就有了。他的說法是 2025 年 11 月那一代模型（Opus 4.5、GPT-5.1）「just a little bit better at driving a coding agent」。就差這一點，coding agent 從偶爾試試、會犯怪錯的新奇玩意，變成每天都能用的工具。
 - 12 月假期大家都在試，到 1 月很多人意識到「something had changed」，這成了 2026 的主旋律。
-- **鵜鶘基準的對照**：他測模型的固定題是「畫一隻騎腳踏車的鵜鶘 SVG」。同一批模型寫程式很強，畫出來的腳踏車卻都不能騎。能力是一個領域一個領域跨過門檻的，不會同時到位。
+- **鵜鶘基準的對照**：他測模型的固定題是「畫一隻騎腳踏車的鵜鶘 SVG」。同一批模型寫程式很強，畫出來的腳踏車卻都不能騎。能力是一個領域一個領域跨過門檻的，不會同時到位。 一年前的版本見 [[Simon-Willison-2025-上半年的-LLM-與鵜鶘基準]]，他當時用同一題檢視 2025 上半年發布的模型。
 - **新年願望反轉**：他每年都許願「少開新專案、專心做手上的」，從沒成功過。今年改成「更有野心，想開幾個就開幾個，反正有 agent」。結果到 11 月手上的專案多到「kind of horrifying」，可能明年要重設。能力擴大的是可做的事，不會自動減輕你的負擔。他也說這是整個研討會的主題：有新工具了，要更有野心。
 
 ### 2. 三個預測與「Deep Blue」

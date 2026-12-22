@@ -13,7 +13,7 @@ tags:
 
 # Michael Patterson 用遠端環境拆開致命三要素
 
-筆電上的 coding agent 讀得到本機檔案與憑證，會把外來的 log 與工單讀進 context，還能連網。Coder 的 Staff Solutions Engineer Michael Patterson 在 [[AI-Engineer-Patterson-Lethal-Trifecta-on-Your-Laptops]] 用 Simon Willison 提出的 **lethal trifecta** 說明這三件事湊在一起的後果，接著談企業導入時各角色會問什麼，最後介紹三道放在基礎設施層的防線。現場 demo 因時間不足取消，整場只有架構說明。
+筆電上的 coding agent 讀得到本機檔案與憑證，會把外來的 log 與工單讀進 context，還能連網。Coder 的 Staff Solutions Engineer Michael Patterson 在 [[AI-Engineer-Patterson-Lethal-Trifecta-on-Your-Laptops]] 用 Simon Willison 提出的 **lethal trifecta** 說明這三件事湊在一起的後果，接著談企業導入時各角色會問什麼，最後介紹三道放在基礎設施層的防線。現場 demo 因時間不足取消，整場只有架構說明。 Willison 本人在 2025 年年中講解這三個條件的演講見 [[Simon-Willison-2025-上半年的-LLM-與鵜鶘基準]]。
 
 ## 三個要素與各自的角色
 

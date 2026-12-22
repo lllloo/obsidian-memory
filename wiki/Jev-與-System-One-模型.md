@@ -180,4 +180,7 @@ TypeSafe 官方 jaggedness 文件（[docs.typesafe.ai/model-jaggedness/jev-1.13]
 
 以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Diogo-Almeida-助理不等於自動化]]、[[Rohan-Pandey-用貝氏最佳化找-serving-設定]]、[[Kush-Agrawal-用-agent-佇列補測試]]、[[Raymond-Weitekamp-遞迴決策模型與分類器當根節點]]。
 
-2026-12-22 批次補一場：[[Michelle-Chen-Cloudflare-用決策與抽取模型減少-LLM-呼叫]]。Cloudflare 的 Michelle Chen 在演講中說 Jev 是閉源模型、Cloudflare 無法在自家基礎設施上託管，因此自訓決策模型 Clef，並示範用決策與抽取模型縮減 CI 分流的 LLM 呼叫。本頁主要來源列有 Cloudflare 的 Jev 文件頁，兩者如何並存（例如經代理轉接而非自家 GPU 託管）本頁尚未釐清。
+2026-12-22 批次補一場：[[Michelle-Chen-Cloudflare-用決策與抽取模型減少-LLM-呼叫]]。Cloudflare 的 Michelle Chen 在演講中說 Jev 是閉源模型、Cloudflare 無法在自家基礎設施上託管，因此自訓決策模型 Clef，並示範用決策與抽取模型縮減 CI 分流的 LLM 呼叫。本頁主要來源列有 Cloudflare 的 Jev 文件頁，兩者並不衝突（2026-12-22 回查）：該[文件頁](https://developers.cloudflare.com/ai/models/typesafe/jev/)把 Jev 標為 Third-party，「serve this model」的 provider 只列 Typesafe 一家，Cloudflare 提供的是經 Workers AI binding、AI Gateway REST API 或 Unified API 呼叫的入口。頁面沒有寫明由誰計費。
+
+發布前的理念場次見 [[Diogo-Almeida-RLHF-為何讓模型離不開人]]（World's Fair 2026）。該場官方閱讀頁的編輯補充寫 Jev 在 9 月 15 日、也就是演講之後才發布，並稱 TypeSafe 把訓練法叫做 Reinforcement Learning for Calibrated Decisions（RLCD）；錄影本身沒有示範 Jev。
+

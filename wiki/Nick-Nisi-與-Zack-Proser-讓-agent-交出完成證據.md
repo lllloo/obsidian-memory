@@ -2,7 +2,7 @@
 title: Nick Nisi 與 Zack Proser 讓 agent 交出完成證據
 description: WorkOS 兩位講者以專案專用 CLI、綁定版本的驗證收據與語意 judge 示範驗證迴路，附工作坊 repo、現場翻車與工具回查
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://ai.engineer/talks/q4WC4TowkBo-teach-your-agent-prove-its-done
 published: 2026-10-18
 parent: "[[wiki/01.index]]"
@@ -21,7 +21,7 @@ tags:
 
 ## 講者與立場
 
-- **Nick Nisi**：WorkOS 工程經理（DX／AI 團隊，駐 Omaha, Nebraska，任職約兩年）。長期參與 TypeScript／JS 生態與開源設定（`nicknisi/dotfiles`、`nicknisi/pi-extensions`），演講中自稱自 2025-07-30 從 Laracon 回來看到 PHP 後就不再手寫程式，並展示自建的 agent 管理／驗證工具 **Riker**。
+- **Nick Nisi**：WorkOS 工程經理（DX／AI 團隊，駐 Omaha, Nebraska，任職約兩年）。長期參與 TypeScript／JS 生態與開源設定（`nicknisi/dotfiles`、`nicknisi/pi-extensions`），演講中自稱自 2025-07-30 從 Laracon 回來看到 PHP 後就不再手寫程式，並展示自建的 agent 管理／驗證工具 **Riker**。他同年 4 月在 AI Engineer Europe 的單人演講談狀態機關卡與測試輸出的 SHA-256，見 [[Nick-Nisi-刪掉九成五-skill-並用狀態機強制驗證]]。
 - **Zack Proser**：WorkOS Applied AI 團隊工程師。展示自建的跨 agent 記憶與中央驗證服務 **Context（CTX）**。
 - **立場與揭露**：WorkOS 是企業身分驗證與開發者平台公司（SSO、AuthKit 等），這場不是推銷 WorkOS 付費產品的簡報，而是分享兩人日常管理多條平行 agent 工作線（自述各 10–30 個 session）的內部方法與教學範本（結尾僅宣傳現場 6 號攤位）。工作坊範例與 `snack` CLI 是刻意簡化的瀏覽器本機教學原型，**整場沒有對照實驗、沒有外部量測**；兩人提及的「同組有人月合併 900 PR」、「10–15／18–30 個平行分頁」皆為個人自報軼聞。此外，repo 的 `docs/opening.md` 明確說明工作坊的架構（專案專用 CDP CLI、feature map、proof bar、先跑 `doctor`）直接脫胎自 Lauren Tan 的 [pstack `create-verification-skill`](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md)，並非兩人獨創。
 

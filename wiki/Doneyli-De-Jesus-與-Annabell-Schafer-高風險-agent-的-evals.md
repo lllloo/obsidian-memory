@@ -2,7 +2,7 @@
 title: Doneyli De Jesus 與 Annabell Schafer 高風險 agent 的 evals
 description: 以銀行助手示範高風險 agent 的評測閉環：前置真值、PII 遮罩、專家註記轉維度、混合評分與 CI 閘門，拆離工具與方法論並附回查
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://ai.engineer/talks/obfPzbapMIM-evals-high-stakes-ai-agents
 published: 2026-10-18
 parent: "[[wiki/01.index]]"
@@ -71,7 +71,7 @@ De Jesus 以虛構銀行 **Northwind Bank** 客服助手示範高風險系統的
 
 - **依風險拆多份資料集**：預期輸出不需逐字比對，而應描述意圖、必引來源（例如 Premier 方案 `KB-301` 月費 $25、豁免門檻 $25,000）或拒答行為。示範將資料集按風險切開：一般 Q&A、西班牙文問答、未解決爭議（disputes）、以及專門測 prompt injection 與繞過護欄的 red-team 集。測資可由既有點檢表（CSV）匯入，也可從線上 trace 批次挑選加入。
 - **Error analysis（錯誤分析）與低摩擦專家審查**：線上動輒數千筆 trace，人不可能逐筆看（Schäfer 在前職曾花數天純盯 trace），因此按比例（如 10%–20%）或依主題（爭議、低 faithfulness、負評）抽樣送入 **Annotation Queue**（Slide 17 顯示 26 筆已完成、20 筆待審）。
-- **不要叫領域專家發明分類學（Taxonomy）**：給專家極簡表單——幾個布林／量表分數加上口述或簡短評語（如「缺少引用來源，這類案例必須附上」），單筆壓在 10–30 秒、整批約 1 小時內可做完；再**用 LLM 讀取全部專家評語做模式聚類，抽取出高頻失敗類別**，轉成可重複量測的具名品質維度（如 `cites_expected_source`、`correctness`、`formal_register`、`language_match`、`no_unsolicited_upsell`）。
+- **不要叫領域專家發明分類學（Taxonomy）**：給專家極簡表單——幾個布林／量表分數加上口述或簡短評語（如「缺少引用來源，這類案例必須附上」），單筆壓在 10–30 秒、整批約 1 小時內可做完；再**用 LLM 讀取全部專家評語做模式聚類，抽取出高頻失敗類別**，轉成可重複量測的具名品質維度（如 `cites_expected_source`、`correctness`、`formal_register`、`language_match`、`no_unsolicited_upsell`）。 另一種分工見 [[Christopher-Lovejoy-讓領域專家的審閱變成量測與改進]]：Anterior 由 clinical PM 依正式環境的審閱結果排定失敗類型的優先順序。
 - Slide 18（29:14）對照 10 題西班牙文實驗：staging 平均 correctness 掉到 0.85（production 為 0.90，其中 1 題退步），其餘 6 項持平（`formal_register` 與 `language_match` 皆 1.00、`source_recall` 0.80）。
 
 ### 5. 混合評分層：確定性程式碼檢查 × LLM-as-a-judge（30:24–33:53）

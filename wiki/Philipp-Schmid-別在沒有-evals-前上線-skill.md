@@ -2,7 +2,7 @@
 title: Philipp Schmid 別在沒有 evals 前上線 skill
 description: DeepMind 講者談 skill 分層、寫法與輕量評測，涵蓋負向測試、刪 no-op、regex 斷言與退場消融，附數據與工具回查
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://ai.engineer/talks/0vphxNt4wyk-dont-ship-skills-without-evals
 published: 2026-07-14
 parent: "[[wiki/01.index]]"
@@ -17,7 +17,7 @@ tags:
 
 來源：AI Engineer World's Fair 2026 演講〈Don't Ship Skills Without Evals〉的官方閱讀頁與完整機器逐字稿，落地於 [[AI-Engineer-Schmid-Dont-Ship-Skills-Without-Evals]]。對應 YouTube 影片 ID `0vphxNt4wyk`，片長約 22 分鐘（21:45，2026-07-14 上架）。文中提到的數據、基準與工具另以 `philschmid.de` 伴隨文章、Google Developers Blog、`google-gemini/gemini-skills`、SkillsBench 1.1（`arXiv:2602.12670`）、`mattpocock/skills` 與 `agentskills.io` 規格回查（2026-12-17）。
 
-**一句話**：`SKILL.md` 只要寫得順眼就能過人工目測，但沒跑評測就上線，失敗時根本分不出是 skill 寫壞、沒被觸發還是模型能力不足。做法不必大費周章：從 10–20 題含正向與負向案例的真實 prompt 起步，先靠低成本 regex 檢查具體約束、必要時再補 LLM-as-judge，每次改 skill 跑乾淨環境多次重試，最後用「有載入 vs 沒載入」的消融對照決定 skill 該留還是該退場——並永遠保留那份 eval 當回歸防線。
+**一句話**：`SKILL.md` 只要寫得順眼就能過人工目測，但沒跑評測就上線，失敗時根本分不出是 skill 寫壞、沒被觸發還是模型能力不足。做法不必大費周章：從 10–20 題含正向與負向案例的真實 prompt 起步，先靠低成本 regex 檢查具體約束、必要時再補 LLM-as-judge，每次改 skill 跑乾淨環境多次重試，最後用「有載入 vs 沒載入」的消融對照決定 skill 該留還是該退場——並永遠保留那份 eval 當回歸防線。 Nick Nisi 的案例是同一種對照：同一任務載入某份 skill 答對 77%、不載入 97%，見 [[Nick-Nisi-刪掉九成五-skill-並用狀態機強制驗證]]（單一任務、講者自述）。
 
 **閱讀頁與逐字稿的出入**：
 

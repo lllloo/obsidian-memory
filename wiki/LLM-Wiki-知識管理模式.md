@@ -2,7 +2,7 @@
 title: LLM Wiki 知識管理模式
 description: Karpathy 提出的個人知識庫模式：LLM 漸進維護一套互聯 markdown wiki，把知識編譯一次後持續維護，與每次查詢重新檢索的 RAG 形成對比
 created: 2026-07-08
-updated: 2026-11-09
+updated: 2026-12-22
 parent: "[[wiki/01.index]]"
 tags:
   - wiki
@@ -79,3 +79,6 @@ schema 是關鍵設定：它讓 LLM 成為**有紀律的 wiki 維護者**，而�
 - 檢索範式對照：[[多智能體研究系統-Anthropic]]——該頁「動態多步搜尋 vs 靜態 RAG」與本頁「編譯一次持續維護 vs 每次查詢重檢索」是同一組張力的不同切面。
 - 交換格式邊界：[[OKF-與本-vault-的相容性]]——本模式與外部交換格式 OKF 的適用邊界：內部不遷移、保留為未來匯出 profile 的拍板在該頁。
 - 自主整理的延伸：[[AI-自主整理知識庫的機制]]——本頁 Lint 動作中「缺專屬頁的概念」「可用 web search 補的缺口」兩項，在該頁展開成具名系統的偵測與補寫做法，並附反覆改寫會失真的反面實證。
+
+Garry Tan 的 company brain 是同類做法的公司版：他說公司記憶庫是 library 加 librarian，並把保留來源、解決矛盾、修剪舊資料列為維護工作，見 [[Garry-Tan-用-skill-檔與公司記憶庫組織-agent-工作]]（講者自述，無量測；2026-12-22 補）。
+

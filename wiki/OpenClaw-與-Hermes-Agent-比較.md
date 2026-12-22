@@ -2,7 +2,7 @@
 title: OpenClaw 與 Hermes Agent 比較
 description: 兩套自架常駐 personal agent 的對照：OpenClaw 的 Gateway 分離與可選審查的 skill 演進，對上 Hermes 的放手式進化
 created: 2026-09-02
-updated: 2026-12-01
+updated: 2026-12-22
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -27,6 +27,9 @@ tags:
 | 社群規模 | 極大：2.0 單次發布併入 16,977 個 PR | 小得多 |
 
 貢獻者人數有**來源衝突**，且衝突發生在兩份官方一手文件之間：官方 [release notes](https://docs.openclaw.ai/releases/2026.8.1) 寫 **987 位**（16,977 PR、698 直接 commit），官方 blog〈[OpenClaw 2.0, Accidentally](https://openclaw.ai/blog/openclaw-2-accidentally)〉寫 **933 位**（其中 569 位首次貢獻、逾 16,000 PR）；Decrypt 與 InfoQ 轉述的是後者，非自行統計（2026-10-13 更正：原誤記為媒體數字；兩份官方原句皆已回讀確認，InfoQ 歸屬由 Decrypt 類推、未回讀）。引用時擇一並標明出自哪份官方文件，勿當定論。
+
+Steinberger 在 2026 年 4 月對安全通報量（投影片寫 69 天 1,142 件）、一個 gateway 一位可信操作者的信任模型與成立基金會理由的自述，見 [[Peter-Steinberger-OpenClaw-的安全通報洪水與基金會治理]]。
+
 
 ## OpenClaw 2.0（v2026.8.1）改了什麼
 

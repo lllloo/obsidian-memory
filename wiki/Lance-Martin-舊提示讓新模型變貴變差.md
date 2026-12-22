@@ -101,7 +101,7 @@ headroom 要讀實際題目才知道。80 分的 eval 看起來還有 20 分，�
 
 - **利益關係**：講者是 Anthropic 員工，介紹的 prompt audit、`build-eval`、hill climb 與 Managed Agents 都是自家產品或 Claude Code 內建 skill。
 - **工單實驗**：講者自建的合成資料，約 50 張；反模式是刻意注入後取平均，沒有真實流量。成本與正確率的精確數字只在投影片圖說。
-- **90% 與其他出處不一致**：口述與閱讀頁都寫成本降 90%。[[Claude-5-世代的指示精簡原則]] 先前回查他的部落格時記的是約五分之一成本；本頁沒有重讀部落格，兩個數字並存，引用時註明出處。
+- **90% 與其他出處不一致**：口述與閱讀頁都寫成本降 90%。[[Claude-5-世代的指示精簡原則]] 先前回查他的部落格時記的是約五分之一成本；同日重讀[部落格](https://claude.dev/blog/automating-eval-design-and-hillclimbing)：全文沒有把 90% 用在成本上，成本只寫每張工單 4.6¢（Opus 4.8、預設 effort、原 prompt）降到約 1¢（Sonnet 5 low、改良 prompt），以及 held-out 工單上「about one fifth of the cost」；文中唯一接近 90% 的數字是 held-out 正確率 90.5%。4.6¢ 到 1¢ 換算約降 78%（本頁自行計算），所以演講的 90% 查無文字依據，成本數字以部落格的每張金額為準。**勿引用 90%。**
 - **72% 是上限**：來自幾個原本沒用好快取的內部 harness。口述說表現沒有實質變化，圖說則記 LegalBench 的信賴區間整段在零以下，兩者有出入。
 - **66.1% 到 87.9%**：期間同時改了 skill、題目與 grader，分數上升不全來自 skill 變好。
 - **勿引用**：「舊提示從 Opus 4.5 開始失效」（他說是粗略測試、分界不精確）；「生成式 UI 的兩兩比較用 Elo 彙整」（他說 "something like an ELO score"，不確定）；「Haiku 需要較多加強語」（他說不知道是否為真）；「hill climb skill 可搬到 DSPy」（他沒用過 DSPy）。

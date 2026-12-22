@@ -42,6 +42,9 @@ OCR 的正確性多半能自動檢查，所以適合 RLVR（reinforcement learni
 
 語言先驗有一條界線（[16:25](https://www.youtube.com/watch?v=T72nqdC92PM&t=985s)）：OCR 要的是高保真抽取，原圖裡有錯字，輸出就要保留那個錯字，模型不能隨意更動。翻譯與轉寫因此不是抽取的目標。閱讀頁點出一個張力：文法獎勵要放在這條保真要求之下理解，不能當成修正原文的許可。Srinivasan 也說轉寫產生的資料已經進入 OCR 訓練，品質與用處還沒有定論。
 
+獎勵函式怎麼寫的一般做法見 [[Daniel-Han-從獎勵函式到動態量化的微調工作坊]]；小模型訓練的另一組經驗見 [[Maxime-Labonne-訓練邊緣小模型的參數預算與-doom-loop]]。兩場談的都是一般微調，不是 OCR。
+
+
 ## 成績與部署
 
 - **英文**：發布時在兩個全球英文文件 benchmark 上取得當時最高分，Srinivasan 承認之後發布的模型已經把分數往前推（[9:58](https://www.youtube.com/watch?v=T72nqdC92PM&t=598s)）。

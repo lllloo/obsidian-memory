@@ -2,7 +2,7 @@
 title: Tejas Kumar 從空迴圈建立 coding agent harness
 description: IBM 講者現場實作工具註冊、權限與預算護欄、快取壓縮與階段子代理，並對照本機 Granite、瀏覽器切換與託管取捨，附回查
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://ai.engineer/talks/hUCn9ZnXujQ-build-coding-agent-harness-from-empty-loop
 published: 2026-12-03
 parent: "[[wiki/01.index]]"
@@ -22,7 +22,7 @@ tags:
 ## 講者與立場
 
 - **身分與背景**：Tejas Kumar，IBM AI R&D 工程師與講者（駐柏林、《Fluent React》作者兩項為外部背景，raw 與官方頁沒有，未附出處）。他在開場表明團隊在 IBM 開發企業級 coding agent **IBM Bob** 與自家開源權重模型 **Granite**，並研究如何壓低企業級 token 支出。
-- **既有系列脈絡**：本場是他在 2026 年 3 月 AI Engineer Europe 20 分鐘演講〈[Harnesses in AI](https://ai.engineer/talks/C_GG5g38vLU-ai-agent-harnesses)〉的 3 倍長實作版；他也在 AI Engineer World's Fair 講過 evals 工作坊（〈Evals in AI: A Deep Dive〉）。
+- **既有系列脈絡**：本場是他在 2026 年 4 月 AI Engineer Europe 20 分鐘演講〈[Harnesses in AI](https://ai.engineer/talks/C_GG5g38vLU-ai-agent-harnesses)〉的 3 倍長實作版（該場深讀見 [[Tejas-Kumar-不改提示只加-harness-讓舊模型完成任務]]，用 GPT-3.5 Turbo 在 Hacker News 按讚示範驗證與程式登入）；他也在 AI Engineer World's Fair 講過 evals 工作坊（〈Evals in AI: A Deep Dive〉）。
 - **立場與隱含利益衝突**：整場以 TypeScript 與 Anthropic SDK 教學，並未硬推 IBM 商業產品，但有兩處立場值得留意——其一，離線示範選用自家 **IBM Granite 4 Tiny**，偏向展示「本機可跑工具呼叫」而非嚴謹評測其編碼能力；其二，後半段切換的雲端認證瀏覽器被他輕描成「side project」，回查顯示那其實是他自己創辦的產品 **[Daiku](https://daiku.ai)**（閱讀頁依配套文章補出名稱），且「120 步拆階段」的說法也帶入副業背景。
 
 ## 演講脈絡（依順序）

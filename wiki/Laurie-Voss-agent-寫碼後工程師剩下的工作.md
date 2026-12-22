@@ -39,7 +39,7 @@ Voss 引 Goldratt《The Goal》的約束理論（[8:01](https://www.youtube.com/
 
 [11:50](https://www.youtube.com/watch?v=kspZP5BgkEU&t=710s) 起：麵包店、汽車零件行和大型製造商都要追蹤訂單，需要的軟體完全不同。差別在老闆腦子裡，不在訓練資料或權重裡，只能靠對話問出來（原話是 "flapping your meat parts"）。這種發現工作也搬不到下一個產品：行事曆 app 和排程 app 的「好」不一樣。
 
-Voss 借 Fred Brooks 的區分：工具與語法造成的是 accidental complexity，問題本身的是 essential complexity；產碼快了八倍而出貨沒快多少，正是因為難的是後者。再引 Sean Grove：程式碼是規格的 "lossy projection"。
+Voss 借 Fred Brooks 的區分：工具與語法造成的是 accidental complexity，問題本身的是 essential complexity；產碼快了八倍而出貨沒快多少，正是因為難的是後者。再引 Sean Grove：程式碼是規格的 "lossy projection"（該場深讀見 [[Sean-Grove-規格才是該留下的原始碼]]）。
 
 判斷一旦寫下來就能被自動化（[15:08](https://www.youtube.com/watch?v=kspZP5BgkEU&t=908s)）：Cognition 把「可合併」寫成 benchmark 拿去訓練模型；Cursor Bugbot 把團隊每個倒讚變成規則，口述已有約 44,000 條（投影片補：來自 110,000 個 repo）。所以 Voss 認為安全、維運遲早也能自動化，人的工作是持續產出這些定義。
 

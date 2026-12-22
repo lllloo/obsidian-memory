@@ -2,7 +2,7 @@
 title: Addy Osmani 與 Manish Kapur 日合三萬筆變更的驗證管線
 description: Anthropic 與 Sonar 談軟體工廠驗證：agent 初審與瀏覽器證據、三層檢查與沙箱治理，並回查 Scion 口徑與調查落差
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://ai.engineer/talks/AnsXWH2_EBU-anthropic-merges-30-000-code-changes-day
 published: 2026-10-28
 parent: "[[wiki/01.index]]"
@@ -21,7 +21,7 @@ tags:
 
 ## 講者與立場
 
-- **Addy Osmani**：Anthropic Member of Technical Staff，負責 **Claude Code** 開發者體驗（DX）。此前在 Google 任職逾 14 年（歷任 Chrome DevTools／Lighthouse DX 與 Google Cloud AI Gemini DX 負責人），於 2026 年 9 月加入 Anthropic；著有〈Software Factories, Light and Dark〉與〈Own the Outer Loop〉等文章。場中順帶推廣 Claude Code 與 2026-10-15 剛 GA 的 Anthropic **Code Review** 產品。
+- **Addy Osmani**：Anthropic Member of Technical Staff，負責 **Claude Code** 開發者體驗（DX）。此前在 Google 任職逾 14 年（歷任 Chrome DevTools／Lighthouse DX 與 Google Cloud AI Gemini DX 負責人），於 2026 年 9 月加入 Anthropic；著有〈Software Factories, Light and Dark〉與〈Own the Outer Loop〉等文章。場中順帶推廣 Claude Code 與 2026-10-15 剛 GA 的 Anthropic **Code Review** 產品。 他在同年 World's Fair 的單人演講是原則版，投影片寫 "Explain it or don't ship it."，見 [[Addy-Osmani-講不清楚就不出貨]]。
 - **Manish Kapur**：Sonar 產品行銷／解決方案與 DevRel 負責人。Sonar 於 2026 年 5 月收購 AI 原生 PR 審查與 CI 自動修復平台 **Gitar**，正將品牌定位從傳統靜態分析（SonarQube）轉向「agent 時代的驗證層」。
 - **明確的贊助與商業對談框架**：逐字稿露出多處贊助線索——Kapur 提及自家廣告「code confidence is scarce」（5:23）、引用同日稍早 Sonar CEO Tariq Shaukat 的主題演講（10:59）、預告自家《2027 State of Code》調查、推廣 Sonar 術語「guide rails」與零信任三層驗證，結尾邀觀眾造訪會場「紅色 Sonar 展位」（18:37）。**官方閱讀頁濾除了這些贊助與展位線索**，使文章讀來比原場更像中立分享。
 - **可拆出獨立採用的工程實務 vs 推廣敘事**：瀏覽器實跑附影片／截圖證據、確定性＋語意＋供應鏈分層、作者與責任人分離、權限與沙箱控管屬於可獨立檢驗的工程實務；但「日合 30,000 筆」的標題光環、Sonar 調查的問卷切片與「guide rails」產品包裝應與之脫鉤。

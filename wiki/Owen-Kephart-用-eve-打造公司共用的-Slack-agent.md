@@ -2,7 +2,7 @@
 title: Owen Kephart 用 eve 打造公司共用的 Slack agent
 description: 共用 Slack agent 要解決的事：依提問者的身分取憑證、session 存活過機器、憑證不進沙箱，並分層測試核准流程
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://ai.engineer/talks/8ySD9XA19_Y-build-your-own-agent-harness-eve-vercel
 published: 2026-12-09
 parent: "[[wiki/01.index]]"
@@ -13,7 +13,7 @@ tags:
 
 # Owen Kephart 用 eve 打造公司共用的 Slack agent
 
-在 Vercel，公司 Slack bot 回得慢就可能開事故。Owen Kephart 在 [[AI-Engineer-Kephart-Build-Your-Own-Agent-Harness-with-eve]] 介紹 Vercel 開源的 agent framework [eve](https://github.com/vercel/eve)，現場做了溫度轉換、多人國旗問答與人工核准。本機 agent 只服務坐在前面的人；放進全公司共用的 Slack，就多出下面幾個問題。
+在 Vercel，公司 Slack bot 回得慢就可能開事故。Owen Kephart 在 [[AI-Engineer-Kephart-Build-Your-Own-Agent-Harness-with-eve]] 介紹 Vercel 開源的 agent framework [eve](https://github.com/vercel/eve)，現場做了溫度轉換、多人國旗問答與人工核准。本機 agent 只服務坐在前面的人；放進全公司共用的 Slack，就多出下面幾個問題。 Vercel 內部資料 agent D0 幾次重寫、最後走到 Eve 的經過，見 [[Andrew-Qu-資料-agent-從大提示到檔案系統與-skill-的重寫]]。
 
 ## 誰在問，用誰的權限
 

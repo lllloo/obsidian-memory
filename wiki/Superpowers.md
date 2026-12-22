@@ -2,7 +2,7 @@
 title: Superpowers
 description: obra 的 agentic skills 框架：SessionStart 注入機制、無官方開關的維護者立場、小需求放行與 marketplace 版本落後成因
 created: 2026-10-15
-updated: 2026-11-30
+updated: 2026-12-22
 source: https://github.com/obra/superpowers
 published: ""
 parent: "[[wiki/01.index]]"
@@ -24,7 +24,7 @@ tags:
 - 腳本內**沒有任何跳過條件**（無 env var、不讀 settings），只依宿主（Claude Code／Cursor／Copilot CLI／Muse）切輸出格式；`claude plugin configure` 亦回報此外掛無可設定選項。
 - 這條 1% 規則管的是**所有外掛的所有 skill**，不只 Superpowers 自己的（[#2299](https://github.com/obra/superpowers/issues/2299) 的實例：無關的 `deploy` 字眼被當成 Airflow skill 的強制觸發）。
 
-社群對此的批評集中在「現行 Claude 模型照字面執行，導致一行小事也叫流程 skill」：[#2377](https://github.com/obra/superpowers/issues/2377)（開著，有對照實驗留言）、[#2487](https://github.com/obra/superpowers/issues/2487)（以 completed 關閉，但 v7.0.0 tag 的 `using-superpowers/SKILL.md` 第 11 行 1% 措辭仍在）、[#2514](https://github.com/obra/superpowers/issues/2514)。
+社群對此的批評集中在「現行 Claude 模型照字面執行，導致一行小事也叫流程 skill」：[#2377](https://github.com/obra/superpowers/issues/2377)（開著，有對照實驗留言）、[#2487](https://github.com/obra/superpowers/issues/2487)（以 completed 關閉，但 v7.0.0 tag 的 `using-superpowers/SKILL.md` 第 11 行 1% 措辭仍在）、[#2514](https://github.com/obra/superpowers/issues/2514)。 Matt Pocock 在 [[Matt-Pocock-用四項清單檢查-agent-skill]] 拿 Superpowers 當 model-invoked 路線的例子，和自己偏好的手動叫用對照：他的做法減少 agent 的 context 負擔，代價是自己要記得叫用。
 
 ## 能不能關：沒有官方開關
 

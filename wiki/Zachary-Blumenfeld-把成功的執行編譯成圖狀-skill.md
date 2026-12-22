@@ -28,6 +28,9 @@ tags:
 
 演講集中在後兩種。好處分三項（[3:02](https://www.youtube.com/watch?v=g_NgCLTibiM&t=182s)）：predictability（限制 agent 走的路徑）、governance（事後可稽核）、portability（圖存在資料旁，可以搬到別的 runtime）。Neo4j 把這層叫 knowledge layer，夾在 Databricks、BigQuery、Snowflake 或一堆 Markdown 檔這類來源與 agent runtime 之間。context graph 裡放三種記憶：對話歷史、從對話或資料抽出的實體、決策軌跡。
 
+Neo4j 執行長 Emil Eifrem 在 2024 年談的是把知識圖譜放進 RAG 的檢索路徑，見 [[Emil-Eifrem-GraphRAG-在檢索路徑加上知識圖譜]]；本場把圖的用途從檢索延伸到記憶與 skill。
+
+
 ## 兩條產生 skill 的路
 
 **把寫好的 skill 編譯成圖**（[6:32](https://www.youtube.com/watch?v=g_NgCLTibiM&t=392s)）。Agent Instruction Protocol（AIP）把 `SKILL.md` 連同 scripts、references、assets 轉成由決策點、路由點與可執行步驟組成的圖，部分散文指示改寫成確定性腳本。投影片的 SkillsBench 結果：27 個任務各跑五次，Claude Sonnet 的通過率從人寫 skill 的 53.3% 升到 67.4%，平均 reward 從 0.599 升到 0.705，AIP 贏 12 題、平 13 題、輸 2 題。數字出自團隊的 [workshop 論文](https://vldb.org/2026/Workshops/VLDB-Workshops-2026/Agents%2BGraphs/AgentGraph26-4.pdf)；Blumenfeld 說這是較早的結果，新模型的實驗還在做，模型名口頭只說「I think it was Sonnet」。
