@@ -2,7 +2,7 @@
 title: Jeffrey Pinner 用 ATLAS 找出搜尋漏掉的答案
 description: 用電池拆解設備商示範漏列與填錯欄位的差異，並核對投影片和講者口述的搜尋分數落差
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-22
 source: https://ai.engineer/talks/4P4T9fvAsmA-what-your-ai-doesnt-know-latest-trends
 published: 2026-12-11
 parent: "[[wiki/01.index]]"
@@ -25,7 +25,7 @@ tags:
 | Discovery，找到正確公司即算 | 3 | 3/3 | 3/4 | 6/7 |
 | Row，每個受評欄位都要對 | 2 | 2/3 | 2/4 | 4/7 |
 
-改正年份就能把 Row F1 拉回 6/7。再增加這三家的資料，也補不了第四家公司。前一種錯應追查欄位證據，後一種錯要重看候選清單怎麼產生。
+改正年份就能把 Row F1 拉回 6/7。再增加這三家的資料，也補不了第四家公司。前一種錯應追查欄位證據，後一種錯要重看候選清單怎麼產生。文件抽取端替欄位證據附引用與信心分數的做法，見 [[Jerry-Liu-先快速解析再挑頁做視覺檢查]]。
 
 ## 原問題要用兩次
 

@@ -2,7 +2,7 @@
 title: George Fraser 讓資料團隊為 AI 提供脈絡
 description: 主張分析型 agent 接既有資料倉儲而非逐一接各應用，用 AGENTS.ROOT 放可查詢的中繼資料，並示範 F1 分析師
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://ai.engineer/talks/jluFLznjXSo-new-job-data-team-is-providing-context
 published: 2026-12-05
 parent: "[[wiki/01.index]]"
@@ -22,6 +22,8 @@ tags:
 - **業務規則**：營運系統裡的紀錄很亂，整理後的解讀在倉儲裡。
 - **查詢語言**：SOQL、JQL、Slack 搜尋列，各自有限。
 - **Join**：沒有任何一個工具能跨三個系統做一次 join。
+
+同樣的查詢語言與跨 app 問題，[[Sarah-Simionescu-讓-agent-找得到工具並跨-app-帶資料]] 的解法相反：留在各 app 的 API 上，加一層工具搜尋與使用計畫。
 
 直接連來源仍適合執行動作、拿剛更新的單筆紀錄。問跨業務的模式時，倉儲佔優。他舉 Ramp、Stripe、DoorDash、OpenAI、Anthropic 都讓內部 agent 接既有資料平台（講者陳述，未附連結）。Fivetran 自己的 Slack bot、Claude 與客服 agent 都透過 MCP 接 BigQuery，背後是演化約十年的同一套 dbt 模型。
 

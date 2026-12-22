@@ -2,7 +2,7 @@
 title: Claude Code Hook 能力邊界
 description: 五種 hook type 各能做什麼、輸出契約如何決定能力上限，以及由此推出的「要 LLM 加工資料流就放在資料落地端」設計原則
 created: 2026-08-05
-updated: 2026-11-30
+updated: 2026-12-22
 source: https://code.claude.com/docs/en/hooks
 parent: "[[wiki/01.index]]"
 tags:
@@ -12,7 +12,7 @@ tags:
   - context-engineering
 ---
 
-Hook 是 Claude Code 在特定事件點回呼外部邏輯的機制。討論「能不能讓 hook 幫我做 X」時，真正的限制幾乎不在事件夠不夠多，而在**該 type 的輸出契約允許回傳什麼**——這一點是本頁的核心。
+Hook 是 Claude Code 在特定事件點回呼外部邏輯的機制。討論「能不能讓 hook 幫我做 X」時，真正的限制幾乎不在事件夠不夠多，而在**該 type 的輸出契約允許回傳什麼**——這一點是本頁的核心。拿 `PreToolUse`／`PostToolUse` 當領域規則檢查點的用法，見 [[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]]。
 
 ## 五種 type
 

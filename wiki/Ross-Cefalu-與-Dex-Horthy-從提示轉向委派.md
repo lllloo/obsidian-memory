@@ -2,7 +2,7 @@
 title: Ross Cefalu 與 Dex Horthy 從提示轉向委派
 description: Factory 工作坊示範協調者、共享資料夾與沙箱委派多 agent，搭配前置規格、PR 導覽與 lint 規則，附回查結果與個人可搬做法
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://ai.engineer/talks/OU0iA4Xo3Xw-stop-prompting-start-delegating
 published: 2026-12-04
 parent: "[[wiki/01.index]]"
@@ -67,7 +67,7 @@ tags:
 
 - **雲端沙箱與交接**：Horthy 整套都在雲端跑，orchestrator 住一台伺服器，每個新 worker 從預先烘烤的環境範本（由一段 Bash setup script 安裝工具與 skill，改腳本才重烤一次）起乾淨沙箱。**Git 分支傳遞半成品程式碼，共享資料夾傳遞推理與計畫**。
 - **人機對話比例**：Horthy 估計約 **80%** 時間只跟 orchestrator 說話；但在做深度需求訪談（他稱「Matt Pocock style, like grill me thing」）時，會直接進 worker 對話，省去每問一句都要經 orchestrator 轉兩手的延遲。現場也順手對 orchestrator 下護欄：「現在在工作坊螢幕上，安靜點，沒經過我別發任何 Slack。」
-- **團隊變大後，前置規格反而更值錢**：聽眾問他先前演講〈Why Software Factories Fail〉（逐字稿誤辨為 Scale）的立場轉到約 50 人團隊後如何演變。Horthy 澄清原標題取不好——他其實喜歡軟體工廠，反對的是**完全關燈（lights-off）、沒人看架構**導致系統失控。在 50 人、人人各自開多條線的小 pod 組織裡，先寫 PRD 與技術設計讓產品和工程同事提早挑毛病，比等架構分歧散進一整疊 PR 才翻盤划算得多。
+- **團隊變大後，前置規格反而更值錢**：聽眾問他先前演講〈Why Software Factories Fail〉（逐字稿誤辨為 Scale）的立場轉到約 50 人團隊後如何演變。Horthy 澄清原標題取不好——他其實喜歡軟體工廠，反對的是**完全關燈（lights-off）、沒人看架構**導致系統失控。在 50 人、人人各自開多條線的小 pod 組織裡，先寫 PRD 與技術設計讓產品和工程同事提早挑毛病，比等架構分歧散進一整疊 PR 才翻盤划算得多。他在 Code Summit 的單人演講把這個立場整理成十二條做法與反 slop 宣言，見 [[Dex-Horthy-軟體工廠的十二條做法與反-slop-宣言]]。
 - **靜態 HTML 的無後端留言技巧**：Horthy 在靜態設計網頁裡嵌了一小段留言工具，把同事寫在各段落的意見（示範輸入「This sucks」「This is great」）存進瀏覽器 `localStorage`，一鍵複製成「段落＋評語」清單貼給 agent 修訂規格，不需架後端。
 
 ### 5. PR Walkthrough、影片驗證與把糾正沉澱成 Skill／Lint（38:54–46:55）

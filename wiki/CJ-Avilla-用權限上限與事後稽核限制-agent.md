@@ -2,7 +2,7 @@
 title: CJ Avilla 用權限上限與事後稽核限制 agent
 description: 以發票對帳 agent 被注入指令為例，說明憑證不進沙箱、人簽權限上限、執行前檢查與事後逐 session 稽核
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://ai.engineer/talks/_uyN-ie7L9g-machine-trust
 published: 2026-12-07
 parent: "[[wiki/01.index]]"
@@ -25,7 +25,7 @@ tags:
 
 - **憑證不進沙箱**：金鑰放 vault，平台在請求離開時（egress）才注入。沙箱內的程式搜環境變數找不到東西，仍要另外限制哪些請求能打到服務。
 - **基準政策與人簽上限**：系統有一份最小權限的 base policy，人簽一份 ceiling policy 定最大權限；各 agent 的 session 政策介於兩者之間，可以申請擴權但不能超過上限，也不能自己提高上限。反覆被核准的權限升為該 agent 預設；兩週沒用的 GitHub 權限就收回（兩週是示例門檻）。
-- **檢查的時機**：要讓信用卡號不進模型請求，檢查必須在推論前執行；工具核准來得太晚。Claude Enterprise 有推論前 hook，講者說演講當時 Managed Agents 還沒有，只能在工具呼叫層用 `always_ask` 接自己的分類器。自訂工具不在權限政策範圍內，要由應用自己的 handler 檢查。
+- **檢查的時機**：要讓信用卡號不進模型請求，檢查必須在推論前執行；工具核准來得太晚。Claude Enterprise 有推論前 hook，講者說演講當時 Managed Agents 還沒有，只能在工具呼叫層用 `always_ask` 接自己的分類器。自訂工具不在權限政策範圍內，要由應用自己的 handler 檢查。[[Michael-Patterson-用遠端環境拆開致命三要素]] 把同一個檢查放在組織自管的 model proxy，例子同樣是 prompt 裡誤放的信用卡資料。
 
 ## 事後稽核：別停在第一次被擋
 

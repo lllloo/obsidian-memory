@@ -2,7 +2,7 @@
 title: Ben Holmes AI agent 如何藏錯與抓錯
 description: Warp 講者解析持久繞錯的盲點：彙整對話、tool trace 與 diff，以 rubric 評分並用 Skill Doctor 修補設定，附回查
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-22
 source: https://ai.engineer/talks/pz74r-4dGfQ-your-ai-agent-is-hiding-its-mistakes
 published: 2026-11-06
 parent: "[[wiki/01.index]]"
@@ -28,7 +28,7 @@ tags:
 
 ## 講者與立場
 
-Ben Holmes 是 **Warp 的 DevX engineering lead**，負責 **Warp Factories** 與開發者體驗。加入 Warp 前他是 **Astro** 核心維護者與開發者倡導者（以技術白板解說影片聞名，個人站 [bholmes.dev](https://bholmes.dev)）。
+Ben Holmes 是 **Warp 的 DevX engineering lead**，負責 **Warp Factories** 與開發者體驗。加入 Warp 前他是 **Astro** 核心維護者與開發者倡導者（以技術白板解說影片聞名，個人站 [bholmes.dev](https://bholmes.dev)）。同公司創辦人 Zach Lloyd 的兩場給了 Warp 內部七天的儀表板數字與重播舊任務的 benchmark，見 [[Zach-Lloyd-把軟體工廠寫成程式碼並用自家任務量測]]。
 
 **立場**：本場屬於明確的 **vendor 產品導入型演講**。講者用 Warp 內部工程實務示範軟體工廠的「自我改進外圈」，核心工具是 Warp 推出的兩項產品／生態組件：開源的單機診斷 skill **Skill Doctor**（`warp.dev/skilldoctor`，位於 `warpdotdev/common-skills`）作為免費試水溫入口，以及商業／雲端團隊基礎設施 **Warp Factories**（搭配 MIT 開源的 [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec)）承接持續排程評分與 PR inbox。整場演講**沒有任何前後對照的量化成效數據**——所有比例與數字（40%、2 分鐘、200 場／50 場失敗、50%／60%）不是現場舉手估算，就是示範用假設值。
 

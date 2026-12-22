@@ -2,7 +2,7 @@
 title: Philipp Schmid 刪掉九成 harness 反而更好
 description: DeepMind 講者以約 350 題比較 Bash 與結構化工具 harness，主張指標該看每題 token 而非只看準確率，附投影片與官方回查
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-22
 source: https://ai.engineer/talks/AnUH-wLTizU-i-deleted-90-my-harness-it-got
 published: 2026-12-07
 parent: "[[wiki/01.index]]"
@@ -17,7 +17,7 @@ tags:
 
 來源：AI Engineer Code Summit 2026 演講〈I deleted 90% of my harness (And It Got Better)〉的官方閱讀頁與完整機器逐字稿，落地於 [[AI-Engineer-Schmid-I-Deleted-90-Percent-Of-My-Harness]]。YouTube 影片 ID `AnUH-wLTizU`，片長約 16 分鐘（15:59），演講當日為 2026-11-11、影片於 2026-12-07 上架。另檢視官方閱讀頁內嵌的關鍵投影片原圖，並以 Google 官方部落格、Philipp Schmid 伴隨文章、GitHub 與 MCP 規格回查（2026-12-17）。
 
-**一句話**：模型越強，越不需要為讀寫搜檔單獨做十幾個工具與上萬 token 規則——但這不代表「只留純 Bash」就一定最省錢。他自己的投影片數據顯示，**純 Bash 反而是四套 harness 裡最貴、cache hit 最低的**，真正把成本壓低一半的是「Bash 加上 `view_media`」；關鍵不在盲刪工具，而在於每次模型升級時重測 harness，而且不能只看準確率，要同時看每題 token、cache hit rate 與每題美元成本。
+**一句話**：模型越強，越不需要為讀寫搜檔單獨做十幾個工具與上萬 token 規則——但這不代表「只留純 Bash」就一定最省錢。他自己的投影片數據顯示，**純 Bash 反而是四套 harness 裡最貴、cache hit 最低的**，真正把成本壓低一半的是「Bash 加上 `view_media`」；關鍵不在盲刪工具，而在於每次模型升級時重測 harness，而且不能只看準確率，要同時看每題 token、cache hit rate 與每題美元成本。Cursor 出身的 Jediah Katz 引兩項外部研究得出相近結論，並列出 runtime、權限、成本三項模型吸收不了的責任，見 [[Jediah-Katz-模型吃掉寫碼技巧後-harness-還剩什麼]]。
 
 ## 講者與立場
 

@@ -2,7 +2,7 @@
 title: Herdr 使用方法
 description: herdr TUI 的層級、持久化、狀態偵測、CLI 委派、worktree 與 SSH 用法，另記 Herdr app 與 Windows 接 WSL
 created: 2026-09-15
-updated: 2026-12-14
+updated: 2026-12-22
 source: https://herdr.dev/docs/
 parent: "[[wiki/01.index]]"
 tags:
@@ -14,7 +14,7 @@ tags:
 
 herdr 是 client/server 架構的終端多工器，骨架與 tmux 相同：背景 server 持有 pane 裡的程序，client 只負責畫面。和 tmux 的差別在它**認得 agent**——把 pane 裡的程序辨識成 coding agent、標狀態、在側欄匯總，並開放 CLI／socket API 讓 agent 彼此開 pane、送 prompt、等對方結束。按鍵自訂另見 [[Herdr-按鍵設定]]。
 
-**強度總註**：本頁幾乎全部出自官方 docs 與 README（2026-09-15 deep-research，12 條主張通過三票對抗查證），另以本機安裝版逐條跑 `--help` 核對指令存在。**沒有第三方實測**——狀態偵測準度、`agent wait` 阻塞穩定性都未驗證。worktree 一節是主 agent 事後補查官方 cli-reference 原始檔所得，未經對抗查證。支援的 agent 種類、integration 分類與實驗旗標會隨版本變動，確切行為以官方 [CHANGELOG](https://github.com/herdrdev/herdr/blob/master/CHANGELOG.md) 為準。repo 已由 `ogulcancelik/herdr` 轉移至 `herdrdev/herdr`（`gh api` 確認轉址）。
+**強度總註**：本頁幾乎全部出自官方 docs 與 README（2026-09-15 deep-research，12 條主張通過三票對抗查證），另以本機安裝版逐條跑 `--help` 核對指令存在。**沒有第三方實測**——狀態偵測準度、`agent wait` 阻塞穩定性都未驗證。worktree 一節是主 agent 事後補查官方 cli-reference 原始檔所得，未經對抗查證。支援的 agent 種類、integration 分類與實驗旗標會隨版本變動，確切行為以官方 [CHANGELOG](https://github.com/herdrdev/herdr/blob/master/CHANGELOG.md) 為準。repo 已由 `ogulcancelik/herdr` 轉移至 `herdrdev/herdr`（`gh api` 確認轉址）。使用者口頭印象一則：Scott Tolinski 在演講問答說 herdr 回報狀態比 T3 Code 好一些，見 [[Scott-Tolinski-AI-寫碼為何更有產出卻更累]]；單一使用者、非量測。
 
 ## 層級：session → workspace → tab → pane
 

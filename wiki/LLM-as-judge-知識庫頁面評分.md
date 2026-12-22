@@ -2,7 +2,7 @@
 title: LLM-as-judge 知識庫頁面評分
 description: LLM-as-judge 給 wiki 頁評分的方案與方法學約束：rubric 決定信度、bias 匿名化擋不住、本 vault 實測分辨力不足
 created: 2026-07-21
-updated: 2026-11-25
+updated: 2026-12-22
 parent: "[[wiki/01.index]]"
 tags:
   - evaluation
@@ -113,7 +113,7 @@ CALM 定義 Robustness Rate `RR = (1/|D|) Σ 𝕀(y_i = ŷ_i)`，即注入偏誤
 
 pairwise RR（Table 7）：Claude-3.5 0.832、GPT-4-Turbo 0.818、GLM-4 0.781、GPT-4o 0.776、Qwen2 0.760、ChatGPT 0.566。而**評 3–4 個候選時多數模型掉到 0.5 以下**（正文與 Figure 6(a)）。
 
-**注意這支持的是「兩兩比較 > 多候選一次排序」，不等於「pairwise > 絕對評分」**——後者本輪**沒有任何存活證據**。CALM 擾動的是「同一問題的多個候選答案」順序，不是多份獨立文件，外推到「一次排 21 頁 wiki」是合理但未經測量的推論。
+**注意這支持的是「兩兩比較 > 多候選一次排序」，不等於「pairwise > 絕對評分」**——後者本輪**沒有任何存活證據**。Lance Martin 在問答主張兩兩比較比絕對打分容易，屬講者經驗、沒附數據，見 [[Lance-Martin-舊提示讓新模型變貴變差]]。CALM 擾動的是「同一問題的多個候選答案」順序，不是多份獨立文件，外推到「一次排 21 頁 wiki」是合理但未經測量的推論。
 
 ### 附帶可搬：CALM 的 12 類偏誤清單
 

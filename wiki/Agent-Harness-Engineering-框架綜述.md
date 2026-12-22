@@ -2,7 +2,7 @@
 title: Agent Harness Engineering 框架綜述
 description: 整合 Anthropic 工程論述與原始碼 taxonomy，梳理 agent 外圍基礎設施的範疇、方法、實作比較與演進方向
 created: 2026-07-10
-updated: 2026-12-17
+updated: 2026-12-22
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -67,7 +67,7 @@ Harness 是包裹在 LLM 外圍、負責「模型推理以外一切」的軟體�
 
 ### 6. Managed Agents（2026-04）——meta-harness 與「腦手解耦」
 
-- **harness 假設會過期**：harness 把「模型當下做不到的事」寫死進架構，模型升級後變 dead weight。實例：Sonnet 4.5 有 context anxiety（近 token 上限提前收尾），harness 加了 context reset；Opus 4.5 該行為消失，機制成了包袱。
+- **harness 假設會過期**：harness 把「模型當下做不到的事」寫死進架構，模型升級後變 dead weight。實例：Sonnet 4.5 有 context anxiety（近 token 上限提前收尾），harness 加了 context reset；Opus 4.5 該行為消失，機制成了包袱。Grok Bot 團隊把這類補丁叫 shim，集中登記並記錄觸發，不再觸發就由 bot 開 PR 提議刪除，見 [[Jediah-Katz-模型吃掉寫碼技巧後-harness-還剩什麼]]。
 - 因應：把 agent 系統虛擬化為三個獨立演進層——**session**（append-only 事件日誌，「存活於 context window 之外的 context object」，經 getEvents() 切片／回捲／轉換）、**harness**（呼叫模型並路由 tool call 的 loop）、**sandbox**（執行環境）。
 - 設計哲學：「對 Claude 周邊介面有主見、對具體 harness 無主見」；Claude Code 定位為其中一種通用 harness，任務專用 harness 在窄域仍勝出。（強度：發佈距查證僅約 3 個月，是否被業界採納尚無證據。）
 

@@ -2,7 +2,7 @@
 title: Grok Bot 與 OpenBot 搭配既有 coding agent
 description: 常駐 agent 產品 Grok Bot 與 OpenBot（OpenDots 已併入）的用法、接 Claude Code／Codex 的介面與訂閱條款邊界
 created: 2026-12-01
-updated: 2026-12-21
+updated: 2026-12-22
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -12,7 +12,7 @@ tags:
 
 2026-12-01 deep-research 回存，另以官方文件與 clone 下來的 repo 補查。**強度**：未另註者為官方文件或 repo 一手直讀；全部未安裝、未登入實測，安全與隔離均為廠商自述。「未見」只限讀過的頁面。
 
-**一句話**：OpenDots 已停止維護、併入 OpenBot 成為外觀 skin，所以實際只剩兩個產品；兩者都不會直接接管本機的 Claude Code／Codex session，要靠 API、AG-UI 或 webhook 銜接。
+**一句話**：OpenDots 已停止維護、併入 OpenBot 成為外觀 skin，所以實際只剩兩個產品；兩者都不會直接接管本機的 Claude Code／Codex session，要靠 API、AG-UI 或 webhook 銜接。Grok Bot harness 工程師對 coordinator 與 worker 架構、subscriptions 與 shim 的說明見 [[Jediah-Katz-模型吃掉寫碼技巧後-harness-還剩什麼]]。
 
 同名專案很多：本頁 OpenBot 指 [CopilotKit/OpenBot](https://github.com/CopilotKit/OpenBot)，不是 nightly-labs/openbot（兩者差異見下節「同名的 nightly-labs/openbot」）；OpenDots 指 [CopilotKit/OpenDots](https://github.com/CopilotKit/OpenDots)。
 

@@ -2,7 +2,7 @@
 title: Luke Alvoeiro 從 Missions 到 Workstreams 逐步放權
 description: 把選題、開 PR 和合併分開授權，對照 Factory 的主線核准規則與合併後要追的回退和補修
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://ai.engineer/talks/PEkRWqhBbl4-earning-autonomy-from-missions-workstreams
 published: 2026-12-12
 parent: "[[wiki/01.index]]"
@@ -20,7 +20,7 @@ Factory 的 Droid 可以寫完一個 PR，工作仍可能全程由人決定。�
 
 ## 一次批准整份計畫的代價
 
-[2:06 起](https://www.youtube.com/watch?v=PEkRWqhBbl4&t=126s)，Missions 在開工前談妥目標和計畫，適合有清楚完成條件的搬遷。當每個里程碑都做對抗審查，且發現的每件事都轉成新工作，講者舉例一份約 60 項功能的計畫增加到 200 多項。需要重新決定的是「這件事值不值得現在做」，加強執行能力解決不了範圍膨脹。
+[2:06 起](https://www.youtube.com/watch?v=PEkRWqhBbl4&t=126s)，Missions 在開工前談妥目標和計畫，適合有清楚完成條件的搬遷。當每個里程碑都做對抗審查，且發現的每件事都轉成新工作，講者舉例一份約 60 項功能的計畫增加到 200 多項。Missions 的 orchestrator、worker、validator 分工與寫碼前的 validation contract，見 [[Tereza-Tizkova-軟體工廠的三個原則與獨立驗證]]。需要重新決定的是「這件事值不值得現在做」，加強執行能力解決不了範圍膨脹。
 
 [7:15 起](https://www.youtube.com/watch?v=PEkRWqhBbl4&t=435s)，Workstream 維護一個持續目標。範例每半小時從兩個 Slack 頻道收通報，對照 Linear 和 Sentry，先把同一件事合併並提出規格。獨立沙箱隔開各自的工作副本，[共享資料夾](https://www.youtube.com/watch?v=PEkRWqhBbl4&t=618s)則有兩種用途。一種留給下一次任務看先前的審查經驗，另一種讓平行調查者各寫一份結果，供協調者比對。
 

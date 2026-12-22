@@ -2,7 +2,7 @@
 title: Matt Pocock 的 PR 瓶頸解法
 description: 查證 Matt Pocock 演講與 AI懶人報 EP412，整理自動檢查、AI review、人工 review 三層做法，並對照其 skills 實作差異
 created: 2026-11-19
-updated: 2026-12-11
+updated: 2026-12-22
 source: https://www.youtube.com/watch?v=T-5FW3KRpgI
 published: 2026-10-02
 parent: "[[wiki/01.index]]"
@@ -13,7 +13,7 @@ tags:
   - skill
 ---
 
-2026-11-19 研究 [AI懶人報 EP412](https://www.youtube.com/watch?v=T-5FW3KRpgI) 的回存。影片整理 Matt Pocock 在 AI Engineer Paris 2026 的演講〈[Fixing the PR Bottleneck](https://www.youtube.com/watch?v=LlgiOCmFG_w)〉，本頁回查演講與 [mattpocock/skills](https://github.com/mattpocock/skills) 當日內容。**證據強度**：這是單一實踐者的方法論，演講沒有提供前後對照數據，他的依據是「對我非常有效」；GitHub 星數只代表受歡迎程度。演講只讀 YouTube 機器字幕，skill 未實跑。
+2026-11-19 研究 [AI懶人報 EP412](https://www.youtube.com/watch?v=T-5FW3KRpgI) 的回存。影片整理 Matt Pocock 在 AI Engineer Paris 2026 的演講〈[Fixing the PR Bottleneck](https://www.youtube.com/watch?v=LlgiOCmFG_w)〉，本頁回查演講與 [mattpocock/skills](https://github.com/mattpocock/skills) 當日內容。**證據強度**：這是單一實踐者的方法論，演講沒有提供前後對照數據，他的依據是「對我非常有效」；GitHub 星數只代表受歡迎程度。演講只讀 YouTube 機器字幕，skill 未實跑。2026-12-22 補：已有一手 raw [[AI-Engineer-Pocock-Fixing-the-PR-Bottleneck]]（AI Engineer 官方閱讀頁與主辦方逐字稿）。逐條核對後，本頁對演講的描述沒有被推翻的項目；raw 有而本頁原本缺的內容見「一手 raw 補充」一節。
 
 **一句話**：先用自動檢查和 AI review 提高 PR 品質，人只把注意力放在難以回復的改動上，再把重複出現的 review 意見變成檢查或規範。方向實用，但影片說「直接裝來用」不夠精確：現行 `code-review` skill 只回報問題，不會自己 commit。
 
@@ -51,6 +51,37 @@ tags:
 
 Matt 建議不要把自動 review 完全外包，因為通用工具不是太泛而誤報，就是太專而不適用；團隊應逐步累積自己的規範。`pr` skill 也強調用虛擬碼、呼叫樹或 Mermaid 讓人快速看懂改動，不只標風險。
 
+## 一手 raw 補充（2026-12-22）
+
+以下出自 [[AI-Engineer-Pocock-Fixing-the-PR-Bottleneck]]，時間戳取自主辦方逐字稿。閱讀頁註明演講沒有提供審查品質或 context 用量的量測比較，Matt 的依據仍是 "it's been very successful for me"（[13:51](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=831s)）。
+
+**油門與煞車**。演講用軟體工廠當框架：bug 回報、客服工單、慢查詢報告由確定性程式碼觸發工作，不必每件都由人發起，這是油門（[1:50](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=110s)）。只有油門會得到 "slop cannon"，一堆沒人審得完的 PR（[2:20](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=140s)）。三層 review 是煞車，理由除了審查佇列，還有 "code is the environment your agent operates in"：爛程式碼會讓下一個 agent 寫出更多爛程式碼。逐字稿在油門的例子裡提到「像 Jev 這樣的分類器」把進件轉成修復或重現，閱讀頁沒有具名；是否就是 [[Jev-與-System-One-模型]] 那個產品，本頁未查證。
+
+**自動檢查的成本**（[4:21](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=261s)）。檢查只花 CPU，不花 token 也不花人力。檢查抓到 agent 的 bug 後，修它仍要花 token，Matt 認為這些 token 花得值得。他把 AI review 與人工 review 稱為 "lie detectors"，用途是找出自動檢查裡的謊（[4:53](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=293s)）。
+
+**三種壞測試的實例**。重述常數的是「貼文字數上限等於 280」；讀原始碼的是用 `fs.readFileSync` 讀頁面檔，比較 `Content Plan` 與 `Videos` 兩個字串的位置來「驗證」畫面順序；不可能失敗的是 `useAudioBoost` 的測試把瀏覽器的 `AudioContext` 換成假方法，真實 API 的錯誤情況因此測不到（[7:22](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=442s)）。Matt 強調 agent 不是故意作弊，只是照指示寫出了綁在結構上的測試。
+
+**模組設計的兩個 skill**。找可加深模組的 skill 產出一份 HTML 報告，列出前後對照（示例是把三個元件重複的顯示判斷抽成一個可測的模組），看完再去實作選定的提案（[9:52](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=592s)）。另一個 codebase design skill 定義 locality、leverage、seam 三個詞，讓團隊和 agent 用同一套語言談設計（[10:22](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=622s)）。
+
+**為什麼規範不給 implementer**。implementer 的一個 context window 已經要找程式碼、改檔、跑檢查除錯。Matt 把寫好程式碼拆成兩趟：`/implement` 讓它能動，`/code-review` 讓它變好，並對應到 red-green-refactor，紅綠在第一個 context、重構在第二個。規範檔的檔名，投影片寫 `CODING_STANDARDS.md`，逐字稿與閱讀頁記為 `codingstandards.md`；上表「檔名要更新」針對的是二手影片的寫法，演講投影片本身已是大寫版。
+
+**reviewer 的產出是 commit**（[15:53](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=953s)）。一長串 PR 留言等於把「判斷哪些要修、安排修」丟回給人。預設直接改掉並 commit，有疑問的才留言。不外包自動 review 的理由是他自己試過做通用的 bug 與安全審查 skill，結果不是太泛而誤報，就是太專（只懂 TypeScript 的 reviewer 對 Rust 團隊沒用）（[14:22](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=862s)）。
+
+**好審的 PR**。三個條件：程式碼品質高、說明短、有具體證據。先分單向門與雙向門（Matt 說這是 AWS 的用語，多數 PR 是雙向門，[17:14](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1034s)），再問 blast radius，兩者寫成 PR 底部的摘要（[18:14](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1094s)）。說明「改了什麼」時用虛擬碼與圖，Matt 歸功於 humanlayer/skills 的 Show Me skill（[18:44](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1124s)）；示例是一個 CLI 的 PR 摘要，直接列出新增的 `clip restore` 指令與兩個 `--archived` 旗標。閱讀頁註明 `pr` skill 在錄影當時還在開發中。
+
+**人工 review 同時審產出程式碼的流程**（[19:44](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1184s)）。團隊共用 skill 檔與指示檔，重複出現的錯誤可能有共同原因，所以 Matt 把流程看得和程式碼一樣重。目標是同一句 review 意見不寫第二次。
+
+**`retro` 看的四件事**（[20:14](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1214s)、[21:14](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1274s)）。輸入可以是單一 agent session、一個 PR 加它的 session，或一週的 PR 與 review。
+
+| 檢查項 | 產出 |
+|---|---|
+| 缺的檢查與規範 | 建議新增自動檢查，或更新規範檔 |
+| 導航指標 | agent 找資訊順不順，要不要在 `AGENTS.md` 加一個指向 |
+| 工具用量 | session 裡有沒有可以換成更省 token 的工具 |
+| 指示膨脹 | 指示檔或 skill 是否過大而拖累結果，能不能重新整理 |
+
+**結尾的分配原則**（[21:44](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1304s)）："You really don't need to review every single two-way door. Every single one-way door you do."
+
 ## 交叉引用
 
 - 測試品質：[[用測試約束-AI-產碼]]——該頁用 mutation testing 等手段檢驗測試是否可信，本頁提供從模組設計減少壞測試的做法。
@@ -60,3 +91,4 @@ Matt 建議不要把自動 review 完全外包，因為通用工具不是太泛�
 - 指示精簡：[[Claude-5-世代的指示精簡原則]]——兩頁都主張縮小常駐指示，但對專案慣例該留多少有不同取捨。
 - 單向門的出處與測試面：[[單向門與雙向門-用可逆性決定驗證強度]]——該頁回查這組詞的原始出處，並把同一個判準用在測試強度上；本頁用在 review 強度。
 - 同場延伸：[[AI-Engineer-2026-演講精華-AI-工作流程]]——綜合 28 場 AI Engineer 演講，第 1、2 節從 merge queue、CI 容量與「附證據」角度補充本頁的 PR 瓶頸。
+- 人與組織面的對照：[[AI-Engineer-2026-演講精華-產碼變快後的人與組織]]——把本場和四場談交付數據、工程師角色、疲勞與公司流程的演講並排，本場提供其中最具體的 PR 流程做法。

@@ -2,7 +2,7 @@
 title: Agent 維護知識庫的已知失效模式
 description: agent 自主維護的 markdown 知識庫會怎麼壞：反覆改寫失真、固化退化、自我引用等機制與盲點，逐條標證據強度
 created: 2026-07-21
-updated: 2026-11-30
+updated: 2026-12-22
 parent: "[[wiki/01.index]]"
 tags:
   - wiki
@@ -151,4 +151,4 @@ LLM 透過檢索讀到自己先前寫的參考資料時，會不成比例地引�
 
 ## AI Engineer 2026 相關演講
 
-以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Dmitry-Buykin-每週小幅修剪取代大重寫]]、[[Girish-Konda-把-sub-agent-當分散式系統]]、[[Meta-值班團隊-給每個輪替一個-AI-隊友]]。
+以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Dmitry-Buykin-每週小幅修剪取代大重寫]]、[[Girish-Konda-把-sub-agent-當分散式系統]]、[[Meta-值班團隊-給每個輪替一個-AI-隊友]]。2026-12-22 批次補一場：[[Steve-Yegge-經營軟體工廠的五個管理問題]]，agent 把使用者每句批評都寫成規定、不願刪除，規則疊到約 2,000 個待辦卻沒有一個能被領走（單人自述、無量測）。

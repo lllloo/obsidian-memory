@@ -2,7 +2,7 @@
 title: Jev 與 System One 模型
 description: 只回型別化判斷、不生成文字的決策模型：三項核心宣稱的可信度落差、兩個接入限制，以及對上 fine-tuned encoder 的缺口
 created: 2026-09-22
-updated: 2026-11-30
+updated: 2026-12-22
 source: https://typesafe.ai/blog/introducing-system-one-models-and-jev
 parent: "[[wiki/01.index]]"
 tags:
@@ -16,7 +16,7 @@ tags:
 
 TypeSafe AI 於 2026-09 發布的 Jev 自稱「首個 System One Model」：不生成文字，只對一塊 state 回傳型別化的判斷與機率。它爆紅的兩個點——「193x 快／444x 便宜」與「數學上不會 hallucinate」——**都被外界誤讀，而廠商官方文件本身就已載明界線**。本頁的重點不是介紹產品，是把「哪些是 API 契約層的事實、哪些是廠商自選基準的峰值、哪些根本沒人驗過」分開。
 
-它落在 [[Building-Effective-Agents-Anthropic]] 五種 workflow pattern 裡的 **routing**（分類輸入導向專門後續任務）這一格，主打的就是該格「簡單常見問題導向便宜小模型」的極端化：把決策本身做成一個不會寫字的原語。
+它落在 [[Building-Effective-Agents-Anthropic]] 五種 workflow pattern 裡的 **routing**（分類輸入導向專門後續任務）這一格，主打的就是該格「簡單常見問題導向便宜小模型」的極端化：把決策本身做成一個不會寫字的原語。一個實際排法見 [[Zachary-Blumenfeld-把成功的執行編譯成圖狀-skill]]：貸款 skill 先用腳本檢查硬規則，未決案才交給 Jev 這類決策模型（講者 demo，沒有正確率數字）。
 
 證據強度分四層，逐條就地標：**契約層事實**（官方 docs／平台 metadata／回應 schema，多方可交叉核對）、**廠商自承**（官方 blog 明文，含其自陳限制）、**第三方獨立實測**、**未獨立核實**（僅搜尋摘要轉述，不可當引文）。全頁為 **2026-09-22 快照**，模型發布距查證僅七天，生態變動極快。本頁的實測、jaggedness 引文與 OpenRouter 模型 ID 都針對 Jev 1.13；2026-10 中官方已推出後繼版本，別名指向的變動見第三節接入路徑 1 的補註。
 
@@ -179,3 +179,5 @@ TypeSafe 官方 jaggedness 文件（[docs.typesafe.ai/model-jaggedness/jev-1.13]
 ## AI Engineer 2026 相關演講
 
 以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Diogo-Almeida-助理不等於自動化]]、[[Rohan-Pandey-用貝氏最佳化找-serving-設定]]、[[Kush-Agrawal-用-agent-佇列補測試]]、[[Raymond-Weitekamp-遞迴決策模型與分類器當根節點]]。
+
+2026-12-22 批次補一場：[[Michelle-Chen-Cloudflare-用決策與抽取模型減少-LLM-呼叫]]。Cloudflare 的 Michelle Chen 在演講中說 Jev 是閉源模型、Cloudflare 無法在自家基礎設施上託管，因此自訓決策模型 Clef，並示範用決策與抽取模型縮減 CI 分流的 LLM 呼叫。本頁主要來源列有 Cloudflare 的 Jev 文件頁，兩者如何並存（例如經代理轉接而非自家 GPU 託管）本頁尚未釐清。
