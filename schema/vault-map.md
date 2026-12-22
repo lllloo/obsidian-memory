@@ -31,7 +31,7 @@ tags:
 ├── raw/         — 原始來源，write-once。agent 可新增、不可修改，事實來源
 │   ├── clippings/ — 使用者以 Web Clipper 或手動放入的來源（01.index.md + 清單.base 索引；agent 不主動消化，使用者明指才處理）
 │   └── fetched/   — agent 依使用者提供 URL 擷取的來源（01.index.md + 清單.base 索引；落地後直接 ingest）
-└── wiki/          — 活知識庫：agent 綜合 raw 維護的摘要/實體/概念/綜合頁（01.index.md 為內容目錄，每次 ingest 更新）
+└── wiki/          — 活知識庫：agent 綜合 raw 維護的摘要/實體/概念/綜合頁（01.index.md 為內容目錄，每次 ingest 更新；02.index-ai-engineer.md 為 AI Engineer 單場演講的子索引）
 ```
 
 ## 外部私人筆記

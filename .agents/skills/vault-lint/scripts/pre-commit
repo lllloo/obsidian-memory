@@ -19,8 +19,8 @@ HINTS = {
     "FM": "frontmatter 不合規（description 要 30–80 字、必填欄位見 AGENTS.md 寫入慣例第 4 條）",
     "DEADLINK": "連結目標不存在，改連實際檔名或改用外部 URL",
     "ORPHAN": "沒有任何 wiki 頁連到這頁，至少從 1 個相關頁補連結",
-    "INDEXGAP": "新頁沒登進 wiki/01.index.md",
-    "INDEXDRIFT": "wiki/01.index.md 的索引行摘要要逐字等於該頁 description",
+    "INDEXGAP": "新頁沒登進 wiki/01.index.md 或子索引（子索引本身要被主索引連到）",
+    "INDEXDRIFT": "索引行（主索引與子索引）摘要要逐字等於該頁 description",
     "RAWGAP": "raw/fetched 檔沒被任何 wiki 頁用 wikilink 引用（反引號路徑不算）",
 }
 

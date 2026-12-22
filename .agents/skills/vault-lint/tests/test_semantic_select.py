@@ -28,6 +28,7 @@ class SemanticSelectionTests(unittest.TestCase):
         self.write("wiki/B.md", "B\n")
         self.write("wiki/C.md", "C\n")
         self.write("wiki/01.index.md", "index\n")
+        self.write("wiki/02.index-series.md", "sub index\n")
         self.write("wiki/foo01.index.md", "content\n")
         self.commit("初始頁面")
         self.write("wiki/B.md", "B2\n")

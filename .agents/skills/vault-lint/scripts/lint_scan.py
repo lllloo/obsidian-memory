@@ -8,8 +8,9 @@
   FM:<file>:<問題>           frontmatter 缺欄、wiki metadata 約束或 tags 格式錯誤
   TAG:<tag>:<count>          tag 盤點（同義異寫漂移由主 agent 判讀）
   RAWGAP:<file>              raw 檔未被任何 wiki 頁引用（待消化原料）
-  INDEXGAP:<dir>:<file>      index 漏登（wiki 索引缺失時另列 INDEXGAP:wiki:01.index.md）
-  INDEXDRIFT:wiki:<file>     wiki 索引行摘要與該頁 description 不一致（以 description 為準）
+  INDEXGAP:<dir>:<file>      index 漏登（wiki 索引缺失時另列 INDEXGAP:wiki:01.index.md；
+                             wiki 頁登在主索引或任一子索引都算，子索引本身要被主索引連到）
+  INDEXDRIFT:wiki:<file>     wiki 索引行（主索引與子索引）摘要與該頁 description 不一致（以 description 為準）
   BASEIDX:<dir>              該 index 用 .base 動態清單，跳過漏登檢查
   SUMMARY:<key>=<value>      各類計數
   SCAN:complete              掃描正常跑完的標記（熔斷用：無此行或有 ERROR: 行 → 該輪不退場）
@@ -49,6 +50,9 @@ MDLINK_RE = re.compile(r"\]\(([^)]+)\)")
 FENCE_RE = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 INDEX_ENTRY_RE = re.compile(r"^- \[\[([^\[\]|#]+)(?:\|[^\[\]]*)?\]\] — (.+)$", re.MULTILINE)
+# wiki 目錄頁：主索引 01.index.md，以及子索引 NN.index-<slug>.md（如 02.index-ai-engineer.md）。
+# 子索引收系列型來源的單場頁，讓主索引維持在每次 Query 都讀得起的大小。
+WIKI_INDEX_NAME_RE = re.compile(r"^\d{2}\.index(-[a-z0-9-]+)?\.md$")
 
 
 def is_excluded(path: Path) -> bool:
@@ -189,7 +193,7 @@ def main() -> int:
 
     def is_wiki_content_page(p: Path) -> bool:
         """wiki 知識圖譜中的內容頁；目錄頁只負責導航，不算知識互連。"""
-        return top_of(p) == "wiki" and p.name != "01.index.md"
+        return top_of(p) == "wiki" and not WIKI_INDEX_NAME_RE.match(p.name)
 
     # ---- DEADLINK：wiki/raw/schema + root AGENTS.md 內指向不存在檔案的連結 ----
     # wikilink 用上述共用解析器；markdown 式連結用相對 containing file 的路徑解析。
@@ -288,19 +292,28 @@ def main() -> int:
             if f.stem not in idx_text:
                 findings["INDEXGAP"].append(f"INDEXGAP:{drel}:{f.name}")
 
-    # ---- INDEXGAP（wiki）：wiki 頁存在但未登錄 wiki/01.index.md ----
+    # ---- INDEXGAP（wiki）：wiki 頁存在但未登錄主索引或任一子索引 ----
     # wiki 索引是查詢入口與去重防線,漏登的頁對 Query 形同不存在。
+    # 子索引要從主索引走得到，否則登在裡面的頁一樣找不到。
     wiki_idx = root / "wiki" / "01.index.md"
     wiki_idx_text = texts.get(wiki_idx, "")
+    sub_indexes = sorted(
+        p for p in texts
+        if top_of(p) == "wiki" and p != wiki_idx and WIKI_INDEX_NAME_RE.match(p.name)
+    )
     if (root / "wiki").is_dir() and wiki_idx not in texts:
         findings["INDEXGAP"].append("INDEXGAP:wiki:01.index.md")
+    for sub in sub_indexes:
+        if sub.stem not in wiki_idx_text:
+            findings["INDEXGAP"].append(f"INDEXGAP:wiki:{sub.name}")
+    all_idx_text = "\n".join([wiki_idx_text] + [texts[sub] for sub in sub_indexes])
     for p in texts:
-        if is_wiki_content_page(p) and p.stem not in wiki_idx_text:
+        if is_wiki_content_page(p) and p.stem not in all_idx_text:
             findings["INDEXGAP"].append(f"INDEXGAP:wiki:{p.name}")
 
     # ---- INDEXDRIFT：索引行摘要必須等於該頁 description ----
     # 兩處手抄會各自漂移；description 是單一事實來源，索引行照抄。
-    for target, summary in INDEX_ENTRY_RE.findall(wiki_idx_text):
+    for target, summary in INDEX_ENTRY_RE.findall(all_idx_text):
         for page in resolve_wikilink(target.strip()):
             if not is_wiki_content_page(page) or "description" not in fms.get(page, {}):
                 continue

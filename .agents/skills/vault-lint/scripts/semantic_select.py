@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -27,6 +28,8 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 REVIEW_PREFIX = "健檢完成："
+# 目錄頁（主索引與 NN.index-<slug>.md 子索引）不是內容頁，不進語意層。
+WIKI_INDEX_PAGE_RE = re.compile(r"^wiki/\d{2}\.index(-[a-z0-9-]+)?\.md$")
 # 改用 REVIEW_PREFIX 前最後一次全審；歷史中出現第一個 REVIEW_PREFIX commit 後可刪
 BASELINE_COMMIT = "36141b91797c5d75cf7209d0caf7f08144396342"
 
@@ -65,7 +68,7 @@ def discover_changed_pages(root: Path, since: str | None) -> list[str]:
             page in seen
             or not page.startswith("wiki/")
             or not page.endswith(".md")
-            or page == "wiki/01.index.md"
+            or WIKI_INDEX_PAGE_RE.match(page)
             or not (root / page).is_file()
         ):
             continue

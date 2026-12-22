@@ -57,7 +57,7 @@ wiki 的維護就是這三個動作，只在 `raw/` + `wiki/` 上進行；不涵
 
 1. 寫一頁摘要（或更新既有摘要）。
 2. 更新相關的實體頁 / 概念頁：整合新資訊、改寫舊摘要、**新資料與舊主張衝突時就地標記矛盾**。
-3. 更新 `wiki/01.index.md`（新頁登錄，摘要逐字照抄該頁 `description`）；**順手維護頂部「最近更新」區塊：加一筆本輪動到的頁（頁 wikilink＋一句），滾動保留最近 5 筆、超出刪最舊**——滾出的舊筆不另存、也不擴充筆數，要回溯更久之前的變更一律走 `git log`。這是給消費端的輕量近期入口（有界、不當完整歷史）；完整時序真相在 git。不建獨立熱檔（取捨見 [`wiki/LLM-Wiki-生態實作比較.md`](wiki/LLM-Wiki-生態實作比較.md)）。
+3. 更新 `wiki/01.index.md`（新頁登錄，摘要逐字照抄該頁 `description`；AI Engineer 單場演講的深讀頁改登子索引 `wiki/02.index-ai-engineer.md`，見「wiki 頁面與索引」）；**順手維護頂部「最近更新」區塊：加一筆本輪動到的頁（頁 wikilink＋一句），滾動保留最近 5 筆、超出刪最舊**——滾出的舊筆不另存、也不擴充筆數，要回溯更久之前的變更一律走 `git log`。這是給消費端的輕量近期入口（有界、不當完整歷史）；完整時序真相在 git。不建獨立熱檔（取捨見 [`wiki/LLM-Wiki-生態實作比較.md`](wiki/LLM-Wiki-生態實作比較.md)）。
 4. 補交叉引用：新頁至少連 1–2 個相關既有頁，避免孤立。
 5. **收尾輕量 lint（只檢當輪動到的頁，不掃全庫）**：交叉引用是否雙向、有無與既有主張矛盾。當輪頁本就在 context 裡，成本趨近於零；這是擋「漂移」（頁面 ingest 時未同步交叉引用而無聲過時）的主要防線，全庫成長掃描仍不做。孤立頁、description 字數、索引漏登、raw 未引用等機械項由 pre-commit 自動擋，commit 被擋就照訊息修完再 commit，不用 `--no-verify` 繞過。
    - **轉述要核對**：寫到別頁的主張時，先讀該頁原句再轉述。本輪改了某頁的結論、數字或現況時，用 `rg -nF '[[頁名' wiki/` 列出連入句，只核對描述到該主張的句子，不符就同輪改。改 schema 或 skill 的行為時，同樣搜尋 wiki 中對本 vault 的描述。
@@ -66,7 +66,7 @@ wiki 的維護就是這三個動作，只在 `raw/` + `wiki/` 上進行；不涵
 
 ### Query（查詢）
 
-向 wiki 提問 → agent 先讀 `wiki/01.index.md` 找相關頁 → 讀頁 → **附引用**綜合答案。Query 只查本地核心知識庫。
+向 wiki 提問 → agent 先讀 `wiki/01.index.md` 找相關頁（要找單場演講時再讀它列出的子索引）→ 讀頁 → **附引用**綜合答案。Query 只查本地核心知識庫。
 
 好答案（比較表、綜合分析、發現的關聯）**可回存成新 wiki 頁**，讓探索跟來源一樣複利累積，不要消失在對話裡。回存只在 wiki 內，不自動寫進 Notion 私人筆記。
 
@@ -78,6 +78,7 @@ wiki 的維護就是這三個動作，只在 `raw/` + `wiki/` 上進行；不涵
 
 - **頁面類型**：摘要頁、實體頁（人/工具/組織）、概念頁、比較頁、綜合頁。
 - **`wiki/01.index.md`**：內容目錄——每頁一行摘要 + wikilink，按類別分組，每次 ingest 更新。查詢時先讀它再鑽細節（省 token，也避免重複建頁）。
+- **子索引 `wiki/NN.index-<slug>.md`**（2026-12-22 使用者拍板）：主索引每次 Query 都要整份讀，系列型來源的單場頁會把它撐大，所以這類頁改登子索引，主索引只留該系列的綜合頁與一行子索引連結。目前只有 `wiki/02.index-ai-engineer.md`：AI Engineer 單場演講的深讀頁（一場一頁、以該場為主來源）登這裡，依綜合頁分組；綜合頁、跨來源的主題頁照舊登主索引。子索引是目錄頁，行格式與「摘要逐字等於 `description`」的規則和主索引相同，它連出去的連結不算入連。新開子索引前先問使用者。
 - **交叉引用是核心紀律**：wiki 的價值在互聯成網，不在單頁品質。
 
 ## 寫入慣例（`raw/` + `wiki/`）
@@ -93,8 +94,8 @@ wiki 的維護就是這三個動作，只在 `raw/` + `wiki/` 上進行；不涵
 | wiki 頁 `description` 30–80 字、必填欄位齊全、`tags` 為 YAML list | pre-commit（`FM`） |
 | wikilink 目標必須存在 | pre-commit（`DEADLINK`） |
 | 新頁至少有 1 個 wiki 頁連入 | pre-commit（`ORPHAN`） |
-| 新頁登進 `wiki/01.index.md` | pre-commit（`INDEXGAP`） |
-| 索引行摘要逐字等於該頁 `description`（description 是唯一來源，改 description 要同步改索引行） | pre-commit（`INDEXDRIFT`） |
+| 新頁登進 `wiki/01.index.md` 或子索引；子索引本身要被主索引連到 | pre-commit（`INDEXGAP`） |
+| 索引行（主索引與子索引）摘要逐字等於該頁 `description`（description 是唯一來源，改 description 要同步改索引行） | pre-commit（`INDEXDRIFT`） |
 | 新落地的 `raw/fetched/` 檔要被 wiki 用 wikilink 引用（反引號路徑不算） | pre-commit（`RAWGAP`，只擋本次新增的 raw） |
 | 語言、tag 沿用、命名、強度標註、改寫防失真 | 無，靠 agent 判斷；`vault-lint` 語意層事後抽查 |
 

@@ -195,6 +195,47 @@ class LintScanTests(unittest.TestCase):
         self.assertIn("INDEXGAP:wiki:乙頁.md", result.stdout)
         self.assertIn("SUMMARY:indexgap=1", result.stdout)
 
+    def test_sub_index_listing_counts_as_registered(self) -> None:
+        description = "說明測試頁面的核心概念、適用情境與相關知識連結，供自動化檢查使用"
+        self.write_note("wiki/01.index.md", "索引", "[[02.index-series]]\n- [[甲頁]] — " + description)
+        self.write_note("wiki/02.index-series.md", "系列子索引", f"- [[乙頁]] — {description}")
+        self.write_note("wiki/甲頁.md", "甲頁", "[[乙頁]]")
+        self.write_note("wiki/乙頁.md", "乙頁", "[[甲頁]]")
+
+        result = self.run_scan()
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("SUMMARY:indexgap=0", result.stdout)
+        self.assertIn("SUMMARY:indexdrift=0", result.stdout)
+        self.assertIn("SUMMARY:orphan=0", result.stdout)
+        self.assertNotIn("FM:wiki/02.index-series.md", result.stdout)
+
+    def test_sub_index_must_be_linked_from_main_index(self) -> None:
+        self.write_note("wiki/01.index.md", "索引", "[[甲頁]]")
+        self.write_note("wiki/02.index-series.md", "系列子索引", "[[乙頁]]")
+        self.write_note("wiki/甲頁.md", "甲頁", "[[乙頁]]")
+        self.write_note("wiki/乙頁.md", "乙頁", "[[甲頁]]")
+
+        result = self.run_scan()
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("INDEXGAP:wiki:02.index-series.md", result.stdout)
+        self.assertNotIn("INDEXGAP:wiki:乙頁.md", result.stdout)
+
+    def test_sub_index_summary_drift_and_link_only_orphan(self) -> None:
+        self.write_note("wiki/01.index.md", "索引", "[[02.index-series]]\n[[甲頁]]")
+        self.write_note("wiki/02.index-series.md", "系列子索引", "- [[乙頁]] — 手寫的另一種摘要")
+        self.write_note("wiki/甲頁.md", "甲頁", "沒有連到別頁")
+        self.write_note("wiki/乙頁.md", "乙頁", "[[甲頁]]")
+
+        result = self.run_scan()
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("INDEXDRIFT:wiki:乙頁.md", result.stdout)
+        # 只被子索引連到的頁仍是孤立頁；子索引本身是目錄頁，不報孤立
+        self.assertIn("ORPHAN:wiki/乙頁.md", result.stdout)
+        self.assertNotIn("ORPHAN:wiki/02.index-series.md", result.stdout)
+
     def test_index_summary_must_equal_page_description(self) -> None:
         description = "說明測試頁面的核心概念、適用情境與相關知識連結，供自動化檢查使用"
         self.write_note(
