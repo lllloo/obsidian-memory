@@ -126,4 +126,4 @@ Opus 4.6 推出後，Prabaker 估計前述 harness 有一半變成多餘（[34:1
 - [[Agent-Harness-Engineering-框架綜述]]：整理同一批 Anthropic 工程文，包含「harness 假設會過期」；本場補上了刪除前後的構件對照表與兩個 run 的帳。
 - [[長跑-Agent-的目標定義與計畫工具]]：收錄 initializer 加 feature list 的長時 harness，可對照本場把它換成 sprint contract 的理由。
 - [[Luke-Alvoeiro-Missions-的三種角色與串行執行]]：另一家廠商的三角色架構；驗收條件一邊由 orchestrator 事先寫，一邊由 generator 與 evaluator 協商。
-- 跨場對照見 [[AI-Engineer-熱門演講精華-harness-engineering-與長時-agent]]。
+- 跨場對照見 [[AI-Engineer-演講精華-harness-engineering-與長時-agent]]。

@@ -40,4 +40,4 @@ tags:
 
 若票務 API 的呼叫端散布在其他 repo，還要查誰依賴舊行為，以及哪些未合併的 PR 也會受影響。[[Andrew-Finch-從-PR-審查追到發布與維護]] 從[跨專案檢查](https://www.youtube.com/watch?v=c3Zw3I_aowU&t=284s)延伸到發布後的觀察。
 
-[[Nagaraj-與-Kiuna-用-Kiro-Crew-分流與重現-issue]] 讓人保留最後合併權，正好對照第三個練習。如何把驗證結果交給下一個人，看 [[AI-Engineer-2026-12-演講精華-從重現到合併]]。
+[[Nagaraj-與-Kiuna-用-Kiro-Crew-分流與重現-issue]] 讓人保留最後合併權，正好對照第三個練習。如何把驗證結果交給下一個人，看 [[AI-Engineer-演講精華-從重現到合併]]。

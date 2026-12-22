@@ -1,8 +1,8 @@
 ---
-title: AI Engineer 2026-12 演講精華：人離開後的任務邊界
+title: AI Engineer 演講精華：人離開後的任務邊界
 description: 把五場演講用在一筆退款調查，檢查最後口令、帳號權限、名單完整度，以及何時該停下來交還決定
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -11,11 +11,11 @@ tags:
   - evaluation
 ---
 
-# AI Engineer 2026-12 演講精華：人離開後的任務邊界
+# AI Engineer 演講精華：人離開後的任務邊界
 
 「幫我處理轉票後的退款。等等，只列出轉票還有效時發生的退款，先別退錢，也別改線上資料。」
 
-這是沿用 [[AI-Engineer-2026-12-演講精華-從審查到放權]] [票務案例](https://www.youtube.com/watch?v=d9EXwn1Eshs&t=1214s)設計的桌上演練。假設說完就離開電腦，回來時應該看到一張附證據的清單。若只看到「已完成」，怎麼分辨 agent 查完了、漏查了，還是已經動了訂單？
+這是沿用 [[AI-Engineer-演講精華-從審查到放權]] [票務案例](https://www.youtube.com/watch?v=d9EXwn1Eshs&t=1214s)設計的桌上演練。假設說完就離開電腦，回來時應該看到一張附證據的清單。若只看到「已完成」，怎麼分辨 agent 查完了、漏查了，還是已經動了訂單？
 
 ## 五場演講，五個可以查驗的問題
 
@@ -33,4 +33,4 @@ tags:
 
 這個演練把「可交回調查結果」和「可開始改資料」分成兩次決定。五場提供的是各自的設計與示範，沒有共同測試這套票務流程。
 
-AFK Engineering 系列第一場講遠端 agent 的脈絡從哪來、反覆糾正怎麼變成檢查，見 [[Ivan-Leo-把反覆糾正變成檢查與工具]]；agent 搬上共用環境時的憑證、分支與成本問題，見 [[AI-Engineer-2026-12-演講精華-agent-的工作環境與成本]]。
+AFK Engineering 系列第一場講遠端 agent 的脈絡從哪來、反覆糾正怎麼變成檢查，見 [[Ivan-Leo-把反覆糾正變成檢查與工具]]；agent 搬上共用環境時的憑證、分支與成本問題，見 [[AI-Engineer-演講精華-agent-的工作環境與成本]]。

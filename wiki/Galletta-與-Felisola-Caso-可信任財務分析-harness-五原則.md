@@ -167,7 +167,7 @@ tags:
 ## 與既有頁的關係與張力
 
 - **和 [[Lauren-Tan-把糾正寫進程式庫]] 同一方向，但用在不同的領域**：兩邊都主張關鍵約束不要寫成文字，要寫成程式強制執行。Tan 把約束推進 API、架構和 lint；Monzo 則把它推進 harness 的後端，例如 gate、number check、只有使用者點頭才能改數字。Tan 的倒金字塔把「散文」放在倒數第二層，和 Felisola Caso 說的「拜託不要出錯」是同一個判斷。
-- **和 [[Brian-Douglas-把糾正存成團隊-review-資料]] 有張力**：Douglas 認為把糾正寫成 skill，多半就能拿到大部分效益；Monzo 則認為 skill 的文字不可靠，一旦分發出去，還會和使用者層的 `CLAUDE.md` 衝突，關鍵規則要用程式強制。兩者可以並存：Douglas 談的是 review 判斷，本來就需要詮釋；Monzo 談的是一定要成立的計算規則。這個分歧在 [[AI-Engineer-2026-演講精華-AI-工作流程]] 的「分歧」段已經記錄過。
+- **和 [[Brian-Douglas-把糾正存成團隊-review-資料]] 有張力**：Douglas 認為把糾正寫成 skill，多半就能拿到大部分效益；Monzo 則認為 skill 的文字不可靠，一旦分發出去，還會和使用者層的 `CLAUDE.md` 衝突，關鍵規則要用程式強制。兩者可以並存：Douglas 談的是 review 判斷，本來就需要詮釋；Monzo 談的是一定要成立的計算規則。這個分歧在 [[AI-Engineer-演講精華-AI-工作流程]] 的「分歧」段已經記錄過。
 - **補充 [[Claude-Code-放手運行的安全與驗證]]**：Hallie 用 auto mode 加 deny 規則，把核准從逐次按 Enter 換成分類器和硬規則；Monzo 的「少量高訊號閘門」是同一種思路在**決策層**的版本，人只在選情境、動錢、改自己的數字時介入。
 - **和 [[Diogo-Almeida-助理不等於自動化]] 互補**：Almeida 主張把可靠的判斷做成程式的原語，放進控制流程；Monzo 的 harness 正是把「面談、建模組、追溯、決策、審查」都做成有結構的流程，而不是在旁邊掛一個聊天框，演講標題「Stop chatting with spreadsheets」也是同一個意思。
 - **對照 [[Rajath-Kotyal-規格先驗再交給-agent]]**：Kotyal 在規格交給 agent 之前，用 solver 抓出矛盾和歧義，交給人決定；Monzo 用面談加上來源標記，讓推斷和限定詞浮上檯面。兩邊都在處理「模型無從得知作者本意」，Monzo 靠的是 LLM 和人的對話，沒有形式化的檢查。

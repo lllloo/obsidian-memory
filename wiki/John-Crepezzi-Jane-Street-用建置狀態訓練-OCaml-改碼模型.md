@@ -75,4 +75,4 @@ Jane Street 大部分開發都用 OCaml：網頁應用用 `js_of_ocaml` 編成 J
 - CodeCompose 的數字出自投影片引用的論文，任務不同，不能當成 Jane Street 的成果。
 - 2025 年初的演講，以下類別可能已過時：公開模型對冷門語言的能力、「編輯器裡提示換 100 行內 diff」這種產品形態、自訓相對於直接用公開模型的成本效益。
 
-[[Krishna-Prasad-Srinivasan-從零訓練印度語文件-OCR-模型]] 是另一個低資源領域的同一套順序：先監督式訓練，再用可機器驗證的獎勵做強化學習，可以互相印證。[[Brian-Douglas-把糾正存成團隊-review-資料]] 主張先把團隊的 review 糾正寫成 skill 驗證、不夠再微調，Jane Street 的 review 模型是直接拿人的回覆去訓練會學到什麼的反例。跨場對照見 [[AI-Engineer-熱門演講精華-團隊實務與開發工具]]。
+[[Krishna-Prasad-Srinivasan-從零訓練印度語文件-OCR-模型]] 是另一個低資源領域的同一套順序：先監督式訓練，再用可機器驗證的獎勵做強化學習，可以互相印證。[[Brian-Douglas-把糾正存成團隊-review-資料]] 主張先把團隊的 review 糾正寫成 skill 驗證、不夠再微調，Jane Street 的 review 模型是直接拿人的回覆去訓練會學到什麼的反例。跨場對照見 [[AI-Engineer-演講精華-團隊實務與開發工具]]。

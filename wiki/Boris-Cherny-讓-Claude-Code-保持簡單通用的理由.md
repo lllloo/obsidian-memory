@@ -77,7 +77,7 @@ Plan mode 在演講當天發表（[15:30](https://www.youtube.com/watch?v=Lue8K2
 
 ## 相關頁面
 
-- 跨場對照見 [[AI-Engineer-熱門演講精華-skill-與-Claude-Code-的設計]]；同批的 Zoneraich 一場從外部拆解同一個產品，Shihipar 的工作坊介紹的 Claude Agent SDK 則同樣建在 Claude Code 的 harness 上。
+- 跨場對照見 [[AI-Engineer-演講精華-skill-與-Claude-Code-的設計]]；同批的 Zoneraich 一場從外部拆解同一個產品，Shihipar 的工作坊介紹的 Claude Agent SDK 則同樣建在 Claude Code 的 harness 上。
 - [[長跑-Agent-的目標定義與計畫工具]]：後續。該頁依二手報導記錄 Cherny 半年後的工作方式，仍是平行多開、先在 Plan Mode 談妥、給 Claude 驗證成果的回饋迴路，和這場的第 3、5 點與問答一致。
 - [[Claude-Code-放手運行的安全與驗證]]：後續。Lydia Hallie 在 2026 年底的演講說明模型換代後 `CLAUDE.md` 該怎麼重寫、核准怎麼交給 auto mode，可對照這場「逐步核准、把規則寫進 CLAUDE.md」的早期做法。
 - [[Coding-agent-指示檔與規則載入機制對照]]：補充。`CLAUDE.md` 的階層與按需載入在各家 coding agent 的對應機制見該頁。

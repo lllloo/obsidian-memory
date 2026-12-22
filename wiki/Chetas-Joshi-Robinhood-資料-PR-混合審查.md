@@ -191,4 +191,4 @@ agent 產出的形狀跟好的人類 reviewer 一樣：
 - **與 [[AI-產碼加速下的-review-瓶頸]]：risk tiering 的具體案例**。該頁引用 Thoughtworks 報告「code review 正被拆成依風險分級的路徑」，Robinhood 是一個實作案例。但該頁也提醒先確認 review 真的是約束點；Robinhood 只描述佇列堆在少數有 context 的人面前，沒有提供佇列或部署等待的量測，是否為約束點只能信講者。
 - **與 [[Stephen-Chin-與-Cassandra-Chin-PR-描述要附證據包]]：互補**。Chin 把「誰改了什麼、測試跑在哪版」先用確定性程式算好再交給 writer；Robinhood 讓 agent 的 comment 寫出完整依賴鏈，讓升級後的人能從調查開始。兩者都在減少人重建脈絡的成本。
 - **與 [[Matt-Pocock-的-PR-瓶頸解法]]：誰來標風險**。該頁指出寫 PR 的 agent 自己填 blast radius 容易標錯，宜用規則強制。Robinhood 的保護類別就是用規則強制，不靠作者或 agent 自評。
-- 同場綜合：[[AI-Engineer-2026-演講精華-AI-工作流程]] 在自動合併與改進迴圈兩節引用了本場的摘要。
+- 同場綜合：[[AI-Engineer-演講精華-AI-工作流程]] 在自動合併與改進迴圈兩節引用了本場的摘要。

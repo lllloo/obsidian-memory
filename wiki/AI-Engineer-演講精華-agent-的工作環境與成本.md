@@ -1,8 +1,8 @@
 ---
-title: AI Engineer 2026-12 演講精華：agent 的工作環境與成本
+title: AI Engineer 演講精華：agent 的工作環境與成本
 description: 綜合四場演講，對照憑證在哪裡接上請求、哪些狀態要能分支、重複糾正怎麼變成工具，以及成本要算到整件任務
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -11,7 +11,7 @@ tags:
   - coding-agent
 ---
 
-# AI Engineer 2026-12 演講精華：agent 的工作環境與成本
+# AI Engineer 演講精華：agent 的工作環境與成本
 
 把一個 agent 從自己的筆電搬到團隊共用、可以連跑幾天的環境，要多準備什麼？這四場在 2026-12-06 至 09 日上架，講者分別來自 Google DeepMind、Vercel、Databricks 與 Baseten，都在介紹自家產品，沒有共同的對照實驗；以下的跨場判讀是本頁推論。
 
@@ -40,7 +40,7 @@ agent 自己的狀態也算環境的一部分。Mathur 發現分出去的 agent 
 
 ## 重複的事變成確定性工具
 
-Leo 的門檻是「講到第三次」：程式慣例進 lint、操作流程用 Playwright 驗、熟悉的路徑寫成腳本再長成 CLI。這和上一批 [[AI-Engineer-2026-12-演講精華-合併前的風險與權限]] 中 Jain 從審查留言萃不變量、Poehnelt 用 ast-grep 規則擋舊寫法是同一個方向。Leo 也提醒反方向：舊限制要定期重測，模型變強後可能已不需要，與 [[Philipp-Schmid-刪掉九成-harness-反而更好]] 一致。
+Leo 的門檻是「講到第三次」：程式慣例進 lint、操作流程用 Playwright 驗、熟悉的路徑寫成腳本再長成 CLI。這和上一批 [[AI-Engineer-演講精華-合併前的風險與權限]] 中 Jain 從審查留言萃不變量、Poehnelt 用 ast-grep 規則擋舊寫法是同一個方向。Leo 也提醒反方向：舊限制要定期重測，模型變強後可能已不需要，與 [[Philipp-Schmid-刪掉九成-harness-反而更好]] 一致。
 
 ## 成本與正確性都要看整體
 
@@ -59,4 +59,4 @@ Leo 的門檻是「講到第三次」：程式慣例進 lint、操作流程用 P
 5. 加新工具或 skill 後，是否重跑既有流程的評估？
 6. 成本比較是否以整件任務、含路由與快取為單位？
 
-這份清單是本頁依四場整理，未經實測。模型變強後哪些限制該拿掉、哪些定義仍要人寫下，見 [[AI-Engineer-2026-12-演講精華-判斷留給人的地方]]。
+這份清單是本頁依四場整理，未經實測。模型變強後哪些限制該拿掉、哪些定義仍要人寫下，見 [[AI-Engineer-演講精華-判斷留給人的地方]]。

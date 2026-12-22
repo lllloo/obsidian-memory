@@ -188,4 +188,4 @@ agent 跑在 runtime 上，就像語言跑在 runtime 上：agent 定義是「�
 - **補充 [[Agent-Harness-Engineering-框架綜述]]**：該頁整理 harness 的範疇（loop、tool routing、停止、錯誤恢復、狀態持久化），本場把這些範疇**寫成規範條文**（runtime MUST 先持久化再前進、tool 序列執行、單 thread 不並行），等於把 harness 從「各家實作」推向「可互換的契約」。
 - **呼應 [[Lauren-Tan-把糾正寫進程式庫]]**：兩人都主張把可靠性放到確定性機制上，而不是靠散文指示。Tan 寫成 lint／型別／架構，Schroeder 寫成工具白名單、handler 與 runtime 契約。
 - **與 MCP 的關係**：他沒有否定 MCP，而是把它降級成分發和對外介面（agent 可以用 MCP server 對外），認為 MCP 只標準化工具，沒有標準化 loop 行為。MCP 協議本身的演進可對照 [[MCP-無狀態化-2026-07-28]]。
-- 本場在 [[AI-Engineer-2026-演講精華-AI-工作流程]] 的綜合頁中被歸在「能確定性處理的就不用 LLM」一類。
+- 本場在 [[AI-Engineer-演講精華-AI-工作流程]] 的綜合頁中被歸在「能確定性處理的就不用 LLM」一類。

@@ -225,4 +225,4 @@ Claude Code sub-agent 回到主對話的是最後一則**文字**報告，官方
 - **dirty read 與知識庫的自我引用是同一機制**：[[Agent-維護知識庫的已知失效模式]] 第 6 條描述 agent 優先引用自己寫的內容。Konda 的「一個來源被數三次」是同一現象在平行 sub-agent 裡的版本。本 vault 的寫入規則「wiki 頁可當脈絡、不能當證據」本質上就是 S（只有外部一手來源算觀察）。
 - **與 Lauren Tan 同一立場**：[[Lauren-Tan-把糾正寫進程式庫]] 主張把糾正寫成確定性檢查；Konda 的「同一個模型能跳過的檢查是 request 不是 boundary」把同一原則用在 sub-agent 交接上。
 - **MCP 協議演進改變 A 的一部分前提**：依 [[MCP-無狀態化-2026-07-28]] 的整理，新版協議移除了 `initialize` 握手與 session。Pacemaker 的「重播 `initialize` 是安全的」建立在有握手的舊版協議上；對無狀態版本，重播握手這件事本身不再存在，但「不重播不確定的 tool call」與 read back 的原則不受影響。
-- **綜合頁中的位置**：[[AI-Engineer-2026-演講精華-AI-工作流程]] 在「多 agent 協作」一節引用本場的 SAFE handoff 與共享 context 汙染例子；本頁是該段的完整版。
+- **綜合頁中的位置**：[[AI-Engineer-演講精華-AI-工作流程]] 在「多 agent 協作」一節引用本場的 SAFE handoff 與共享 context 汙染例子；本頁是該段的完整版。

@@ -77,4 +77,4 @@ R1 發布後的那個週末，他用 Hugging Face 的 GRPO trainer 訓練 Llama 
   - Pre-training 報酬遞減：他的評估，沒有附數據。
 - **可能已過時的類別**（2025 年初的演講）：哪些產品算得上長時間自主、各家 reinforcement fine-tuning 服務是否支援多步工具呼叫（他當時說還不支援）、開源與閉源模型的差距、verifiers 與 GRPO trainer 的介面。閱讀頁註明 gist 的預設模型後來已改；verifiers 的 repo 連結現在掛在 PrimeIntellect-ai 之下。
 
-跨場對照見 [[AI-Engineer-熱門演講精華-agent-的建構原則與評估]]。用可機器驗證的獎勵做 RL 的一個實作例子見 [[Krishna-Prasad-Srinivasan-從零訓練印度語文件-OCR-模型]]；把 RL 看成訓練目標之爭、主張第三種目標的說法見 [[Diogo-Almeida-RLHF-為何讓模型離不開人]]。
+跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。用可機器驗證的獎勵做 RL 的一個實作例子見 [[Krishna-Prasad-Srinivasan-從零訓練印度語文件-OCR-模型]]；把 RL 看成訓練目標之爭、主張第三種目標的說法見 [[Diogo-Almeida-RLHF-為何讓模型離不開人]]。

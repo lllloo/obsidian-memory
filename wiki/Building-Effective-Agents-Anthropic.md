@@ -97,6 +97,6 @@ agent 通常就是**在 loop 中依環境回饋使用工具的 LLM**：從人的
 
 ## AI Engineer 2026 相關演講
 
-以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Diogo-Almeida-助理不等於自動化]]、[[Rohan-Pandey-用貝氏最佳化找-serving-設定]]、[[Raymond-Weitekamp-遞迴決策模型與分類器當根節點]]、[[Meta-值班團隊-給每個輪替一個-AI-隊友]]。
+以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-演講精華-AI-工作流程]]：[[Diogo-Almeida-助理不等於自動化]]、[[Rohan-Pandey-用貝氏最佳化找-serving-設定]]、[[Raymond-Weitekamp-遞迴決策模型與分類器當根節點]]、[[Meta-值班團隊-給每個輪替一個-AI-隊友]]。
 
 作者之一 Barry Zhang 在 2025 年 2 月 AI Engineer Summit 的演講版本見 [[Barry-Zhang-先問該不該做-agent-再求簡單]]（2026-12-22 補）。

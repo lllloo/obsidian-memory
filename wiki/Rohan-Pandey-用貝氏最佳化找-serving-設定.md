@@ -97,7 +97,7 @@ tags:
 
 ## 能不能搬到個人 Claude Code／Codex 工作流程
 
-**多數人用不到**：只用 Claude、OpenAI 等託管 API 的話，serving 參數由供應商決定，沒有東西可調。這場和日常 coding agent 工作流程關係不大（同屆綜合見 [[AI-Engineer-2026-演講精華-AI-工作流程]]）。
+**多數人用不到**：只用 Claude、OpenAI 等託管 API 的話，serving 參數由供應商決定，沒有東西可調。這場和日常 coding agent 工作流程關係不大（同屆綜合見 [[AI-Engineer-演講精華-AI-工作流程]]）。
 
 **自架模型（vLLM）時可以照做**，讓 Claude Code 幫你寫腳本、在背景跑：
 
@@ -113,5 +113,5 @@ tags:
 
 - **它其實不太是「LLM agent」**：從逐字稿看，迴圈每一步都是 Optuna 決定下一組參數，沒有提到 LLM 參與。這反而印證同屆 Raymond Weitekamp〈[Your Agent Doesn't Need an LLM for Every Decision](https://ai.engineer/talks/hFNbPmzzcEs-your-agent-doesnt-need-llm-every-decision)〉的主張：目標可量化、搜尋空間是數值時，傳統最佳化器比 LLM 更適合。[[Jev-與-System-One-模型]] 也是「決策不一定要生成文字」這條路線，可對照。
 - **是 evaluator-optimizer 迴圈的非 LLM 版本**：[[Building-Effective-Agents-Anthropic]] 的 evaluator-optimizer 要求「有明確評測準則、迭代能帶來可衡量的價值」。這場的 benchmark 分數就是可執行、客觀的 evaluator，和 [[設計品質的可量化檢測]] 用自動檢測撐起閉環是同一形狀。差別是這裡的 optimizer 是 TPE，不是 LLM。
-- **和「附證據」的主題一致**：[[AI-Engineer-2026-演講精華-AI-工作流程]] 第 2 節主張產出要附驗證證據。這場的「YAML 配 HTML 報告」是同一個原則在 serving 調參上的版本；但它自己的證據（單次實驗、無重跑、無品質檢查）還不夠強。
+- **和「附證據」的主題一致**：[[AI-Engineer-演講精華-AI-工作流程]] 第 2 節主張產出要附驗證證據。這場的「YAML 配 HTML 報告」是同一個原則在 serving 調參上的版本；但它自己的證據（單次實驗、無重跑、無品質檢查）還不夠強。
 - **分數設計的風險**：閱讀頁「optimizer 會很有效率地改善錯的東西」這句話，和 [[LLM-as-judge-知識庫頁面評分]] 的結論同向：評分規則決定結果可信度。這裡的對應問題是 goodput 的 SLO 門檻與流量比例選錯，找到的設定就只在測試流量上贏，正是標題說的「only win on paper」。

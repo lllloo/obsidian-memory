@@ -90,4 +90,4 @@ Murag 形容當時找 server 的狀況 "kind of a mess"：官方、夥伴與社�
 - 分層 agent、agent 自行從 registry 裝 server、`.well-known` 探索，在這場都是設想或提案，沒有部署案例。
 - 這是 2025 年 2 月的內容，下列類別可能已過時，以官方規格為準：遠端 transport（當時示範用 SSE）、授權規格（當時是 draft）、registry 與探索機制、sampling 在協定裡的地位、連線是否有狀態、工具數上限的經驗值、client 與 server 的生態數字。
 
-Murag 後來與 Barry Zhang 合講了〈Don't Build Agents, Build Skills Instead〉，見 [[Barry-Zhang-與-Mahesh-Murag-把領域專長包成-skill]]；那是同年 11 月的場次，把 MCP 定位成對外連線、skill 提供專長，可當這場的後續。同批的 [[David-Soria-Parra-MCP-在-agent-連接層的位置與路線圖]] 是一年多後協定維護方對同一批題目的說法，逐題對照見 [[AI-Engineer-熱門演講精華-MCP-與-agent-平台]]。既有頁：[[Building-Effective-Agents-Anthropic]] 是 augmented LLM 與 orchestrator 模式的出處；[[MCP-無狀態化-2026-07-28]] 記錄 stateful／stateless 與 sampling 這兩題後來在規範層的處置。
+Murag 後來與 Barry Zhang 合講了〈Don't Build Agents, Build Skills Instead〉，見 [[Barry-Zhang-與-Mahesh-Murag-把領域專長包成-skill]]；那是同年 11 月的場次，把 MCP 定位成對外連線、skill 提供專長，可當這場的後續。同批的 [[David-Soria-Parra-MCP-在-agent-連接層的位置與路線圖]] 是一年多後協定維護方對同一批題目的說法，逐題對照見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]。既有頁：[[Building-Effective-Agents-Anthropic]] 是 augmented LLM 與 orchestrator 模式的出處；[[MCP-無狀態化-2026-07-28]] 記錄 stateful／stateless 與 sampling 這兩題後來在規範層的處置。

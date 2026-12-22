@@ -94,7 +94,7 @@ coding agent 從「跑不完一個任務」變成「值得為它改組工程團�
 
 ## 相關頁面
 
-- 跨場對照見 [[AI-Engineer-熱門演講精華-skill-與-Claude-Code-的設計]]；同批的 Cherny 與 Shihipar 是 Anthropic 自己的說法，可以和這頁的推測互相比對。
+- 跨場對照見 [[AI-Engineer-演講精華-skill-與-Claude-Code-的設計]]；同批的 Cherny 與 Shihipar 是 Anthropic 自己的說法，可以和這頁的推測互相比對。
 - [[Agent-Harness-Engineering-框架綜述]]：官方側的對照。該頁以 Anthropic 的工程文章為主幹整理 harness 的範疇與做法；本頁的內部細節只能當第三方觀察。
 - [[Tejas-Kumar-從空迴圈建立-coding-agent-harness]]：延伸。Kumar 在 2026 年的工作坊從空迴圈實作出工具註冊、權限、壓縮與 sub-agent，可以對照這頁每個元件「為什麼存在」。
 - [[四套-coding-agent-能力差異對照]]：補充。Zoneraich 的六家對照是 2025 年底的個人印象；該頁逐維度比較四套 coding agent 的機制。

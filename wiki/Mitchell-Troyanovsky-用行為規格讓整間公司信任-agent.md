@@ -66,4 +66,4 @@ Fork 的價值在定位（[14:53](https://www.youtube.com/watch?v=JGtkTjn4120&t=
 - **Model judge 沒有交代準確度**：演講沒有說 judge 的判定和人的判定有多一致。
 - **勿引用**：「生產力漲了一百倍」是講者對自己的估計，原話是 "maybe a hundred x"；「格式錯誤一百次一次」是假設值。
 
-Model judge 當檢查者的風險，[[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]] 有反面材料：LinkedIn 拿人工審查對 judge，發現它最常在低分一側出錯。Fork 需要連資料與環境一起複製，[[Ankit-Mathur-用分支環境讓-agent-平行試錯]] 講的是這層基礎設施。審查深度看 blast radius 的另一種拆法見 [[Itamar-Friedman-用合併風險決定誰來審]]；該場反對讓寫碼的 agent 自評風險，沒有把作者的過往紀錄當成一個軸。跨場對照見 [[AI-Engineer-2026-演講精華-產碼變快後的人與組織]]。
+Model judge 當檢查者的風險，[[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]] 有反面材料：LinkedIn 拿人工審查對 judge，發現它最常在低分一側出錯。Fork 需要連資料與環境一起複製，[[Ankit-Mathur-用分支環境讓-agent-平行試錯]] 講的是這層基礎設施。審查深度看 blast radius 的另一種拆法見 [[Itamar-Friedman-用合併風險決定誰來審]]；該場反對讓寫碼的 agent 自評風險，沒有把作者的過往紀錄當成一個軸。跨場對照見 [[AI-Engineer-演講精華-產碼變快後的人與組織]]。

@@ -1,5 +1,5 @@
 ---
-title: AI Engineer 熱門演講精華：agent 的建構原則與評估
+title: AI Engineer 演講精華：agent 的建構原則與評估
 description: 綜合 2023 到 2026 年六場長青演講，對照何時該做 agent、模型輸出怎麼收進程式、能力與可靠度的差距，以及評分訊號被鑽漏洞的四種樣子
 created: 2026-12-22
 updated: 2026-12-22
@@ -11,7 +11,7 @@ tags:
   - evaluation
 ---
 
-# AI Engineer 熱門演講精華：agent 的建構原則與評估
+# AI Engineer 演講精華：agent 的建構原則與評估
 
 這六場是頻道上被反覆引用的原則型演講，時間從 2023 年 10 月的 Summit 到 2026 年年中的 World's Fair：一場 2023 年、四場 2025 年（其中三場同在 2 月的 Summit）、一場 2026 年。講的都是蓋 agent 之前與之後該問的問題，沒有一場附對照實驗。各場提到的模型、價格與產品都是演講當時的狀態；以下的跨場判讀是本頁推論，未經實測。
 
@@ -92,6 +92,6 @@ Kapoor 把這個差距講得最清楚：能力接近 k 很大時的 pass@k，可
 
 ## 相鄰主題
 
-同一批的其他綜合頁：agent 外圍的 harness 與長時間執行見 [[AI-Engineer-熱門演講精華-harness-engineering-與長時-agent]]；Brown 與 Almeida 談到的訓練方法，其餘場次見 [[AI-Engineer-熱門演講精華-模型訓練與基礎設施]]；Zhang 稍後另有一場談 skill 的演講（本場閱讀頁列為相關演講），skill 的設計見 [[AI-Engineer-熱門演講精華-skill-與-Claude-Code-的設計]]。
+同一批的其他綜合頁：agent 外圍的 harness 與長時間執行見 [[AI-Engineer-演講精華-harness-engineering-與長時-agent]]；Brown 與 Almeida 談到的訓練方法，其餘場次見 [[AI-Engineer-演講精華-模型訓練與基礎設施]]；Zhang 稍後另有一場談 skill 的演講（本場閱讀頁列為相關演講），skill 的設計見 [[AI-Engineer-演講精華-skill-與-Claude-Code-的設計]]。
 
-既有頁：Zhang 演講所本的文章整理在 [[Building-Effective-Agents-Anthropic]]；較晚幾場把評測接進 CI 與閉環的實作見 [[AI-Engineer-2026-演講精華-Agent-與-Skill-的-Evals-工程]]，可接 Kapoor 的評估主張；Horthy 預期模型變強後 agent 與確定性程式的界線會移動，2026 年其他講者對這件事的實際觀察見 [[AI-Engineer-2026-演講精華-模型變強後的-harness-與提示]]。Almeida 同年 11 月的 keynote 見 [[Diogo-Almeida-助理不等於自動化]]，Horthy 一年多後談軟體工廠的場次見 [[Dex-Horthy-軟體工廠的十二條做法與反-slop-宣言]]。
+既有頁：Zhang 演講所本的文章整理在 [[Building-Effective-Agents-Anthropic]]；較晚幾場把評測接進 CI 與閉環的實作見 [[AI-Engineer-演講精華-Agent-與-Skill-的-Evals-工程]]，可接 Kapoor 的評估主張；Horthy 預期模型變強後 agent 與確定性程式的界線會移動，2026 年其他講者對這件事的實際觀察見 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]]。Almeida 同年 11 月的 keynote 見 [[Diogo-Almeida-助理不等於自動化]]，Horthy 一年多後談軟體工廠的場次見 [[Dex-Horthy-軟體工廠的十二條做法與反-slop-宣言]]。

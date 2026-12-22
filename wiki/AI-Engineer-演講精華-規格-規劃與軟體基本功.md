@@ -1,5 +1,5 @@
 ---
-title: AI Engineer 熱門演講精華：規格、規劃與軟體基本功
+title: AI Engineer 演講精華：規格、規劃與軟體基本功
 description: 綜合 2025 年中到 2026 年春的六場演講，對照「規格」一詞的三種用法、context 門檻與三階段流程的幾個版本，以及人該審哪一份文件
 created: 2026-12-22
 updated: 2026-12-22
@@ -10,7 +10,7 @@ tags:
   - context-engineering
 ---
 
-# AI Engineer 熱門演講精華：規格、規劃與軟體基本功
+# AI Engineer 演講精華：規格、規劃與軟體基本功
 
 讓 agent 動手之前，人要先寫下什麼、審什麼？這六場是 AI Engineer 頻道的長青熱門演講，橫跨三個場次：2025 年 6 月的 World's Fair（Grove）、2025 年 11 月的 Code Summit（Horthy、Nations）、2026 年 4 月的 Europe（Pocock 兩場、O'Leary）。講者提到的模型、context 大小與工具功能都是演講當時的狀態。五位講者裡，Grove 用自家公司的文件當範例，Horthy 與 O'Leary 各自介紹自家工具，Pocock 以教學為業並示範自己的 skill，Nations 講的是自己團隊的遷移。六場都沒有對照實驗；以下的跨場判讀是本頁推論，未經實測。
 
@@ -97,6 +97,6 @@ Pocock 的版本差異最大。Horthy 的計畫越寫越細，細到放程式片
 
 ## 相鄰主題
 
-同一批的其他綜合頁：Horthy 說想要時髦的詞可以把這套叫 harness engineering，並把它歸在 context engineering 底下，該主題見 [[AI-Engineer-熱門演講精華-harness-engineering-與長時-agent]]；Pocock 的流程全靠 skill 承載，skill 怎麼設計見 [[AI-Engineer-熱門演講精華-skill-與-Claude-Code-的設計]]；Horthy 開場引用的開發者生產力研究屬於 [[AI-Engineer-熱門演講精華-生產力數據與工程師角色]]。
+同一批的其他綜合頁：Horthy 說想要時髦的詞可以把這套叫 harness engineering，並把它歸在 context engineering 底下，該主題見 [[AI-Engineer-演講精華-harness-engineering-與長時-agent]]；Pocock 的流程全靠 skill 承載，skill 怎麼設計見 [[AI-Engineer-演講精華-skill-與-Claude-Code-的設計]]；Horthy 開場引用的開發者生產力研究屬於 [[AI-Engineer-演講精華-生產力數據與工程師角色]]。
 
-既有頁：[[AI-自主工作流的實證檢驗]] 盤點 spec-driven 等做法的獨立證據與 vendor 敘事的落差，可用來校正本頁六場都缺數據這件事；[[AI-Engineer-2026-演講精華-軟體工廠的規則與代價]] 收了 Horthy 一年後的版本與其他工廠經驗；規格交給 agent 前怎麼機械地驗，見 [[Rajath-Kotyal-規格先驗再交給-agent]]。
+既有頁：[[AI-自主工作流的實證檢驗]] 盤點 spec-driven 等做法的獨立證據與 vendor 敘事的落差，可用來校正本頁六場都缺數據這件事；[[AI-Engineer-演講精華-軟體工廠的規則與代價]] 收了 Horthy 一年後的版本與其他工廠經驗；規格交給 agent 前怎麼機械地驗，見 [[Rajath-Kotyal-規格先驗再交給-agent]]。

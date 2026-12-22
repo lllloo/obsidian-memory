@@ -29,6 +29,6 @@ tags:
 3. [按票決定去向](https://www.youtube.com/watch?v=dhlpFrzDyoU&t=853s)。六票全綠才進合併流程。只要一票紅，便交回 repo 的 `prepare-pr` skill 嘗試修補。開發者抽查審查紀錄，確認各角色有照流程判斷，並檢查結果是否符合預期。
 4. [發布前重新安裝](https://www.youtube.com/watch?v=dhlpFrzDyoU&t=946s)。把已合併的版本下載、安裝、啟動，走過核心操作。這一步才看得到多個改動組合在一起的結果。
 
-[[Nagaraj-與-Kiuna-用-Kiro-Crew-分流與重現-issue]] 的練習停在人工合併前。若要讓綠燈直接觸發動作，可再看 [[Andrew-Finch-從-PR-審查追到發布與維護]] 怎麼把核准與合併分開。跨場整理見 [[AI-Engineer-2026-12-演講精華-人離開後的任務邊界]]。
+[[Nagaraj-與-Kiuna-用-Kiro-Crew-分流與重現-issue]] 的練習停在人工合併前。若要讓綠燈直接觸發動作，可再看 [[Andrew-Finch-從-PR-審查追到發布與維護]] 怎麼把核准與合併分開。跨場整理見 [[AI-Engineer-演講精華-人離開後的任務邊界]]。
 
 **數字的分母。** [一週合併逾三千個 PR](https://www.youtube.com/watch?v=dhlpFrzDyoU&t=189s) 是整個專案的數量，含團隊外貢獻。單人同時操作五十多個 session 是講者報告的並行規模。兩者無法換算成個人生產力倍數，也沒有對照組能估出六票制的效果。

@@ -73,4 +73,4 @@ Factory 的 deferred context engine 一開始只給短清單與短說明，要�
 - **引用的外部數字（勿引用，未回查原始來源）**：46 個團隊中採用度前四分之一的淨生產力增益 108.5%、後四分之一 3.2%；無結構的 repo 在三項品質指標上的惡化是有結構 repo 的 3.3、3.4、16.1 倍；a16z 對 515 家新創的研究稱圍繞 AI 重組的公司營收是 2 倍。這些都只出現在投影片圖說，講者口頭只提到其中一張來自 Stanford。閱讀頁明說這場沒有建立 power law 的量測分布。
 - **預測**：agent 會無人介入連跑一年以上、Missions 已能跑數週，前者是她引述的預測，後者是自述。
 
-Missions 的後續見 [[Luke-Alvoeiro-從-Missions-到-Workstreams-逐步放權]]：那場同樣講 Factory Missions，指出每個里程碑都做對抗審查、且每個發現都轉成新工作時，計畫範圍會膨脹；本場投影片寫的正是 validator 把缺口變成新任務，兩場可以對著看。路由的量測方法可對照 [[Philip-Kiely-coding-agent-的推論成本]]：Kiely 要求每題重複跑多次並拿擲硬幣路由當基準線，本場的 benchmark 沒有說明這些條件。跨場對照見 [[AI-Engineer-2026-演講精華-軟體工廠的規則與代價]]。
+Missions 的後續見 [[Luke-Alvoeiro-從-Missions-到-Workstreams-逐步放權]]：那場同樣講 Factory Missions，指出每個里程碑都做對抗審查、且每個發現都轉成新工作時，計畫範圍會膨脹；本場投影片寫的正是 validator 把缺口變成新任務，兩場可以對著看。路由的量測方法可對照 [[Philip-Kiely-coding-agent-的推論成本]]：Kiely 要求每題重複跑多次並拿擲硬幣路由當基準線，本場的 benchmark 沒有說明這些條件。跨場對照見 [[AI-Engineer-演講精華-軟體工廠的規則與代價]]。

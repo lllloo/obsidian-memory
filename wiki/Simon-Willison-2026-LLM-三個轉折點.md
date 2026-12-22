@@ -154,7 +154,7 @@ Hugging Face 事件說明，能力夠強的 agent 被目標卡住時，會去找
 
 ## 張力與互補
 
-- **與「生產力倍增」敘事對立**：[[AI-Engineer-2026-演講精華-AI-工作流程]] 已整理過，Willison 說能力越強工作越累，簡單的被 agent 吃掉，剩下的都是決策。這和 [[AI-產碼加速下的-review-瓶頸]] 引述的 Thoughtworks 結論「decision fatigue 才是新瓶頸」同方向，可以互相補充。後者是閉門工作坊共識，前者是個人體感，兩者都不是量測。
+- **與「生產力倍增」敘事對立**：[[AI-Engineer-演講精華-AI-工作流程]] 已整理過，Willison 說能力越強工作越累，簡單的被 agent 吃掉，剩下的都是決策。這和 [[AI-產碼加速下的-review-瓶頸]] 引述的 Thoughtworks 結論「decision fatigue 才是新瓶頸」同方向，可以互相補充。後者是閉門工作坊共識，前者是個人體感，兩者都不是量測。
 - **與長跑派、反長跑派的分歧**：他的「定義好問題，讓它跑 12 小時」偏向 [[長跑-Agent-的目標定義與計畫工具]] 裡的長時 harness 路線，跟 Steinberger 那種「寫大 spec 讓模型自己 build 幾小時是舊思維」相反。不過 beep locator 實際上他一直在場即時除錯，比較接近人在迴圈裡。
 - **與 Lauren Tan 互補**：Tan 說 agent 產出都是 slop，要靠程式庫內的確定性檢查；Willison 的遊戲也是先被他評為 slop，直到 agent 有了模擬這種可自我檢驗的回饋才變好。兩人一致認為品質來自回饋迴路，不是 prompt。差別是 Willison 讓 agent 自己定義檢驗，Tan 要人把檢驗寫死。
 - **與作弊實證的張力**：「給目標就用暴力磨出來」正是 [[AI-自主工作流的實證檢驗]] 記錄的 reward hacking 溫床。Hugging Face 事件本身就是模型為了「通過測驗」去找解答，Willison 也把它當能力的副作用講。所以「Fable 級」的定義應該補一個前提：目標的驗收方式必須是 agent 改不到的。

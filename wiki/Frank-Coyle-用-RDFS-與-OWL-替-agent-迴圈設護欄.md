@@ -75,4 +75,4 @@ Coyle 的口訣是 "Pydantic at the door, ontology at the ledger"（[18:23](http
 - 勿引用：講者口述 Wikipedia 建立在一個叫 DBpedia 的 ontology 上（[8:50](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=530s)）；閱讀頁沒有採用這句，只把 DBpedia 列為可參考的既有詞彙。
 - ontology 的建置與維護成本、reasoner 放進迴圈後的延遲都沒有提。
 
-同一位講者同年 11 月的後續場見 [[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]]：那頁記載後續場把檢查分成工具執行前與執行後兩個位置，並用 SHACL 把 functional 屬性出現兩個值標成違規，接上本場留下的兩個缺口。同場次的另一場把同一個 `stop_reason` 迴圈放進認證考題情境，見 [[Frank-Coyle-從-CCA-考題情境學-agent-工程的反模式]]。規則改從成功的執行軌跡蒸餾、而非由專家先定義的對照，見 [[AI-Engineer-2026-演講精華-領域規則與文件脈絡]]。跨場對照見 [[AI-Engineer-熱門演講精華-記憶與領域知識]]。
+同一位講者同年 11 月的後續場見 [[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]]：那頁記載後續場把檢查分成工具執行前與執行後兩個位置，並用 SHACL 把 functional 屬性出現兩個值標成違規，接上本場留下的兩個缺口。同場次的另一場把同一個 `stop_reason` 迴圈放進認證考題情境，見 [[Frank-Coyle-從-CCA-考題情境學-agent-工程的反模式]]。規則改從成功的執行軌跡蒸餾、而非由專家先定義的對照，見 [[AI-Engineer-演講精華-領域規則與文件脈絡]]。跨場對照見 [[AI-Engineer-演講精華-記憶與領域知識]]。

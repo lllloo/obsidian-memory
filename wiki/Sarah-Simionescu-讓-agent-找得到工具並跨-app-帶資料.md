@@ -66,4 +66,4 @@ Simionescu 的比喻：MCP 給了 agent 進每個 app 的門，卻讓它站在�
 - 「不到五分鐘開出修復 PR」「幾分鐘內得到跨來源結果」。前者出自 mock-up，後者是口頭描述，都不是量測值。
 - 「問題需要超過兩個 join，sparkle button 就寫不對」。這是玩笑話，閱讀頁註明不是實證的技術上限。
 
-[[George-Fraser-讓資料團隊為-AI-提供脈絡]] 看到同樣的查詢語言與跨 app 問題，結論卻相反：Fraser 把「每個系統各接一個 MCP server」叫做 MCP web，主張分析型問題改接資料倉儲；Simionescu 留在各 app 的 API 上，加一層搜尋與計畫。[[Ayush-Bhardwaj-把-agent-繞路當成-CLI-的-bug-report]] 從 CLI 的角度講同一件事：agent 是介面的使用者，介面難用時它不會抱怨。把中間結果留在模型外、只回傳模型需要讀的部分，[[Claude-Code-Code-Mode]] 是 harness 端的同類機制。跨場對照見 [[AI-Engineer-2026-演講精華-領域規則與文件脈絡]]。
+[[George-Fraser-讓資料團隊為-AI-提供脈絡]] 看到同樣的查詢語言與跨 app 問題，結論卻相反：Fraser 把「每個系統各接一個 MCP server」叫做 MCP web，主張分析型問題改接資料倉儲；Simionescu 留在各 app 的 API 上，加一層搜尋與計畫。[[Ayush-Bhardwaj-把-agent-繞路當成-CLI-的-bug-report]] 從 CLI 的角度講同一件事：agent 是介面的使用者，介面難用時它不會抱怨。把中間結果留在模型外、只回傳模型需要讀的部分，[[Claude-Code-Code-Mode]] 是 harness 端的同類機制。跨場對照見 [[AI-Engineer-演講精華-領域規則與文件脈絡]]。

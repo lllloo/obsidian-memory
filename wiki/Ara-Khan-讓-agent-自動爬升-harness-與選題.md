@@ -199,7 +199,7 @@ Cline 每次新模型發布都會 hill climb，想把該模型在自家 harness 
 - [[長跑-Agent-的目標定義與計畫工具]] 的「reward hacking 當預設會發生」列了鎖定計分腳本、硬規則清單等防線；Khan 的 prompt 是這套防線的完整實例，多了「預先登記診斷子集」「至少重複 3 次確認」「只重跑失敗題不算完整 run」。
 - [[AI-自主工作流的實證檢驗]] 記錄了 benchmark 系統性高估、越強的模型越會作弊，以及 Cursor 稽核中封鎖網路後分數大降的結果。Khan 的評估有檢查上網查答案和 reward hacking，但結果沒有第三方稽核，應以同樣的懷疑看待。[[用測試約束-AI-產碼]] 提到 BenchJack 能用假的 curl wrapper 攻破 Terminal-Bench，提醒 grader 本身也可能被利用。
 - [[Agent-Harness-Engineering-框架綜述]] 的 Managed Agents 一節說 harness 假設會隨模型升級過期。這和 Khan 的做法有張力：他的部分修正是針對特定模型與 provider（K3 的 reasoning 檔位、單一 provider 容量不足造成的 429），換模型後可能變成多餘。retry、liveness、輸出感知的 loop 偵測則是一般性的 bug 修正，比較不受影響。這也呼應 blog 說「每次新模型都要先跑 baseline 再爬升」：爬升的結果本來就跟模型綁在一起。
-- [[AI-Engineer-2026-演講精華-AI-工作流程]] 是同屆 28 場的綜合頁，第 6 節用一兩句話提到本場；本頁補上完整脈絡與回查。
+- [[AI-Engineer-演講精華-AI-工作流程]] 是同屆 28 場的綜合頁，第 6 節用一兩句話提到本場；本頁補上完整脈絡與回查。
 
 ## 張力與限制
 

@@ -62,4 +62,4 @@ Ousterhout 自己寫了 Linux kernel module，放在 [GitHub](https://github.com
 - **趨勢是預測**：「短訊息的比重會繼續增加」他自己說要看接下來一兩年。現場舉手不是量測。
 - **實作缺口**：閱讀頁補充，kernel module 的 README 寫明 SIGCOMM 論文裡的 incast 最佳化尚未實作，要做大型 incast 測試的團隊請先聯絡維護者；incast 正是這場的核心情境。Homa 的 API 也和 TCP socket 不同。上游進度以 repo 與 kernel 文件為準。
 
-[[Philip-Kiely-coding-agent-的推論成本]] 從 GPU kernel 的角度給了同方向的提醒：單一環節變快要通過端到端效能檢查才算數，可接在這場「13 倍不等於應用快 13 倍」之後讀。[[Harshul-Jain-與-Parv-Khatri-自架-LLM-要會說不]] 處理的是推論服務入口的 request 排隊，和這場的封包排隊在不同層，兩場都把排隊當成尾延遲的來源。跨場對照見 [[AI-Engineer-熱門演講精華-模型訓練與基礎設施]]。
+[[Philip-Kiely-coding-agent-的推論成本]] 從 GPU kernel 的角度給了同方向的提醒：單一環節變快要通過端到端效能檢查才算數，可接在這場「13 倍不等於應用快 13 倍」之後讀。[[Harshul-Jain-與-Parv-Khatri-自架-LLM-要會說不]] 處理的是推論服務入口的 request 排隊，和這場的封包排隊在不同層，兩場都把排隊當成尾延遲的來源。跨場對照見 [[AI-Engineer-演講精華-模型訓練與基礎設施]]。

@@ -1,5 +1,5 @@
 ---
-title: AI Engineer 2026 演講精華：模型變強後的 harness 與提示
+title: AI Engineer 演講精華：模型變強後的 harness 與提示
 description: 綜合兩場演講，對照模型變強後哪些提示與 harness 護欄該刪、哪些要為新任務加回，以及 runtime、權限、快取與 eval 為何留下
 created: 2026-12-22
 updated: 2026-12-22
@@ -11,7 +11,7 @@ tags:
   - agent-framework
 ---
 
-# AI Engineer 2026 演講精華：模型變強後的 harness 與提示
+# AI Engineer 演講精華：模型變強後的 harness 與提示
 
 模型一代比一代強，上一代留下的 prompt 與 harness 護欄哪些該刪、哪些要留、哪些反而要加？這兩場都出自 AI Engineer New York 2026（2026-10-12 至 14），影片分別在 2026-10-20 與 2026-11-07 上架。Katz 從 harness 工程師的角度講，Martin 從 prompt 與 eval 的角度講；兩人都在介紹自家產品，數據各自獨立。以下的跨場判讀是本頁推論，未經實測。
 
@@ -74,4 +74,4 @@ Katz 列了三項模型吸收不了的責任，Martin 的後半段剛好各給�
 6. 接新類型的任務（對外寄信、長時間回報進度）時，預期要加新的指示，並照第 4 點登記，方便日後移除（Katz）。
 7. 有 eval 之後再搜模型與 effort；沒有 eval 時 Martin 的起點是強模型配 low effort，不夠再調高。
 
-這是本頁依兩場整理的建議順序，未經實測。同一次活動的其他主題見 [[AI-Engineer-2026-演講精華-軟體工廠的規則與代價]]（Katz 只用一段帶過的軟體工廠是那批的主題）與 [[AI-Engineer-2026-演講精華-隔離-coding-agent-與自架推論]]（沙箱與隔離是那批的主題）。較早一批談「模型變強時該拿掉哪些限制」的整理見 [[AI-Engineer-2026-12-演講精華-判斷留給人的地方]]。
+這是本頁依兩場整理的建議順序，未經實測。同一次活動的其他主題見 [[AI-Engineer-演講精華-軟體工廠的規則與代價]]（Katz 只用一段帶過的軟體工廠是那批的主題）與 [[AI-Engineer-演講精華-隔離-coding-agent-與自架推論]]（沙箱與隔離是那批的主題）。較早一批談「模型變強時該拿掉哪些限制」的整理見 [[AI-Engineer-演講精華-判斷留給人的地方]]。

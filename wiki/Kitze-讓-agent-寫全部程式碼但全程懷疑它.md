@@ -81,4 +81,4 @@ tags:
 - 場次：raw 標頭記為 AI Engineer World's Fair 2025（2025-06-03 至 06-05），但片尾卡是 AI Engineer Code Summit，投影片引用 2025-10-29 發表的 Composer 與 8、9 月的事故說明，內容對應的是 2025 年底。實際場次本頁無法確認。
 - 2025 年的演講，以下類別可能已過時：他偏好的模型與工具、各家速度與價格、`select` 樣式的瀏覽器支援、職缺趨勢的判斷。
 
-賭場比喻在 [[Scott-Tolinski-AI-寫碼為何更有產出卻更累]] 有問卷資料支持：Tolinski 把「差一點就對」的結果比作 variable reward，受訪者自己用了買彩券的說法。什麼程式碼可以不細看，[[Max-Kanat-Alexander-程式碼品質為何仍關鍵]] 用可拋棄與耐用的光譜給了比 Kitze 更明確的判斷因子，是這場「夠好就好」的延伸。跨場對照見 [[AI-Engineer-熱門演講精華-團隊實務與開發工具]]。
+賭場比喻在 [[Scott-Tolinski-AI-寫碼為何更有產出卻更累]] 有問卷資料支持：Tolinski 把「差一點就對」的結果比作 variable reward，受訪者自己用了買彩券的說法。什麼程式碼可以不細看，[[Max-Kanat-Alexander-程式碼品質為何仍關鍵]] 用可拋棄與耐用的光譜給了比 Kitze 更明確的判斷因子，是這場「夠好就好」的延伸。跨場對照見 [[AI-Engineer-演講精華-團隊實務與開發工具]]。

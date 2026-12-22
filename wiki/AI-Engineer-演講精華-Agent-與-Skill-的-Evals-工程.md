@@ -1,8 +1,8 @@
 ---
-title: AI Engineer 2026 演講精華：Agent 與 Skill 的 Evals 工程
+title: AI Engineer 演講精華：Agent 與 Skill 的 Evals 工程
 description: 綜合 AI Engineer 4 場 Evals 演講，對照單元測試分界、Skill 評測、高風險前置真值與大規模閉環調參，附回查踩雷總表
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-22
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -12,9 +12,9 @@ tags:
   - skill
 ---
 
-# AI Engineer 2026 演講精華：Agent 與 Skill 的 Evals 工程
+# AI Engineer 演講精華：Agent 與 Skill 的 Evals 工程
 
-2026-12-17 擷取。延續同日 [[AI-Engineer-2026-演講精華-AI-測試與驗證實戰]]，補齊本 vault 原先最空缺的「非確定性 Agent 與 `SKILL.md` 評測工程」——從 AI Engineer 頻道挑選 4 場代表演講（涵蓋基礎分界、Skill 評測、高風險合規與多模態閉環，上架日橫跨 2025-08-06 至 2026-10-18），全數落地 `raw/fetched/`（官方閱讀頁＋精確時間碼機器逐字稿），逐場深讀並回查外部一手來源後綜合。
+2026-12-17 擷取。延續同日 [[AI-Engineer-演講精華-AI-測試與驗證實戰]]，補齊本 vault 原先最空缺的「非確定性 Agent 與 `SKILL.md` 評測工程」——從 AI Engineer 頻道挑選 4 場代表演講（涵蓋基礎分界、Skill 評測、高風險合規與多模態閉環，上架日橫跨 2025-08-06 至 2026-10-18），全數落地 `raw/fetched/`（官方閱讀頁＋精確時間碼機器逐字稿），逐場深讀並回查外部一手來源後綜合。
 
 **證據強度與限制**：
 

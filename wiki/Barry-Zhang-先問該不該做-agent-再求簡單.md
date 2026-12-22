@@ -63,6 +63,6 @@ Anthropic 的 Barry Zhang 在 [[AI-Engineer-Zhang-How-We-Build-Effective-Agents]
 - **可能已過時的類別**（2025 年初的演講）：token 價格與預算換算、單步 context 的大小、哪些能力算瓶頸、computer use 的互動延遲，以及多 agent 協作的時間預測。三個開放問題在演講時是未解狀態，之後的進展要另查。
 - 閱讀頁把後三題標為開放的工程問題，不是已成立的 production 能力，引用時要保留這個限定。
 
-跨場對照見 [[AI-Engineer-熱門演講精華-agent-的建構原則與評估]]。他對多 agent 的樂觀預期，可對照 [[Context-優先與多-agent-的適用邊界]] 整理的代價與邊界；挑選 workflow pattern 的清單見 [[Agent-工作流-Pattern-藍本庫]]。
+跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。他對多 agent 的樂觀預期，可對照 [[Context-優先與多-agent-的適用邊界]] 整理的代價與邊界；挑選 workflow pattern 的清單見 [[Agent-工作流-Pattern-藍本庫]]。
 
 同講者同年 11 月與 Mahesh Murag 合講的一場見 [[Barry-Zhang-與-Mahesh-Murag-把領域專長包成-skill]]，主題從 agent 本身轉到用 skill 提供專長。

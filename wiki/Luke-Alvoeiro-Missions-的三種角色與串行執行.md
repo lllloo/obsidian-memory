@@ -96,4 +96,4 @@ tags:
 
 - [[Context-優先與多-agent-的適用邊界]]：整理多 agent 的效益與寫入衝突的代價；本場「改碼串行、唯讀平行」是同一條界線的一個產品實作。
 - [[Girish-Konda-把-sub-agent-當分散式系統]]：從失效模型看 agent 之間的交接，可對照本場交接報告要記的欄位。
-- 跨場對照見 [[AI-Engineer-熱門演講精華-harness-engineering-與長時-agent]]。
+- 跨場對照見 [[AI-Engineer-演講精華-harness-engineering-與長時-agent]]。

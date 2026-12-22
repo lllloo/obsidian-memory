@@ -72,4 +72,4 @@ artifact 也有讀者的問題：要不要給 sub-agent、給其他對話、存�
 - 上市當週容量就不夠，他在台上為此道歉（[5:23](https://www.youtube.com/watch?v=HN-F-OQe6j0&t=323s)）。
 - 2025 年的演講，以下類別可能已過時：模型與影像模型的名稱與版本、瀏覽器登入與 profile 的行為、容量與配額、Agent Manager 的版面與 artifact 種類。
 
-約一年後同一產品團隊的 Ishaan Dey 談 Agent Manager 改版，方向是只顯示最新活動的意義、簡化周邊介面，可視為 Hou「退一步看被委派的工作」這條線的延伸，見 [[Ishaan-Dey-模型變強後重新檢查產品限制]]。使用者端的經驗見 [[Ivan-Leo-把反覆糾正變成檢查與工具]]：他要求 agent 在 PR 嵌入改前改後的錄影，和這場的 walkthrough 是同一種證據，差別是由使用者在動手前指定。跨場對照見 [[AI-Engineer-熱門演講精華-團隊實務與開發工具]]。
+約一年後同一產品團隊的 Ishaan Dey 談 Agent Manager 改版，方向是只顯示最新活動的意義、簡化周邊介面，可視為 Hou「退一步看被委派的工作」這條線的延伸，見 [[Ishaan-Dey-模型變強後重新檢查產品限制]]。使用者端的經驗見 [[Ivan-Leo-把反覆糾正變成檢查與工具]]：他要求 agent 在 PR 嵌入改前改後的錄影，和這場的 walkthrough 是同一種證據，差別是由使用者在動手前指定。跨場對照見 [[AI-Engineer-演講精華-團隊實務與開發工具]]。

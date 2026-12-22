@@ -83,4 +83,4 @@ Claude Code 因此被他歸在同一個時代（[9:18](https://www.youtube.com/w
   - 已自動化的工作量是 "a rounding error"：沒有量化。
   - 「原本的 scaling laws 是錯的」：只是預告，這場沒有展開。
 
-跨場對照見 [[AI-Engineer-熱門演講精華-agent-的建構原則與評估]]。同樣主張把判斷移進程式、但改用確定性檢查取代判斷的做法見 [[Lauren-Tan-把糾正寫進程式庫]]。
+跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。同樣主張把判斷移進程式、但改用確定性檢查取代判斷的做法見 [[Lauren-Tan-把糾正寫進程式庫]]。

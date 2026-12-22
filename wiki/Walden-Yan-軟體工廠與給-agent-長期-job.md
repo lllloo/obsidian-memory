@@ -143,7 +143,7 @@ Walden Yan 是 Cognition 共同創辦人兼產品長，Cognition 的產品是 De
 - **和自己的舊主張有張力**：[[Context-優先與多-agent-的適用邊界]] 記錄 Yan 2025 年主張單執行緒 agent，後來修正成「寫入保持單執行緒、額外 agent 只給建議」。本場的「pod 配一群 agent」和 Devin Bots「一個 Bot 帶多個 Devin 平行做事、各自開 PR」看起來是多個寫入者並行。可能的解讀是每個子 session 寫的是不重疊的 PR，由 Bot 收斂決策；但演講沒有說明怎麼避免衝突，這點是推論，未查證。
 - **和 DORA 的觀測方向相反**：[[AI-產碼加速下的-review-瓶頸]] 記錄 DORA 大樣本觀察到 AI 採用同時關聯 throughput 上升與 instability 上升。Yan 說品質不變或更好，但沒給 instability 類指標，兩者無法直接比較。
 - **長期 job 的寫法**：Yan 只給方向（指標、alert、週報），沒給目標檔格式；[[長跑-Agent-的目標定義與計畫工具]] 補的是驗收判準與停止條件怎麼寫，且提醒這些機制都沒有效果實證。
-- **同屆的反面聲音**：[[AI-Engineer-2026-演講精華-AI-工作流程]] 記錄 Willison 認為能力越強工作越累、持續追求目標本身有風險，Almeida 認為示範表現好不代表適合無人值守，都和 Yan 的方向相反。
+- **同屆的反面聲音**：[[AI-Engineer-演講精華-AI-工作流程]] 記錄 Willison 認為能力越強工作越累、持續追求目標本身有風險，Almeida 認為示範表現好不代表適合無人值守，都和 Yan 的方向相反。
 - **iPad 比較安全的說法**：方向和 [[Claude-Code-放手運行的安全與驗證]] 一致（雲端環境不放本機金鑰），但該頁也記錄雲端不是零風險：push、connector 和 network secret 都還會留下後果。
 
 ## 勿引用

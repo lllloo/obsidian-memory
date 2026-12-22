@@ -72,4 +72,4 @@ Nisi 引 Ryan Lopopolo 的 harness engineering：harness 出錯時不去修它�
 - 10,739 行與「38 次循環對零錯誤」只出現在投影片，口述沒講；口述的行數是「超過 10,000」。
 - 「五分鐘內裝好」與「八個月沒手寫程式」是自述，未驗證，勿引用為量測值。
 
-半年後他和 Zack Proser 在 New York 開了一場工作坊，把這場「要 agent 證明」的做法做成可動手的教材，測試輸出雜湊進一步變成綁定程式碼版本的驗證收據，見 [[Nick-Nisi-與-Zack-Proser-讓-agent-交出完成證據]]。「有載入對沒載入」的對照，[[Philipp-Schmid-別在沒有-evals-前上線-skill]] 把它寫成 skill 退場前的消融步驟，方法相同；[[Nikolay-Petrov-量出-skill-裡模型已知的內容]] 把對照細到 skill 裡的每一句，可以用來找 Nisi 那份 77% 的 skill 是哪幾句在害模型。跨場對照見 [[AI-Engineer-熱門演講精華-團隊實務與開發工具]]。
+半年後他和 Zack Proser 在 New York 開了一場工作坊，把這場「要 agent 證明」的做法做成可動手的教材，測試輸出雜湊進一步變成綁定程式碼版本的驗證收據，見 [[Nick-Nisi-與-Zack-Proser-讓-agent-交出完成證據]]。「有載入對沒載入」的對照，[[Philipp-Schmid-別在沒有-evals-前上線-skill]] 把它寫成 skill 退場前的消融步驟，方法相同；[[Nikolay-Petrov-量出-skill-裡模型已知的內容]] 把對照細到 skill 裡的每一句，可以用來找 Nisi 那份 77% 的 skill 是哪幾句在害模型。跨場對照見 [[AI-Engineer-演講精華-團隊實務與開發工具]]。

@@ -167,7 +167,7 @@ Paper 的 DevEx Lead BekahHW 寫的 [A Beginner's Guide to Fine-tuning with Sess
 - **和 [[Ara-Khan-讓-agent-自動爬升-harness-與選題]] 同一個想法、不同儲存單位**：Khan 把一次糾正存成「輸入＋驗證指令」的可重跑任務，Douglas 存整個 session 加標籤。Khan 的做法容易自動評分，Douglas 的保留了比較多脈絡（包括 agent 當時看到什麼），但要另外建 eval。
 - **補充 [[AI-產碼加速下的-review-瓶頸]] 的 AI review 工具路線**：Greptile 給 5/5、人工 review 卻大量 pushback 的例子說明，通用 AI reviewer 抓不到團隊特有的架構決定。Douglas 的方向是做「懂這個團隊」的 reviewer，但目前只有 demo、沒有量測。他觀察到 review 正從 GitHub 搬進各人終端機，這也代表 PR 評論不再是完整的 review 紀錄。
 - **和 [[Matt-Pocock-的-PR-瓶頸解法]] 的 `retro` 互補**：`retro` 從重複的 review 問題產生檢查或規範候選；Douglas 的資料源更上游，來自 agent session 裡的口頭糾正，這些往往不會出現在 PR 上。
-- [[AI-Engineer-2026-演講精華-AI-工作流程]] 已把本場列進「人的糾正就是資料」一節，本頁是該條的完整版。
+- [[AI-Engineer-演講精華-AI-工作流程]] 已把本場列進「人的糾正就是資料」一節，本頁是該條的完整版。
 
 ## 勿引用
 

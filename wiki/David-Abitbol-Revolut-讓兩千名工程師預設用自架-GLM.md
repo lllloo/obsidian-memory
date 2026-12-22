@@ -80,4 +80,4 @@ Revolut 早期推 coding agent 時，有工程師每月花掉一千甚至一萬�
 - **逐字稿辨識不清**：圖片分流處口述還提到 Luna、一個辨識成「OpenCodex」的 router 與「GLM5G Flash」視覺模型，閱讀頁只採用 Gemini；UI 設計師用視覺模型後週轉變快的說法沒有量測。
 - 模型版本與價格會變，以官方文件與自己的帳單為準。
 
-共用 GPU 被灌爆時怎麼辦，這場沒談；[[Harshul-Jain-與-Parv-Khatri-自架-LLM-要會說不]] 主張在 ingress 先決定收、緩或拒，可接在「首 token 超過 5 秒就被抱怨」之後讀。帳單降九成不等於每件任務便宜九成，[[Philip-Kiely-coding-agent-的推論成本]] 提醒每 token 便宜的模型若用掉更多 token 優勢就沒了，是這場數字的反面提醒。保留 harness、換掉推論端的接法細節見 [[Francisco-Arceo-保留-harness-自架推論]]，該頁記錄相同入口接不同客戶端時續接行為不一定相同。跨場對照見 [[AI-Engineer-2026-演講精華-隔離-coding-agent-與自架推論]]。
+共用 GPU 被灌爆時怎麼辦，這場沒談；[[Harshul-Jain-與-Parv-Khatri-自架-LLM-要會說不]] 主張在 ingress 先決定收、緩或拒，可接在「首 token 超過 5 秒就被抱怨」之後讀。帳單降九成不等於每件任務便宜九成，[[Philip-Kiely-coding-agent-的推論成本]] 提醒每 token 便宜的模型若用掉更多 token 優勢就沒了，是這場數字的反面提醒。保留 harness、換掉推論端的接法細節見 [[Francisco-Arceo-保留-harness-自架推論]]，該頁記錄相同入口接不同客戶端時續接行為不一定相同。跨場對照見 [[AI-Engineer-演講精華-隔離-coding-agent-與自架推論]]。

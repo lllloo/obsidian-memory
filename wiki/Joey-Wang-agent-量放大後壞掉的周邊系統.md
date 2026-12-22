@@ -153,7 +153,7 @@ Joey Wang 是 Harvey（法律 AI 公司）的 engineering lead（[Background Age
 
 ## 張力與互補
 
-- **與 merge 瓶頸的綜合頁一致**：[[AI-Engineer-2026-演講精華-AI-工作流程]] 第 1 節把 Harvey 的 +60% PR 與 merge 變慢，和其他講者（rebase 連鎖、效率算到 merge 為止）並列為同一現象。本頁補上它的前因後果：先是啟動端的容量問題被公平佇列解掉，瓶頸才移到 merge 端，而且 Harvey 到演講時還沒解。
+- **與 merge 瓶頸的綜合頁一致**：[[AI-Engineer-演講精華-AI-工作流程]] 第 1 節把 Harvey 的 +60% PR 與 merge 變慢，和其他講者（rebase 連鎖、效率算到 merge 為止）並列為同一現象。本頁補上它的前因後果：先是啟動端的容量問題被公平佇列解掉，瓶頸才移到 merge 端，而且 Harvey 到演講時還沒解。
 - **與 [[平行-agent-產出的合併與-review]] 互補**：那頁處理多個 agent 產出之間的衝突與合併順序（含 stacked PR、merge queue 工具）；Harvey 的問題是量本身，即使沒有衝突，每個 PR 都要疊在 `main` 上重跑 CI，queue 也撐不住。那頁的工具（stack-aware merge queue 批次驗證）是可能的解法方向，但 Harvey 沒有說他們試過哪些。
 - **與 [[Claude-Code-放手運行的安全與驗證]] 同一條路線**：Lydia Hallie 也把 CI auto-fix、auto-merge 放在人退出迴圈後的關鍵位置，Wang 則用 4/5 的數字說明 follow-up loop 是最值得先做的一段。差別是 Lydia 談單人用 Claude Code 的設定，Wang 談多人共用平台；兩者都是自報經驗。
 - **「筆電 5–10 個」與人類監督上限的關係**：[[多-agent-的人類監督與介入]] 整理的經驗值是人能主動盯的約 2–4 個、背景任務另計。Wang 的 5–10 是機器與環境的限制，不是注意力限制；他的解法是把多出來的工作推上雲、並用另一個 agent 收集待答問題回來給人，也就是把「盯」這件事交給 agent。這不代表人能審的量跟著變大，merge 端的瓶頸正好說明了這點。

@@ -46,4 +46,4 @@ Aviator 的九名工程師一年前每週合併約 100 個 PR，後來變成 400
 
 [21:13](https://www.youtube.com/watch?v=Hs6nyeN5-bw&t=1273s) 的導入建議：第一個月同時審程式碼和規則，預留雙倍工作；起手式是讓 agent 讀最近 1,000 條審查留言、挑前 20 個重複主題寫成 CI 檢查。結尾一句："You can't outsource your understanding."
 
-跨場對照見 [[AI-Engineer-2026-12-演講精華-合併前的風險與權限]]；review 瓶頸的整體地景見 [[AI-產碼加速下的-review-瓶頸]]。
+跨場對照見 [[AI-Engineer-演講精華-合併前的風險與權限]]；review 瓶頸的整體地景見 [[AI-產碼加速下的-review-瓶頸]]。

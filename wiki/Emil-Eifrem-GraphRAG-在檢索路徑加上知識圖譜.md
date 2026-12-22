@@ -84,4 +84,4 @@ lexical graph 與 domain graph 的區別，Eifrem 只提了名字就跳過。
 - LinkedIn 研究的口述數字。講者自己不確定是哪一個，而且把 MRR 說成 accuracy；引用請用 77.6% 並註明是 MRR。
 - Google I/O 示範背後是知識圖譜的說法，演講未附來源。
 
-同公司 2026 年的演講 [[Zachary-Blumenfeld-把成功的執行編譯成圖狀-skill]] 把圖用在另一處：存 agent 的決策軌跡與允許路徑，是「圖放在 agent 旁邊」的延伸用法。[[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]] 把詞彙表與 ontology 排在知識圖譜之前，處理的是圖裡的類別與關係該由誰、怎麼定義；這場只示範了從文件自動抽概念，沒有談這一步。跨場對照見 [[AI-Engineer-熱門演講精華-RAG-與文件處理的演進]]。
+同公司 2026 年的演講 [[Zachary-Blumenfeld-把成功的執行編譯成圖狀-skill]] 把圖用在另一處：存 agent 的決策軌跡與允許路徑，是「圖放在 agent 旁邊」的延伸用法。[[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]] 把詞彙表與 ontology 排在知識圖譜之前，處理的是圖裡的類別與關係該由誰、怎麼定義；這場只示範了從文件自動抽概念，沒有談這一步。跨場對照見 [[AI-Engineer-演講精華-RAG-與文件處理的演進]]。

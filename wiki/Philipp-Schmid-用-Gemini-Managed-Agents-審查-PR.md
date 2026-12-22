@@ -34,4 +34,4 @@ tags:
 
 **憑證輪替有兩種說法（2026-12-17 查核）。** [33:21 口述](https://www.youtube.com/watch?v=8y9S9nh60zQ&t=2001s)建議建立新憑證、換掉參照後淘汰舊憑證。[講者文章](https://www.philschmid.de/managed-agents-credentials)和 [Google 輪替文件](https://aistudio.google.com/docs/agent-credentials#rotate-a-credential)也示範依原 ID 呼叫 `credentials.update` 更新密鑰。因此勿引用「只能換 ID」。此處依文件核對，未實際輪替帳號憑證。
 
-若從語音啟動審查，[[Thor-Schaeff-用-Gemini-Live-把語音交給遠端-agent]] 說明應用程式何時才真的送出工作。如何限制這份工作可做的事，見 [[AI-Engineer-2026-12-演講精華-人離開後的任務邊界]]。
+若從語音啟動審查，[[Thor-Schaeff-用-Gemini-Live-把語音交給遠端-agent]] 說明應用程式何時才真的送出工作。如何限制這份工作可做的事，見 [[AI-Engineer-演講精華-人離開後的任務邊界]]。

@@ -70,4 +70,4 @@ Coyle 選反模式當切入點（[2:27](https://www.youtube.com/watch?v=Z-c11pV_
 
 Claude Code 指示檔實際怎麼載入，見 [[Coding-agent-指示檔與規則載入機制對照]]：那頁記的是子目錄 `CLAUDE.md` 在讀寫該處檔案時才觸發載入，支持閱讀頁對「優先序」說法的修正。[[Context-優先與多-agent-的適用邊界]] 收了反方：Cognition 主張 agent 之間要分享完整軌跡而不只是個別訊息，和「critic 只拿主張與證據」方向相反，兩種立場各自適用的範圍在那頁有整理。
 
-同場次、同講者的另一場把同一個迴圈接上 ontology 檢查，見 [[Frank-Coyle-用-RDFS-與-OWL-替-agent-迴圈設護欄]]；本場投影片也提到把反模式寫成 ontology 與 OWL 的護欄。同年 11 月的後續場改用 Claude Code 的 hook 接檢查，見 [[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]]。跨場對照見 [[AI-Engineer-熱門演講精華-記憶與領域知識]]。
+同場次、同講者的另一場把同一個迴圈接上 ontology 檢查，見 [[Frank-Coyle-用-RDFS-與-OWL-替-agent-迴圈設護欄]]；本場投影片也提到把反模式寫成 ontology 與 OWL 的護欄。同年 11 月的後續場改用 Claude Code 的 hook 接檢查，見 [[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]]。跨場對照見 [[AI-Engineer-演講精華-記憶與領域知識]]。

@@ -70,4 +70,4 @@ Grok Bot 的 harness 由長壽的 coordinator bot 面對使用者、擁有策略
 - **勿引用**：逐字稿把瀏覽器專案的 harness 聽寫成 "Grind swarm"，閱讀頁沒有採用這個名稱。
 - **預測**：「六個月內 90% 不在筆電上跑」是他的預測，沒有資料。資料飛輪是解釋模型，他沒有說明使用資料實際如何進入訓練。
 
-同一方向的量測見 [[Philipp-Schmid-刪掉九成-harness-反而更好]]：該頁的投影片數據顯示純 Bash 是四套 harness 裡最貴、cache hit 最低的，和 Katz 說 harness 之間每個任務成本差很多是同一方向。產品介面的對應例子見 [[Ishaan-Dey-模型變強後重新檢查產品限制]]，那場談為弱模型設的指令佇列會擋住強模型。Grok Bot 的資格、安裝與接既有 coding agent 的方式見 [[Grok-Bot-與-OpenBot-搭配既有-coding-agent]]。跨場對照見 [[AI-Engineer-2026-演講精華-模型變強後的-harness-與提示]]。
+同一方向的量測見 [[Philipp-Schmid-刪掉九成-harness-反而更好]]：該頁的投影片數據顯示純 Bash 是四套 harness 裡最貴、cache hit 最低的，和 Katz 說 harness 之間每個任務成本差很多是同一方向。產品介面的對應例子見 [[Ishaan-Dey-模型變強後重新檢查產品限制]]，那場談為弱模型設的指令佇列會擋住強模型。Grok Bot 的資格、安裝與接既有 coding agent 的方式見 [[Grok-Bot-與-OpenBot-搭配既有-coding-agent]]。跨場對照見 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]]。

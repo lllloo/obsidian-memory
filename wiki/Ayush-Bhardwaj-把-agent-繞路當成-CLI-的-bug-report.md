@@ -176,7 +176,7 @@ Sanity 的 MCP server 上線以來有兩萬多個 agent、約三百萬次工具�
 - 和 [[Lauren-Tan-把糾正寫進程式庫]] **部分衝突**：Tan 把 skill、rules 這類散文放在信任倒金字塔的低層，主張能改成確定性檢查就不要寫散文；Bhardwaj 則說 skill 和 help 文字**就是介面**，實驗也顯示 agent 會照字面執行。兩者並不矛盾：Tan 說的是「不要把約束只寫在散文裡」，Bhardwaj 說的是「散文一旦寫了就會被照做，所以過時的散文是 bug」。合起來的結論是：散文要少，但寫了就要和程式同步維護。
 - 為 [[Claude-5-世代的指示精簡原則]] 提供一個**機制面的佐證**：那頁主張刪掉過時、多餘的指示；Bhardwaj 的 `--deep` 實驗（95/95 照舊用）具體示範了過時指示會持續造成錯誤呼叫。
 - [[Claude-Code-放手運行的安全與驗證]] 談人退出迴圈後由 hook、CI 接手驗證；本頁的 pipe 吃掉退出碼與錯誤訊息，正是這類自動驗證會被騙過的一個具體路徑，hook 腳本應開 `pipefail`。
-- [[AI-Engineer-2026-演講精華-AI-工作流程]] 第 3 節引用了本場的 `--deep` 與 DuckDB 兩例；本頁是完整版與回查結果。
+- [[AI-Engineer-演講精華-AI-工作流程]] 第 3 節引用了本場的 `--deep` 與 DuckDB 兩例；本頁是完整版與回查結果。
 - [[Agent-Harness-Engineering-框架綜述]] 從 harness 的角度談 context 管理；本頁補上「工具輸出本身」這一層：harness 能做的是大小上限，挑出哪一段只能靠工具提供選擇型旗標。
 
 ## 張力與限制
@@ -191,5 +191,5 @@ Sanity 的 MCP server 上線以來有兩萬多個 agent、約三百萬次工具�
 - [[Lauren-Tan-把糾正寫進程式庫]]
 - [[Claude-5-世代的指示精簡原則]]
 - [[Claude-Code-放手運行的安全與驗證]]
-- [[AI-Engineer-2026-演講精華-AI-工作流程]]
+- [[AI-Engineer-演講精華-AI-工作流程]]
 - [[Agent-Harness-Engineering-框架綜述]]

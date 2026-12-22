@@ -77,4 +77,4 @@ Qu 說 Eve 以開源為前提設計，可以換上 Postgres、OpenAI Responses A
 - skill 由排程自動蒸餾，演講沒有說明錯的 skill 怎麼被發現、skill 變多後怎麼挑。
 - 「建議自己做」來自 Vercel 一家的經驗，閱讀頁也註明這不是跨組織的比較。
 
-跨場對照見 [[AI-Engineer-熱門演講精華-MCP-與-agent-平台]]。既有頁：[[Owen-Kephart-用-eve-打造公司共用的-Slack-agent]] 是同年 12 月上架的另一場 Vercel 演講，補上這場沒展開的部分：共用 agent 用誰的憑證、等核准時怎麼釋放算力、憑證為何不放進沙箱。[[Context-優先與多-agent-的適用邊界]] 主張能力來自 context、編排是另一回事，D0 從串接 agent 改回單一 agent 的經過可當一個支持的案例。[[Philipp-Schmid-刪掉九成-harness-反而更好]] 是提醒：那場的數據裡純 Bash 的 harness 反而最貴，刪工具之後要連成本一起量。
+跨場對照見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]。既有頁：[[Owen-Kephart-用-eve-打造公司共用的-Slack-agent]] 是同年 12 月上架的另一場 Vercel 演講，補上這場沒展開的部分：共用 agent 用誰的憑證、等核准時怎麼釋放算力、憑證為何不放進沙箱。[[Context-優先與多-agent-的適用邊界]] 主張能力來自 context、編排是另一回事，D0 從串接 agent 改回單一 agent 的經過可當一個支持的案例。[[Philipp-Schmid-刪掉九成-harness-反而更好]] 是提醒：那場的數據裡純 Bash 的 harness 反而最貴，刪工具之後要連成本一起量。

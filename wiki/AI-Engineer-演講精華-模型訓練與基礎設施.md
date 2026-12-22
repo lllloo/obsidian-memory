@@ -1,5 +1,5 @@
 ---
-title: AI Engineer 熱門演講精華：模型訓練與基礎設施
+title: AI Engineer 演講精華：模型訓練與基礎設施
 description: 綜合 2025 至 2026 年五場主題分散的演講，分述叢集網路、RL 微調與量化、模型回顧、邊緣小模型與 DeepMind 研究，再列出確實重疊之處
 created: 2026-12-22
 updated: 2026-12-22
@@ -10,7 +10,7 @@ tags:
   - evaluation
 ---
 
-# AI Engineer 熱門演講精華：模型訓練與基礎設施
+# AI Engineer 演講精華：模型訓練與基礎設施
 
 這五場是頻道上談模型本身與底層設施的熱門演講，跨三個場次：2025 年 6 月的 World's Fair（Willison、Han）、2026 年 4 月的 Europe（Labonne、Hadsell）、2026 年 6 月底的 World's Fair（Ousterhout）。主題並不一致：一場講叢集網路，兩場講怎麼訓練與壓縮模型，一場是年中的模型回顧，一場是研究機構的方向導覽。本頁先照實列出各場回答什麼，再整理真的有交集的地方。2025 年兩場提到的模型、價格與工具設定都是當時的狀態。跨場判讀是本頁推論，未經實測。
 
@@ -88,6 +88,6 @@ Ousterhout 與 Labonne 還有一個共同的動作：先在自己的環境量，
 
 ## 相鄰主題
 
-Willison 一年後的版本是 [[Simon-Willison-2026-LLM-三個轉折點]]：鵜鶘題被實驗室追上、「工具加推理」擴大成給目標就能長跑，逐項對照寫在他 2025 年那頁。推論放在哪裡跑、延遲與成本怎麼算，見 [[AI-Engineer-2026-演講精華-隔離-coding-agent-與自架推論]]，其中的自架案例處理的是 Ousterhout 沒談的服務層。
+Willison 一年後的版本是 [[Simon-Willison-2026-LLM-三個轉折點]]：鵜鶘題被實驗室追上、「工具加推理」擴大成給目標就能長跑，逐項對照寫在他 2025 年那頁。推論放在哪裡跑、延遲與成本怎麼算，見 [[AI-Engineer-演講精華-隔離-coding-agent-與自架推論]]，其中的自架案例處理的是 Ousterhout 沒談的服務層。
 
-同批其他綜合頁：embedding 與檢索在 RAG 流程裡的位置見 [[AI-Engineer-熱門演講精華-RAG-與文件處理的演進]]；Willison 說 MCP 的熱度其實來自工具變好用，MCP 之後的發展見 [[AI-Engineer-熱門演講精華-MCP-與-agent-平台]]；agent 的評估方法見 [[AI-Engineer-熱門演講精華-agent-的建構原則與評估]]。
+同批其他綜合頁：embedding 與檢索在 RAG 流程裡的位置見 [[AI-Engineer-演講精華-RAG-與文件處理的演進]]；Willison 說 MCP 的熱度其實來自工具變好用，MCP 之後的發展見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]；agent 的評估方法見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。

@@ -39,7 +39,7 @@ Agent Manager 的改版是具體例子。很自然的方向是把每一步顯示
 
 ## 強度與限制
 
-講者是 Google DeepMind 產品團隊成員，內容是自家產品的設計經驗，沒有量化成效；閱讀頁提到超過十萬名 Google 員工內部試用，逐字稿裡沒有這個數字。「模型變強就拿掉限制」與 [[Philipp-Schmid-刪掉九成-harness-反而更好]]、[[Ivan-Leo-把反覆糾正變成檢查與工具]] 的定期重測舊限制同方向；後者是同一產品的使用者端經驗。跨場對照見 [[AI-Engineer-2026-12-演講精華-判斷留給人的地方]]。
+講者是 Google DeepMind 產品團隊成員，內容是自家產品的設計經驗，沒有量化成效；閱讀頁提到超過十萬名 Google 員工內部試用，逐字稿裡沒有這個數字。「模型變強就拿掉限制」與 [[Philipp-Schmid-刪掉九成-harness-反而更好]]、[[Ivan-Leo-把反覆糾正變成檢查與工具]] 的定期重測舊限制同方向；後者是同一產品的使用者端經驗。跨場對照見 [[AI-Engineer-演講精華-判斷留給人的地方]]。
 
 Antigravity 在 2025 年 11 月 AI Engineer Code 上由 Kevin Hou 介紹編輯器、瀏覽器、Agent Manager 與 artifact 的設計，見 [[Kevin-Hou-用-artifact-與-Agent-Manager-審-agent-的長任務]]，可當本場改版前的對照。
 

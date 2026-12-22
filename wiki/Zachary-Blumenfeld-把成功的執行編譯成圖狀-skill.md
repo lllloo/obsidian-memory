@@ -67,4 +67,4 @@ Neo4j 執行長 Emil Eifrem 在 2024 年談的是把知識圖譜放進 RAG 的�
 - 開場口述「cut its cost by like a hundred percent」：成本不可能降 100%，閱讀頁未採用。
 - 結尾口述「about half a minute or two minutes wall clock on average down from like seven and a half」：與 2.7 分鐘的口徑對不上，講者沒說明量的是什麼，閱讀頁未採用。
 
-Blumenfeld 點名的 Jev 這類決策模型，核心宣稱的可信度落差與接入限制整理在 [[Jev-與-System-One-模型]]，採用「未決案交給決策模型」前要先看。[[Chetas-Joshi-Robinhood-資料-PR-混合審查]] 把審查拆成腳本查事實、agent 判風險、人管保護性決策，和這份貸款 skill 的分工相同，並且有生產環境的自報數字可對照。跨場對照見 [[AI-Engineer-2026-演講精華-領域規則與文件脈絡]]。
+Blumenfeld 點名的 Jev 這類決策模型，核心宣稱的可信度落差與接入限制整理在 [[Jev-與-System-One-模型]]，採用「未決案交給決策模型」前要先看。[[Chetas-Joshi-Robinhood-資料-PR-混合審查]] 把審查拆成腳本查事實、agent 判風險、人管保護性決策，和這份貸款 skill 的分工相同，並且有生產環境的自報數字可對照。跨場對照見 [[AI-Engineer-演講精華-領域規則與文件脈絡]]。

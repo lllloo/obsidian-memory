@@ -63,4 +63,4 @@ FDE 把軟體和工程服務合成一個買得到的結果：工程師去學客�
 - **閱讀頁的編輯補充**：ontology 不只是合併資料表，還包含業務物件、關係、動作與函式；他把 Palantir 早期市場放在 2004 或 2005 年前後，是不確定的回想。
 - **AI 讓 FDE 需求變多**是講者標明的個人假說。
 
-跨場對照見 [[AI-Engineer-熱門演講精華-生產力數據與工程師角色]]。[[Laurie-Voss-agent-寫碼後工程師剩下的工作]] 推演瓶頸最後停在弄清楚客戶要什麼，並提出 product engineer 角色；Bai 講的是一個已經存在、專做這件事的職位，以及它成立的商業條件。ontology 用在 agent 迴圈裡的做法見 [[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]]，和這裡當成資料平台賣點的 ontology 是同一個詞的不同用途。
+跨場對照見 [[AI-Engineer-演講精華-生產力數據與工程師角色]]。[[Laurie-Voss-agent-寫碼後工程師剩下的工作]] 推演瓶頸最後停在弄清楚客戶要什麼，並提出 product engineer 角色；Bai 講的是一個已經存在、專做這件事的職位，以及它成立的商業條件。ontology 用在 agent 迴圈裡的做法見 [[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]]，和這裡當成資料平台賣點的 ontology 是同一個詞的不同用途。

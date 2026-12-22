@@ -1,8 +1,8 @@
 ---
-title: AI Engineer 2026-12 演講精華：判斷留給人的地方
+title: AI Engineer 演講精華：判斷留給人的地方
 description: 綜合三場演講，對照模型變強時該拿掉哪些限制、哪些流程與定義仍要人寫下，以及修正怎麼留到下一次執行
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -10,7 +10,7 @@ tags:
   - agent-framework
 ---
 
-# AI Engineer 2026-12 演講精華：判斷留給人的地方
+# AI Engineer 演講精華：判斷留給人的地方
 
 模型越來越能自己安排工作，人還要決定什麼？這三場在 2026-12-05 至 06 日上架，講者分別來自 Google DeepMind、Fivetran 與獨立研究者，都沒有對照實驗；以下的跨場判讀是本頁推論。
 
@@ -34,7 +34,7 @@ tags:
 
 - Fraser 把業務定義寫進 dbt 模型，中繼資料也放進資料庫，從 `AGENTS.ROOT` 找起。
 - Mahdid 把專家的判斷做成特徵抽取、正規化與工具，模型看到的已經是整理過的描述。
-- 前一批 [[AI-Engineer-2026-12-演講精華-agent-的工作環境與成本]] 中，Leo 把反覆糾正寫成 lint 和腳本。
+- 前一批 [[AI-Engineer-演講精華-agent-的工作環境與成本]] 中，Leo 把反覆糾正寫成 lint 和腳本。
 
 共同點是：判斷不靠每次在 prompt 裡重講，而是放進 agent 每次都會經過的地方。這也是本 vault 用 `AGENTS.md` 與 [[LLM-Wiki-知識管理模式]] 的做法。
 
@@ -51,4 +51,4 @@ Mahdid 的順序最完整：自動收 trace → 把結果記在 trace 旁邊（�
 3. 名詞定義不清時，讓 agent 停下來問；Fraser 的示範就是 agent 主動問。
 4. trace 旁邊記結果，包括晚到的人工評語（Mahdid）。
 
-這份清單是本頁依三場整理，未經實測。關於驗證與審查的另一面，見 [[AI-Engineer-2026-12-演講精華-合併前的風險與權限]]。
+這份清單是本頁依三場整理，未經實測。關於驗證與審查的另一面，見 [[AI-Engineer-演講精華-合併前的風險與權限]]。

@@ -82,6 +82,6 @@ HumanLayer 在 2025 年 7 月自己試過完全關燈（[8:10](https://www.youtu
 
 - [[AI-自主工作流的實證檢驗]]：盤點 vendor 敘事與獨立實證的落差，可用來檢查本場引用的第三方數字。
 - [[AI-產碼加速下的-review-瓶頸]]：四條約束路線的對照，本場屬於「把決定移到寫碼前」那一條。
-- 跨場對照見 [[AI-Engineer-熱門演講精華-harness-engineering-與長時-agent]]。
+- 跨場對照見 [[AI-Engineer-演講精華-harness-engineering-與長時-agent]]。
 
 同講者在本批的另外兩場：[[Dex-Horthy-12-Factor-Agents-把-agent-當一般軟體來寫]]（2025 年 6 月）、[[Dex-Horthy-用刻意壓縮-context-在既有程式庫解難題]]（2025 年 11 月）。三場依序是 agent 的程式結構、在既有程式庫的工作流程、對軟體工廠的警告。

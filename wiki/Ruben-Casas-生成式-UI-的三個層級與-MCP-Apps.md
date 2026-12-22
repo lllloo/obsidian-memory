@@ -68,4 +68,4 @@ Casas 認為「漂浮視窗」這種想像太直覺。他引用一個類比：�
 - double iframe 能擋下哪些攻擊，演講沒有展開；MCP Apps 的實際隔離能力與各 client 支援情況以官方文件為準。
 - 對模型能力的描述（GPT 5.2、Opus 4.5）是演講當時的觀感，沒有評測。
 
-跨場對照見 [[AI-Engineer-熱門演講精華-MCP-與-agent-平台]]；同一場會議裡 [[David-Soria-Parra-MCP-在-agent-連接層的位置與路線圖]] 從協定維護方說明 MCP applications 的定位，並提到它只有 web 介面能支援。既有頁：[[MCP-無狀態化-2026-07-28]] 記錄 MCP Apps 後來列為需要 client 與 server 雙方 opt-in 的擴充，可接這場談的交付機制；[[Robert-Brennan-四種隔離-coding-agent-的沙箱]] 處理的是 agent 執行指令的環境，和這場把產生的介面程式碼關進 sandbox 是同一個原則用在不同層。
+跨場對照見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]；同一場會議裡 [[David-Soria-Parra-MCP-在-agent-連接層的位置與路線圖]] 從協定維護方說明 MCP applications 的定位，並提到它只有 web 介面能支援。既有頁：[[MCP-無狀態化-2026-07-28]] 記錄 MCP Apps 後來列為需要 client 與 server 雙方 opt-in 的擴充，可接這場談的交付機制；[[Robert-Brennan-四種隔離-coding-agent-的沙箱]] 處理的是 agent 執行指令的環境，和這場把產生的介面程式碼關進 sandbox 是同一個原則用在不同層。

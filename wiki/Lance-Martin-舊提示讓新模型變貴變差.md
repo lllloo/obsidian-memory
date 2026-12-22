@@ -107,4 +107,4 @@ headroom 要讀實際題目才知道。80 分的 eval 看起來還有 20 分，�
 - **勿引用**：「舊提示從 Opus 4.5 開始失效」（他說是粗略測試、分界不精確）；「生成式 UI 的兩兩比較用 Elo 彙整」（他說 "something like an ELO score"，不確定）；「Haiku 需要較多加強語」（他說不知道是否為真）；「hill climb skill 可搬到 DSPy」（他沒用過 DSPy）。
 - **沒有給的東西**：最小資料集大小、train／test 比例、成本、品質、速度三個目標如何加權。
 
-先前只靠機器字幕與部落格查證這場的紀錄在 [[Claude-5-世代的指示精簡原則]]，本頁補上官方閱讀頁與投影片數字。兩兩比較的說法要對照 [[LLM-as-judge-知識庫頁面評分]]：該頁查證時沒有找到「pairwise 勝過絕對評分」的存活證據，Martin 這裡給的是經驗、沒附數據。Managed Agents 的 session、harness、sandbox 三層在 [[Agent-Harness-Engineering-框架綜述]] 有依官方工程文整理的版本。跨場對照見 [[AI-Engineer-2026-演講精華-模型變強後的-harness-與提示]]。
+先前只靠機器字幕與部落格查證這場的紀錄在 [[Claude-5-世代的指示精簡原則]]，本頁補上官方閱讀頁與投影片數字。兩兩比較的說法要對照 [[LLM-as-judge-知識庫頁面評分]]：該頁查證時沒有找到「pairwise 勝過絕對評分」的存活證據，Martin 這裡給的是經驗、沒附數據。Managed Agents 的 session、harness、sandbox 三層在 [[Agent-Harness-Engineering-框架綜述]] 有依官方工程文整理的版本。跨場對照見 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]]。

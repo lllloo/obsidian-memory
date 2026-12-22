@@ -40,4 +40,4 @@ Baseten 的 Francisco Javier Arceo 在 [[AI-Engineer-Arceo-Keep-the-Harness-Own-
 
 [28:07 的壓縮問題](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1687s)可以用同一張工單驗收。壓縮後另起一輪，確認模型仍知道兩條限制、策略來源、已完成的讀檔結果與尚未跑的測試。這是本頁提出的檢查方式。另一次錄製示範在 [27:36](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1656s)指出 L1 和 L2 項對調，能從 diff 討論修法，口述未提供修補前後完整測試結果。
 
-與 [[AI-Engineer-2026-12-演講精華-Harness-與委派實戰]] 的多 agent 協調相比，這裡只追一個工具呼叫就已經跨了多個執行端。把這些紀錄拿來判斷能否交付，見 [[AI-Engineer-2026-12-演講精華-從審查到放權]]。同公司的 [[Philip-Kiely-coding-agent-的推論成本]] 接著談路由、快取與 GPU 最佳化怎麼算成本。
+與 [[AI-Engineer-演講精華-Harness-與委派實戰]] 的多 agent 協調相比，這裡只追一個工具呼叫就已經跨了多個執行端。把這些紀錄拿來判斷能否交付，見 [[AI-Engineer-演講精華-從審查到放權]]。同公司的 [[Philip-Kiely-coding-agent-的推論成本]] 接著談路由、快取與 GPU 最佳化怎麼算成本。

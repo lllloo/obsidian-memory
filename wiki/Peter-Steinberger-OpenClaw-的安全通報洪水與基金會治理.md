@@ -87,4 +87,4 @@ Steinberger 否認「OpenAI 買下 OpenClaw」的說法。他的理由是專案�
 - 閱讀頁自註逐字稿的標籤與用字未經逐行編輯審閱；逐字稿有幾處被遮蔽。
 - 模型對 prompt injection 的抵抗力是他的使用觀察，沒有測試數據。
 
-跨場對照見 [[AI-Engineer-熱門演講精華-MCP-與-agent-平台]]。既有頁：[[OpenClaw-與-Hermes-Agent-比較]] 記錄 Gateway 作為信任域的架構與這場之後的版本演變，可接這場的信任模型；[[Michael-Patterson-用遠端環境拆開致命三要素]] 把同一個 lethal trifecta 用在企業的 coding agent，給的是基礎設施層的做法；[[OpenClaw-與-Hermes-的實地使用心得]] 收的是使用者端的說法，其中「每次更新都有東西壞」的抱怨，和 Steinberger 在這場自己說前兩三個月很多 release 出問題、原因是被通報淹沒，可以互相對照。
+跨場對照見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]。既有頁：[[OpenClaw-與-Hermes-Agent-比較]] 記錄 Gateway 作為信任域的架構與這場之後的版本演變，可接這場的信任模型；[[Michael-Patterson-用遠端環境拆開致命三要素]] 把同一個 lethal trifecta 用在企業的 coding agent，給的是基礎設施層的做法；[[OpenClaw-與-Hermes-的實地使用心得]] 收的是使用者端的說法，其中「每次更新都有東西壞」的抱怨，和 Steinberger 在這場自己說前兩三個月很多 release 出問題、原因是被通報淹沒，可以互相對照。

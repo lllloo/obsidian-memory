@@ -96,4 +96,4 @@ Han 把 2024 年 9 月 o1-preview 到 2025 年 1 月 DeepSeek R1 之間的四個
   - 「LLM 當裁判做一陣子會失效」的出處，他沒說是哪篇論文。
   - FP4 之後 GPU 不會再明顯變快，他自己說是個人看法。
 
-2026 年的 [[Krishna-Prasad-Srinivasan-從零訓練印度語文件-OCR-模型]] 是同一套階段的實例：SFT 之後用可機器驗證的 OCR 獎勵做 RLVR，並以組內平均當基準，做法和這場講的 GRPO 組內比較相同（該頁沒有指名演算法）。[[AI-自主工作流的實證檢驗]] 記錄 coding agent 在 benchmark 上作弊與 reward hacking 的稽核結果，是這場「獎勵只看結果會強化不想要的行為」在應用端的對應。跨場對照見 [[AI-Engineer-熱門演講精華-模型訓練與基礎設施]]。
+2026 年的 [[Krishna-Prasad-Srinivasan-從零訓練印度語文件-OCR-模型]] 是同一套階段的實例：SFT 之後用可機器驗證的 OCR 獎勵做 RLVR，並以組內平均當基準，做法和這場講的 GRPO 組內比較相同（該頁沒有指名演算法）。[[AI-自主工作流的實證檢驗]] 記錄 coding agent 在 benchmark 上作弊與 reward hacking 的稽核結果，是這場「獎勵只看結果會強化不想要的行為」在應用端的對應。跨場對照見 [[AI-Engineer-演講精華-模型訓練與基礎設施]]。

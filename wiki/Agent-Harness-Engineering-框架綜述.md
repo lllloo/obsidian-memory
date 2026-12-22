@@ -135,4 +135,4 @@ Cursor 文另記一條模型分工的觀察：該團隊認為 GPT-5.2 較適合�
 
 ## AI Engineer 2026 相關演講
 
-以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Ara-Khan-讓-agent-自動爬升-harness-與選題]]、[[Justin-Schroeder-把整個-harness-標準化]]、[[Ayush-Bhardwaj-把-agent-繞路當成-CLI-的-bug-report]]、[[Joey-Wang-agent-量放大後壞掉的周邊系統]]、[[Galletta-與-Felisola-Caso-可信任財務分析-harness-五原則]]。2026-12-17 批次見 [[AI-Engineer-2026-12-演講精華-Harness-與委派實戰]]：[[Philipp-Schmid-刪掉九成-harness-反而更好]]、[[Tejas-Kumar-從空迴圈建立-coding-agent-harness]]。
+以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-演講精華-AI-工作流程]]：[[Ara-Khan-讓-agent-自動爬升-harness-與選題]]、[[Justin-Schroeder-把整個-harness-標準化]]、[[Ayush-Bhardwaj-把-agent-繞路當成-CLI-的-bug-report]]、[[Joey-Wang-agent-量放大後壞掉的周邊系統]]、[[Galletta-與-Felisola-Caso-可信任財務分析-harness-五原則]]。2026-12-17 批次見 [[AI-Engineer-演講精華-Harness-與委派實戰]]：[[Philipp-Schmid-刪掉九成-harness-反而更好]]、[[Tejas-Kumar-從空迴圈建立-coding-agent-harness]]。

@@ -75,6 +75,6 @@ tags:
 ## 相關頁面
 
 - 同一位講者較早的工作坊見 [[Thariq-Shihipar-用-Bash-檔案與驗證迴圈設計-agent]]；那場談怎麼用 Claude Agent SDK 蓋 agent，這場談模型換代後人與 prompt 要跟著改什麼。
-- 跨場對照見 [[AI-Engineer-熱門演講精華-skill-與-Claude-Code-的設計]]。
+- 跨場對照見 [[AI-Engineer-演講精華-skill-與-Claude-Code-的設計]]。
 - [[Claude-5-世代的指示精簡原則]]：支持並補條件。該頁回查了 Shihipar 的文章版，記下這個刪減的適用範圍限於特定模型與內部 coding eval，而且部分內容是搬進 skill 與延遲載入的工具；可補這場沒交代的部分。
-- [[AI-Engineer-2026-演講精華-模型變強後的-harness-與提示]]：延伸。同年稍晚兩場從 harness 工程與 prompt 稽核的角度談同一件事，並補上哪些護欄要為新任務加回來。
+- [[AI-Engineer-演講精華-模型變強後的-harness-與提示]]：延伸。同年稍晚兩場從 harness 工程與 prompt 稽核的角度談同一件事，並補上哪些護欄要為新任務加回來。

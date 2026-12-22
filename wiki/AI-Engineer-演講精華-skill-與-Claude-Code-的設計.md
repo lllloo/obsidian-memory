@@ -1,5 +1,5 @@
 ---
-title: AI Engineer 熱門演講精華：skill 與 Claude Code 的設計
+title: AI Engineer 演講精華：skill 與 Claude Code 的設計
 description: 綜合 2025 年中到 2026 年中六場演講，對照薄 harness 與 Bash、skill 的定義與寫法、嚴格要求放在哪一層，以及模型換代後哪些說法被修正
 created: 2026-12-22
 updated: 2026-12-22
@@ -11,7 +11,7 @@ tags:
   - coding-agent
 ---
 
-# AI Engineer 熱門演講精華：skill 與 Claude Code 的設計
+# AI Engineer 演講精華：skill 與 Claude Code 的設計
 
 Claude Code 為什麼做得這麼薄？skill 該怎麼寫、由誰觸發？這六場是 AI Engineer 頻道的長青熱門演講，發表時間從 2025 年 6 月的 World's Fair、2025 年 11 月的 Code Summit，到 2026 年 6 月底的 World's Fair，前後約一年。四場的講者來自 Anthropic，一場是 skill repo 作者，一場是第三方的拆解。六場沒有共同的實驗，多數主張也沒有量測；以下的跨場判讀是本頁推論，未經實測。年份較早的場次，產品細節以各深讀頁的「強度與限制」為準。
 
@@ -92,6 +92,6 @@ Pocock 的清單補的正是 2025 年沒人講的部分：`SKILL.md` 裡面怎�
 
 ## 相鄰主題
 
-同一批的其他綜合頁：harness 該怎麼做、長時間執行怎麼撐，見 [[AI-Engineer-熱門演講精華-harness-engineering-與長時-agent]]；MCP 這一側的設計見 [[AI-Engineer-熱門演講精華-MCP-與-agent-平台]]，可接本頁「MCP 管連線、skill 管專長」的分工；動工前的規格與規劃見 [[AI-Engineer-熱門演講精華-規格-規劃與軟體基本功]]。
+同一批的其他綜合頁：harness 該怎麼做、長時間執行怎麼撐，見 [[AI-Engineer-演講精華-harness-engineering-與長時-agent]]；MCP 這一側的設計見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]，可接本頁「MCP 管連線、skill 管專長」的分工；動工前的規格與規劃見 [[AI-Engineer-演講精華-規格-規劃與軟體基本功]]。
 
-既有頁：模型變強後哪些 prompt 與護欄該刪、哪些要加回，見 [[AI-Engineer-2026-演講精華-模型變強後的-harness-與提示]]，是本頁第一節在 2026 年下半的後續；skill 與 agent 的評測做法見 [[AI-Engineer-2026-演講精華-Agent-與-Skill-的-Evals-工程]]，補本頁「觸發評測」與「刪 no-op 後怎麼驗」兩處缺口；Anthropic 對 `CLAUDE.md` 與 system prompt 精簡的文章版查證見 [[Claude-5-世代的指示精簡原則]]。
+既有頁：模型變強後哪些 prompt 與護欄該刪、哪些要加回，見 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]]，是本頁第一節在 2026 年下半的後續；skill 與 agent 的評測做法見 [[AI-Engineer-演講精華-Agent-與-Skill-的-Evals-工程]]，補本頁「觸發評測」與「刪 no-op 後怎麼驗」兩處缺口；Anthropic 對 `CLAUDE.md` 與 system prompt 精簡的文章版查證見 [[Claude-5-世代的指示精簡原則]]。

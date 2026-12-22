@@ -67,4 +67,4 @@ Context 修剪的寫法他自己說是 "extremely basic and extremely naive"（[
 
 - [[Agent-Harness-Engineering-框架綜述]]：harness 範疇的整理；本場是其中「驗證」與「護欄」兩塊的最小可執行示範。
 - [[Philipp-Schmid-刪掉九成-harness-反而更好]]：反方向的實驗，在較新的模型上刪掉結構化工具；兩場合起來看，該留的是驗證與憑證處理這類模型變強也不會自己長出來的部分（此為本頁推論）。
-- 跨場對照見 [[AI-Engineer-熱門演講精華-harness-engineering-與長時-agent]]。
+- 跨場對照見 [[AI-Engineer-演講精華-harness-engineering-與長時-agent]]。

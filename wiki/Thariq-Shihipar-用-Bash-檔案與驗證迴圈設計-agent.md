@@ -77,7 +77,7 @@ context 的處理：不要整張表塞進去，先給一小塊，讓 agent 搜�
 ## 相關頁面
 
 - 同一位講者後來的 [[Thariq-Shihipar-用-Fable-前先鬆綁模型並找出未知]] 是模型換代後的續篇，談舊 prompt 與範例反而綁住模型。
-- 跨場對照見 [[AI-Engineer-熱門演講精華-skill-與-Claude-Code-的設計]]。
+- 跨場對照見 [[AI-Engineer-演講精華-skill-與-Claude-Code-的設計]]。
 - [[Philipp-Schmid-刪掉九成-harness-反而更好]]：反例與修正。Schmid 一年後的投影片數據顯示純 Bash 是四套 harness 裡最貴、cache hit 最低的一套，「Bash is all you need」要連成本一起量。
 - [[Claude-Code-Code-Mode]]：延伸。Shihipar 把 Bash 稱為第一個 code mode；該頁記錄 Claude Code 後來的實驗功能，讓模型寫 JavaScript 一次串多個工具呼叫。
 - [[Claude-Code-Hook-能力邊界]]：補充。這場把 hook 當成確定性驗證與插入 context 的位置，該頁說明各種 hook type 實際能回傳什麼。

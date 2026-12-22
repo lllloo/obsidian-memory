@@ -128,4 +128,4 @@ tags:
 
 ## AI Engineer 2026 相關演講
 
-以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Patrick-Debois-多人多-agent-同時合進同一-main]]、[[Prasanna-Sankar-雲端-agent-的瓶頸一路移到開工]]、[[Joey-Wang-agent-量放大後壞掉的周邊系統]]、[[Ryan-Carson-一個-manager-session-帶-20-個-builder]]。
+以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-演講精華-AI-工作流程]]：[[Patrick-Debois-多人多-agent-同時合進同一-main]]、[[Prasanna-Sankar-雲端-agent-的瓶頸一路移到開工]]、[[Joey-Wang-agent-量放大後壞掉的周邊系統]]、[[Ryan-Carson-一個-manager-session-帶-20-個-builder]]。

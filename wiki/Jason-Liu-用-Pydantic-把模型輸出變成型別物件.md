@@ -73,4 +73,4 @@ Pydantic 用 type hint 定義資料模型、做欄位與模型層級的驗證，
 - **型別正確不等於內容正確**：`response_model` 保證的是拿回來的物件型別；他自己也說 function calling 的內容仍要檢查，所以才需要 validator。
 - **可能已過時的類別**（2023 年的演講，距今最久）：OpenAI function calling 的介面與保證程度、Instructor 的用法與支援的模型供應商、Marvin 的定位、哪些模型原生支援結構化輸出，以及把 chain of thought 做成輸出欄位的必要性。
 
-同一位講者三年後的 [[Jason-Liu-執行免費後的企圖心與責任]] 是他加入 OpenAI 之後的場次，談所有權與品味，不再是套件教學；該頁記有 Instructor 與 OpenAI Structured Outputs 的淵源。跨場對照見 [[AI-Engineer-熱門演講精華-agent-的建構原則與評估]]。「形狀保證不等於判斷正確」的量化旁證見 [[Jev-與-System-One-模型]] 第五節；一年多後 [[Dex-Horthy-12-Factor-Agents-把-agent-當一般軟體來寫]] 的因子 1 與因子 9 延續了同一組做法（結構化輸出、把錯誤送回去重試並設上限）。
+同一位講者三年後的 [[Jason-Liu-執行免費後的企圖心與責任]] 是他加入 OpenAI 之後的場次，談所有權與品味，不再是套件教學；該頁記有 Instructor 與 OpenAI Structured Outputs 的淵源。跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。「形狀保證不等於判斷正確」的量化旁證見 [[Jev-與-System-One-模型]] 第五節；一年多後 [[Dex-Horthy-12-Factor-Agents-把-agent-當一般軟體來寫]] 的因子 1 與因子 9 延續了同一組做法（結構化輸出、把錯誤送回去重試並設上限）。

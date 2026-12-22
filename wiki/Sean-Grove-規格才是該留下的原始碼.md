@@ -77,4 +77,4 @@ Grove 的說法：Model Spec 從發布起就有一節 "Don't be sycophantic"，�
 - [[Matt-Pocock-軟體基本功在-AI-寫碼時更重要]] 是隔年的反方：照「只改規格、重新產碼」做，程式碼越來越差。兩場的規格指的東西不同，對照見綜合頁。
 - [[Rajath-Kotyal-規格先驗再交給-agent]] 把「對規格跑 type checker 與 linter」做成實際流程：用 solver 找矛盾與缺口，歧義交人決定。
 - [[Mitchell-Troyanovsky-用行為規格讓整間公司信任-agent]] 是行為規格用在企業 agent 的例子，由公司定下 agent 的做法並逐次檢查。
-- 跨場對照見 [[AI-Engineer-熱門演講精華-規格-規劃與軟體基本功]]。
+- 跨場對照見 [[AI-Engineer-演講精華-規格-規劃與軟體基本功]]。

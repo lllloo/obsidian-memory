@@ -1,5 +1,5 @@
 ---
-title: AI Engineer 2026 演講精華：領域規則與文件脈絡
+title: AI Engineer 演講精華：領域規則與文件脈絡
 description: 綜合五場演講，分三條線整理用 ontology 與圖約束 agent、文件解析與 OCR 模型、工具探索與跨 app 資料流，並標出確實有交集之處
 created: 2026-12-22
 updated: 2026-12-22
@@ -11,7 +11,7 @@ tags:
   - context-engineering
 ---
 
-# AI Engineer 2026 演講精華：領域規則與文件脈絡
+# AI Engineer 演講精華：領域規則與文件脈絡
 
 agent 要做對一件事，得知道三樣東西：這個領域允許什麼、資料實際寫了什麼、手上有哪些工具可用。這五場在 2026-09-23 至 11-29 之間上架，來自三個不同場次（World's Fair、New York、Code Summit），各講其中一塊，主題並不一致。本頁分三條線整理，只在確實有交集的地方做對照。五場中有四場在介紹自家產品，沒有共同的實驗；跨場判讀是本頁推論，未經實測。
 
@@ -49,7 +49,7 @@ Blumenfeld 把硬規則沒決定的案子交給 Jev 這類決策模型。[[Raymo
 - **語言先驗的角色**。Srinivasan 靠語言能力讀出模糊的字，同時要求原文有錯就照抄；Liu 把「純文字頁也會幻覺」列為 VLM 路線的缺點。兩邊說的是同一個風險的兩面：語言能力越強，越可能把原文「修好」（本頁推論）。
 - **評測**。兩家都用自己的 benchmark。ParseBench 已公開，最高分是 LlamaIndex 自己的方案；Sarvam 的印度語文 benchmark 錄影時尚未釋出。兩邊的領先宣稱目前都只能當自報。
 
-Liu 較早幾場的說法怎麼一路變到這裡，見 [[AI-Engineer-熱門演講精華-RAG-與文件處理的演進]]；其中 2025 年那場見 [[Jerry-Liu-文件-agent-要有工具箱與工作流]]。
+Liu 較早幾場的說法怎麼一路變到這裡，見 [[AI-Engineer-演講精華-RAG-與文件處理的演進]]；其中 2025 年那場見 [[Jerry-Liu-文件-agent-要有工具箱與工作流]]。
 
 
 ## 線三：不把所有東西塞進 context（Simionescu、Liu）
@@ -79,4 +79,4 @@ Simionescu 處理的是工具這一側：不預載上千個工具定義，改成
 6. 工具多時改成先搜尋再載入；大量中間結果留在模型外，模型只看 schema 與樣本（Simionescu）。
 7. 存下每次執行走過的路徑，定期看哪些允許的分支從沒被走過（Blumenfeld）。
 
-這是本頁依五場整理的建議順序，未經實測。同一批其他主題的整理：harness 該留多少見 [[AI-Engineer-2026-演講精華-模型變強後的-harness-與提示]]，把規則做成整條產線見 [[AI-Engineer-2026-演講精華-軟體工廠的規則與代價]]，另有 [[AI-Engineer-2026-演講精華-隔離-coding-agent-與自架推論]] 與 [[AI-Engineer-2026-演講精華-產碼變快後的人與組織]]。
+這是本頁依五場整理的建議順序，未經實測。同一批其他主題的整理：harness 該留多少見 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]]，把規則做成整條產線見 [[AI-Engineer-演講精華-軟體工廠的規則與代價]]，另有 [[AI-Engineer-演講精華-隔離-coding-agent-與自架推論]] 與 [[AI-Engineer-演講精華-產碼變快後的人與組織]]。

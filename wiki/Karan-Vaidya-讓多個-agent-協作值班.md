@@ -41,4 +41,4 @@ Composio 的做法是保留熟悉單一來源的 agent，再交給另一個 agen
 
 [17:28 的編輯案例](https://www.youtube.com/watch?v=UexsaUJzmjg&t=1048s)補上告警以外的工作。人可以在原討論串糾正這次的稿子，反覆出現的要求再由人判斷是否放進共享 skill。講者只概略確認有人把關，沒有交代正式審核程序。
 
-[21:00 的成本問答](https://www.youtube.com/watch?v=UexsaUJzmjg&t=1260s)講的是研究工作流從約十個 agent 起步，每天多三、四個。近似線性的是數量隨時間增加，未回答每件任務的 token 費用如何成長。以上為共同創辦人自述，缺少獨立對照。可接著看 [[Luke-Alvoeiro-從-Missions-到-Workstreams-逐步放權]] 如何衡量交付後的代價，以及 [[AI-Engineer-2026-12-演講精華-從審查到放權]] 的跨場對照。
+[21:00 的成本問答](https://www.youtube.com/watch?v=UexsaUJzmjg&t=1260s)講的是研究工作流從約十個 agent 起步，每天多三、四個。近似線性的是數量隨時間增加，未回答每件任務的 token 費用如何成長。以上為共同創辦人自述，缺少獨立對照。可接著看 [[Luke-Alvoeiro-從-Missions-到-Workstreams-逐步放權]] 如何衡量交付後的代價，以及 [[AI-Engineer-演講精華-從審查到放權]] 的跨場對照。

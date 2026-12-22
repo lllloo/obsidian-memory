@@ -50,4 +50,4 @@ python3 -m jot list
 
 工作坊限制修補輪數，Crew 團隊另有一套[判斷哪些意見會擋住合併的做法](https://www.youtube.com/watch?v=dhlpFrzDyoU&t=733s)。六位審查者如何分工見 [[Doug-Clauson-用-Kiro-Crew-決定審查何時結束]]。
 
-對照 [[Taylor-Luttrell-Williams-用-Gitar-驗證票務變更]]，兩邊都能由失敗範例決定修補是否有效，合併權分配不同。跨場交接問題見 [[AI-Engineer-2026-12-演講精華-從重現到合併]]。
+對照 [[Taylor-Luttrell-Williams-用-Gitar-驗證票務變更]]，兩邊都能由失敗範例決定修補是否有效，合併權分配不同。跨場交接問題見 [[AI-Engineer-演講精華-從重現到合併]]。

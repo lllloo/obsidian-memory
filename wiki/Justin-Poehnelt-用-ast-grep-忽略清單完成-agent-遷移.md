@@ -54,4 +54,4 @@ skill 分兩份，壽命不同：
 
 [22:17](https://www.youtube.com/watch?v=BLXKd0IUqM8&t=1337s)：一次挑一個舊寫法寫規則；檢查放在遷移範圍外並用 `CODEOWNERS` 保護規則與豁免；指名要保留的簽章與該停下的缺依賴；用完即刪的 skill 附範例與禁止捷徑；小 PR 逐檔移除豁免。範本見 [eng-migration skill](https://github.com/jpoehnelt/skills/tree/main/eng-migration)。
 
-強度：實驗數據來自講者自己的 benchmark（[harness 與資料](https://github.com/jpoehnelt/better-auth-effect)），每組真實程式碼只重複兩到三次，合成服務也是同一人設計；捷徑數只計隱藏規則認得的型態。本頁的規模、實驗表、豁免 ID、缺依賴與簽章破壞數字，2026-12-18 已回讀配套文章逐項核對無誤。把重複審查意見轉成確定性檢查的同類做法見 [[Ankit-Jain-把審查從讀-diff-移到決策紀錄]]；agent 繞過檢查的整體證據見 [[AI-自主工作流的實證檢驗]]。跨場對照見 [[AI-Engineer-2026-12-演講精華-合併前的風險與權限]]。
+強度：實驗數據來自講者自己的 benchmark（[harness 與資料](https://github.com/jpoehnelt/better-auth-effect)），每組真實程式碼只重複兩到三次，合成服務也是同一人設計；捷徑數只計隱藏規則認得的型態。本頁的規模、實驗表、豁免 ID、缺依賴與簽章破壞數字，2026-12-18 已回讀配套文章逐項核對無誤。把重複審查意見轉成確定性檢查的同類做法見 [[Ankit-Jain-把審查從讀-diff-移到決策紀錄]]；agent 繞過檢查的整體證據見 [[AI-自主工作流的實證檢驗]]。跨場對照見 [[AI-Engineer-演講精華-合併前的風險與權限]]。

@@ -46,4 +46,4 @@ Polly 讓 Claude Code 和 Codex 各自看同一份 Notebin 匯出功能的 diff�
 
 [第二輪](https://www.youtube.com/watch?v=TqWEJhxcWzk&t=2886s)同時換了 Claude 模型，並要求略過純風格意見。風格留言消失不能單獨歸功於升級模型。第一次審查也只有一份 diff，勿引用成兩種 reviewer 的能力排名。
 
-[[Lucas-Meijer-讓-agent-把驗收畫面留給人]] 要求審查者展示人如何遇到錯誤，正好接在這份反例之後。跨場看 [[AI-Engineer-2026-12-演講精華-從審查到放權]]。
+[[Lucas-Meijer-讓-agent-把驗收畫面留給人]] 要求審查者展示人如何遇到錯誤，正好接在這份反例之後。跨場看 [[AI-Engineer-演講精華-從審查到放權]]。

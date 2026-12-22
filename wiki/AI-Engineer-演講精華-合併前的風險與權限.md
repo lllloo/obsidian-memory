@@ -1,8 +1,8 @@
 ---
-title: AI Engineer 2026-12 演講精華：合併前的風險與權限
+title: AI Engineer 演講精華：合併前的風險與權限
 description: 綜合四場演講，對照合併風險分級、決策紀錄、遷移規則與權限上限，找出「通過」會藏住哪些決定、檢查該由誰保護
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -11,7 +11,7 @@ tags:
   - ai-agent
 ---
 
-# AI Engineer 2026-12 演講精華：合併前的風險與權限
+# AI Engineer 演講精華：合併前的風險與權限
 
 一個 PR 的審查意見全清、CI 全綠，還剩什麼需要人判斷？這四場在 2026-12-04 至 07 日上架，各從一個角度回答。四家用不同工具，講者多半在介紹自家產品，沒有共同的成效實驗；以下的跨場判讀是本頁推論。
 
@@ -61,4 +61,4 @@ Friedman 說 "Do not allow unknown. That's high risk."；Poehnelt 的遷移 skil
 4. 每次驗證失敗後的處置與 agent 間的分歧寫進紀錄，人從紀錄開始審。
 5. 執行期的權限另設上限，事後抽讀完整 session。
 
-這是本頁依四場整理的建議順序，未經實測。前一批的整理見 [[AI-Engineer-2026-12-演講精華-從審查到放權]]，review 瓶頸的整體地景見 [[AI-產碼加速下的-review-瓶頸]]。
+這是本頁依四場整理的建議順序，未經實測。前一批的整理見 [[AI-Engineer-演講精華-從審查到放權]]，review 瓶頸的整體地景見 [[AI-產碼加速下的-review-瓶頸]]。

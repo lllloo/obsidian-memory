@@ -1,8 +1,8 @@
 ---
-title: AI Engineer 2026-12 演講精華：Harness 與委派實戰
+title: AI Engineer 演講精華：Harness 與委派實戰
 description: 綜合 AI Engineer 頻道 2026 年底 6 場熱門演講，對照極簡與自建 harness、多 agent 委派、遙測驅動與回查落差
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-22
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -13,9 +13,9 @@ tags:
   - evaluation
 ---
 
-# AI Engineer 2026-12 演講精華：Harness 與委派實戰
+# AI Engineer 演講精華：Harness 與委派實戰
 
-2026-12-17 擷取。挑選 AI Engineer YouTube 頻道在 [[AI-Engineer-2026-演講精華-AI-工作流程]]（2026-11-19）之後新上架的 6 場高觀看演講（上傳日橫跨 2026-11-25 至 2026-12-15），全數落地 `raw/fetched/`（含官方閱讀頁與完整機器逐字稿），逐場深讀並回查外部一手來源（投影片原圖、官方技術報告、GitHub repo、官方文件與部落格）後綜合。同日另行彙整的 8 場測試與驗證專題見 [[AI-Engineer-2026-演講精華-AI-測試與驗證實戰]]。
+2026-12-17 擷取。挑選 AI Engineer YouTube 頻道在 [[AI-Engineer-演講精華-AI-工作流程]]（2026-11-19）之後新上架的 6 場高觀看演講（上傳日橫跨 2026-11-25 至 2026-12-15），全數落地 `raw/fetched/`（含官方閱讀頁與完整機器逐字稿），逐場深讀並回查外部一手來源（投影片原圖、官方技術報告、GitHub repo、官方文件與部落格）後綜合。同日另行彙整的 8 場測試與驗證專題見 [[AI-Engineer-演講精華-AI-測試與驗證實戰]]。
 
 **證據強度與限制**：
 

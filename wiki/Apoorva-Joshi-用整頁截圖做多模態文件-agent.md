@@ -80,4 +80,4 @@ Short-term memory（[34:14](https://www.youtube.com/watch?v=640KMYtxCeI&t=2054s)
 
 [[Jerry-Liu-先快速解析再挑頁做視覺檢查]] 是 2026 年的另一條路：先用不靠模型的快速解析掃過全部文件，只對需要的頁面呼叫視覺解析。Joshi 這場是每頁都做截圖 embedding，檢索命中才讓多模態 LLM 讀圖；兩者都把昂貴的視覺理解留給被挑中的頁。[[Building-Effective-Agents-Anthropic]] 同樣建議先找最簡單的解、只在需要時加複雜度，並指出 agentic system 常以延遲與成本換表現，和 Joshi「需要才用 agent」一致。
 
-同場次、同公司的另一場把記憶分成多種型態，並談到 MongoDB 收購 Voyage AI，見 [[Richmond-Alake-把-agent-記憶拆成多種型態存進資料庫]]。跨場對照見 [[AI-Engineer-熱門演講精華-記憶與領域知識]]。
+同場次、同公司的另一場把記憶分成多種型態，並談到 MongoDB 收購 Voyage AI，見 [[Richmond-Alake-把-agent-記憶拆成多種型態存進資料庫]]。跨場對照見 [[AI-Engineer-演講精華-記憶與領域知識]]。

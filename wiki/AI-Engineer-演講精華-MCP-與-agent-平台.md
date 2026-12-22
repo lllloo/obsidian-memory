@@ -1,5 +1,5 @@
 ---
-title: AI Engineer 熱門演講精華：MCP 與 agent 平台
+title: AI Engineer 演講精華：MCP 與 agent 平台
 description: 綜合 2025 至 2026 年五場演講，對照 MCP 早期列為未解的題目後來怎麼被談、檔案系統與工具的取捨、各場把信任邊界畫在哪，以及平台賣的起點
 created: 2026-12-22
 updated: 2026-12-22
@@ -11,7 +11,7 @@ tags:
   - agent-framework
 ---
 
-# AI Engineer 熱門演講精華：MCP 與 agent 平台
+# AI Engineer 演講精華：MCP 與 agent 平台
 
 要讓 agent 接上外部系統、產生介面、放進公司或個人生活裡長期運作，協定和平台各自解決了哪一段，哪一段還得自己顧？這五場的演講時間從 2025 年 2 月到 2026 年中：一場是 MCP 發表後幾個月的工作坊，三場同在 2026 年 4 月的 AI Engineer Europe，一場在 2026 年中的 World's Fair。五位講者裡四位在談自家主導的協定、產品或專案（Anthropic 兩位、Vercel、OpenClaw），一位是協定的使用方（Postman）。沒有共同的實驗；以下的跨場判讀是本頁推論，未經實測。
 
@@ -86,6 +86,6 @@ Qu 做 Eve 的理由是讓後來的人從最後一個心得起步，不必重走
 
 ## 相鄰主題
 
-同一批的其他綜合頁：skill 怎麼寫、怎麼載入見 [[AI-Engineer-熱門演講精華-skill-與-Claude-Code-的設計]]，可接 Soria Parra 的 skills over MCP 與 Qu 的 skill 蒸餾；agent 的基本構造與評估見 [[AI-Engineer-熱門演講精華-agent-的建構原則與評估]]，Murag 引用的 augmented LLM 屬於那一條線；長時間執行與 harness 的取捨見 [[AI-Engineer-熱門演講精華-harness-engineering-與長時-agent]]。
+同一批的其他綜合頁：skill 怎麼寫、怎麼載入見 [[AI-Engineer-演講精華-skill-與-Claude-Code-的設計]]，可接 Soria Parra 的 skills over MCP 與 Qu 的 skill 蒸餾；agent 的基本構造與評估見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]，Murag 引用的 augmented LLM 屬於那一條線；長時間執行與 harness 的取捨見 [[AI-Engineer-演講精華-harness-engineering-與長時-agent]]。
 
-既有頁：[[Owen-Kephart-用-eve-打造公司共用的-Slack-agent]] 補上 Qu 沒展開的憑證與核准細節；[[OpenClaw-與-Hermes-Agent-比較]] 與 [[OpenClaw-與-Hermes-的實地使用心得]] 分別是 OpenClaw 的官方能力與使用者證詞，可和 Steinberger 的自述對照；sandbox 與憑證放哪裡的另一組四場對照見 [[AI-Engineer-2026-演講精華-隔離-coding-agent-與自架推論]]。
+既有頁：[[Owen-Kephart-用-eve-打造公司共用的-Slack-agent]] 補上 Qu 沒展開的憑證與核准細節；[[OpenClaw-與-Hermes-Agent-比較]] 與 [[OpenClaw-與-Hermes-的實地使用心得]] 分別是 OpenClaw 的官方能力與使用者證詞，可和 Steinberger 的自述對照；sandbox 與憑證放哪裡的另一組四場對照見 [[AI-Engineer-演講精華-隔離-coding-agent-與自架推論]]。

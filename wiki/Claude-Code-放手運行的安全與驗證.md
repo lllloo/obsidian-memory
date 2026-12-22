@@ -127,7 +127,7 @@ Lydia Hallie 是 Anthropic Claude Code 團隊的 Member of Technical Staff（官
 ## 交叉引用
 
 - 原始來源：[[AI-Engineer-Hallie-Rethinking-Claude-Code-Best-Practices]]——官方閱讀頁與完整機器逐字稿；本頁「演講脈絡」的時間碼與引述皆出自此。
-- 同屆綜合：[[AI-Engineer-2026-演講精華-AI-工作流程]]——收錄同屆 28 場，本頁是其中 Lydia Hallie 一場的深讀版。
+- 同屆綜合：[[AI-Engineer-演講精華-AI-工作流程]]——收錄同屆 28 場，本頁是其中 Lydia Hallie 一場的深讀版。
 - 指令內容：[[Claude-5-世代的指示精簡原則]]——該頁處理 `CLAUDE.md` 該留什麼，本頁處理移除人工核准後由誰接手。
 - Hook 能力：[[Claude-Code-Hook-能力邊界]]——該頁說明 hook 輸出契約，本頁的完成閘門是其「放行判斷」用途的具體案例。
 - Review 分流：[[Matt-Pocock-的-PR-瓶頸解法]]——兩邊都按風險決定人工投入，但 Matt 以可逆性為軸，Lydia 團隊以改動類型與風險為軸。

@@ -1,5 +1,5 @@
 ---
-title: AI Engineer 熱門演講精華：harness engineering 與長時 agent
+title: AI Engineer 演講精華：harness engineering 與長時 agent
 description: 綜合六場 2026 年演講，對照 harness 一詞的四種用法、驗收條件由誰在寫碼前定、產碼量與人讀得完的落差，以及哪些 harness 會隨模型過期
 created: 2026-12-22
 updated: 2026-12-22
@@ -11,7 +11,7 @@ tags:
   - ai-agent
 ---
 
-# AI Engineer 熱門演講精華：harness engineering 與長時 agent
+# AI Engineer 演講精華：harness engineering 與長時 agent
 
 「harness engineering」在 2026 年上半年成為熱詞，這六場是頻道上圍繞它觀看數較高的演講。年份沒有跨度，全部是 2026 年：五場出自 4 月的 AI Engineer Europe（影片在 4 月至 5 月上架），一場出自 6 月底的 World's Fair（7 月上架）。月份的先後仍然重要：4 月的 Lopopolo 提出「模型夠好、程式碼免費」，同一場會議的 Zechner 呼籲放慢，7 月的 Horthy 把前者列為要反駁的敘事、把後者當證人。六場裡五場的講者在介紹自家產品或雇主的工具（OpenAI 的 Codex、Factory、Anthropic、pi、HumanLayer），Kumar 也提到雇主 IBM 的專案；沒有共同的成效實驗。以下的跨場判讀是本頁推論，未經實測。
 
@@ -82,7 +82,7 @@ Lopopolo 與 Horthy 引用同一個事實，推出相反的結論。Lopopolo 說
 - **補模型當下做不到的事**：context 重置、把任務切成小 sprint、冗長的工具使用說明。模型變強後要重新檢查，Prabaker 的做法是讀 trace 看這個構件還有沒有在起作用。
 - **提供模型無從得知或不該拿到的東西**：這個 repo 選哪種寫法、什麼算完成、憑證、來自環境的驗證證據。Kumar 的登入處理器與驗證器、Lopopolo 的 repo 標準、Alvoeiro 與 Prabaker 的契約都屬於這類，六場裡沒有人主張它們會因模型變強而消失。
 
-較晚的 [[AI-Engineer-2026-演講精華-模型變強後的-harness-與提示]] 把同一個問題再推進一步，對照了該刪的護欄與留下的 runtime、權限、快取與 eval。
+較晚的 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]] 把同一個問題再推進一步，對照了該刪的護欄與留下的 runtime、權限、快取與 eval。
 
 ## 拿來用的順序
 
@@ -99,11 +99,11 @@ Lopopolo 與 Horthy 引用同一個事實，推出相反的結論。Lopopolo 說
 
 ## 相鄰主題
 
-同一批的其他綜合頁：Horthy 把決定前移到規格與程式設計的做法，可接 [[AI-Engineer-熱門演講精華-規格-規劃與軟體基本功]]；單一 agent 的建構原則與 eval 設計見 [[AI-Engineer-熱門演講精華-agent-的建構原則與評估]]；skill 的漸進載入與 Claude Code 的設計取捨見 [[AI-Engineer-熱門演講精華-skill-與-Claude-Code-的設計]]。
+同一批的其他綜合頁：Horthy 把決定前移到規格與程式設計的做法，可接 [[AI-Engineer-演講精華-規格-規劃與軟體基本功]]；單一 agent 的建構原則與 eval 設計見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]；skill 的漸進載入與 Claude Code 的設計取捨見 [[AI-Engineer-演講精華-skill-與-Claude-Code-的設計]]。
 
 既有頁：
 
-- [[AI-Engineer-2026-演講精華-軟體工廠的規則與代價]]：下半年的六場軟體工廠演講，Horthy 與 Factory 的後續都在那裡；本頁「誰定義做完」的對照在那頁延續。
-- [[AI-Engineer-2026-12-演講精華-Harness-與委派實戰]]：年底一批，含 Kumar 的加長工作坊與極簡對自建 harness 的對照。
+- [[AI-Engineer-演講精華-軟體工廠的規則與代價]]：下半年的六場軟體工廠演講，Horthy 與 Factory 的後續都在那裡；本頁「誰定義做完」的對照在那頁延續。
+- [[AI-Engineer-演講精華-Harness-與委派實戰]]：年底一批，含 Kumar 的加長工作坊與極簡對自建 harness 的對照。
 - [[Agent-Harness-Engineering-框架綜述]]：Anthropic 與 OpenAI 原文的整理，可當本頁各場的文字底稿。
 - [[Context-優先與多-agent-的適用邊界]]：多 agent 的效益與代價證據，可用來檢查 Alvoeiro「串行較好」的自述。

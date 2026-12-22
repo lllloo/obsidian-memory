@@ -87,4 +87,4 @@ React 的例子（[25:15](https://www.youtube.com/watch?v=am_oeAoUhew&t=1515s)�
 - [[Agent-Harness-Engineering-框架綜述]]：收錄同一位講者同年 2 月發表的原文，本場是那篇文章的口頭版加問答。
 - [[Dex-Horthy-軟體工廠為何失敗與訓練訊號的缺口]]：反例。Horthy 的投影片把本場的三句公理列為要反駁的敘事；兩人都引用「實驗室在自家 harness 裡訓練模型」，Horthy 由此推出 harness 補不了訓練沒教的東西。
 - [[Lauren-Tan-把糾正寫進程式庫]]：支持。同樣主張把每次糾正變成程式庫裡的確定性檢查，可和 Garbage Collection Day 對照。
-- 跨場對照見 [[AI-Engineer-熱門演講精華-harness-engineering-與長時-agent]]。
+- 跨場對照見 [[AI-Engineer-演講精華-harness-engineering-與長時-agent]]。

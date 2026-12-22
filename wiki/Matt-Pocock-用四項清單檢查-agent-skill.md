@@ -68,7 +68,7 @@ skill 到處都下載得到，裝了一堆卻拼不出一套能用的流程，Ma
 ## 相關頁面
 
 - 同一位講者稍晚在 AI Engineer Paris 2026 的一場見 [[Matt-Pocock-的-PR-瓶頸解法]]；那場的 `retro` skill 會檢查指示檔或 skill 是否過大而拖累結果，等於把這裡的 pruning 放進每輪 review 之後。
-- 跨場對照見 [[AI-Engineer-熱門演講精華-skill-與-Claude-Code-的設計]]。
+- 跨場對照見 [[AI-Engineer-演講精華-skill-與-Claude-Code-的設計]]。
 - [[Superpowers]]：對照。該頁記錄 Superpowers 用 SessionStart hook 注入「有 1% 可能適用就必須叫用」的規則，是 model-invoked 路線推到底的樣子，也有使用者抱怨小事也被叫出流程 skill。
 - [[Philipp-Schmid-別在沒有-evals-前上線-skill]]：延伸。Schmid 引用 Pocock 的 no-op 刪除法，但要求刪完重跑評測再決定。他也肯定 user-invoked 對開發者自用的價值，同時指出面向客戶的 agent 沒有人能手動叫用，Pocock 想避開的觸發評測在那種情境躲不掉。
 - [[Nikolay-Petrov-量出-skill-裡模型已知的內容]]：提醒。Petrov 拿 `mattpocock/skills` 當量測對象之一，並發現貪婪刪掉「模型看似已知」的句子時，否定句、版本與順序限制這類保護條款最容易先被刪；deletion test 要逐條實跑，不能只憑感覺。

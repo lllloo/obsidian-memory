@@ -70,6 +70,6 @@ tags:
 - **勿引用**：repo 一兩個月約 4,000 顆星、社群曝光約 20 萬次（口述 two hundred K）、整天在 Hacker News 首頁，都是講者當場自述的熱度數字，和做法的效果無關。
 - **可能已過時的類別**（2025 年的演講）：context 長度對可靠度的影響程度、function calling 與結構化輸出的實際行為、各框架是否仍隱藏 prompt、micro agent 該多小、`create-12-factor-agent` 與 A2H 的狀態。
 
-同一位講者一年多後的 [[Dex-Horthy-軟體工廠的十二條做法與反-slop-宣言]] 把對象從單一 agent 換成整條軟體工廠，沿用「確定性檢查包住模型判斷」的思路；他轉到 Factory 之後的工作坊見 [[Ross-Cefalu-與-Dex-Horthy-從提示轉向委派]]。跨場對照見 [[AI-Engineer-熱門演講精華-agent-的建構原則與評估]]。「由簡入繁、可組合模式優於重框架」這條在 [[Agent-Harness-Engineering-框架綜述]] 列為 Anthropic 與 12-Factor Agents 同向的觀點。
+同一位講者一年多後的 [[Dex-Horthy-軟體工廠的十二條做法與反-slop-宣言]] 把對象從單一 agent 換成整條軟體工廠，沿用「確定性檢查包住模型判斷」的思路；他轉到 Factory 之後的工作坊見 [[Ross-Cefalu-與-Dex-Horthy-從提示轉向委派]]。跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。「由簡入繁、可組合模式優於重框架」這條在 [[Agent-Harness-Engineering-框架綜述]] 列為 Anthropic 與 12-Factor Agents 同向的觀點。
 
 同講者在本批的另外兩場：[[Dex-Horthy-用刻意壓縮-context-在既有程式庫解難題]]（2025 年 11 月）、[[Dex-Horthy-軟體工廠為何失敗與訓練訊號的缺口]]（2026 年年中）。三場依序是 agent 的程式結構、在既有程式庫的工作流程、對軟體工廠的警告。

@@ -284,4 +284,4 @@ wikilinks 特徵仍只是密度（`# non-transcluded wikilinks (ns=0) / normaliz
 
 ## AI Engineer 2026 相關演講
 
-以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Rohan-Pandey-用貝氏最佳化找-serving-設定]]、[[Stephen-Chin-與-Cassandra-Chin-PR-描述要附證據包]]、[[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]]、[[Harshul-Jain-與-Parv-Khatri-自架-LLM-要會說不]]。
+以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-演講精華-AI-工作流程]]：[[Rohan-Pandey-用貝氏最佳化找-serving-設定]]、[[Stephen-Chin-與-Cassandra-Chin-PR-描述要附證據包]]、[[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]]、[[Harshul-Jain-與-Parv-Khatri-自架-LLM-要會說不]]。

@@ -95,9 +95,9 @@ tags:
 
 ## AI Engineer 2026 相關演講
 
-以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-2026-演講精華-AI-工作流程]]：[[Kundel-Guo-Codex-的新工作方式]]、[[Nikolay-Petrov-量出-skill-裡模型已知的內容]]、[[Dmitry-Buykin-每週小幅修剪取代大重寫]]、[[Ayush-Bhardwaj-把-agent-繞路當成-CLI-的-bug-report]]。
+以下逐場深讀頁引用本頁作為脈絡或對照（2026-11-19 批次 ingest），跨場比較見 [[AI-Engineer-演講精華-AI-工作流程]]：[[Kundel-Guo-Codex-的新工作方式]]、[[Nikolay-Petrov-量出-skill-裡模型已知的內容]]、[[Dmitry-Buykin-每週小幅修剪取代大重寫]]、[[Ayush-Bhardwaj-把-agent-繞路當成-CLI-的-bug-report]]。
 
-本頁多處引用的 Lance Martin 演講在 2026-12-22 依官方閱讀頁寫成深讀頁 [[Lance-Martin-舊提示讓新模型變貴變差]]，補上投影片數字、effort 與 eval 設計的問答；同批的跨場整理見 [[AI-Engineer-2026-演講精華-模型變強後的-harness-與提示]]。
+本頁多處引用的 Lance Martin 演講在 2026-12-22 依官方閱讀頁寫成深讀頁 [[Lance-Martin-舊提示讓新模型變貴變差]]，補上投影片數字、effort 與 eval 設計的問答；同批的跨場整理見 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]]。
 
 Thariq Shihipar 在 2026 年年中的演講版見 [[Thariq-Shihipar-用-Fable-前先鬆綁模型並找出未知]]（2026-12-22 補）；該場投影片寫 Claude Code 的 system prompt 拿掉 80%。
 

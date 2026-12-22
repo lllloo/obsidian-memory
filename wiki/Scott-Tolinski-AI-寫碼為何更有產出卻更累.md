@@ -68,4 +68,4 @@ Syntax 共同主持人 Scott Tolinski 從腦震盪復原時，模型剛好好到
   - 回答觀眾時提到「好像是 Stanford 的報告，說用多個 agent 的開發者比自述的慢」。Tolinski 自己說那份報告受到很多批評，"I don't wanna like state that as fact"。
   - 「工時減半、產出四倍」是單一受訪者的自述。
 
-人同時能盯幾個 agent，[[多-agent-的人類監督與介入]] 從切換成本推出不要把容量排滿；Tolinski 的問卷是開發者自述這一側的對應材料。[[AI-產碼加速下的-review-瓶頸]] 記錄了把 decision fatigue 視為新瓶頸的業界閉門報告，Tolinski 的「五個 agent 各問二十題」是同一件事在個人身上的樣子。講者提到的 herdr 見 [[Herdr-使用方法]]，該頁註明狀態偵測的準度沒有第三方實測。跨場對照見 [[AI-Engineer-2026-演講精華-產碼變快後的人與組織]]。
+人同時能盯幾個 agent，[[多-agent-的人類監督與介入]] 從切換成本推出不要把容量排滿；Tolinski 的問卷是開發者自述這一側的對應材料。[[AI-產碼加速下的-review-瓶頸]] 記錄了把 decision fatigue 視為新瓶頸的業界閉門報告，Tolinski 的「五個 agent 各問二十題」是同一件事在個人身上的樣子。講者提到的 herdr 見 [[Herdr-使用方法]]，該頁註明狀態偵測的準度沒有第三方實測。跨場對照見 [[AI-Engineer-演講精華-產碼變快後的人與組織]]。

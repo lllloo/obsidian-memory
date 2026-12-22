@@ -70,4 +70,4 @@ tags:
 - **分級是經驗法則**：「一項可以、兩項不行」沒有資料支持。
 - **勿引用**（口述、閱讀頁未採用）：Coder 是 "eighty million dollar company"（未說明是估值或募資）；客戶含 "six of the top ten big banks"（講者自己加了 "I believe"）；Claude Code "came out last March"。
 
-把信用卡號擋在模型請求之外的時機，[[CJ-Avilla-用權限上限與事後稽核限制-agent]] 也談到：該頁記錄檢查必須在推論前執行、工具核准來得太晚，和這裡把檢查放在 model proxy 是同一個位置。本機沙箱與 cloud session 各管到哪裡，[[Claude-Code-放手運行的安全與驗證]] 有逐項對照，可補這場沒示範的實作層。跨場對照見 [[AI-Engineer-2026-演講精華-隔離-coding-agent-與自架推論]]。
+把信用卡號擋在模型請求之外的時機，[[CJ-Avilla-用權限上限與事後稽核限制-agent]] 也談到：該頁記錄檢查必須在推論前執行、工具核准來得太晚，和這裡把檢查放在 model proxy 是同一個位置。本機沙箱與 cloud session 各管到哪裡，[[Claude-Code-放手運行的安全與驗證]] 有逐項對照，可補這場沒示範的實作層。跨場對照見 [[AI-Engineer-演講精華-隔離-coding-agent-與自架推論]]。

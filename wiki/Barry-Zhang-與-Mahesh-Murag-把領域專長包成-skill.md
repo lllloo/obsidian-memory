@@ -72,7 +72,7 @@ Zhang 的說法是（[13:20 起](https://www.youtube.com/watch?v=CEvIs9y1uog&t=8
 
 ## 相關頁面
 
-- 跨場對照見 [[AI-Engineer-熱門演講精華-skill-與-Claude-Code-的設計]]，同批的 Matt Pocock 一場把這裡沒談的「skill 怎麼寫才好」補成四項清單。
+- 跨場對照見 [[AI-Engineer-演講精華-skill-與-Claude-Code-的設計]]，同批的 Matt Pocock 一場把這裡沒談的「skill 怎麼寫才好」補成四項清單。
 - [[Philipp-Schmid-別在沒有-evals-前上線-skill]]：延伸。這場把 skill 評測列為待辦，Schmid 在 2026 年給出負向測試、刪 no-op 等具體做法。
 - [[Agent-Skill-腳本路徑的規範與實況]]：補充。「腳本當工具」落到實作時，`SKILL.md` 裡的腳本路徑相對於誰，規範與 harness 的行為並不一致。
 - [[Building-Effective-Agents-Anthropic]]：脈絡。raw 的 Related talks 列出 Zhang 先前在同一頻道講的〈Building Effective AI Agents〉；該頁整理的是名稱相近的 Anthropic 文章，主張由簡入繁，本場把「簡單」推到只剩 bash 與檔案系統。

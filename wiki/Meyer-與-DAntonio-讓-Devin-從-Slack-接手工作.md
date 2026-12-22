@@ -35,7 +35,7 @@ Santiago 在預覽環境按不了 **Request Payment**，把問題貼進 Slack。
 | 個人記憶 | [Memory 文件](https://docs.devin.ai/product-guides/memory)明載自動化開出的 session 不讀寫個人記憶 | 講者提到 dreaming，不能據此推定個人筆記會自動傳給頻道內所有任務 |
 | Slack 原對話 | 取決於授權身分能讀哪些討論串 | Meyer 說有些私訊只有他能看到。把內容帶回多人頻道前還要判斷回覆對象，能取得內容不代表適合轉述 |
 
-Auto-triage 文件已把它列為舊功能，新通報流程導向 [Devin Oncall](https://docs.devin.ai/product-guides/devin-oncall)。這場可用來理解狀態歸屬，安裝入口應另查現行文件。與 [[AI-Engineer-2026-12-演講精華-Harness-與委派實戰]] 的長期記憶比較時，先問「這份記憶屬於哪一個人或哪一組工作」。
+Auto-triage 文件已把它列為舊功能，新通報流程導向 [Devin Oncall](https://docs.devin.ai/product-guides/devin-oncall)。這場可用來理解狀態歸屬，安裝入口應另查現行文件。與 [[AI-Engineer-演講精華-Harness-與委派實戰]] 的長期記憶比較時，先問「這份記憶屬於哪一個人或哪一組工作」。
 
 ## 評分器漏掉的最後一步
 
@@ -43,4 +43,4 @@ Auto-triage 文件已把它列為舊功能，新通報流程導向 [Devin Oncall
 
 [42:27 的問答](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=2547s)轉向誰能判定任務完成。若模型產生題目又替題目寫驗證器，得分捷徑就可能被強化。D’Antonio 提到團隊仍做人工評分。他的[評測文章](https://www.giovannidantonio.com/blog/science-of-benchmarking-part-1)把每題輸出、判定、延遲、token 與成本分開存，讓人能回看分歧。
 
-套回付款案例，驗收紀錄至少要能回答「哪個環境、哪個角色、按了哪個控制項、實際進入哪一步」。沒有回到預覽環境重試，就保留為待驗證。這是由案例推導的做法，未在 Devin 實測。如何把這個判準接到合併前的檢查，見 [[AI-Engineer-2026-12-演講精華-從重現到合併]]。
+套回付款案例，驗收紀錄至少要能回答「哪個環境、哪個角色、按了哪個控制項、實際進入哪一步」。沒有回到預覽環境重試，就保留為待驗證。這是由案例推導的做法，未在 Devin 實測。如何把這個判準接到合併前的檢查，見 [[AI-Engineer-演講精華-從重現到合併]]。

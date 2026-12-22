@@ -62,4 +62,4 @@ benchmark 成績當時已成為創投出資的依據。他舉 Cosine 靠 SWE-ben
 - **勿引用**：「Cognition 的估值主要來自 SWE-bench 成績」是他的歸因，沒有證據；「90% 是 ML engineer 的事、之後是 AI engineer 的事」與 DoorDash 的 80% 是說明用的示意值，不是量測。
 - **可能已過時的類別**（2025 年初的演講）：各模型在 CORE-Bench 與 SWE-bench 的成績、模型價格、HAL 涵蓋的 benchmark 數、被點名產品與公司的現況。
 
-跨場對照見 [[AI-Engineer-熱門演講精華-agent-的建構原則與評估]]。verifier 會放過錯誤答案這一點，和 [[用測試約束-AI-產碼]] 整理的「AI 寫的測試為何驗證不到東西」是同一個問題的兩端；長任務可靠度的獨立證據見 [[AI-自主工作流的實證檢驗]]；較晚幾場把評測做進 CI 與閉環的實作見 [[AI-Engineer-2026-演講精華-Agent-與-Skill-的-Evals-工程]]。
+跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。verifier 會放過錯誤答案這一點，和 [[用測試約束-AI-產碼]] 整理的「AI 寫的測試為何驗證不到東西」是同一個問題的兩端；長任務可靠度的獨立證據見 [[AI-自主工作流的實證檢驗]]；較晚幾場把評測做進 CI 與閉環的實作見 [[AI-Engineer-演講精華-Agent-與-Skill-的-Evals-工程]]。

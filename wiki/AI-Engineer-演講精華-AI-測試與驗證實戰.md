@@ -1,8 +1,8 @@
 ---
-title: AI Engineer 2026 演講精華：AI 測試與驗證實戰
+title: AI Engineer 演講精華：AI 測試與驗證實戰
 description: 綜合 AI Engineer 8 場測試與驗證演講，整理品質光譜、證據式交付、抓藏錯、審查降噪、科學化評測與 Lean 4 邊界，附回查總表
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-22
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -12,9 +12,9 @@ tags:
   - evaluation
 ---
 
-# AI Engineer 2026 演講精華：AI 測試與驗證實戰
+# AI Engineer 演講精華：AI 測試與驗證實戰
 
-2026-12-17 擷取。從 AI Engineer YouTube 頻道挑出 8 場尚未收錄、聚焦「測試、驗證、code review 降噪與形式化證明」的高關注演講（上架日橫跨 2026-08-28 至 2026-11-06），全數落地 `raw/fetched/`（官方閱讀頁＋精確時間碼機器逐字稿），逐場深讀並回查外部一手來源（原論文、技術報告、GitHub repo、廠商基準與調查原始摘要）後綜合。同日補齊非確定性 Agent 與 Skill 評測的姊妹綜合見 [[AI-Engineer-2026-演講精華-Agent-與-Skill-的-Evals-工程]]。
+2026-12-17 擷取。從 AI Engineer YouTube 頻道挑出 8 場尚未收錄、聚焦「測試、驗證、code review 降噪與形式化證明」的高關注演講（上架日橫跨 2026-08-28 至 2026-11-06），全數落地 `raw/fetched/`（官方閱讀頁＋精確時間碼機器逐字稿），逐場深讀並回查外部一手來源（原論文、技術報告、GitHub repo、廠商基準與調查原始摘要）後綜合。同日補齊非確定性 Agent 與 Skill 評測的姊妹綜合見 [[AI-Engineer-演講精華-Agent-與-Skill-的-Evals-工程]]。
 
 **證據強度與限制**：
 
@@ -44,7 +44,7 @@ tags:
 | 低雜訊 AI Review | [[Daksh-Gupta-打造低雜訊-AI-code-review-agent]] | 歷史事故 PR 回放集防「留言變少但漏真 bug」＋依團隊 👍/👎 做 embedding clustering 降噪（演講略提，舊文實績 19%→55%+）＋沙箱端到端實跑＋子任務分層模型路由 | 跨模型互審（Model Inversion）原報告實測僅 +2.0–3.2pp，且 LLM 審查器易受誤導性 commit／prompt injection 影響（`arXiv:2603.18740`） |
 | 事後 Trace 稽核 | [[Ben-Holmes-AI-agent-如何藏錯與抓錯]] | 彙整對話＋tool trace＋pinned diff，以 Markdown rubric（`efficiency`／`redundant-tests`）分批評分並開 PR 修 `SKILL.md`（開源 `skill-doctor`） | 缺 judge 對人校準與 held-out 驗證（須補上 [[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]] 的校準步驟） |
 
-延伸案例見 [[AI-Engineer-2026-12-演講精華-從重現到合併]]。對照同一筆通報在重現、最後改檔、合併與回到原環境複驗時，各要拿出哪份紀錄。
+延伸案例見 [[AI-Engineer-演講精華-從重現到合併]]。對照同一筆通報在重現、最後改檔、合併與回到原環境複驗時，各要拿出哪份紀錄。
 
 ## 4. 測非確定性 Agent 與高關鍵度核心：科學實驗法 vs Lean 4 形式化驗證
 

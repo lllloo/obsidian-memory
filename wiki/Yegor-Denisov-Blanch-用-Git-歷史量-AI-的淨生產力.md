@@ -71,4 +71,4 @@ AI 寫碼工具讓工程團隊快了多少？Stanford 的 Yegor Denisov-Blanch �
 - **只帶過、沒附方法**：同團隊先前的 ghost engineers 研究（約一成工程師幾乎不做事，當時樣本約五萬人），引用前要回查原研究。
 - **可能已過時的類別**（2025 年年中的演講）：舉例的模型與 context window、當時 AI 工具的型態、各格的增益幅度。raw 的 Resources 列了講者後續一場〈How to Quantify AI ROI in Software Engineering〉，本 vault 沒有收。
 
-跨場對照見 [[AI-Engineer-熱門演講精華-生產力數據與工程師角色]]。[[AI-自主工作流的實證檢驗]] 記錄的 METR 隨機實驗也發現開發者的主觀感受與量測方向相反，支持「不要用自評量生產力」；該頁同時記錄 METR 已把那份結果標為過時。[[Justin-Reock-四百家組織的-AI-交付數據]] 是一年多後另一份跨公司資料，量的是這場不信任的 PR 數，中位數增幅同樣不到一成。[[AI-產碼加速下的-review-瓶頸]] 引的 DORA 報告把 AI 採用同時關聯到 throughput 上升與 rework 增加，和這裡的重工觀察同方向。
+跨場對照見 [[AI-Engineer-演講精華-生產力數據與工程師角色]]。[[AI-自主工作流的實證檢驗]] 記錄的 METR 隨機實驗也發現開發者的主觀感受與量測方向相反，支持「不要用自評量生產力」；該頁同時記錄 METR 已把那份結果標為過時。[[Justin-Reock-四百家組織的-AI-交付數據]] 是一年多後另一份跨公司資料，量的是這場不信任的 PR 數，中位數增幅同樣不到一成。[[AI-產碼加速下的-review-瓶頸]] 引的 DORA 報告把 AI 採用同時關聯到 throughput 上升與 rework 增加，和這裡的重工觀察同方向。

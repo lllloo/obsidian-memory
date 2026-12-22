@@ -67,4 +67,4 @@ Workflow memory 的邊界，閱讀頁寫得比講者清楚：適應靠的是取�
 
 [[Mem0]] 記錄了 Mem0 在「決定抽取與保留什麼」這一層的失效案例，那正是 Alake 劃給 memory management 的責任，可當管理層沒做好的反面材料。[[Agent-維護知識庫的已知失效模式]] 第 5 條引的 preprint 指出反覆把經驗改寫成抽象記憶會讓記憶變差，建議保留原始紀錄；Alake 的「不刪、但要能淡出」同樣保留原始紀錄，不過他的遺忘機制沒有對應的實驗。[[Sarah-Simionescu-讓-agent-找得到工具並跨-app-帶資料]] 是 2026 年的同類做法：搜尋後回傳相關工具與使用順序，可視為 toolbox memory 的延伸。
 
-同場次、同公司的工作坊只實作 short-term memory，見 [[Apoorva-Joshi-用整頁截圖做多模態文件-agent]]。跨場對照見 [[AI-Engineer-熱門演講精華-記憶與領域知識]]。
+同場次、同公司的工作坊只實作 short-term memory，見 [[Apoorva-Joshi-用整頁截圖做多模態文件-agent]]。跨場對照見 [[AI-Engineer-演講精華-記憶與領域知識]]。

@@ -78,4 +78,4 @@ pi 被放進 OpenClaw 當 agent 核心之後，他的 repo 開始收到 OpenClaw
 - [[Dex-Horthy-軟體工廠為何失敗與訓練訊號的缺口]]：三個月後的演講直接引用本場的放慢呼籲，並用訓練獎勵解釋「複雜度從哪裡學來」。
 - [[pi-與-OpenCode-v2-比較]]、[[四套-coding-agent-能力差異對照]]：pi 後來的功能與其他 agent 的逐項對照；本場講的是設計動機，現況以那兩頁與官方文件為準。
 - [[Armin-Ronacher-先建工坊再建軟體工廠]]：另一位長期用 Pi 的講者，用自己一年的 session 統計談人的注意力，可接本場第三幕。
-- 跨場對照見 [[AI-Engineer-熱門演講精華-harness-engineering-與長時-agent]]。
+- 跨場對照見 [[AI-Engineer-演講精華-harness-engineering-與長時-agent]]。
