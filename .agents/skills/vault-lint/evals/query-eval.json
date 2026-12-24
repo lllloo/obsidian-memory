@@ -353,20 +353,20 @@
     },
     {
       "id": 19,
-      "source": "raw/fetched/OpenClaw-2.0-Release-Notes.md",
-      "question": "OpenClaw 2.0（v2026.8.1）的官方 release notes 裡，對 session 與 transcript 的儲存方式、內建 Memory 取代 QMD 的遷移做法，以及 skill 自動學習（self-learning）的模式設定，各是怎麼說的？",
+      "source": "raw/fetched/fffej-Two-Way-Doors-Sometimes-Lock-Behind-You.md",
+      "question": "fffej（Jeff）那篇〈Two-way doors sometimes lock behind you〉把可逆決策比喻成選擇權。他認為這個比喻套到技術決策時，哪一點跟金融選擇權不同？為什麼當初估「兩天就能換回來」的決策後來會變貴？他又建議怎麼維護退路，什麼情況下可以乾脆放棄退路？",
       "facts": [
         {
-          "fact": "這一版把 session 與 transcript 的儲存改為搬進 SQLite；因此降級回舊的檔案式版本前要先用現行 CLI 還原封存的舊 transcript，遷移後建立的 session 在舊版中看不到。",
-          "quote": "This release changes how sessions and transcripts are stored by moving them into SQLite."
+          "fact": "金融選擇權的行使價寫死在合約裡，技術退路的行使價不固定：由採用之後怎麼使用它決定，而且只會往上漲。",
+          "quote": "You are holding an option whose strike only ever goes up."
         },
         {
-          "fact": "內建 Memory 接手核心的搜尋與回憶路徑；QMD 使用者要跑 openclaw doctor --fix 遷移，而 QMD 獨有的 reranking、query expansion 與跨 agent transcript 搜尋被淘汰。",
-          "quote": "The migration carries supported data into a different core, so QMD-only reranking, query expansion, and cross-agent transcript search are retired."
+          "fact": "變貴的原因在程式碼之外：產品、資料、發版、儀表板等其他用途陸續接上來，程式裡替換仍簡單，整個系統要替換就牽涉很廣。",
+          "quote": "Replacing it in the code continues to be simple. Replacing it in the system as a whole now turns out to be much more involved."
         },
         {
-          "fact": "skill 自動學習有 off／propose／auto 三種模式：off 停用自動修補，propose 把變更排入審查，auto 可直接建立或更新 Workshop 擁有的 skill；新安裝與未設定的安裝預設為 auto，升級則保留原設定。",
-          "quote": "`off` disables automatic repair, `propose` queues changes for review, and `auto` can create or update Workshop-owned skills with targeted patches or a same-turn repair."
+          "fact": "退路要持續維護：在 ADR 寫明可逆靠哪些假設、替退路估價並定期回看、實際測試退出；維護成本不值得時，可以明講接受風險、放掉低價值的退路。",
+          "quote": "Preserving optionality has a cost, and it’s not always worth maintaining."
         }
       ]
     },
@@ -402,7 +402,7 @@
       },
       "avg_pages_read": 1.2,
       "avg_searches": 3.3,
-      "note": "6 項缺漏已於同日補進對應 wiki 頁，下一輪這 6 項不算乾淨量測。"
+      "note": "6 項缺漏已於同日補進對應 wiki 頁，下一輪這 6 項不算乾淨量測。第 19 題於 2026-12-24 首輪之後換題（原題考 OpenClaw 2.0 release notes，內容已依收錄門檻從 wiki 刪除），跨輪比較時排除第 19 題。"
     }
   ]
 }

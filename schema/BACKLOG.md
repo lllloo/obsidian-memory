@@ -25,7 +25,7 @@ vault 健檢的**待處理清單**,由 `vault-lint` skill 每輪讀寫(手動或
 
 ## 待你決定(真正需要使用者,其餘見 `Agent 已判`)
 
-- SKILL | `.agents/skills/vault-lint/evals/query-eval.json` 的 OpenClaw 2.0 release notes 那題(第 19 題) | 所問內容屬一查官方文件就有,2026-12-24 已依收錄門檻從 wiki 刪除,下一輪必失分;建議換成一題問實測或跨來源判斷的題目。動 skill 目錄需使用者同意
+(目前沒有項目)
 
 ## Agent 已判(維持現狀／待觸發,不再每輪問)
 
