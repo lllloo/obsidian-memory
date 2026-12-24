@@ -33,7 +33,9 @@ tags:
 
 [28:41](https://www.youtube.com/watch?v=8y9S9nh60zQ&t=1721s) 的環境變數範例裡，sandbox 只讀到替代值。對外連線經過代理伺服器，目的地符合指定範圍才代入真正的密鑰。[31:41](https://www.youtube.com/watch?v=8y9S9nh60zQ&t=1901s) 的遠端 MCP 練習則讓應用程式完成 GitHub OAuth，將取得的 token 存入憑證庫，再把憑證參照交給 GitHub MCP 設定。
 
-應用程式在登入時仍接觸真實 token。即使模型讀不到它，送到 GitHub 的請求仍可行使帳號權限。只需讀取變更時，應選用對應的唯讀權限。[工作坊解答](https://github.com/google-gemini/gemini-managed-agents-workshop/blob/solution/server/auth.ts)卻要求 `repo` scope，[依 GitHub 文件](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)可寫入公開與私有倉庫的程式碼；要唯讀，可改用只給 Read 權限的 fine-grained token。練習也把「成功讀取 PR」與「確認 sandbox 中看不到真實 token」分成兩項檢查，最後要求刪除測試憑證。
+**藏住密鑰不等於限制權限。** 應用程式在登入時仍接觸真實 token；即使模型讀不到它，送到 GitHub 的請求仍可行使帳號權限。只需讀取變更時，應選用對應的唯讀權限。[工作坊解答](https://github.com/google-gemini/gemini-managed-agents-workshop/blob/solution/server/auth.ts)卻要求 `repo` scope，[依 GitHub 文件](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps)可寫入公開與私有倉庫的程式碼；要唯讀，可改用只給 Read 權限的 fine-grained token。
+
+練習也把「成功讀取 PR」與「確認 sandbox 中看不到真實 token」分成兩項檢查，最後要求刪除測試憑證。
 
 **憑證輪替有兩種說法（2026-12-17 查核）。** [33:21 口述](https://www.youtube.com/watch?v=8y9S9nh60zQ&t=2001s)建議建立新憑證、換掉參照後淘汰舊憑證。[講者文章](https://www.philschmid.de/managed-agents-credentials)和 [Google 輪替文件](https://aistudio.google.com/docs/agent-credentials#rotate-a-credential)也示範依原 ID 呼叫 `credentials.update` 更新密鑰。因此勿引用「只能換 ID」。此處依文件核對，未實際輪替帳號憑證。
 

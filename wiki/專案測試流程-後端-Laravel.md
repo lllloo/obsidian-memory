@@ -15,6 +15,12 @@ tags:
 
 本頁是 [[專案測試流程]] 在 Laravel 端的落地。分層原則、斷言紀律、覆蓋率的停止條件都在總頁，這裡只講**Laravel 專屬的做法與坑**。前端對應的一頁是 [[專案測試流程-前端-Vue]]。
 
+三個重點：
+
+- **先把判斷從 Controller 抽到 Service**，否則沒有單元可以測。
+- **目錄名稱不保證分層**：`tests/Unit` 裡的檔案繼承 `Tests\TestCase` 照樣是綠的，只是悄悄啟動了框架；`--testsuite=Unit` 變慢就是訊號。
+- **後端 API 本身對不對，由第二層（整合測試）全覆蓋**；資源有限時，先替端點補 Feature 測試，優先於把很薄的邏輯硬抽成 Service。
+
 ## 第一層：單元測試
 
 ### 判斷長在 Controller 裡，就沒有單元可以測
@@ -126,8 +132,6 @@ php artisan test --testsuite=Unit
 
 `phpunit.xml` 預設就把 `Unit` 與 `Feature` 分成兩個 testsuite，第一層只跑前者。
 
-由 AI agent 在 Docker 容器裡跑測試有一個坑：Laravel 13 骨架預設帶的 [`laravel/pao`](https://github.com/laravel/pao) 會在 agent 內把測試輸出換成精簡 JSON，但它靠環境變數判斷，**測試跑在容器裡時偵測不到**，要把 `AI_AGENT`、`CLAUDECODE` 等變數轉進容器，或在 agent 執行的指令上設 `PAO_FORCE=true`（官方 repo 一手，未實測）。
-
 ```
 tests/
   Unit/
@@ -139,6 +143,8 @@ tests/
 ```
 
 **訊號：如果 `--testsuite=Unit` 跑起來很慢，那批測試就有問題。** 真正的第一層應該是毫秒級、幾百條也在一兩秒內跑完；一旦明顯變慢，代表有測試繼承了 `Tests\TestCase` 或偷偷連了資料庫。這個訊號比人工 review 可靠，因為它不需要有人記得去檢查。
+
+由 AI agent 在 Docker 容器裡跑測試有一個坑：Laravel 13 骨架預設帶的 [`laravel/pao`](https://github.com/laravel/pao) 會在 agent 內把測試輸出換成精簡 JSON，但它靠環境變數判斷，**測試跑在容器裡時偵測不到**，要把 `AI_AGENT`、`CLAUDECODE` 等變數轉進容器，或在 agent 執行的指令上設 `PAO_FORCE=true`（官方 repo 一手，未實測）。
 
 ### 這一層完成的樣子
 
@@ -192,13 +198,7 @@ class OrderApiTest extends TestCase   // ← Tests\TestCase，不是 PHPUnit 的
 | 權限與登入態 | `actingAs` 是框架能力 |
 | Eloquent 持久化與關聯 | 需要 DB |
 
-`RefreshDatabase` 把每條測試包在交易裡跑完退回——**這招到第三層就失效**，因為請求由另一個進程處理，測試端的交易包不住它（見 [[E2E-測試的資料庫隔離]]）。**已被取代（2026-12-24）**：失不失效取決於瀏覽器測試工具，關鍵是請求由哪個進程處理。
-
-- **仍然失效**：Dusk，以及獨立執行、打另一個 server 進程的 Playwright。[Dusk 官方文件](https://laravel.com/docs/13.x/dusk#resetting-the-database-after-each-test)明寫不可使用 `RefreshDatabase`。
-- **可以沿用**：Pest 4 起的瀏覽器測試，也是 Laravel 官方現在對新專案推薦的選項。它在測試進程內起 HTTP server，用同一個 app 容器處理瀏覽器的請求，[官方範例](https://pestphp.com/docs/browser-testing)就是搭配 `RefreshDatabase`。
-- **前後端分離要注意**：Pest 起的 server 只服務這個 Laravel 應用。若 Vue 另跑 dev server、API 指向別的 Laravel 進程，請求又回到另一個進程，交易一樣包不住。
-
-（強度：前兩點為官方文件一手，進程內處理另由 [plugin 原始碼](https://github.com/pestphp/pest-plugin-browser/blob/5.x/src/Drivers/LaravelHttpServer.php)佐證，未實測；第三點是依架構推論。）
+`RefreshDatabase` 把每條測試包在交易裡跑完退回。**這招到第三層還能不能用，取決於請求由哪個進程處理**：Dusk 與獨立執行的 Playwright 不能用；Pest 4 起的瀏覽器測試可以，但 Vue 若指向別的 Laravel 進程，一樣包不住（前兩項為官方文件與原始碼一手，末句是依架構推論，皆未實測）。依據與做法見 [[E2E-測試的資料庫隔離]]。
 
 ### 紅線：不要重測第一層測過的規則
 

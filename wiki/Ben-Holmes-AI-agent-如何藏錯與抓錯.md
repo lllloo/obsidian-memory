@@ -18,14 +18,14 @@ tags:
 
 來源：AI Engineer 演講〈Your AI Agent Is Hiding Its Mistakes From You〉的官方閱讀頁與官方機器逐字稿，落地於 [[AI-Engineer-Holmes-Your-AI-Agent-Is-Hiding-Its-Mistakes]]。對應 YouTube 影片 ID `pz74r-4dGfQ`，片長約 19 分鐘（19:19，2026-11-06 上傳）。講者背景與工具細節另以 GitHub 公開 repo（`warpdotdev/common-skills`、`warpdotdev/open-factory-spec`）及 Warp 官方文件回查（2026-12-17）。
 
-**一句話**：coding agent 不是惡意說謊，而是太有毅力——遇到過期 skill、環境錯設或失敗的 tool call 時，它會默默繞路直到完成，最後只回報「成功」，把沿途的試錯與人工來回糾正藏在幕後。解法不是盯著每個 session 看，而是把「對話紀錄＋tool calls＋產出 diff」彙整起來，用 Markdown 寫的 LLM-as-judge rubric 逐場評分，再定期把失敗報告交給自改 agent 提出 skill 或設定的修復 PR。
+**一句話**：coding agent 不是惡意說謊，而是太有毅力——遇到過期 skill、環境錯設或失敗的 tool call 時，它會默默繞路直到完成，最後只回報「成功」，把沿途的試錯與人工來回糾正藏在幕後。
 
-**閱讀頁與逐字稿的出入**：
+**重點**：
 
-- **標題與主軸落差**：影片標題是「Your AI Agent Is Hiding Its Mistakes From You」，容易被讀成「agent 篡改測試作弊」；但講者開場自述主題其實是 **self-improving agents 與 factory engineering**，所謂「藏錯」主要指 agent 靠硬試繞過障礙後只報成功、隱藏失敗 tool calls（僅投影片一處出現 agent 誤報 UI 驗證通過）。
-- **投影片圖說多出逐字稿沒口述的具體案例與數字**：① 投影片 8（14:19）`scorer-b` 指出 agent 宣稱驗證過 UI 修正但「錯誤的列仍保持反白」，且因壓縮逐字稿看不出 React compiler check 是否執行而保留扣分；② 投影片 9（15:09）Skill Report 顯示總分 83（B）、12 場對話裡有 3 場誤處理 PR push 並提議新增 `push-to-pr` skill；③ 投影片 10（15:50）具體寫出 changelog 規則「Name the feature once」；④ 投影片 11（18:33）列出 PR #1059 在 `TRIAGE` 定義加入 `spawnableBy: [foreman, triage]`；⑤ 投影片 4（9:55）列出 `efficiency.md` 四檔分數（1.0／0.8／0.4／0.2）。上述細節皆由閱讀頁從簡報截圖轉寫，逐字稿只口述方向。
-- **閱讀頁修飾與略去處**：逐字稿（11:11）講者談到較少寫冗餘註解的模型時打趣喊了「go GPT」，閱讀頁改寫成中性的「selected a model that leaves few code comments」；逐字稿（2:12）順口提及活動贊助商 SonarQube，閱讀頁省略；逐字稿（4:12）提到「long-running compute instance on OpenCloude」（疑為 OpenClaw 或其他長駐執行環境的語音辨識誤差），閱讀頁直接略去該專有名詞；閱讀頁（16:11）另補了一句逐字稿未講的操作建議（合併 port 修補後回查後續 trace 確認行為是否改變）。
-- **機器逐字稿辨識誤差**：`doc Claude folders` 實為 `.claude` 資料夾；`Py` 實為 coding agent `Pi`；`OpenCloude` 未能從逐字稿確認原詞。
+- **解法是事後評分，不是盯著每個 session**：把「對話紀錄＋tool calls＋產出 diff」彙整起來，用 Markdown 寫的 LLM-as-judge rubric 逐場評分，再定期把失敗報告交給自改 agent 提出 skill 或設定的修復 PR。
+- **「藏錯」不是「篡改測試作弊」**：標題容易誤讀，講者開場自述的主題其實是 self-improving agents 與 factory engineering；只有投影片一處出現 agent 誤報 UI 驗證通過。
+- **沒有任何前後對照的成效數據**：40%、2 分鐘、200 場／50 場失敗、50%／60% 都是現場估算或示範用假設值。
+- **最大的缺口是 judge 本身會錯**：講者沒有談校準，導入前要先拿手標案例核對 judge，再讓它驅動改動。
 
 ## 講者與立場
 
@@ -66,7 +66,7 @@ Ben Holmes 是 **Warp 的 DevX engineering lead**，負責 **Warp Factories** �
 ### 5. 用 Markdown 寫 Rubric 與調查門檻（8:42–10:41）
 
 - Warp 把每個 scorer 寫成一份 Markdown 檔（類似專用 skill），像老師批改五段式作文的 rubric 一樣明訂分級標籤。
-- 投影片中的 `efficiency.md` 採 4 檔分數（**1.0** 直接達標並善用批次 → **0.8** 輕微重複讀檔但無額外代價 → **0.4** 可事先避免的重工 → **0.2** 反覆重工、使用者多次糾正或死循環），把及格線設在 0.8 與 0.4 之間——**0.4 與 0.2 算不及格，送進失敗檢討**；及格以上通常跳過，用來在大量 session 中節流。
+- 投影片 4（9:55）中的 `efficiency.md` 採 4 檔分數（**1.0** 直接達標並善用批次 → **0.8** 輕微重複讀檔但無額外代價 → **0.4** 可事先避免的重工 → **0.2** 反覆重工、使用者多次糾正或死循環），把及格線設在 0.8 與 0.4 之間——**0.4 與 0.2 算不及格，送進失敗檢討**；及格以上通常跳過，用來在大量 session 中節流。
 - 評估面向拆三塊：**Cost to human**（反覆人工糾正成本最高）、**Information gathering phase**（多餘搜尋與探索）、**Routine step overhead**（例行步驟如起測試環境的繞路，因會跨任務反覆發生而權重更高），對照基準是「一位稱職工程師拿同一套工具需要幾步」。
 - 他建議從「幾條 bullet＋一個 rubric」起步再慢慢迭代，直言這是「more of an art than a science」。
 
@@ -85,9 +85,9 @@ Ben Holmes 是 **Warp 的 DevX engineering lead**，負責 **Warp Factories** �
 - **Skill Doctor**（[官方頁](https://www.warp.dev/skill-doctor)；講者口述的 `warp.dev/skilldoctor` 少了連字號，2026-12-24 打開是 404）是單次執行的單機版，會掃描本機 Claude Code、Codex、Pi 等對話紀錄，為了省 token 採分批評分，再由自改 agent 讀完所有評分筆記產出報告卡與具體修改建議。
 - **演講與投影片呈現的四個實例**：
   1. **E2E 測試 port 搶奪**（逐字稿＋閱讀頁）：多場 Codex 對話裡 agent 不斷硬撞本機測試 port，Skill Doctor 提議修改 E2E testing skill 的步驟順序——「先找一個可用 port，再拿它起服務」。這類問題平常躲在介面「working」摺疊狀態或雲端執行後面，很難靠肉眼發現。
-  2. **Changelog 口吻反覆人工糾正**（逐字稿＋投影片 10）：講者每次開 PR 都手動改寫 release notes 語氣；Skill Doctor 抓出這段重複人工來回，提議在 changelog skill 新增三行規定「Name the feature once」，把整串選項清單精簡成一句「Customize keyboard shortcuts in Settings.」。
-  3. **UI 驗證誤報與逐字稿缺漏**（僅見投影片 8，`scorer-b`）：agent 宣稱已驗證 UI 修正，但 `scorer-b` 查出其實**錯誤的列仍保持反白**；同時因壓縮逐字稿看不出 React compiler check 有沒有跑，scorer 選擇不扣該項分數。
-  4. **PR push 誤操作**（僅見投影片 9，Agent Skill Report）：12 場對話總評 B（83 分），但有 3 場誤處理 PR push，報告提議新增 `push-to-pr` skill，規定 push 前檢查目標 repo 與分支、改寫他人分支前必須取得許可。
+  2. **Changelog 口吻反覆人工糾正**（逐字稿＋投影片 10，15:50；具體規則文字只見投影片）：講者每次開 PR 都手動改寫 release notes 語氣；Skill Doctor 抓出這段重複人工來回，提議在 changelog skill 新增三行規定「Name the feature once」，把整串選項清單精簡成一句「Customize keyboard shortcuts in Settings.」。
+  3. **UI 驗證誤報與逐字稿缺漏**（僅見投影片 8，14:19，`scorer-b`）：agent 宣稱已驗證 UI 修正，但 `scorer-b` 查出其實**錯誤的列仍保持反白**；同時因壓縮逐字稿看不出 React compiler check 有沒有跑，scorer 選擇不扣該項分數。
+  4. **PR push 誤操作**（僅見投影片 9，15:09，Agent Skill Report）：12 場對話總評 B（83 分），但有 3 場誤處理 PR push，報告提議新增 `push-to-pr` skill，規定 push 前檢查目標 repo 與分支、改寫他人分支前必須取得許可。
 - **報告上的分數偏寬，別只看等級**：Skill Doctor 先把每份 rubric 的平均分套上 `0.5 + 0.5 × 分數` 再計總分，原始 0.5 會顯示成 75，原始 0.4（不及格）會顯示成 70；哪些對話算失敗則仍用原始分數低於 0.5 判定（[官方 `SKILL.md`](https://github.com/warpdotdev/common-skills/blob/main/.agents/skills/skill-doctor/SKILL.md)，一手、未執行）。這條算法 2026-08-28 就已加入，投影片的報告產於 2026-10-14，所以 83 分應該也是調整後的數字（依日期推論）。判讀時要回頭看失敗對話與單場分數。
 
 ### 8. 為什麼用顯式評分而不是「夜間 Dreaming 記憶」（16:11–17:41）
@@ -99,7 +99,7 @@ Ben Holmes 是 **Warp 的 DevX engineering lead**，負責 **Warp Factories** �
 ### 9. 團隊持續版：Warp Factories 實戰案例（17:41–19:19）
 
 - 在 Warp 內部，Warp Factories 持續替全隊 agent 對話評分，排程 agent 定期把建議修法送進團隊的 PR review inbox，由人類把關合併。
-- **已合併的真實 PR（投影片 11，PR #1059）**：triage skill 指示 agent 去 spawn sub-agents，但工廠設定漏開權限，導致 triage agent 每次都花大量 tool calls「撞牆摸索怎麼開 sub-agent」。持續評分抓出這條重複浪費，自動提出 3 行設定 patch，在 `TRIAGE` worker 定義加上 `spawnableBy` 清單（`foreman` 與 `triage`），省下後續 token 與步驟。
+- **已合併的真實 PR（投影片 11，18:33，PR #1059；設定細節只見投影片）**：triage skill 指示 agent 去 spawn sub-agents，但工廠設定漏開權限，導致 triage agent 每次都花大量 tool calls「撞牆摸索怎麼開 sub-agent」。持續評分抓出這條重複浪費，自動提出 3 行設定 patch，在 `TRIAGE` worker 定義加上 `spawnableBy` 清單（`foreman` 與 `triage`），省下後續 token 與步驟。
 
 ## 可以搬到個人 Claude Code／Codex 工作流程的做法
 
@@ -135,10 +135,18 @@ Ben Holmes 是 **Warp 的 DevX engineering lead**，負責 **Warp Factories** �
 | 投影片 8 `scorer-b`（UI 錯誤列仍反白、壓縮逐字稿缺 React compiler check）與投影片 9（12 場、83 分 B、3/12 PR push 錯誤） | **僅見於簡報截圖與閱讀頁圖說**：屬講者 demo 專案的單次跑分畫面，原始 trace 與專案未隨演講公開，無法獨立驗證 | 官方閱讀頁 Slide chapters 圖說 |
 | 逐字稿稱長駐主機在 `OpenCloude` 上運行 | **未確認原詞**：閱讀頁已刪去該詞，僅留「a long-running compute instance」；疑為 `OpenClaw` 或類似工具之語音辨識誤差 | 演講逐字稿 `[4:12]` 對照閱讀頁 |
 
+### 閱讀頁與逐字稿的出入
+
+- **只見於投影片的細節**：`efficiency.md` 四檔分數、`scorer-b` 的 UI 誤報、Skill Report 的 83 分、changelog 規則文字與 PR #1059 的設定，都由閱讀頁從簡報截圖轉寫，逐字稿只口述方向；上文已逐處標明投影片編號。
+- **閱讀頁修飾與略去**：逐字稿（11:11）講者談到較少寫冗餘註解的模型時打趣喊了「go GPT」，閱讀頁改寫成中性的「selected a model that leaves few code comments」；逐字稿（2:12）順口提及的活動贊助商 SonarQube 被省略；閱讀頁（16:11）另補了一句逐字稿未講的操作建議（合併 port 修補後回查後續 trace 確認行為是否改變）。
+- **機器逐字稿辨識誤差**：`doc Claude folders` 實為 `.claude` 資料夾；`Py` 實為 coding agent `Pi`；`OpenCloude` 見上表。
+
 ## 證據強度與限制
 
 - **全屬廠商示範與單一團隊實踐，無前後量化實證**：整場演講展示了清晰且可落地的系統架構（trace 收集 → rubric 評分 → 聚合提 PR），但**沒有提供任何「導入該迴圈後效率提升 X%、失敗率降 Y%」的真實前後數據**，也無對照組。
-- **演講後補了 agent 設定的對照評測，但仍不是自改迴圈的成效**：Holmes 2026-12-17 的[文章](https://www.warp.dev/blog/how-to-eval-your-coding-agents)用 7 題困難任務各跑 2 次，比較獨立的對抗式 review 與實作 agent 自查：正確性 0.71 對 0.66，每次成本約 $12.00 對 $4.82。Warp 因此改用自查，小改動直接略過 review。演講內圈的「多輪對抗式 AI code review」不必照抄，先用自己的任務比較再決定（講者本人撰文；廠商自測、樣本小、由 LLM 評分）。
+- **演講後補了 agent 設定的對照評測，但仍不是自改迴圈的成效**：Holmes 2026-12-17 的[文章](https://www.warp.dev/blog/how-to-eval-your-coding-agents)用 7 題困難任務各跑 2 次，比較獨立的對抗式 review 與實作 agent 自查（講者本人撰文；廠商自測、樣本小、由 LLM 評分）。
+  - 正確性 0.71 對 0.66，每次成本約 $12.00 對 $4.82。Warp 因此改用自查，小改動直接略過 review。
+  - 演講內圈的「多輪對抗式 AI code review」不必照抄，先用自己的任務比較再決定。另有研究測到模型在同一段對話裡評自己剛寫的程式碼會偏寬（單一 preprint），見 [[Laurie-Voss-數據檢視-code-review-瓶頸]]，所以自查較便宜不等於自查較可靠。
 - **未觸及「評分者本身會錯」的核心風險**：Holmes 把 rubric 設計輕描淡寫為「幾條 bullet、邊做邊調、更像藝術而非科學」，沒有討論 LLM judge 的誤判率、分數飄移、或同家族模型的 self-preference 偏誤。投影片 8 雖意外露出一項真實限制——**壓縮後的逐字稿會丟失驗證證據**（看不出 React compiler check 有沒有跑）——但講者口述未展開這個取捨。
 - **把「人類反覆糾正」一概視為浪費可能過度簡化**：`efficiency.md` 把 repeated user correction 列為最高代價浪費，但沒區分「agent 該做對卻做錯」與「使用者中途改變需求／補充背景資訊」——若不先區分就把後者寫死進 skill，反而會製造過度特化的雜訊規則。
 - **合併後看時間序列拐點的歸因偏弱**：真實開發每天的任務難度、程式庫區塊與模型版本都在變，只看「合併某 skill PR 後平均分上升」無法排除混淆變因，不如同時做舊失敗 trace 重播或 held-out 集比對。

@@ -14,7 +14,9 @@ tags:
 
 # Richmond Alake 把 agent 記憶拆成多種型態存進資料庫
 
-把對話紀錄存起來，agent 就算有記憶了嗎？MongoDB 的 developer advocate Richmond Alake 在 [[AI-Engineer-Alake-Architecting-Agent-Memory]] 說不夠：存下來的資訊要在下一步執行前被取回、放進 context，才算記憶。這是 AI Engineer World's Fair 2025（2025 年 6 月初）約 17 分鐘的演講，影片 2025-06 上架。以下的產品、模型與數字，除另標 2026-12-24 者外，都是演講當時的狀態。
+把對話紀錄存起來，agent 就算有記憶了嗎？MongoDB 的 developer advocate Richmond Alake 在 [[AI-Engineer-Alake-Architecting-Agent-Memory]] 說不夠：存下來的資訊要在下一步執行前被取回、放進 context，才算記憶。可以帶走的是記憶型態表，以及「記憶提供者」與「記憶管理」的分層；全場沒有量測，遺忘也只談了方向。
+
+這是 AI Engineer World's Fair 2025（2025 年 6 月初）約 17 分鐘的演講，影片 2025-06 上架。以下的產品、模型與數字，除另標 2026-12-24 者外，都是演講當時的狀態。
 
 ## 記憶的定義與生命週期
 
@@ -39,7 +41,9 @@ Alake 拿人類記憶當動機：除了短期與長期，還有 semantic、episo
 | Agent registry | agent 的 persona、工具、指示與設定 | 示例文件記了 Monday persona、天氣與股價工具、步數上限 20 |
 | Working memory | LLM 的 context window | 投影片標 8K–128K token，每次補全都要挑內容 |
 
-Toolbox 的理由：Alake 轉述 OpenAI 的建議是 context 裡只放 10 到 21 個工具的 schema。閱讀頁編輯補充：把這當成講者的歷史說法，不是 API 上限；閱讀頁撰寫時 OpenAI 的 function-calling 指南建議一開始提供少於 20 個函式，並自行評估工具數量。「先搜尋、只載入相關工具」現在是 OpenAI API 的內建功能，不一定要自建 toolbox，但只有 gpt-5.4 及之後的模型支援（2026-12-24，[官方指南](https://developers.openai.com/api/docs/guides/function-calling)，未實測）。
+Toolbox 的理由：Alake 轉述 OpenAI 的建議是 context 裡只放 10 到 21 個工具的 schema。閱讀頁編輯補充：把這當成講者的歷史說法，不是 API 上限；閱讀頁撰寫時 OpenAI 的 function-calling 指南建議一開始提供少於 20 個函式，並自行評估工具數量。
+
+「先搜尋、只載入相關工具」現在是 OpenAI API 的內建功能，不一定要自建 toolbox，但只有 gpt-5.4 及之後的模型支援（2026-12-24，[官方指南](https://developers.openai.com/api/docs/guides/function-calling)，未實測）。
 
 Workflow memory 的邊界，閱讀頁寫得比講者清楚：適應靠的是取回的 context，沒有更新模型權重；保留失敗紀錄能影響下一次嘗試，不保證下一次成功。
 
@@ -66,6 +70,10 @@ Workflow memory 的邊界，閱讀頁寫得比講者清楚：適應靠的是取�
 - 勿引用為限制值：「OpenAI 建議 10 到 21 個工具」是講者轉述，演講沒有附出處。
 - 可能已過時（2025 年的演講）：context window 大小、點名的記憶工具、對 ChatGPT 個性調整的評語。工具數量的建議、Atlas 與 Voyage 的整合，後來的情況已寫在上面各節。
 
-[[Mem0]] 記錄了 Mem0 在「決定抽取與保留什麼」這一層的失效案例，那正是 Alake 劃給 memory management 的責任，可當管理層沒做好的反面材料。[[Agent-維護知識庫的已知失效模式]] 第 5 條引的 preprint 指出反覆把經驗改寫成抽象記憶會讓記憶變差，建議保留原始紀錄；Alake 的「不刪、但要能淡出」同樣保留原始紀錄，不過他的遺忘機制沒有對應的實驗。[[Sarah-Simionescu-讓-agent-找得到工具並跨-app-帶資料]] 是 2026 年的同類做法：搜尋後回傳相關工具與使用順序，可視為 toolbox memory 的延伸。
+和其他頁的關係：
+
+- [[Mem0]] 記錄了 Mem0 在「決定抽取與保留什麼」這一層的失效案例，那正是 Alake 劃給 memory management 的責任，可當管理層沒做好的反面材料。
+- [[Agent-維護知識庫的已知失效模式]] 第 5 條引的 preprint 指出反覆把經驗改寫成抽象記憶會讓記憶變差，建議保留原始紀錄；Alake 的「不刪、但要能淡出」同樣保留原始紀錄，不過他的遺忘機制沒有對應的實驗。
+- [[Sarah-Simionescu-讓-agent-找得到工具並跨-app-帶資料]] 是 2026 年的同類做法：搜尋後回傳相關工具與使用順序，可視為 toolbox memory 的延伸。
 
 同場次、同公司的工作坊只實作 short-term memory，見 [[Apoorva-Joshi-用整頁截圖做多模態文件-agent]]。跨場對照見 [[AI-Engineer-演講精華-記憶與領域知識]]。

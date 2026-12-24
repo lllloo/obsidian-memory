@@ -15,6 +15,8 @@ tags:
 
 一年來連最小的改動都交給 agent、自己不碰程式碼的人，怎麼確定產出能用？Kitze（Sizzy、Benji、Zero To Shipped 的作者）在 [[AI-Engineer-Kitze-From-Vibe-Coding-to-Vibe-Engineering]] 用約 25 分鐘、一半是笑話的演講回答。影片 2025-12-15 上架；提到的模型、工具與價格都是 2025 年底當時的狀態。場次標示有出入，見文末。
 
+他的答案是一直盯著看、方向不對就喊停：提示裡指名既有的元件與模式，做完先開瀏覽器測、再把症狀和要改的模式一次講完；一次性腳本與個人工具可以放鬆。前提是人看得出哪裡錯，而且程式碼要乾淨到 agent 還能繼續在上面工作。
+
 ## 三個名詞
 
 - **Vibe coding**：Andrej Karpathy 造的詞。口述要改什麼、全部接受、不讀 diff、把錯誤訊息貼回去。Kitze 說經理一直都在這樣做：提需求、測 app、從不讀程式碼（[5:49 起](https://www.youtube.com/watch?v=JV-wY5pxXLo&t=349s)）。
@@ -79,7 +81,11 @@ tags:
 
 - 講者在台上推銷自己的付費 starter kit Zero To Shipped，語音輸入工具也因為自己在做競品而不肯說名字。
 - 這是喜劇式演講，數字多是笑話或自估，沒有任何對照量測。「兩週勝過一年」「90% 功能」都是自述。
-- **勿引用**：「說服資深工程師會得到 10X 成果」（閱讀頁註明是熱情的表達）；「供應商為了擴容把模型調笨」（他的指控，同一段投影片顯示 Anthropic 說明的是兩個 bug 並否認刻意降低品質）；「歷來薪水最高的是維護舊系統的資深工程師」（沒有給薪資證據）；「Shopify 有 token 排行榜」（他轉述聽來的例子）。**已被取代（2026-12-24）**：確有其事，但 Shopify 工程主管說已改名為 usage dashboard，以免鼓勵大家搶榜首，並加上用量暴衝時切斷的機制（[The Pragmatic Engineer](https://blog.pragmaticengineer.com/the-pulse-tokenmaxxing-as-a-weird-new-trend/) 引述本人回覆）。
+- **勿引用**：
+  - 「說服資深工程師會得到 10X 成果」：閱讀頁註明是熱情的表達。
+  - 「供應商為了擴容把模型調笨」：他的指控，同一段投影片顯示 Anthropic 說明的是兩個 bug 並否認刻意降低品質。
+  - 「歷來薪水最高的是維護舊系統的資深工程師」：沒有給薪資證據。
+  - 「Shopify 有 token 排行榜」：他轉述聽來的例子。**已被取代（2026-12-24）**：確有其事，但 Shopify 工程主管說已改名為 usage dashboard，以免鼓勵大家搶榜首，並加上用量暴衝時切斷的機制（[The Pragmatic Engineer](https://blog.pragmaticengineer.com/the-pulse-tokenmaxxing-as-a-weird-new-trend/) 引述本人回覆）。
 - 投影片與口述不一致：「超過 15 個 app」在機器逐字稿是 "over fifty"，以投影片為準，逐字稿數字勿引用；手動工時投影片寫 20 分鐘、口述十五分鐘；月費比較 $3 對 $200 出自他反駁的一則貼文。
 - 場次：raw 標頭記為 AI Engineer World's Fair 2025（2025-06-03 至 06-05），但片尾卡是 AI Engineer Code Summit，投影片引用 2025-10-29 發表的 Composer 與 8、9 月的事故說明，內容對應的是 2025 年底。實際場次本頁無法確認。
 - 2025 年的演講，以下類別可能已過時：他偏好的模型與工具、各家速度與價格、`select` 樣式的瀏覽器支援、職缺趨勢的判斷。

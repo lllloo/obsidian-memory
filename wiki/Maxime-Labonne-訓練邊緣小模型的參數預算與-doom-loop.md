@@ -71,7 +71,11 @@ Labonne 自己說各模型大小不同，只能看個大概（[5:42](https://www
 
 Doom loop 是模型不斷重複同一段字、停不下來。小模型、reasoning 模式、任務太難三個條件疊在一起最容易發生（[10:41](https://www.youtube.com/watch?v=fLUtUkqYHnQ&t=641s)）。Liquid 用兩個階段處理：
 
-1. **DPO 的資料生成**（[11:45](https://www.youtube.com/watch?v=fLUtUkqYHnQ&t=705s)）。約一百萬個 prompt，每個讓受訓模型自己用 temperature sampling 產生五個 rollout（多樣，預期至少一個不會迴圈），再用 temperature 0 多產一個（預期較容易迴圈）。六個答案交給 LLM jury 評分，最高分當 chosen、最低分當 rejected。閱讀頁補充：這個選法本身不偵測重複，要靠 jury 給迴圈答案低分；流程圖上還有一步 heuristic filtering，演講沒說內容。**已被取代（2026-12-24）**：實際流程不只靠 jury。LFM2.5-1.2B-Thinking（下表的模型）的發表文寫明，只要候選中出現迴圈，就拿迴圈答案當 rejected，不管 jury 給幾分；沒有迴圈時才取最低分。照做時要先偵測迴圈（[來源](https://www.liquid.ai/blog/lfm2-5-1-2b-thinking-on-device-reasoning-under-1gb)；開發者一手，該文沒交代怎麼偵測）。
+1. **DPO 的資料生成**（[11:45](https://www.youtube.com/watch?v=fLUtUkqYHnQ&t=705s)）。約一百萬個 prompt，每個讓受訓模型自己用 temperature sampling 產生五個 rollout（多樣，預期至少一個不會迴圈），再用 temperature 0 多產一個（預期較容易迴圈）。六個答案交給 LLM jury 評分，最高分當 chosen、最低分當 rejected。
+
+   閱讀頁補充：這個選法本身不偵測重複，要靠 jury 給迴圈答案低分；流程圖上還有一步 heuristic filtering，演講沒說內容。
+
+   **已被取代（2026-12-24）**：實際流程不只靠 jury，照做時要先偵測迴圈。LFM2.5-1.2B-Thinking（下表的模型）的發表文寫明，只要候選中出現迴圈，就拿迴圈答案當 rejected，不管 jury 給幾分；沒有迴圈時才取最低分（[來源](https://www.liquid.ai/blog/lfm2-5-1-2b-thinking-on-device-reasoning-under-1gb)；開發者一手，該文沒交代怎麼偵測）。
 2. **RL 加重複懲罰**（[12:46](https://www.youtube.com/watch?v=fLUtUkqYHnQ&t=766s)）。可驗證獎勵要先抽出最終答案，沒有最終答案就拿不到正獎勵，這已經在壓迴圈；再加一點 n-gram repetition penalty。
 
 LFM2.5-1.2B-Thinking 在多個 benchmark 的困難題上，各階段後的 doom loop 比例（投影片）：

@@ -35,11 +35,27 @@ tags:
 
 ## 資料飛輪：harness 讓自己的技巧過時
 
-[6:20](https://www.youtube.com/watch?v=7Y4sbZgBdnc&t=380s) 他提出 data flywheel 解釋為什麼會這樣：harness 讓更難的寫碼任務做得到 → 更多使用者用 agent 做這些任務 → 更多寫碼資料流向模型實驗室 → 模型學會這些技巧 → harness 刪掉當初讓任務可行的鷹架，再去開下一個更難的任務（[9:59](https://www.youtube.com/watch?v=7Y4sbZgBdnc&t=599s)）。照這個模型，刪除代表飛輪轉完一圈，產品外圍並沒有因此失去價值。
+[6:20](https://www.youtube.com/watch?v=7Y4sbZgBdnc&t=380s) 他提出 data flywheel 解釋為什麼會這樣：
+
+1. harness 讓更難的寫碼任務做得到。
+2. 更多使用者用 agent 做這些任務，更多寫碼資料流向模型實驗室。
+3. 模型學會這些技巧。
+4. harness 刪掉當初讓任務可行的鷹架，再去開下一個更難的任務（[9:59](https://www.youtube.com/watch?v=7Y4sbZgBdnc&t=599s)）。
+
+照這個模型，刪除代表飛輪轉完一圈，產品外圍並沒有因此失去價值。
 
 ## Grok Bot 把護欄加回來
 
-Grok Bot 的 harness 由長壽的 coordinator bot 面對使用者、擁有策略，再把工作派給一群 worker agent；他的比喻是律師與 paralegal（[8:12](https://www.youtube.com/watch?v=7Y4sbZgBdnc&t=492s)）。在 Cursor 一路刪 prompt 與護欄的他，在這裡反過來（[8:32](https://www.youtube.com/watch?v=7Y4sbZgBdnc&t=512s)）："in Grokbot, we've actually found ourselves putting back a lot of these things, adding new prompting, adding new guardrails." 理由是新任務裡有模型還沒做好的行為（[9:02](https://www.youtube.com/watch?v=7Y4sbZgBdnc&t=542s)）：做簡報、訂行程這類網站流程；回報進度但不淹沒使用者；寄信給同事這類動作何時直接做、何時先問；逐漸記住這個人的工作方式。他說這些對重度使用 coding agent 的人都不新，差別是通用同事每天都會遇到。
+Grok Bot 的 harness 由長壽的 coordinator bot 面對使用者、擁有策略，再把工作派給一群 worker agent；他的比喻是律師與 paralegal（[8:12](https://www.youtube.com/watch?v=7Y4sbZgBdnc&t=492s)）。在 Cursor 一路刪 prompt 與護欄的他，在這裡反過來（[8:32](https://www.youtube.com/watch?v=7Y4sbZgBdnc&t=512s)）："in Grokbot, we've actually found ourselves putting back a lot of these things, adding new prompting, adding new guardrails."
+
+理由是新任務裡有模型還沒做好的行為（[9:02](https://www.youtube.com/watch?v=7Y4sbZgBdnc&t=542s)）：
+
+- 做簡報、訂行程這類網站流程。
+- 回報進度但不淹沒使用者。
+- 寄信給同事這類動作何時直接做、何時先問。
+- 逐漸記住這個人的工作方式。
+
+他說這些對重度使用 coding agent 的人都不新，差別是通用同事每天都會遇到。
 
 另一個例子是軟體工廠（[10:53](https://www.youtube.com/watch?v=7Y4sbZgBdnc&t=653s)）：頻道裡有人回報 bug，automation 自動 triage，啟動 cloud agent 修，agent 附修前修後的影片，merge 並開始部署後再由另一個 agent 監看正式環境。他把串起這些 agent 的外層叫 meta-harness，並說這個願景 "far from a solved vision"。
 
@@ -66,8 +82,8 @@ Grok Bot 的 harness 由長壽的 coordinator bot 面對使用者、擁有策略
 ## 強度與限制
 
 - **利益關係**：講者在介紹自家的 Grok Bot，並以前雇主 Cursor 的經驗為主要例子。
-- **兩項研究只有口述**：閱讀頁註明材料沒有附論文。96.7% 到 97.8% 與「同模型同時間預算」只出現在投影片圖說，逐字稿沒有唸出，引用時要註明出處並回查原論文。
-  - 第一項的數字與 [HarnessTax](https://arena.ai/blog/coding-agents-harness-tax/) 相符，可改引原文：成功率平均只差 ±2%（SWE-bench Lite）與約 ±5%（Terminal-Bench 2.0），Claude Code 在 SWE-bench Lite 的成本卻約為 Pi 的 2 倍。每個 benchmark 只抽 30 題，作者提醒模型可能在訓練時看過題目（研究作者的部落格文章，未同儕審查）。
+- **兩項研究請改引原文**：閱讀頁註明材料沒有附論文，96.7% 到 97.8% 與「同模型同時間預算」也只出現在投影片圖說，逐字稿沒有唸出。本頁找到的對應原文如下。
+  - 第一項的數字與 [HarnessTax](https://arena.ai/blog/coding-agents-harness-tax/) 相符，可改引原文：成功率平均只差 ±2%（SWE-bench Lite）與約 ±5%（Terminal-Bench 2.0），Claude Code 在 SWE-bench Lite 的成本卻約為 Pi 的 2 倍（幾個模型平均）。每個 benchmark 只抽 30 題，作者提醒模型可能在訓練時看過題目（研究作者的部落格文章，未同儕審查）。
   - 第二項是 [arXiv 2609.40303](https://arxiv.org/html/2609.40303v1)，成本方向相反：以 GLM 5.2 跑時，極簡 harness 因單一 session 每輪重送全部 context，推估每次執行 12.12 美元，約為多執行緒 harness AiScientist 的 6.2 倍。長任務把 harness 砍到最簡不一定省 token 費（單一 preprint，費用是推估值，且總成本仍以硬體為主）。
 - **「harness 不影響分數」的範圍**：[一份 SWE-bench 稽核](https://arxiv.org/abs/2609.17394)看到同一模型換 scaffold，分數最多差 29.8 個百分點，因此不宜推到所有模型與 harness（單一 preprint 的觀察性資料，不能認定因果，只核對摘要）。
 - **Grok Bot 的效率成果沒有量測方法**：他口述 "bring down the cost and the speed of Grokbot significantly for users without any hit to quality"，沒給數字；閱讀頁正文也寫沒有數字與評估方法，並指出這句措辭無法確定速度是變快還是變慢。Slide chapters 的圖說另寫回覆時間中位數降 65%、第 90 百分位降 72%，有效使用量平均多 10%、部分重度使用者多 35%。這四個數字只見於圖說，**勿當量測結果引用**。

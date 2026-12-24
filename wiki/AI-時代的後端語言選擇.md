@@ -19,9 +19,11 @@ tags:
 「AI 時代該用哪個後端語言」其實是兩個問題，證據狀態完全不同：
 
 - **(A) 在產品裡接 AI**（呼叫 LLM、串流、agent、RAG）：各語言的**生態差異明確、可查證**。
-- **(B) 讓 coding agent 寫後端**：**沒有證據支持「某語言讓 AI 產碼明顯更好」**。跨語言評測的排名互相矛盾，論文作者自承語言與 repo／題目難度混淆；站得住的只有具名從業者的經驗談。**部分已被取代（2026-12-24）**：結論不變，但「站得住的只有經驗談」不再成立。2026 年已有讓 agent 用不同語言做同一批題目的評測，[MirrorCode](https://arxiv.org/html/2606.30182) 看不出語言造成明顯的解題率差異，更支持「不必為 AI 產碼換語言」；但它是 preprint，也不含 PHP 與 TypeScript，見第二節。
+- **(B) 讓 coding agent 寫後端**：**沒有證據支持「某語言讓 AI 產碼明顯更好」**。以真實 repo 出題的跨語言評測排名互相矛盾，作者也自承語言與 repo／題目難度混淆；讓 agent 用不同語言做同一批題的 [MirrorCode](https://arxiv.org/html/2606.30182)（preprint，不含 PHP 與 TypeScript）則看不出明顯的解題率差異。
 
-2026-09-23 以 deep-research 對抗式查證（5 角度、21 來源、25 條主張驗證、5 條否決），另由主 agent 回讀 Armin Ronacher 原文補上研究漏抓的經驗談。以下每條標證據強度。
+**所以**：不必為 AI 產碼換語言，力氣花在型別檢查、測試與回饋速度；產品接 AI 時真正要選的是並發模型，理由見第三節。
+
+以下每條標證據強度。主體是 2026-09-23 的對抗式查證加一手回讀，被否決的主張列在文末。
 
 ## 一、產品接 AI：差異在生態與並發模型，不在執行速度
 
@@ -31,7 +33,7 @@ LLM 呼叫的瓶頸是模型回應延遲，語言本身跑多快幾乎無關；�
 |---|---|---|
 | **Python** | AI/ML 生態深度與廣度無對手，CrewAI、LlamaIndex、DSPy 等 agent／RAG 框架多以 Python 為先 | 中：主來源為廠商部落格（Blaxel，兩語言都託管、立場相對中立），「框架較多」屬定性共識非計量 |
 | **TypeScript** | OpenAI、Anthropic、Google 三家都有積極維護的官方 TS SDK；Vercel AI SDK、Mastra、LangGraph.js 已可上生產；串流與長連線是本行 | 中：SDK 部分有 npm 一手發版紀錄佐證 |
-| **Go** | Anthropic、OpenAI 都有**官方 Go client SDK**；微軟 Agent Framework for Go 到 2026-12 仍是預覽版；要正式版可用 Google 官方的 [ADK for Go](https://github.com/google/adk-go)，模型不限 Gemini（官方 repo 一手，未實測）。但 **Claude Agent SDK 與 OpenAI Agents SDK 都沒有官方 Go 版**，只有社群請求與非官方移植 | 高：微軟 devblog 一手公告＋ `gh api` 列 repo 核實。勿誤讀成「Go 沒有官方 LLM SDK」 |
+| **Go** | Anthropic、OpenAI 都有**官方 Go client SDK**；微軟 Agent Framework for Go 到 2026-12 仍是預覽版；要正式版可用 Google 官方的 [ADK for Go](https://github.com/google/adk-go)，模型不限 Gemini（官方 repo 一手，未實測）。但 **Claude Agent SDK 與 OpenAI Agents SDK 都沒有官方 Go 版**，只有社群請求與非官方移植 | 高：微軟 devblog 一手公告＋ `gh api` 列 repo 核實。勿讀成「Go 沒有官方 LLM SDK」 |
 | **PHP（Laravel）** | 官方 `laravel/ai` 提供跨供應商統一 API，串流與背景佇列都有（[releases](https://github.com/laravel/ai/releases)）。不用 Laravel 也能接 Claude：Anthropic 有[官方 PHP SDK](https://platform.claude.com/docs/en/api/sdks/php.md)；OpenAI 則沒有，[官方文件](https://developers.openai.com/api/docs/libraries)只把 PHP 列在社群函式庫。PHP 有**官方 MCP SDK**（PHP Foundation × Symfony） | Laravel AI SDK：高（官方文件＋部落格互證），但屬廠商自述、只證明功能存在、不證明生產效能。MCP SDK：中，見下 |
 
 **PHP MCP SDK 的「GA」要兩者並陳**：MCP 官方部落格（2025-09）稱 generally available，首版只能建 server；repo 自述在 1.0 前屬 experimental，查證時仍在 0.x、README 已列 client。所以「GA」應理解成「已公開釋出」，**不可寫成「PHP 有穩定的官方 MCP SDK」**。
@@ -48,7 +50,11 @@ PHP-FPM 一個 worker 同時只處理一個同步請求，LLM 呼叫期間 worke
 
 強度：中。機制是 FPM 的基本架構事實（3-0），但主來源是單一技術部落格，另有 Sevalla、Medium、php-fpm-ng issues 的獨立佐證。「每請求佔 3–30 秒」是部落客估計非實測。**三種緩解的實際並發效果本輪未驗證**。
 
-**Octane 不會解除「一個 worker 一次一個請求」**：它省的是每次請求重新啟動框架的時間，不是等外部 API 的時間；Swoole 模式[預設關閉 coroutine](https://github.com/laravel/octane/blob/2.x/src/Commands/StartSwooleCommand.php)，FrankenPHP [官方文件](https://github.com/php/frankenphp/blob/main/docs/performance.md)對很慢的端點也建議隔離執行緒池或改走 message queue。[Oh Dear 的生產環境實測](https://ma.ttias.be/laravel-octane-vs-php-fpm-lessons-learned/)（2026-06，每個請求等一次約 0.4 秒的外部連線）換成 Octane＋FrankenPHP 後請求時間沒變，只降低 CPU 尖峰，最後全部換回 PHP-FPM。據此推論，扛 LLM 長呼叫應先考慮 queue＋廣播或 sidecar，只上 Octane 仍得靠加 worker 撐並發。強度：中——機制有原始碼與官方文件，實測只有單一團隊，且不是 LLM 串流。
+**Octane 不會解除「一個 worker 一次一個請求」**：它省的是每次請求重新啟動框架的時間，不是等外部 API 的時間；Swoole 模式[預設關閉 coroutine](https://github.com/laravel/octane/blob/2.x/src/Commands/StartSwooleCommand.php)，FrankenPHP [官方文件](https://github.com/php/frankenphp/blob/main/docs/performance.md)對很慢的端點也建議隔離執行緒池或改走 message queue。
+
+[Oh Dear 的生產環境實測](https://ma.ttias.be/laravel-octane-vs-php-fpm-lessons-learned/)（2026-06，每個請求等一次約 0.4 秒的外部連線）換成 Octane＋FrankenPHP 後請求時間沒變，只降低 CPU 尖峰，最後全部換回 PHP-FPM。
+
+據此推論，扛 LLM 長呼叫應先考慮 queue＋廣播或 sidecar，只上 Octane 仍得靠加 worker 撐並發。強度：中——機制有原始碼與官方文件，實測只有單一團隊，且不是 LLM 串流。
 
 ## 二、AI 寫後端：評測排名互相矛盾
 
@@ -57,11 +63,13 @@ PHP-FPM 一個 worker 同時只處理一個同步請求，LLM 呼叫期間 worke
 | 評測 | 各語言結果 | 限制 |
 |---|---|---|
 | SWE-bench Multilingual（SWE-agent＋Claude 3.7 Sonnet） | Rust 58.1%、Java 53.5%、**PHP 48.8%**、Ruby 43.2%、JS/TS 34.9%、**Go 31.0%**、C/C++ 28.6% | 每語言約 43 題，1 題約 2.3 個百分點；頁面自承難以判斷哪些因素最重要 |
-| SWE-Bench Pro 公開集（Scale AI，2025-09） | **Go 與 Python 普遍較高**，JS/TS 依模型從近 0% 到 30%+ | 只含 Python/JS/TS/Go，無 PHP；語言分析只用 50 回合、每題 $2 上限的軌跡；某些 repo 所有模型都低於 10%；[OpenAI 稽核](https://openai.com/index/separating-signal-from-noise-coding-evaluations/)（2026-07-08）估約 30% 題目有問題，並撤回先前採用此基準的建議，當語言比較依據要再打折。以上都是針對 731 題的 v1；Scale 在 2026-09-22 改發 [V2](https://github.com/scaleapi/SWE-bench_Pro-os/blob/main/v2/README.md)（剔除 89 題剩 642 題、重寫 529 題敘述、修訂驗證器），說明文件沒有逐語言結果，v1 的語言高低與瑕疵率都不能直接套到 V2 分數（官方 repo 一手） |
-| Multi-SWE-bench（2025-04，1,632 題） | 模型在 Python 強、難以泛化到其他語言；論文 [§6.1.1](https://arxiv.org/html/2504.02605) 給出階層 Python > Java > Go/Rust > C/C++，**TS/JS 一致最低**，作者歸因含 event-driven／非同步範式（2026-10-13 一手回查，論文原文、未自行重跑評測） | 無 PHP；Python 分數取自另一資料集（SWE-bench Verified）；其他語言中難題比例較高；三種受測 agent 原本都為 Python 最佳化 |
+| SWE-Bench Pro 公開集（Scale AI，2025-09） | **Go 與 Python 普遍較高**，JS/TS 依模型從近 0% 到 30%+ | 只含 Python/JS/TS/Go，無 PHP；語言分析只用 50 回合、每題 $2 上限的軌跡；某些 repo 所有模型都低於 10%；[OpenAI 稽核](https://openai.com/index/separating-signal-from-noise-coding-evaluations/)（2026-07-08）估約 30% 題目有問題，並撤回先前採用此基準的建議，當語言比較依據要再打折。以上都是 731 題的 v1，V2 見表後 |
+| Multi-SWE-bench（2025-04，1,632 題） | 模型在 Python 強、難以泛化到其他語言；論文 [§6.1.1](https://arxiv.org/html/2504.02605) 給出階層 Python > Java > Go/Rust > C/C++，**TS/JS 一致最低**，作者歸因含 event-driven／非同步範式（論文自述，未自行重跑評測） | 無 PHP；Python 分數取自另一資料集（SWE-bench Verified）；其他語言中難題比例較高；三種受測 agent 原本都為 Python 最佳化 |
 | [MirrorCode](https://arxiv.org/html/2606.30182)（Epoch AI 等，2026-07 v2） | 同一批程式分別用 Python、C、Rust、**Go**、OCaml、Ada 重寫，**各模型的解題率幾乎看不出語言差異**；解成功時的 token 用量有小差異，以 Opus 4.7 為例 Python 為平均的 0.77 倍、Go 0.96、Rust 0.99、Ada 1.26 | preprint；25 個命令列類程式、只能用標準函式庫，不等於 web 後端；**不含 PHP、TypeScript、Java** |
 
-前三份的數字本身強度高（3-0、逐項對過一手）。但 **Go 在一份倒數第二、在另一份名列前茅**，本身就說明語言與 repo、題目難度分不開——high 只代表「評測得出這些數字」，不代表「語言 X 更適合 AI coding」。MirrorCode 讓各語言做同一批題，正好避開這個混淆，是目前對「語言本身有沒有影響」較乾淨的證據。
+**SWE-Bench Pro 的 v1 結論不能套到 V2**：Scale 在 2026-09-22 改發 [V2](https://github.com/scaleapi/SWE-bench_Pro-os/blob/main/v2/README.md)（剔除 89 題剩 642 題、重寫 529 題敘述、修訂驗證器），說明文件沒有逐語言結果，v1 的語言高低與瑕疵率都不能直接套到 V2 分數（官方 repo 一手）。
+
+前三份的數字本身強度高（逐項對過一手）。但 **Go 在一份倒數第二、在另一份名列前茅**，本身就說明語言與 repo、題目難度分不開——high 只代表「評測得出這些數字」，不代表「語言 X 更適合 AI coding」。MirrorCode 讓各語言做同一批題，正好避開這個混淆，是目前對「語言本身有沒有影響」較乾淨的證據。
 
 **語言差異比較像花費問題，不是成敗問題**：[另一份 preprint](https://arxiv.org/html/2607.22807)（2026-10 v2）讓五個模型以同一個 agent 解 100 題競程題，正確率大致不受語言影響（例外是 Gemma 寫 OCaml），但 OCaml 的輸出 token 是 Python 的 1.28–1.69 倍，Rust 與 Java 是否較貴則看模型。題目都是自足小題，作者自承未必適用於 repo 級任務，也沒測 PHP、Go、TypeScript。
 
@@ -86,26 +94,37 @@ PHP-FPM 一個 worker 同時只處理一個同步請求，LLM 呼叫期間 worke
 
 同時點名 Python 不利：agent 常被 pytest fixture injection 這類「魔法」與 async 事件迴圈問題絆倒，且直譯器啟動慢拖慢迴圈。
 
-強度：低（單一作者經驗、非評測），但一手原文已由主 agent 回讀核對。注意他比的是 Go 與 Python，**沒有評論 PHP**；和上面 SWE-bench Multilingual 中 Go 墊底的結果並存，兩者談的是不同東西（迴圈手感 vs 單次解題率）。他在 2026-02 的[〈A Language For Agents〉](https://lucumr.pocoo.org/2026/2/9/a-language-for-agents/)又說，現在常在原本會用 Python 的地方改用 JavaScript，因為 agent 寫 TypeScript 表現好得多；所以引用他時不宜只寫「Go 勝 Python」，但他也沒說 TypeScript 勝過 Go（同為個人經驗）。
+強度：低（單一作者經驗、非評測），但一手原文已由主 agent 回讀核對。注意他比的是 Go 與 Python，**沒有評論 PHP**；和上面 SWE-bench Multilingual 中 Go 墊底的結果並存，兩者談的是不同東西（迴圈手感 vs 單次解題率）。
+
+他在 2026-02 的[〈A Language For Agents〉](https://lucumr.pocoo.org/2026/2/9/a-language-for-agents/)又說，現在常在原本會用 Python 的地方改用 JavaScript，因為 agent 寫 TypeScript 表現好得多；所以引用他時不宜只寫「Go 勝 Python」，但他也沒說 TypeScript 勝過 Go（同為個人經驗）。
 
 **Taylor Otwell 與 Laravel 官方文件**：重慣例、目錄固定的框架讓 agent 少猜、產碼更準。強度：低——廠商有利益、無數據，頁面同時在推 Laravel Boost。
 
-**Laravel Boost Benchmarks（廠商自辦）**：17 個 Laravel 任務、315 個 Pest 測試、6 個模型。開 Boost 時前段模型達 313/315，關掉時約 298–299。強度：低——官方自承每項只跑一次、只能當方向訊號，重跑有翻盤；**無跨語言對照**，不能拿來比 Go/TS/Python。這是 2026-03 的結果；Laravel 在 [2026-07](https://laravel.com/blog/idiomatic-laravel-ai-coding-agents) 表示，前沿模型搭配 Boost 已接近或達到滿分，這 17 題改當回歸測試，之後改看寫對要花多少 token、寫法是否符合 Laravel 慣例。因此不宜用 313 對 298 估算 Boost 對現在模型的幫助（廠商自述，未附新的逐模型數字，也沒有不開 Boost 的對照）。
+**Laravel Boost Benchmarks（廠商自辦）**：17 個 Laravel 任務、315 個 Pest 測試、6 個模型。開 Boost 時前段模型達 313/315，關掉時約 298–299。強度：低——官方自承每項只跑一次、只能當方向訊號，重跑有翻盤；**無跨語言對照**，不能拿來比 Go/TS/Python。
+
+這是 2026-03 的結果。Laravel 在 [2026-07](https://laravel.com/blog/idiomatic-laravel-ai-coding-agents) 表示，前沿模型搭配 Boost 已接近或達到滿分，這 17 題改當回歸測試，之後改看寫對要花多少 token、寫法是否符合 Laravel 慣例。因此不宜用 313 對 298 估算 Boost 對現在模型的幫助（廠商自述，未附新的逐模型數字，也沒有不開 Boost 的對照）。
 
 ## 三、判讀
 
 1. **不構成「為了 AI coding 換語言」的理由**：以真實 repo 出題的評測排名矛盾且混淆，經驗談彼此談的不是同一件事，讓各語言做同一批題的 MirrorCode 則幾乎看不出解題率差異。比起語言，**有型別檢查、有測試、跑得快的回饋迴圈**才是 agent 產碼品質的著力點——這條與 [[用測試約束-AI-產碼]] 的主張一致；PHP 端可用 PHPStan／Larastan 把型別閘門補上。
-2. **產品接 AI 的真正決策是並發模型**：Laravel 專案的一般 AI 功能留在 Laravel（`laravel/ai` 已涵蓋）；串流並發量大時在 Octane／FrankenPHP、queue＋廣播、sidecar 三者間選；重 agent／RAG pipeline 才值得開 Python 或 TS sidecar 吃主流生態；高併發 AI gateway 才輪到 Go。這三條緩解在 LLM 串流下的實測比較目前**沒有證據**，是本頁最大缺口；現有線索是 Octane 對等待外部 API 的請求幫助有限（見「PHP-FPM 的核心限制」），不宜當成第一選擇。
+2. **產品接 AI 的真正決策是並發模型**：
+   - 一般 AI 功能：Laravel 專案留在 Laravel（`laravel/ai` 已涵蓋）。
+   - 串流並發量大：先考慮 queue＋廣播或 sidecar；Octane／FrankenPHP 對等待外部 API 的請求幫助有限（見「PHP-FPM 的核心限制」），不宜當第一選擇。三者在 LLM 串流下的實測比較目前**沒有證據**，是本頁最大缺口。
+   - 重 agent／RAG pipeline：才值得開 Python 或 TS sidecar 吃主流生態。
+   - 高併發 AI gateway：才輪到 Go。
 
 ## 查證否決（勿引用）
 
 以下主張在對抗式驗證中被否決。依過往經驗 verifier 會過度否決，否決不等於事實為假，但**未經一手回查前一律勿引用**：
 
 - 「Octane＋Swoole 單一 worker 可用 coroutine 同時持有多條 LLM 連線」（0-3）
-- 「Multi-SWE-bench 呈 Python > Java > Go/Rust > C/C++、TS/JS 墊底並歸因於非同步範式」（0-3）——**已被取代（2026-10-13）**：一手回查 [arXiv 2504.02605 §6.1.1](https://arxiv.org/html/2504.02605)，論文原文確有此階層（high-level general-purpose > systems > low-level/HPC > web 最差；Java 第二、Go/Rust 勝 TS/JS 但輸 Java、TS/JS 一致最低）與「event-driven, asynchronous programming paradigms」歸因，可引用。但同節作者同時把跨語言差距歸因於 Multi-SWE-bench 難題比例較高、以及三種 agent 原為 Python 最佳化的 performance bias，引用時三因並陳，勿只引非同步一因。證據強度：論文一手原文逐句回讀（arXiv HTML v1，單一版本），排名為論文自述、未自行重跑評測。新結論見第二節 Multi-SWE-bench 列。
 - 「Boost 評測證明慣例＋官方 MCP 能明顯改善 AI 寫後端品質」（0-3，推論超出證據）
-- 「Laravel Boost 提供超過 15 個專用工具」（0-3，細節未回查）——**已被取代（2026-10-13）**：一手回查 [Laravel 官方文件 AI Assisted Development 頁](https://laravel.com/docs/12.x/ai)確有「over 15 specialized tools」原句，可引用但須標「廠商自述、反映 v1.x 時期」；[repo 目錄](https://github.com/laravel/boost/tree/v2.10.4/src/Mcp/Tools)在 v2.10.4 的 tool class 只有 10 個。數字會隨版本變動，引用時寫「官方文件自述超過 15 個，實際數以 repo 目錄為準」。證據強度：官方文件逐字回讀＋ repo 目錄一手，未實際安裝執行 MCP server 列 tool 清單。
 - 「SWE-bench Multilingual 作者不把差異歸因於語言」（1-2，措辭問題）
+
+下面兩條原本也被否決，2026-10-13 一手回查後推翻了否決，**可以引用**：
+
+- 「Multi-SWE-bench 呈 Python > Java > Go/Rust > C/C++、TS/JS 墊底並歸因於非同步範式」（原 0-3）：[論文 §6.1.1](https://arxiv.org/html/2504.02605) 原文確有此階層與歸因。但作者同時歸因於難題比例較高、三種 agent 原為 Python 最佳化，引用時三因並陳，勿只引非同步一因（論文自述，未自行重跑評測）。
+- 「Laravel Boost 提供超過 15 個專用工具」（原 0-3）：[Laravel 官方文件](https://laravel.com/docs/12.x/ai)確有「over 15 specialized tools」原句，但反映的是 v1.x 時期；[repo 目錄](https://github.com/laravel/boost/tree/v2.10.4/src/Mcp/Tools)在 v2.10.4 的 tool class 只有 10 個。引用時寫「官方文件自述超過 15 個，實際數以 repo 目錄為準」（未實際安裝列出 tool 清單）。
 
 ## 開放問題
 

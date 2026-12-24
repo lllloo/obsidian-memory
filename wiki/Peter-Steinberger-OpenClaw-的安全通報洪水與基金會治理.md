@@ -14,7 +14,9 @@ tags:
 
 # Peter Steinberger OpenClaw 的安全通報洪水與基金會治理
 
-一個五個月大的開源專案，69 天內收到 1,142 件 security advisory，維護者要怎麼活下來？OpenClaw 作者 Peter Steinberger 在 AI Engineer Europe 2026（2026-04-08 至 04-10）做了約 17 分鐘的現況報告，接著是與主持人 swyx 的 AMA，影片 2026-04-17 上架，原料見 [[AI-Engineer-Steinberger-State-of-the-Claw]]。他當時已加入 OpenAI，同時在籌設 OpenClaw Foundation。以下數字都是 2026 年 4 月的狀態，多數來自投影片。
+一個五個月大的開源專案，69 天內收到 1,142 件 security advisory，維護者要怎麼活下來？OpenClaw 作者 Peter Steinberger 在 AI Engineer Europe 2026（2026-04-08 至 04-10）做了約 17 分鐘的現況報告，接著是與主持人 swyx 的 AMA，影片 2026-04-17 上架，原料見 [[AI-Engineer-Steinberger-State-of-the-Claw]]。他當時已加入 OpenAI，同時在籌設 OpenClaw Foundation。除另註日期的現況外，以下數字都是 2026 年 4 月的狀態，多數來自投影片。
+
+他的做法是每件通報都由人讀，要求回報者指出跨越了哪一條安全邊界，無法重現就關閉。他認為嚴重度分數和一般安裝的實際暴露有落差；但到 2026-12-14，標為 high 的 813 件已有 250 件公開，不能因為駁回率高就忽略公告。
 
 ## 規模與維護者集中度
 
@@ -64,9 +66,15 @@ OpenClaw 文件寫的信任模型（[11:15](https://www.youtube.com/watch?v=zgNv
 - 團隊 agent 只該知道整個團隊可以知道的資訊。
 - 投影片補充：一個 gateway 假設一位可信的操作者，彼此不信任的使用者要分開 gateway 與憑證。
 
-2026-12-24 的[官方文件](https://docs.openclaw.ai/gateway/security/trust-model)容許成員彼此信任的團隊共用一個 gateway，但第三條不會自動成立：沒開 sandbox 的 agent [預設能讀同一個 gateway 上所有 agent 的 session](https://docs.openclaw.ai/gateway/config-tools/sessions-and-subagents)，包括其他使用者的對話。個人與團隊 agent 放在同一個 gateway 時，要把 `tools.sessions.visibility` 設為 `agent` 或 `self`，或關掉 `tools.agentToAgent.enabled`（官方文件一手，未實測）。
+2026-12-24 的[官方文件](https://docs.openclaw.ai/gateway/security/trust-model)容許成員彼此信任的團隊共用一個 gateway，彼此不信任的人則要分開。第三條不會自動成立：沒開 sandbox 的 agent [預設能讀同一個 gateway 上所有 agent 的 session](https://docs.openclaw.ai/gateway/config-tools/sessions-and-subagents)，包括其他使用者的對話。個人與團隊 agent 放在同一個 gateway 時，可以開 sandbox、把 `tools.sessions.visibility` 設為 `agent` 或 `self`，或關掉 `tools.agentToAgent.enabled`（官方文件一手，未實測）。
 
-他對外部報告的不滿集中在「沒照這些前提設定」。以論文 Agents of Chaos 為例（投影片：20 位研究者、兩週、六個 OpenClaw agent、11 個案例），他說作者用四頁寫架構卻沒提安全文件，還改了程式讓 agent 以 sudo 模式執行，而且沒寫進報告。最後這點與論文不符：[2026-02-23 的 v1](https://arxiv.org/html/2602.20021v1) 已寫明 agent 有不受限的 shell、部分有 sudo、沒有工具限制（preprint）。同一張投影片的說明也記他肯定論文問了對的問題：agent 怎麼知道自己為誰服務、權限到哪裡為止。投影片另列 SecurityScorecard 回報 135,000+ 個暴露的 instance、分布 82 國。
+他對外部報告的不滿集中在「沒照這些前提設定」，舉的例子是論文 Agents of Chaos（投影片：20 位研究者、兩週、六個 OpenClaw agent、11 個案例）：
+
+- **他的批評**：作者用四頁寫架構卻沒提安全文件，還改了程式讓 agent 以 sudo 模式執行，而且沒寫進報告。sudo 一事是他轉述對方的回答，演講裡沒有對方的說法。
+- **與論文不符的地方**：[2026-02-23 的 v1](https://arxiv.org/html/2602.20021v1) 已寫明 agent 有不受限的 shell、部分有 sudo、沒有工具限制，但沒提改程式（preprint）。
+- **他肯定的部分**：同一張投影片的說明記他認為論文問了對的問題，也就是 agent 怎麼知道自己為誰服務、權限到哪裡為止。
+
+投影片另列 SecurityScorecard 回報 135,000+ 個暴露的 instance、分布 82 國。
 
 關於 prompt injection（[35:55](https://www.youtube.com/watch?v=zgNvts_2TUE&t=2155s)），他說自己想得還不夠多。當時的前緣模型對標成不可信的網頁或 email 內容已經不太會中招；能無限次對 agent 發訊息的人仍有機會成功。沒受過防禦訓練的小模型接上瀏覽器或 email 讓他擔心，所以 OpenClaw 在使用者選小模型時會警告。
 
@@ -88,7 +96,7 @@ Steinberger 否認「OpenAI 買下 OpenClaw」的說法。他的理由是專案�
 
 ## 強度與限制
 
-- 講者是專案作者，對外部批評有明確立場。Agents of Chaos 作者改用 sudo 模式一事是他轉述對方的回答，演講裡沒有對方的說法；論文只寫部分 agent 有 sudo 權限，沒提改程式。
+- 講者是專案作者，對外部批評有明確立場。
 - 專案與通報數字多來自投影片，口頭講的是約數；5,700 小時是估計，沒有算法。
 - 「半小時約五種逃逸」是他自己的一次操作。他說 Codex Security 用的模型比公開版本強，這點是自述。投影片另寫某個 agent 單一 session 找到 18 種繞過指令混淆偵測的方法、偵測器繞過率 90%，沒有方法說明。
 - 他說「99% 的情況」使用者不是有 gateway 權限就是沒有，這是修辭性的數字，**勿引用**。
@@ -96,4 +104,9 @@ Steinberger 否認「OpenAI 買下 OpenClaw」的說法。他的理由是專案�
 - 閱讀頁自註逐字稿的標籤與用字未經逐行編輯審閱；逐字稿有幾處被遮蔽。
 - 模型對 prompt injection 的抵抗力是他的使用觀察，沒有測試數據。
 
-跨場對照見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]。既有頁：[[OpenClaw-與-Hermes-Agent-比較]] 記錄 Gateway 作為信任域的架構與這場之後的版本演變，可接這場的信任模型；[[Michael-Patterson-用遠端環境拆開致命三要素]] 把同一個 lethal trifecta 用在企業的 coding agent，給的是基礎設施層的做法；[[OpenClaw-與-Hermes-的實地使用心得]] 收的是使用者端的說法，其中「每次更新都有東西壞」的抱怨，和 Steinberger 在這場自己說前兩三個月很多 release 出問題、原因是被通報淹沒，可以互相對照。
+## 相關頁
+
+- [[AI-Engineer-演講精華-MCP-與-agent-平台]]：跨場對照。
+- [[OpenClaw-與-Hermes-Agent-比較]]：記錄 Gateway 作為信任域的架構與這場之後的版本演變，可接這場的信任模型。
+- [[OpenClaw-與-Hermes-的實地使用心得]]：收使用者端的說法。其中「每次更新都有東西壞」的抱怨，可以和 Steinberger 在這場的自述對照：他說前兩三個月很多 release 出問題，原因是被通報淹沒。
+- [[Michael-Patterson-用遠端環境拆開致命三要素]]：把同一個 lethal trifecta 用在企業的 coding agent，給的是基礎設施層的做法。

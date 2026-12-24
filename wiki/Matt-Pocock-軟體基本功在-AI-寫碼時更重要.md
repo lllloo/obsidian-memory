@@ -17,6 +17,8 @@ tags:
 
 規格寫好交給 AI 產碼，出問題就回頭改規格再產一次，程式碼不必看。Matt Pocock 照這個 specs-to-code 的做法試過，結果是每跑一次程式碼就更差（[1:58](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=118s)）。[[AI-Engineer-Pocock-Software-Fundamentals-Matter-More-Than-Ever]] 是他在 AI Engineer Europe 2026（2026 年 4 月）的短講，影片同月 23 日上架，不到二十分鐘。
 
+他的結論是程式碼沒有變便宜，難改的程式庫拿不到 AI 的好處。對策是五個老做法：先問答對齊、建立共同語言、用 TDD 小步取得回饋、把程式碼收進深模組、介面自己設計而實作放手。全部是個人經驗，沒有量測。
+
 ## 主張：程式碼沒有變便宜
 
 他起初以為要修的是「編譯器」，也就是想辦法用英文跟 LLM 講清楚好程式庫長什麼樣。回去翻 John Ousterhout 的 A Philosophy of Software Design 與 The Pragmatic Programmer 後，他把看到的現象對上 software entropy：每次修改都只顧眼前那個需求，設計就一點一點散掉（[3:10](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=190s)）。
@@ -65,6 +67,5 @@ tags:
 - [[Matt-Pocock-的-PR-瓶頸解法]] 是同年稍晚的一場，把深模組用在另一個問題上：讓測試集中在小介面，減少會說謊的測試，再接上三層 review。
 - [[Max-Kanat-Alexander-程式碼品質為何仍關鍵]] 從「能否理解與安全修改」定義品質，和本場「難改的程式庫拿不到 AI 的好處」方向一致，可互相補充。
 - [[Uncle-Bob-的不讀碼約束閘門]] 檢驗的是更徹底的版本：完全不讀 agent 產的程式碼，只靠測試與度量包圍。Pocock 的 gray box 只用在非關鍵模組，而且介面仍由人設計，可拿該頁列的弱點來檢查自己放手的範圍。
+- [[Matt-Pocock-用四項清單檢查-agent-skill]] 是同講者同年年中的一場，談 skill 怎麼設計。
 - 跨場對照見 [[AI-Engineer-演講精華-規格-規劃與軟體基本功]]。
-
-同講者在本批的另外兩場：[[Matt-Pocock-從點子到-AFK-實作的完整工作流]]（同一場活動的工作坊）、[[Matt-Pocock-用四項清單檢查-agent-skill]]（同年年中談 skill 設計）。

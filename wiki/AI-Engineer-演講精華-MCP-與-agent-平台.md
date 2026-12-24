@@ -14,7 +14,16 @@ tags:
 
 # AI Engineer 演講精華：MCP 與 agent 平台
 
-要讓 agent 接上外部系統、產生介面、放進公司或個人生活裡長期運作，協定和平台各自解決了哪一段，哪一段還得自己顧？這五場的演講時間從 2025 年 2 月到 2026 年中：一場是 MCP 發表後幾個月的工作坊，三場同在 2026 年 4 月的 AI Engineer Europe，一場在 2026 年中的 World's Fair。五位講者裡四位在談自家主導的協定、產品或專案（Anthropic 兩位、Vercel、OpenClaw），一位是協定的使用方（Postman）。沒有共同的實驗；以下的跨場判讀是本頁推論，未經實測。
+要讓 agent 接上外部系統、產生介面、放進公司或個人生活裡長期運作，協定和平台各自解決了哪一段，哪一段還得自己顧？對照五場後的重點：
+
+- **工具塞滿 context 要在 client 解**：用工具搜尋與延後載入，或讓模型寫程式組合工具，不要等協定處理。
+- **有沒有 sandbox 決定用檔案加 bash 還是專用工具**。沒有 sandbox，或需要授權與治理時，MCP 比較合適。
+- **信任邊界每場畫的位置不同，互不替代**。寫在文件裡的信任模型不會自動成立，要自己設定。
+- **Murag 當年看好的 sampling 已被規格棄用**，不宜再當新設計的基礎。
+
+五場沒有共同的實驗。前兩點主要是 Soria Parra 的說法，sampling 棄用與 OpenClaw 的預設值出自官方文件；其餘重點與以下的跨場判讀是本頁推論，未經實測。
+
+這五場的演講時間從 2025 年 2 月到 2026 年中：一場是 MCP 發表後幾個月的工作坊，三場同在 2026 年 4 月的 AI Engineer Europe，一場在 2026 年中的 World's Fair。五位講者裡四位在談自家主導的協定、產品或專案（Anthropic 兩位、Vercel、OpenClaw），一位是協定的使用方（Postman）。
 
 | 場次 | 演講時間 | 主要問題 | 留下的可檢查材料或做法 |
 |---|---|---|---|
@@ -43,10 +52,10 @@ Murag 的工作坊和 Soria Parra 的演講來自同一家公司，相隔一年�
 
 本頁推論：
 
-- 2025 年被當成「協定之後會解」的工具過量問題，2026 年 4 月這場的答案落在 client 與 harness。這和 Murag 當時口頭建議的方向一致，差別是有了現成功能。之後協定方也要分擔：[官方路線圖](https://modelcontextprotocol.io/development/roadmap)已把 progressive discovery 列為工作項目，要定義由 server 端協助的實驗性探索機制（路線圖自稱不是承諾）。
-- Murag 的工具數是 2025 年的個人經驗，不能當門檻。Anthropic [現行文件](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)寫可用工具超過 30–50 個後，Claude 選對工具的能力就會下降，改用 tool search 按需載入則到數千個仍能維持（官方自述，未附測試條件，只針對 Claude）。
-- Murag 把 sampling 當成被低估的能力；一年多後協定方的路線圖沒有提它，談 agent 互通時改講 tasks。正式處置後來也定了：2026-07-28 版規格把 [Sampling 標為棄用](https://modelcontextprotocol.io/specification/2026-07-28/client/sampling)，新實作不應採用，官方建議直接接 LLM 供應商的 API。所以 Murag 的分層設想，以及 Casas 的 reverse sampling（若指 MCP Sampling，依上下文推定），都不宜再當新設計的基礎。規範層的其他結果見既有頁 [[MCP-無狀態化-2026-07-28]]，那頁也記錄了無狀態化寫進規範的版本。
-- 授權裡的權限提升與最小權限，在這批 2026 年的場次沒有人接著談，本頁無法判斷是否已解。**已被取代（2026-12-24）**：2026-07-28 版[授權規格](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)兩者都已有做法（官方規格；用詞是 SHOULD，各 client 是否實作要另查）。
+- 2025 年被當成「協定之後會解」的工具過量問題，2026 年 4 月這場的答案落在 client 與 harness。這和 Murag 當時口頭建議的方向一致，差別是有了現成功能。協定方後來也開始研究由 server 端協助的實驗性做法，但官方路線圖自稱不是承諾（見 [[David-Soria-Parra-MCP-在-agent-連接層的位置與路線圖]]）。
+- Murag 的工具數是 2025 年的個人經驗，不能當門檻。Anthropic 現行文件的數字更低，超過 30–50 個後 Claude 選對工具的能力就會下降（官方自述，未附測試條件，只針對 Claude；來源見 [[Mahesh-Murag-MCP-工作坊的三種控制權與未解問題]]）。
+- Murag 把 sampling 當成被低估的能力；一年多後協定方的路線圖沒有提它，談 agent 互通時改講 tasks。2026-07-28 版規格已把 sampling 標為棄用，官方建議直接接 LLM 供應商的 API（同版的其他退場項目見 [[MCP-無狀態化-2026-07-28]]）。所以 Murag 的分層設想，以及 Casas 的 reverse sampling（若指 MCP Sampling，依上下文推定），都不宜再當新設計的基礎。
+- 授權裡的權限提升與最小權限，在這批 2026 年的場次沒有人接著談，但 2026-07-28 版[授權規格](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)兩者都已有做法（2026-12-24 查官方規格；用詞是 SHOULD，各 client 是否實作要另查）。
 
 ## 檔案加 bash 還是專用工具，看有沒有 sandbox
 
@@ -65,22 +74,26 @@ skills 在兩場都被當成領域知識的載體，來源不同：Qu 用排程�
 | Steinberger | 誰能對 agent 下指令、agent 讀得到什麼 | 一個 gateway 一位操作者；進群組就開 sandbox；團隊 agent 只知道團隊可知的事（要自己設定，見表後） |
 | Qu | agent 執行指令的環境與對外連線 | Vercel Sandbox 與短效 token；演講沒有談威脅模型 |
 
-「團隊 agent 只知道團隊可知的事」不會自動成立。2026-12-24 的 OpenClaw 文件寫，沒開 sandbox 的 agent [預設能讀同一個 gateway 上的所有 session](https://docs.openclaw.ai/gateway/config-tools/sessions-and-subagents)，包括其他 agent 與其他使用者的；要縮小範圍就開 sandbox 或調低 `tools.sessions.visibility`。官方現在容許成員彼此信任的團隊共用一個 gateway，彼此不信任的人則[要分開 gateway](https://docs.openclaw.ai/gateway/security/trust-model)（官方文件，未實測）。
+「團隊 agent 只知道團隊可知的事」不會自動成立：沒開 sandbox 的 OpenClaw agent 預設能讀同一個 gateway 上所有人的 session，要自己縮小範圍（2026-12-24 查官方文件，未實測；設定見 [[Peter-Steinberger-OpenClaw-的安全通報洪水與基金會治理]]）。
 
-本頁推論：這四條邊界互不替代。驗證過的 server 仍可能回傳被污染的內容；關在 iframe 裡的介面仍能透過訊息通道影響 agent；只聽主人指令的 agent 仍會讀到不可信的網頁。Steinberger 提的 lethal trifecta 是唯一同時看資料、不可信內容與對外通訊三件事的框架，他也承認還沒有完整解法。他半小時內在別人的沙箱找到約五個出口的例子，提醒 sandbox 本身也要被測，不能只當成勾選項。
+本頁推論：這四條邊界互不替代。驗證過的 server 仍可能回傳被污染的內容；關在 iframe 裡的介面仍能透過訊息通道影響 agent；只聽主人指令的 agent 仍會讀到不可信的網頁。
+
+Steinberger 提的 lethal trifecta 是唯一同時看資料、不可信內容與對外通訊三件事的框架，他也承認還沒有完整解法。他半小時內在別人的沙箱找到約五個出口的例子，提醒 sandbox 本身也要被測，不能只當成勾選項。
 
 還有一個跨場的落差：Steinberger 抱怨外部研究者沒照文件的信任模型設定就宣稱不安全；同場投影片列的 135,000+ 個暴露 instance，說明不照文件設定的使用者為數不少。信任模型寫在文件裡，和預設值讓人很難設錯，是兩件事。這是本頁推論。
 
 ## 平台賣的是起點，差異來自自己的知識
 
-Qu 做 Eve 的理由是讓後來的人從最後一個心得起步，不必重走五個版本。Steinberger 把 OpenClaw 改成全 plugin，理由之一是讓公司能做自己的版本而不必 fork。他當時規劃的基金會後來已成立，是美國 501(c)(3) 非營利組織並自稱獨立；但[公告](https://openclaw.ai/blog/introducing-openclaw-foundation)也寫明技術決定仍由他做，他在 OpenAI 帶 Claw Labs，OpenAI 又是主要捐助者之一，評估中立性時要一併考慮。Soria Parra 要 server 作者用上協定才有的語意。三者都在提供共用的底層。
+Qu 做 Eve 的理由是讓後來的人從最後一個心得起步，不必重走五個版本。Steinberger 把 OpenClaw 改成全 plugin，理由之一是讓公司能做自己的版本而不必 fork。Soria Parra 要 server 作者用上協定才有的語意。三者都在提供共用的底層。
+
+評估 OpenClaw 的中立性時要留意：他當時規劃的基金會後來已成立並自稱獨立，但技術決定仍由他做，他任職的 OpenAI 又是主要捐助者之一（基金會自述，見該場深讀頁）。
 
 講到效果來源，Qu 與 Steinberger 都指向平台以外的東西：Qu 說 D0 好用是因為它知道 Vercel 客戶與 web properties 的關係；Steinberger 說瓶頸仍是思考、品味與說不，並反對一開始就把規格定死的 dark factory。分歧在自動化的程度：Qu 用排程自動產生 skill，沒有談驗證；Steinberger 連 PR 都不願意全自動合併。
 
 ## 可以拿來用的順序
 
 1. 先分清楚哪些呼叫每次都要做（應用程式自己呼叫）、哪些交給模型判斷（做成 tool）（Murag）。
-2. agent 有 sandbox 時，先試檔案加 bash 加少數專用工具，再決定要不要加更多專用工具（Qu；Soria Parra 對 CLI 的適用條件）。前提是資料層本身命名一致、定義清楚：[Vercel 的文章](https://vercel.com/blog/we-removed-80-percent-of-our-agents-tools)說 D0 能這樣做，只因 semantic layer 原本就是好文件；滿是舊命名與沒記錄的 join 時，直接給檔案存取只會更快得到錯的查詢（廠商經驗，這個前提沒有對照數據）。
+2. agent 有 sandbox 時，先試檔案加 bash 加少數專用工具，再決定要不要加更多專用工具（Qu；Soria Parra 對 CLI 的適用條件）。前提是資料層本身命名一致、定義清楚，否則只會更快得到錯的查詢（廠商經驗，沒有對照數據，見 [[Andrew-Qu-資料-agent-從大提示到檔案系統與-skill-的重寫]]）。
 3. 接多個 MCP server 時，在 client 做工具搜尋與延後載入，不要把定義全放進 context（Soria Parra；Murag 當年的建議）。
 4. 多步驟的工具組合交給程式執行環境，回傳型別靠 structured output（Soria Parra）。
 5. 自己寫 server 時照任務設計工具，不照 REST endpoint 一對一轉；server 改版時重跑 tool-use eval（Soria Parra、Murag）。

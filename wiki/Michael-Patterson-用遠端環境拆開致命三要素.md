@@ -14,7 +14,11 @@ tags:
 
 # Michael Patterson 用遠端環境拆開致命三要素
 
-筆電上的 coding agent 讀得到本機檔案與憑證，會把外來的 log 與工單讀進 context，還能連網。Coder 的 Staff Solutions Engineer Michael Patterson 在 [[AI-Engineer-Patterson-Lethal-Trifecta-on-Your-Laptops]] 用 Simon Willison 提出的 **lethal trifecta** 說明這三件事湊在一起的後果，接著談企業導入時各角色會問什麼，最後介紹三道放在基礎設施層的防線。現場 demo 因時間不足取消，整場只有架構說明。 Willison 本人在 2025 年年中講解這三個條件的演講見 [[Simon-Willison-2025-上半年的-LLM-與鵜鶘基準]]。
+筆電上的 coding agent 讀得到本機檔案與憑證，會把外來的 log 與工單讀進 context，還能連網。Coder 的 Staff Solutions Engineer Michael Patterson 在 [[AI-Engineer-Patterson-Lethal-Trifecta-on-Your-Laptops]] 用 Simon Willison 提出的 **lethal trifecta** 說明這三件事湊在一起的後果，接著談企業導入時各角色會問什麼，最後介紹三道放在基礎設施層的防線。現場 demo 因時間不足取消，整場只有架構說明。
+
+重點：遠端工作區、模型代理、指令防火牆管的是不同時點，不能互相替代；把 agent 搬到遠端，也要私有檔案和高權限憑證沒跟著進去才有效。
+
+Willison 本人在 2025 年年中講解這三個條件的演講見 [[Simon-Willison-2025-上半年的-LLM-與鵜鶘基準]]。
 
 ## 三個要素與各自的角色
 
@@ -60,7 +64,7 @@ tags:
 
 代理和防火牆管的是兩條路。閱讀頁原句："A sanitized prompt does not by itself prevent repository deletion, and a denied shell command does not by itself remove sensitive data from a model request."
 
-Coder 自家的 Agent Firewall 並不像講者描述的那樣審查指令，它過濾的是 HTTP／HTTPS 請求，[規則](https://coder.com/docs/ai-governance/agent-firewall/rules-engine)只看 method、domain、path，沒有符合的就拒絕。照這套規則推論，`gh repo delete` 只能靠擋下對 GitHub API 的請求攔住，刪除工作區裡的檔案則管不到，指令層要另靠 agent 的權限規則與限縮的憑證（規則範圍為官方文件，推論部分未實測）。
+**指令層的攔截不能指望 Coder 自家的 Agent Firewall。** 它並不像講者描述的那樣審查指令，過濾的是 HTTP／HTTPS 請求，[規則](https://coder.com/docs/ai-governance/agent-firewall/rules-engine)只看 method、domain、path，沒有符合的就拒絕。照這套規則推論，`gh repo delete` 只能靠擋下對 GitHub API 的請求攔住，刪除工作區裡的檔案則管不到，指令層要另靠 agent 的權限規則與限縮的憑證（規則範圍為官方文件，推論部分未實測）。
 
 遠端工作區另一個理由是依賴事先備好。筆電是 Python 3、專案要 Python 2 時得另建虛擬環境；把 agent 丟到空機器上叫它跑專案，它會先讀內容再開始下載依賴，來源不受控，registry 也可能被污染。
 

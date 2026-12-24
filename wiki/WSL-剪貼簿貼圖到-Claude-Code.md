@@ -10,11 +10,20 @@ tags:
   - wsl
 ---
 
-在 WSL2 裡跑 Claude Code，按 `Alt+V`／`Ctrl+V` 貼剪貼簿圖片會「畫面閃一下、沒有任何文字」。直覺會怪按鍵被終端攔截，但**根因在影像解碼層**：WSLg 只把 Windows 剪貼簿的圖片曝露成 `image/bmp`，而 Claude Code 的影像管線不接受 BMP。偵測層放行、解碼層拒收，於是無聲失敗。
+**現況：升級到新版就能直接貼，不需要下面的 daemon。** 本機在 2026-11-30 用 2.1.332 實測可貼，`clip2png` 已停用。Claude Code 團隊成員的說法是 2.1.265 起應可用，低於這版就先升級（[留言](https://github.com/anthropics/claude-code/issues/89223#issuecomment-7290168452)；官方自述只在 Linux 以替代剪貼簿測過，未在 WSL 實測）。以下的根因與解法留給還在用舊版、或貼圖又失效時對照。
 
-> **已被取代（2026-11-30）**：以上與下節三層鏈是舊版（2.1.220 等）的行為。唯讀檢查本機 2.1.332 binary，取圖已改寫：先列出剪貼簿格式，依 png、jpeg、jpg、webp、gif、bmp 的順序挑一種直接讀取，不再是 `||` 短路串；取到的內容若是 BMP（`BM` 檔頭）會先以內建 Bun.Image 轉成 PNG 再處理。**WSLg 的 BI_BITFIELDS BMP 已可直接貼**：停掉 `clip2png` 後，`wl-paste -l` 只有 `image/bmp`，取出為 32-bit、compression 3（BI_BITFIELDS）；在 TUI 按 `Alt+V` 出現 `[Image #1]`，送出後模型正確說出底色、色塊顏色與位置。一手實測（2026-11-30，Claude Code 2.1.332、WSL2）；限制：單張 137×91 合成圖、在 tmux 內跑、未測大圖與真實截圖工具；[#89223](https://github.com/anthropics/claude-code/issues/89223) 仍 open。[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) 2.1.328 有一條 Linux 剪貼簿圖片修正，是否即此改寫未確認。**已被取代（2026-12-24）**：這是先後兩次修正。Claude Code 團隊成員表示，WSL 用 `Alt+V` 貼截圖自 2.1.265 起應可附上，低於這版就先升級（[留言](https://github.com/anthropics/claude-code/issues/89223#issuecomment-7290168452)；官方自述只在 Linux 以替代剪貼簿測過，未在 WSL 實測）。2.1.328 修的則是剪貼簿只有 JPEG 等格式時偵測得到卻讀不出（[#98279](https://github.com/anthropics/claude-code/issues/98279)，官方人員留言確認；取圖鏈改寫即出自這次修正，屬推斷）。
+**舊版的症狀與根因**：在 WSL2 裡按 `Alt+V`／`Ctrl+V` 貼剪貼簿圖片，會「畫面閃一下、沒有任何文字」。直覺會怪按鍵被終端攔截，但根因在影像解碼層：WSLg 只把 Windows 剪貼簿的圖片曝露成 `image/bmp`，而當時的影像管線讀不了這種 BMP。偵測層放行、解碼層拒收，於是無聲失敗。
 
-## 根因：三層鏈斷在最後一層
+## 新版的行為（2026-11-30 實測）
+
+- **取圖鏈已改寫**（唯讀檢查本機 2.1.332 binary）：先列出剪貼簿格式，依 png、jpeg、jpg、webp、gif、bmp 的順序挑一種直接讀取，不再是 `||` 短路串；取到的內容若是 BMP（`BM` 檔頭），會先以內建 Bun.Image 轉成 PNG 再處理。
+- **WSLg 的 BI_BITFIELDS BMP 可直接貼**：停掉 `clip2png` 後，`wl-paste -l` 只有 `image/bmp`，取出為 32-bit、compression 3（BI_BITFIELDS）；在 TUI 按 `Alt+V` 出現 `[Image #1]`，送出後模型正確說出底色、色塊顏色與位置。
+- **限制**：單張 137×91 合成圖、在 tmux 內跑、未測大圖與真實截圖工具。
+- **修正分兩次**：2.1.265 是上述 WSL 貼圖修正；[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) 2.1.328 修的則是剪貼簿只有 JPEG 等格式時偵測得到卻讀不出（[#98279](https://github.com/anthropics/claude-code/issues/98279)，官方人員留言確認；取圖鏈改寫即出自這次修正，屬推斷）。
+
+## 舊版根因：三層鏈斷在最後一層
+
+以下是 2.1.220 等舊版的行為。
 
 ```
 ① 偵測  grep -E "image/(png|jpeg|jpg|gif|webp|bmp)"   → 命中 image/bmp    ✓ 通過
@@ -25,8 +34,15 @@ tags:
 三個關鍵後果：
 
 - **不會顯示錯誤訊息。** 偵測層已把 `bmp` 列入 grep pattern，所以不觸發「No image found in clipboard」，使用者只看到畫面閃一下。
-- **內建的 PowerShell fallback 永遠走不到。** 取圖鏈是 `||` 短路串，第 4 條 `wl-paste --type image/bmp` 先成功，執行流程到不了後面那條用 `System.Windows.Forms.Clipboard` 直讀 Windows 剪貼簿的 fallback。fallback 被 BMP 自己攔在門外。**已被取代（2026-11-30）**：2.1.332 binary 中已無 `wl-paste --type image/bmp` 字串；PowerShell 分支仍在，條件改為兩種 Linux 剪貼簿工具都讀不到圖時才走。有 BMP 時仍先取 BMP，再轉 PNG。
-- **按鍵不是元凶。** WSL 下 `Ctrl+V` 與 `Alt+V` 都預設綁定 `chat:imagePaste`（官方 keybindings 文件明文「On WSL, both shortcuts are bound by default」），「畫面閃一下」本身就證明按鍵到得了 TUI。反過來，若按 `Ctrl+V` 完全沒反應，可能是終端攔走了按鍵，先改用 `Alt+V`（[官方文件](https://code.claude.com/docs/en/interactive-mode)一手）。若終端是 Windows Terminal，可升級到 [1.24.10921.0](https://github.com/microsoft/terminal/releases/tag/v1.24.10921.0) 以上，貼圖片時它會送出空的貼上訊號，讓 CLI 有機會自己讀圖（官方 release notes 一手，未實測）。解除它的 `Ctrl+V` 綁定是最後手段：有使用者在 1.23 靠這招恢復貼圖（[#117581](https://github.com/anthropics/claude-code/issues/117581)），但 bash 等 shell 也會失去 `Ctrl+V` 貼上（[#101869 留言](https://github.com/anthropics/claude-code/issues/101869#issuecomment-7018137398)；兩者都是單一使用者自述）。
+- **內建的 PowerShell fallback 永遠走不到。** 取圖鏈是 `||` 短路串，第 4 條 `wl-paste --type image/bmp` 先成功，執行流程到不了後面那條用 `System.Windows.Forms.Clipboard` 直讀 Windows 剪貼簿的 fallback。fallback 被 BMP 自己攔在門外。
+  - **已被取代（2026-11-30）**：2.1.332 binary 中已無 `wl-paste --type image/bmp` 字串；PowerShell 分支仍在，條件改為兩種 Linux 剪貼簿工具都讀不到圖時才走。有 BMP 時仍先取 BMP，再轉 PNG。
+- **按鍵不是元凶。** WSL 下 `Ctrl+V` 與 `Alt+V` 都預設綁定 `chat:imagePaste`（官方 keybindings 文件明文「On WSL, both shortcuts are bound by default」），「畫面閃一下」本身就證明按鍵到得了 TUI。
+
+若按 `Ctrl+V` 完全沒反應，則是另一個問題，依序試：
+
+1. 可能是終端攔走了按鍵，先改用 `Alt+V`（[官方文件](https://code.claude.com/docs/en/interactive-mode)一手）。
+2. 若終端是 Windows Terminal，可升級到 [1.24.10921.0](https://github.com/microsoft/terminal/releases/tag/v1.24.10921.0) 以上，貼圖片時它會送出空的貼上訊號，讓 CLI 有機會自己讀圖（官方 release notes 一手，未實測）。
+3. 解除它的 `Ctrl+V` 綁定是最後手段：有使用者在 1.23 靠這招恢復貼圖（[#117581](https://github.com/anthropics/claude-code/issues/117581)），但 bash 等 shell 也會失去 `Ctrl+V` 貼上（[#101869 留言](https://github.com/anthropics/claude-code/issues/101869#issuecomment-7018137398)；兩者都是單一使用者自述）。
 
 ## 證據與強度
 
@@ -37,13 +53,13 @@ tags:
 | 格式白名單為 png/jpeg/gif/webp | binary 內緊接 `processImage` 後的字串常數，與 Claude API 可接受的 media type 一致 | 一手實測；白名單用途為推斷 |
 | WSL 雙鍵預設綁定 | 官方 keybindings 文件 `chat:imagePaste` 欄 | 一手官方文件 |
 
-**勿引用**：網路搜尋摘要流傳「WSL 貼圖已在 v2.1.157 修好」。[官方 CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) 2.1.157 確有一條 WSL 貼圖修正（`alt+v` keybinding、Windows 11 截圖貼上、從檔案總管拖曳圖片），版本號本身有依據；被否決的是「已修好」——2.1.220 實測仍在解碼層失敗，且 2026-10 本機較新版 binary 的取圖鏈仍先跑 `wl-paste --type image/bmp`、之後才輪到 PowerShell 分支（`strings` 讀 binary 所見，未逐版實測）。**已被取代（2026-11-30）**：2.1.332 binary 的取圖鏈已改寫（見篇首）；同日實測 2.1.332 已可直接貼（見篇首），從哪一版開始可用未查。**已被取代（2026-12-24）**：依 Claude Code 團隊成員的說法是 2.1.265 起（見篇首）。
+**勿引用**：網路搜尋摘要流傳「WSL 貼圖已在 v2.1.157 修好」。[官方 CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) 2.1.157 確有一條 WSL 貼圖修正（`alt+v` keybinding、Windows 11 截圖貼上、從檔案總管拖曳圖片），但 2.1.220 實測仍在解碼層失敗，2026-10 本機較新版 binary 的取圖鏈也仍先跑 `wl-paste --type image/bmp`、之後才輪到 PowerShell 分支（`strings` 讀 binary 所見，未逐版實測）；可用的起點是 2.1.265（團隊成員說法，見篇首）。
 
-## 解法：把 BMP 換成 PNG 的背景 daemon
+## 舊版解法：把 BMP 換成 PNG 的背景 daemon
 
-（2026-11-30 註：以下針對舊版取圖鏈；2.1.332 實測不需 daemon 就能貼，本機 `clip2png.service` 已停用、檔案保留；要還原跑 `systemctl --user enable --now clip2png`。）
+本機 `clip2png.service` 已於 2026-11-30 停用、檔案保留；要還原跑 `systemctl --user enable --now clip2png`。
 
-不必等官方，也不需要 ImageMagick 之類的轉換器——Windows 端自己就能編碼 PNG：
+不需要 ImageMagick 之類的轉換器——Windows 端自己就能編碼 PNG：
 
 ```
 輪詢 wl-paste -l
@@ -61,13 +77,13 @@ tags:
 
 成本（輪詢間隔 2 秒）：平均每秒約 2.8 ms CPU、記憶體 2.4 MB。間隔 1 秒時約 5.4 ms/秒，成本與間隔近似成反比。
 
-## 更簡單的替代解法：移除 wl-clipboard
+## 舊版更簡單的替代解法：移除 wl-clipboard
 
 #61609 在 2026-08-20 有留言（Claude Code 2.1.238 實測，單一使用者、非 maintainer）提出不需 daemon 的做法：`sudo apt remove wl-clipboard`。`wl-paste` 不存在後，取圖鏈的 BMP 分支全部失敗，`||` 串自然落到 PowerShell 分支，直接拿到有效 PNG。它的根因描述與本頁一致（BMP 分支短路擋住 PowerShell fallback），並補充 X11 端 `xclip` 在 WSLg 下完全不曝露圖片 target。
 
 取捨：代價是失去 `wl-copy`／`wl-paste`——**本頁 daemon 依賴 `wl-copy` 回填，兩種解法互斥**；留言者稱 `xclip -selection clipboard` 仍可與 Windows 剪貼簿雙向同步，唯一損失是 Pillow 的 `ImageGrab.grabclipboard()`。新版取圖鏈下，`wl-paste` 與 `xclip` 都讀不到圖時同樣會走 PowerShell 分支（2026-11-30 讀 2.1.332 binary）。本 vault 未實測此解法（強度：單一留言自述，但機制與本頁根因鏈吻合）。
 
-## 為什麼只能輪詢
+## 為什麼 daemon 只能輪詢
 
 事件驅動在 WSL 不存在——實測 `wl-paste --watch` 回：
 
@@ -77,7 +93,7 @@ Watch mode requires a compositor that supports the wlroots data-control protocol
 
 WSLg 的 Weston 不實作 `wlr-data-control`。除了上述一手實測，也有使用者在 [#89223 留言](https://github.com/anthropics/claude-code/issues/89223#issuecomment-5581618764)回報相同訊息。替代的 PowerShell 常駐監看（`AddClipboardFormatListener`）雖能事件驅動，但要養一個 .NET process，記憶體開銷遠高於輪詢，不划算。
 
-## 已知限制
+## daemon 的已知限制
 
 - **有轉換延遲**：等於 0～輪詢間隔（間隔 2 秒時平均約 1 秒，因輪詢相位隨機）。複製後立刻按鍵可能仍抓到 BMP，再按一次即可。
 - **只處理 Windows 來源的圖**：Linux 端來源的 BMP 會讓 PowerShell 回 `no-image`，直接跳過。
@@ -86,20 +102,22 @@ WSLg 的 Weston 不實作 `wlr-data-control`。除了上述一手實測，也有
 
 ## 這頁與 vault 其他頁的關係
 
-把截圖手動貼進 Claude Code 對話（`Ctrl+V`／`Alt+V`）是「把畫面交給 agent 看」最直覺的一條路徑，在 WSL2 上這條路徑會無聲斷掉（舊版實測；2.1.332 實測已可直接貼）；但 [[設計品質的可量化檢測]] 那套「截圖 → AI 核對設計偏離」閉環多數走工具管線（axe-core／DeepGaze／Playwright、agent 自駕瀏覽器讀截圖檔），未必依賴人手動貼圖，官方「給檔案路徑」的替代管道也不受此限——只有真的靠貼圖這條路徑時才受影響，不宜說該頁檢測流程「跑不起來」。反方向的載體問題見 [[AI-生成流程圖與架構圖]]：那頁處理「怎麼把圖給人看」（原 mermaid.live 連結做法已於 2026-08-06 撤銷，現行為本地 HTML），本頁處理「怎麼把圖給 agent 看」。
-
-本頁的 PowerShell 橋接依賴 WSL 能找到 Windows 端的 `powershell.exe`：若依 [[Node-版本管理-Volta-停止維護與-mise-遷移]] 第五節關閉 `appendWindowsPath` 以切斷 Windows PATH 墊底接手，PowerShell 目錄必須手動加回，否則 `clip2png` 會失效。
-
-同樣卡在 WSL 與 Windows 邊界的還有瀏覽器整合：[[Claude-in-Chrome-在-WSL-的實際行為]] 記錄官方文件寫不支援、但 `claude --chrome` 經雲端 bridge 實測可連到 Windows Chrome 的情況，與本頁「本機格式不相容」的根因不同。
+- [[設計品質的可量化檢測]] 的「截圖 → AI 核對設計偏離」閉環多數走工具管線（axe-core／DeepGaze／Playwright、agent 自駕瀏覽器讀截圖檔），給檔案路徑也不受影響；只有靠人手動貼圖的那條路徑才會碰到本頁的問題。
+- [[AI-生成流程圖與架構圖]] 處理反方向的問題：那頁是「怎麼把圖給人看」，本頁是「怎麼把圖給 agent 看」。
+- 依 [[Node-版本管理-Volta-停止維護與-mise-遷移]] 第五節關閉 `appendWindowsPath` 時，PowerShell 目錄必須手動加回，否則 `clip2png` 會失效；新版取圖鏈讀不到圖時的 PowerShell 分支也需要 `powershell.exe`。
+- [[Claude-in-Chrome-在-WSL-的實際行為]] 記錄官方文件寫不支援、但 `claude --chrome` 經雲端 bridge 實測可連到 Windows Chrome 的情況，與本頁「本機格式不相容」的根因不同。
+- [[Codex-Windows-App-與-WSL-共用對話]] 是同一邊界上的資料共用問題：兩個環境各有一份 Codex 對話。
 
 ## 上游追蹤
 
-目前的追蹤點是 [#89223](https://github.com/anthropics/claude-code/issues/89223)（標題直指 `wl-paste returns BMP into a .png path`，截至 2026-12-24 仍 open），本文即為本頁這條根因鏈。Claude Code 團隊成員 2026-11-30 在該 issue 說明 2.1.265 起應已可用並請使用者確認，開 issue 的使用者 2026-12-10 [回覆](https://github.com/anthropics/claude-code/issues/89223#issuecomment-7587232198) 2.1.341 在 WSL2 用 `Ctrl+V` 與 `Alt+V` 都能貼截圖（使用者自述）。
+目前的追蹤點是 [#89223](https://github.com/anthropics/claude-code/issues/89223)（標題直指 `wl-paste returns BMP into a .png path`，截至 2026-12-24 仍 open），本文即為本頁這條根因鏈。
 
-更早的 [#61609](https://github.com/anthropics/claude-code/issues/61609) 已於 2026-10-12 因長期無活動被機器人自動關閉。**#61609 的本文**停在「Ctrl+V 沒反應」的症狀層，沒觸及解碼層；但**留言區已有第三方在別的版本上獨立複現本頁這條根因鏈**（2026-07-03，Claude Code 2.1.199 + Debian WSL）：`wl-paste --list-types` 只回 `image/bmp`、BMP 壓縮欄位讀出 `03 00 00 00`（即 BI_BITFIELDS）、手動 `wl-paste --type image/bmp | convert bmp:- png` 可正常轉出。量測項與本頁一手實測（2.1.220）逐項對得上，兩個版本都未修，可視為跨版本的獨立複現。**強度**：該留言為單一使用者自述、`author_association` 為 `NONE`（非 maintainer），非官方確認；但因其量測可重跑、且與本頁實測獨立取得，強度高於一般「me too」回報。
+- Claude Code 團隊成員 2026-11-30 在該 issue 說明 2.1.265 起應已可用並請使用者確認。
+- 開 issue 的使用者 2026-12-10 [回覆](https://github.com/anthropics/claude-code/issues/89223#issuecomment-7587232198) 2.1.341 在 WSL2 用 `Ctrl+V` 與 `Alt+V` 都能貼截圖（使用者自述）。
 
-該留言並指向更早的 [#50552](https://github.com/anthropics/claude-code/issues/50552)（2026-04-18 開），標題直接寫明 `BI_BITFIELDS BMP decode`——**根因早在四個月前就被準確報告過**。該 issue 現為 closed／`not_planned`，但**關閉者是 `github-actions[bot]`、理由是「inactive for too long」，不是官方的技術判斷**，別把 `not_planned` 讀成「官方已決定不修」。
+更早的兩個 issue 都是因無活動被機器人關閉，不是官方的技術判斷：
 
-**不主動回報上游**（2026-07-30 使用者決定）：本頁的根因鏈比 #61609 精確，但不整理成 issue 或留言送出，只被動追蹤該 issue 的狀態（#61609 已關，改追蹤 #89223）。本機已有 `clip2png` 可用，無須等官方修（2026-11-30 起新版可直接貼，daemon 停用）。
+- [#61609](https://github.com/anthropics/claude-code/issues/61609)（2026-10-12 關閉）：本文停在「Ctrl+V 沒反應」的症狀層，但留言區有第三方獨立複現本頁這條根因鏈（2026-07-03，Claude Code 2.1.199 + Debian WSL）：`wl-paste --list-types` 只回 `image/bmp`、BMP 壓縮欄位讀出 `03 00 00 00`（即 BI_BITFIELDS）、手動 `wl-paste --type image/bmp | convert bmp:- png` 可正常轉出，與本頁 2.1.220 的實測逐項對得上。強度：單一使用者自述、非 maintainer，但量測可重跑。
+- [#50552](https://github.com/anthropics/claude-code/issues/50552)（2026-04-18 開，closed／`not_planned`）：標題直接寫明 `BI_BITFIELDS BMP decode`，根因早在四個月前就被準確報告過。關閉者是 `github-actions[bot]`、理由是「inactive for too long」，別把 `not_planned` 讀成「官方已決定不修」。
 
-- [[Codex-Windows-App-與-WSL-共用對話]]——Windows／WSL 之間共用 Codex 對話的設定與本機驗證，補充環境邊界的另一個案例。
+**不主動回報上游**（2026-07-30 使用者決定）：本頁的根因鏈比 #61609 精確，但不整理成 issue 或留言送出，只被動追蹤該 issue 的狀態（#61609 已關，改追蹤 #89223）。當時本機已有 `clip2png` 可用，無須等官方修。

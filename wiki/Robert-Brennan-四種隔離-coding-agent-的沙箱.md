@@ -16,6 +16,8 @@ tags:
 
 沒有人盯著的 agent 需要一個能跑終端機與檔案系統的地方，同時不能拿到你帳號能碰的所有東西。OpenHands 執行長暨共同創辦人 Robert Brennan 在 [[AI-Engineer-Brennan-Sandboxes-Arent-Optional]] 比較四種放法。他把現在定位在「本機手動下 prompt 的助理」往「雲端由事件觸發的 agent」移動的階段，沙箱是這一步的前提。
 
+他認為最穩健的是 Kubernetes 上每個 session 一個用完就丟的 pod，代價是設定複雜。專用機器雖然離開了筆電，同機的 agent 仍會共用權限、互相干擾。比較全是定性的，沒有事故率或成本數據。
+
 ## 跳過權限等於交出整個帳號
 
 [3:34](https://www.youtube.com/watch?v=iH_wV8BbS24&t=214s) 他請現場用本機 agent 的人舉手，再請用 dangerously skip permissions 的人繼續舉著，結果 "Somehow more hands than before."。他把本機的選擇說成兩種：一直按同意，或跳過權限並相信 agent 不會刪檔、不會碰正式資料庫。

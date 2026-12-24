@@ -28,7 +28,11 @@ tags:
 
 ## 演講脈絡（依順序）
 
-> 註：官方閱讀頁將廠商工作坊改寫成偏中性的文章，略去了開場自報規模與結尾推廣，但**敏銳補出了講者口述沒說破的兩個破綻**（CI 是在貼上 `production` 標籤後才觸發、89 筆投資建議標記是護欄篩查而非確認違規）；另一方面，Slide 23 顯示 `correctness` 在 GitHub 檢核中僅為 `advisory`（參考性）、Slide 18 的西班牙文回歸數據與 Slide 24–26 的多組數字未完整寫進逐字稿或閱讀頁正文（2026-12-18 更正：閱讀頁的投影片章節圖說有收錄這些數字）。以下對照投影片、閱讀頁與逐字稿完整還原。
+> 以下對照投影片、閱讀頁與逐字稿還原，三者的出入如下：
+>
+> - 官方閱讀頁把廠商工作坊改寫成偏中性的文章，略去開場自報規模與結尾推廣。
+> - 閱讀頁**補出了講者口述沒說破的兩個破綻**：CI 是在貼上 `production` 標籤後才觸發；89 筆投資建議標記是護欄篩查，不是確認違規。
+> - 有些數字只在投影片與閱讀頁的投影片圖說裡，逐字稿與閱讀頁正文都沒有完整寫出：Slide 23 的 `correctness` 僅為 `advisory`（參考性）、Slide 18 的西班牙文回歸數據、Slide 24–26 的多組數字。
 
 ### 1. 開場破題：傳統指標全綠，退款卻從未發生（0:12–3:54）
 
@@ -126,8 +130,11 @@ De Jesus 以虛構銀行 **Northwind Bank** 客服助手示範高風險系統的
 2. **用風險等級決定要不要先建測資集**（對應第 2 節）：純個人草稿／探索腳本可直接跑、出錯再補案例；凡是會對外發送、改動正式資料或重複自動執行的 agent／skill，先用 **shadow run**（先產出建議檔、不直接執行，與你親手做的版本對照 10–20 筆）或先全程人工核准，累積出最小真值集再放權。
 3. **把「專家極簡註記 → LLM 聚類失敗模式」做成個人錯題本**（對應第 4 節）：每次對 agent 輸出不滿意，不用當場想分類，只要在單一文字檔／JSONL 記下輸入摘要＋一句抱怨（10 秒寫完）；累積 20–30 筆後交給 LLM 歸納出前 3 大重複失敗模式，再把前 3 名轉成具體檢查規則或評測題。
 4. **確定性檢查當硬閘門，LLM judge 標為 advisory 且先對自己校準**（對應第 5、6、9 節）：寫專案 eval 或 skill 驗證時，先寫決定性腳本檢查必含欄位、必叫工具、格式、禁語與引用存在性（設為必過）；真的需要語意評分才用 LLM judge，先拿自己手標的 20 筆案例測一次一致率，在確認對齊前只輸出警示、不當硬阻擋。
-5. **改 prompt／skill 要在合併或切換前跑回歸，絕不「先切 prod 再跑 CI」**（對應第 6 節）：把系統 prompt 與關鍵 skill 放進 Git，每次改動只動單一變因（改 prompt 就不同時換模型），用 PR 階段的 GitHub Actions 跑完小型資料集回歸測試、確認硬門檻全過再 merge——修正本場現場示範的順序顛倒。用 Langfuse 的話可用官方的 [`langfuse/experiment-action`](https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd) 在 pull request 上跑；它擋不到直接在 Langfuse 介面改標籤的人，要限制誰能動 `production` 標籤，得另開付費方案才有的 [protected prompt labels](https://langfuse.com/docs/prompt-management/features/prompt-version-control#protected-prompt-labels)，且 admin／owner 仍可改（官方文件一手，未實測）。
-6. **進任何外部觀測或紀錄前，一律在應用端先做 PII／密鑰遮罩**（對應第 3 節）：若將 Claude Code／Codex session trace 送到自架或雲端觀測平台（包含講者開源的 `claude-code-langfuse-template`），先確認 API key、個資與客戶資料已在匯出 hook 層遮罩，避免憑證落入外部或集中紀錄庫。該範本預設只用幾條正規表示式遮掉常見寫法的金鑰、token 與密碼，沒有信用卡號、姓名等個資的規則，單獨出現的 `sk-ant-` 開頭金鑰也對不上，要自己補（[hook 原始碼](https://github.com/doneyli/claude-code-langfuse-template/blob/main/hooks/langfuse_hook.py)，2026-12-24 的版本）。
+5. **改 prompt／skill 要在合併或切換前跑回歸，絕不「先切 prod 再跑 CI」**（對應第 6 節）：把系統 prompt 與關鍵 skill 放進 Git，每次改動只動單一變因（改 prompt 就不同時換模型），用 PR 階段的 GitHub Actions 跑完小型資料集回歸測試、確認硬門檻全過再 merge——修正本場現場示範的順序顛倒。
+   - 用 Langfuse 的話，可用官方的 [`langfuse/experiment-action`](https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd) 在 pull request 上跑；它擋不到直接在 Langfuse 介面改標籤的人，要限制誰能動 `production` 標籤，得另開付費方案才有的 [protected prompt labels](https://langfuse.com/docs/prompt-management/features/prompt-version-control#protected-prompt-labels)，且 admin／owner 仍可改（官方文件一手，未實測）。
+6. **進任何外部觀測或紀錄前，一律在應用端先做 PII／密鑰遮罩**（對應第 3 節）：若將 Claude Code／Codex session trace 送到自架或雲端觀測平台（包含講者開源的 `claude-code-langfuse-template`），先確認 API key、個資與客戶資料已在匯出 hook 層遮罩，避免憑證落入外部或集中紀錄庫。
+   - 該範本預設只用幾條正規表示式遮掉常見寫法的金鑰、token 與密碼，沒有信用卡號、姓名等個資的規則，單獨出現的 `sk-ant-` 開頭金鑰也對不上，要自己補（[hook 原始碼](https://github.com/doneyli/claude-code-langfuse-template/blob/main/hooks/langfuse_hook.py)，2026-12-24 的版本）。
+   - Langfuse Python SDK 的兩個遮罩掛鉤不能互換：`mask` 已列為 Legacy，只處理經 Langfuse SDK 寫入的資料，看不到 OpenAI 等第三方 OpenTelemetry 套件送出的原始屬性，個資可能照樣外流，新專案應用 `mask_otel_spans`。JS 的 `mask` 同樣不檢查 `gen_ai.*` 這類屬性（[官方文件](https://langfuse.com/docs/observability/features/masking)，未實測）。
 7. **用「人守品味與測資、coding agent 跑批量實驗」分工**（對應第 8 節）：不要下令「讀 log 幫我把 agent 修到不出錯」；改成自己決定 10–15 題代表性案例與不可踩的硬紅線，再叫 Claude Code／Codex 幫你寫評測腳本、埋點、分析失敗群集並連跑多組變體比較分數。
 
 **不能直接搬的部分與原因**：
@@ -142,7 +149,7 @@ De Jesus 以虛構銀行 **Northwind Bank** 客服助手示範高風險系統的
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
 | Slide 3 並列 ClickHouse 標誌；Q&A 稱底層從 Postgres 換成 ClickHouse 且硬依賴 ClickHouse | **成立，但演講漏交代收購關係**：Langfuse 確已於 **2026 年 1 月被 ClickHouse 收購**（與 ClickHouse 4 億美元 D 輪同日公布）；其自架架構確以 ClickHouse 為核心 OLAP 儲存引擎，保留開源與自架承諾 | [Langfuse joins ClickHouse](https://langfuse.com/blog/joining-clickhouse)、[ClickHouse welcomes Langfuse](https://clickhouse.com/blog/clickhouse-acquires-langfuse-open-source-llm-observability)、[D 輪與收購同日公告](https://clickhouse.com/blog/clickhouse-raises-400-million-series-d-acquires-langfuse-launches-postgres) |
-| Client-side masking function 在寫入 Langfuse 前遮罩 PII | **成立**：Langfuse SDK 確實提供應用端遮罩（Python 如 `mask`／`mask_otel_spans`）於資料離開應用前完成脫敏；另有企業版 Server-side ingestion masking 於寫進 ClickHouse 前攔截。Python 兩個掛鉤不能互換：`mask` 已列為 Legacy，只處理經 Langfuse SDK 寫入的資料，看不到 OpenAI 等第三方 OpenTelemetry 套件送出的原始屬性，個資可能照樣外流，新專案應用 `mask_otel_spans`；JS 的 `mask` 同樣不檢查 `gen_ai.*` 這類屬性（[官方文件](https://langfuse.com/docs/observability/features/masking)，未實測） | Langfuse Data Masking 官方文件 |
+| Client-side masking function 在寫入 Langfuse 前遮罩 PII | **成立**：Langfuse SDK 確實提供應用端遮罩（Python 如 `mask`／`mask_otel_spans`）於資料離開應用前完成脫敏；另有企業版 Server-side ingestion masking 於寫進 ClickHouse 前攔截。Python 兩個掛鉤的涵蓋範圍不同，選錯會漏遮，見上節第 6 項 | [Langfuse Data Masking 官方文件](https://langfuse.com/docs/observability/features/masking) |
 | Prompt 變更經 webhook 觸發 GitHub Actions 評測 | **機制成立，但現場示範未達「部署前閘門」**：Langfuse 確支援以 Prompt Webhooks 觸發 GitHub Repository Dispatch 執行 CI 評測；但現場錄影是**先套用 `production` 標籤並儲存，才觸發 CI**，且未接自動阻擋或 PR 審核，無法證明能防止未通過版本生效 | Langfuse Webhooks 文件、影片 35:53–38:53、官方閱讀頁第 06 節 |
 | 89 筆投資建議風險標記代表「agent 可能給出或試圖給出投資建議」 | **口述過度延伸**：Slide 26 與現場點擊 trace 顯示這 89 筆為 **input guardrail 偵測到客戶提問投資建議的標記數**，展示的 Bitcoin 案例中助手實際上正確拒答並轉介顧問；標記只代表抽檢範圍，不代表違規次數 | 影片 43:52–45:20、Slide 26、官方閱讀頁第 07 節 |
 
@@ -161,7 +168,7 @@ De Jesus 以虛構銀行 **Northwind Bank** 客服助手示範高風險系統的
   - **收斂處**：兩人皆反對只看表面分數或公開基準、強調 trace 追查工具是否真的被呼叫（本場退款沒叫工具 vs Jarmak 四段工具管線歸因），也共同主張受監管／高風險上線要靠 shadow runs 與明確的人類風險邊界。
   - **張力一（誤報容忍）**：本場 Schäfer 在 Q&A 建議線上監控初期刻意多容忍 false positives 以防漏抓；Jarmak 則以算術示例（100 萬合法動作 × 1% 誤報 = 10,000 筆人工審查）警告高誤報會迅速壓垮領域專家的審查容量。折衷做法是只在「高危害合規紅線（如投資建議）」容忍高敏感度、並搭配低成本確定性前置過濾，不能套到所有一般品質指標。
   - **張力二（閘門與紀錄）**：Jarmak 要求把偵測與程式碼強制分離並做破壞性測試，同時警告不能只信系統自產紀錄（`arXiv:2609.30266` 佐證）；本場則預設把 trace 送進 Langfuse 即可信，且示範的 prompt gate 並未做到真正的強制攔截。
-- **與 [[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]] 形成「閉環後半的實戰警示」**：LinkedIn 團隊拿 180–200 筆人工審查對照 L1 judge，實測發現 3 分一致率約 80% 但低分側掉到 55%–57%，而且第二層反思還會誤怪 rubric；本場只把「對人校準 judge」放在 Q&A 一筆帶過，也沒拆開低分與高分側的一致率。若要實作本場的「專家標註 → LLM 聚類 → LLM judge 進 CI」，必須補上 LinkedIn 的**分組校準與 held-out 驗證**，並參考 [[LLM-as-judge-知識庫頁面評分]] 確認 rubric 明文寫清、judge 換模型家族。
+- **與 [[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]] 形成「閉環後半的實戰警示」**：若要實作本場的「專家標註、LLM 聚類、LLM judge 進 CI」，必須補上 LinkedIn 的**分組校準與 held-out 驗證**。LinkedIn 自報 judge 與人的一致率在低分側明顯比高分側差（約 55%–57% 對 80%），本場只在 Q&A 帶過「對人校準 judge」，沒有拆開兩側來看。rubric 與評審模型的選法另見 [[LLM-as-judge-知識庫頁面評分]]：rubric 要明文寫清，judge 要換模型家族。
 - **與 [[Diogo-Almeida-助理不等於自動化]] 同向支撐「別把語意判斷直接當無人值守自動化」**：Almeida 主張 LLM 天生為有人看的 assistance 最佳化，無人值守必須把判斷縮成可靠原語並留 `unsure` 出口交給程式分支；本場從實作面走到相同結論——先靠全 HITL 切出可自動化子集、能寫成確定性程式碼檢查的絕不交給 LLM judge，且在 Run #29 把 LLM correctness 降為 `advisory`，只讓確定性指標卡關。
 - **與 [[測試手段的優先序與成本]] 的 Gate／體檢分界一致**：該頁以「紅燈意義是否穩定」劃出有否決權的 gate 與只回報不擋的體檢。本場 Run #29 把確定性的 `source recall`（門檻 0.80）當硬門檻、把非決定性的 LLM `correctness` 標成 `advisory`，正合這條原則；反過來說，若團隊把未校準的 LLM judge 直接設成硬 gate，只會重演紅燈不穩、開發者學會繞過的老問題。
 - **與 [[Walden-Yan-軟體工廠與給-agent-長期-job]] 在「人退出迴圈的程度」上有明顯張力**：Yan 主張「預設一切 self-driving、人只接升級」，追求給長期量化指標讓 agent 24/7 自主推 PR；本場 Schäfer 則明言高風險應用不能對 coding agent 下令「修好它且別犯錯」，人與領域專家必須持續留在問題定義、測資策展與品味判準上。兩者差異來自風險性質——內部研發產線（可 revert、有數千截圖測試）與對外受監管服務（單向合規責任）本就不在同一條可逆性光譜上。

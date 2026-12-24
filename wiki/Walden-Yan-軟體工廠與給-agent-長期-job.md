@@ -141,7 +141,11 @@ Walden Yan 是 Cognition 共同創辦人兼產品長，Cognition 的產品是 De
 ## 與既有頁的關係與張力
 
 - **和 Lauren Tan 互補**：[[Lauren-Tan-把糾正寫進程式庫]] 主張先穩內圈（程式庫、lint、驗證）再自動化外圈；Yan 講的幾乎都是外圈（環境、Slack 交付、長期 job），內圈只帶過「agent 自己維護測試 skill」。兩人在「review 縮成看證據」上一致。照 Tan 的順序，Yan 的做法應排在內圈穩定之後。
-- **和自己的舊主張有張力**：[[Context-優先與多-agent-的適用邊界]] 記錄 Yan 2025 年主張單執行緒 agent，後來修正成「寫入保持單執行緒、額外 agent 只給建議」。本場的「pod 配一群 agent」和 Devin Bots「一個 Bot 帶多個 Devin 平行做事、各自開 PR」看起來是多個寫入者並行。可能的解讀是每個子 session 寫的是不重疊的 PR，由 Bot 收斂決策；演講沒有說明怎麼避免衝突，官方文件則給了部分答案：[managed Devins](https://docs.devin.ai/work-with-devin/advanced-capabilities) 各在獨立 VM 平行工作，由協調者 session 切分工作、解決衝突、彙整結果，範例也要求先分成互不衝突的工作包。Yan 那篇[修正立場的文章](https://cognition.com/blog/multi-agents-working)（2026-04）同樣把「manager 拆工、子 agent 執行、manager 彙整」列為可行形態，不看好 agent 彼此自由協商的 swarm。兩處都沒有給衝突率或品質數據。
+- **和自己的舊主張有張力**：[[Context-優先與多-agent-的適用邊界]] 記錄 Yan 2025 年主張單執行緒 agent，後來修正成「寫入保持單執行緒、額外 agent 只給建議」。本場的「pod 配一群 agent」和 Devin Bots「一個 Bot 帶多個 Devin 平行做事、各自開 PR」看起來是多個寫入者並行。
+  - **可能的解讀**：每個子 session 寫的是不重疊的 PR，由 Bot 收斂決策。演講沒有說明怎麼避免衝突。
+  - **官方文件給了部分答案**：[managed Devins](https://docs.devin.ai/work-with-devin/advanced-capabilities) 各在獨立 VM 平行工作，由協調者 session 切分工作、解決衝突、彙整結果，範例也要求先分成互不衝突的工作包。
+  - **他自己的修正文**：[2026-04 的文章](https://cognition.com/blog/multi-agents-working)同樣把「manager 拆工、子 agent 執行、manager 彙整」列為可行形態，不看好 agent 彼此自由協商的 swarm。
+  - 兩處都沒有給衝突率或品質數據。
 - **和 DORA 的觀測方向相反**：[[AI-產碼加速下的-review-瓶頸]] 記錄 DORA 大樣本觀察到 AI 採用同時關聯 throughput 上升與 instability 上升。Yan 說品質不變或更好，但沒給 instability 類指標，兩者無法直接比較。
 - **長期 job 的寫法**：Yan 只給方向（指標、alert、週報），沒給目標檔格式；[[長跑-Agent-的目標定義與計畫工具]] 補的是驗收判準與停止條件怎麼寫，且提醒這些機制都沒有效果實證。
 - **同屆的反面聲音**：[[AI-Engineer-演講精華-AI-工作流程]] 記錄 Willison 認為能力越強工作越累、持續追求目標本身有風險，Almeida 認為示範表現好不代表適合無人值守，都和 Yan 的方向相反。

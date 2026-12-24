@@ -82,13 +82,18 @@ tags:
 
 ### 7. Phases：把 subagent 做成一個工具（42:27–45:57）
 
-- **長鏈條崩落論述（逐字稿 vs 閱讀頁關鍵落差）**：講者在逐字稿說自己副業產品的「研究」顯示 120 步長任務在單迴圈成功率約 29%（前一句還說約 25%），拆成 10 個各 12 步的階段子代理、由 lead 彙整後升到 85%。但閱讀頁與配套文章揭示，這其實是 **122 步任務的數學機率預測**：假設每步獨立、成功率 0.99，單迴圈為 $0.99^{122} \approx 0.29$；而分階段版能到約 85%，仰賴**每階段允許重試一次**的復原策略。逐字稿漏提「重試」與「獨立假設」，讓人誤以為是實證實驗數據。（**已被取代（2026-12-18）**：閱讀頁其實把兩者並列——口述是講者副業的 120 項任務對照，配套文章另給一個 122 步的「相關試算」，投影片圖說也寫「In Tejas Kumar's experiment」。兩組是否同一來源無法確認；能確定是試算的只有配套文章那組，口述 29%→85% 仍是講者自報、無法核對的副業數據）**已被取代（2026-12-24）**：口述這組也該當成推算，不是副業實測。本場 repo 的 phases 分支用同樣的 120 步寫明算法：每步成功率 99%，單迴圈完成率 29%，分階段加重試約 85%（[CHANGELOG](https://github.com/TejasQ/harness-workshop/blob/5/CHANGELOG.md)）；配套文章的同組圖表也標「my forecast for Daiku」。兩者都是講者本人的材料，但他沒有公開更正台上「my own research」的說法。
+- **「29% 升到 85%」是機率推算，不是實驗數據**：
+  - **台上的說法**：講者說自己副業產品的「研究」顯示，120 步長任務在單迴圈成功率約 29%（前一句還說約 25%），拆成 10 個各 12 步的階段子代理、由 lead 彙整後升到 85%。閱讀頁把它寫成副業的實際對照，投影片圖說也寫「In Tejas Kumar's experiment」。
+  - **實際算法**：假設每步獨立、成功率 99%，單迴圈完成率約 29%；分階段版能到約 85%，仰賴**每階段允許重試一次**的復原策略。逐字稿漏提「重試」與「獨立假設」，讓人誤以為是實證數據。
+  - **依據（2026-12-24 查）**：本場 repo 的 phases 分支用同樣的 120 步寫明這套算法（[CHANGELOG](https://github.com/TejasQ/harness-workshop/blob/5/CHANGELOG.md)）；配套文章另給 122 步的同類試算（$0.99^{122} \approx 0.29$），同組圖表標「my forecast for Daiku」。兩者都是講者本人的材料，但他沒有公開更正台上「my own research」的說法。
 - **程式碼結構（`phases.ts`）**：`run_phase` 只是一個普通工具，內部用**全新的空白 `messages` 陣列**再呼叫一次 `runAgent`。主代理寫自包含簡報派工，子代理把所有中間工具流量留在自己的對話裡，結束只回傳簡短交接筆記（閱讀頁圖說為最多 5 行：完成內容、發現、剩餘事項）給主代理核對後再派下一階段。
 - 現場以「計算 `package.json`（19 行）與拼錯檔名的 `pnpm-loick`（自動找到 `pnpm-lock.yaml`，826 行）行數」示範兩段呼叫，仍走同一套 `bash` 核准門。
 
 ### 8. 抽換模型（離線 Granite）與抽換領域（雲端瀏覽器）（45:57–52:30）
 
-- **換模型不換 harness**：切斷 Wi-Fi，改透過 [Ollama 的 Anthropic 相容 API](https://docs.ollama.com/api/anthropic-compatibility)（`http://localhost:11434`）接本機 **IBM Granite 4 Tiny**（`granite4:tiny-h`），移除 Claude 專屬的快取與壓縮設定（初跑因忘記切分支遇到 `EHOSTUNREACH`）。切對分支後檔案工具可正常運作，但小模型工具選用明顯較鈍——首次問 `package.json` 只給泛論，追問「讀這個 repo 的檔」才呼叫 `read_file`；要求離線生成 `Beyonce.md` 則從模型權重產出完整檔案寫入磁碟，驗證離線讀寫可行。
+- **換模型不換 harness**：切斷 Wi-Fi，改透過 [Ollama 的 Anthropic 相容 API](https://docs.ollama.com/api/anthropic-compatibility)（`http://localhost:11434`）接本機 **IBM Granite 4 Tiny**（`granite4:tiny-h`），移除 Claude 專屬的快取與壓縮設定（初跑因忘記切分支遇到 `EHOSTUNREACH`）。
+  - 切對分支後檔案工具可正常運作，但小模型工具選用明顯較鈍：首次問 `package.json` 只給泛論，追問「讀這個 repo 的檔」才呼叫 `read_file`。
+  - 要求離線生成 `Beyonce.md` 則從模型權重產出完整檔案寫入磁碟，驗證離線讀寫可行。
 - **換領域不換迴圈**：恢復網路，把 `coding.ts` 換成 `browser.ts`（workspace、navigate、read text、extract、act 等工具），其餘迴圈、快取、預算與階段設計幾乎不動。現場要求查詢未來 AI Engineer 活動是否開放 CFP，agent 自行開瀏覽器瀏覽議程頁並回覆未找到開放場次，同時 logger 顯示約 10,000 cached tokens。
 - **逐字稿與閱讀頁補充**：逐字稿未點名瀏覽器後端，閱讀頁依配套文章補出該服務為 **Daiku**，權限策略也隨領域改變——送出、付款、刪除前改走使用者手機確認，並提供 `ask_person` 工具讓 agent 釐清影響任務的選擇（如選哪間店或哪個日期）。
 
@@ -120,7 +125,9 @@ tags:
 - **把「寫／改／bash 全走手動確認」搬到長跑任務**：工具級逐次彈窗會很快造成審批疲勞，受控實驗顯示真人只抓到約 14% 危險指令（見 [[Claude-Code-放手運行的安全與驗證]]），且擋不到測試腳本內部間接讀金鑰；應改採沙箱＋deny＋指令粒度分級。
 - **期待「拆 10 個階段就自動得到 85% 成功率」**：該數字前提是各步獨立且每段可乾淨重試；真實軟體開發各階段強相依，前面架構判斷錯了，後面重試也救不回來。
 - **拿 `granite4:tiny-h` 等 1B active 本機小模型承擔複雜寫碼**：見下方回查，其推論啟用參數僅 1B、連現場讀 `package.json` 都需追問，適合受限邊緣或離線驗證，不足以勝任一般重構任務。
-- **軟體工廠與 super harness**：屬講者長期願景推測，目前沒有可直接套用的個人工作流。講者在 2026-12-04 已公開修正看法，說自己用來開發 Daiku 的軟體工廠是個錯誤：看板上 70 張「In Progress」票有 65 張停了 10 天以上，卡在提問、狀態與決定都得回到他身上（[原文](https://tej.as/blog/ai-software-factories-were-a-mistake)；單一專案自述，他也說可能是自己的工廠蓋得不好）。他改用的規則可以直接借：同時進行最多 3 件；可逆的決定由 agent 自己做，用一行回報；提問要附選項、建議與被卡住的事；自己用過才算完成。
+- **軟體工廠與 super harness**：屬講者長期願景推測，目前沒有可直接套用的個人工作流。
+  - **講者已改觀**：他在 2026-12-04 公開說，自己用來開發 Daiku 的軟體工廠是個錯誤。看板上 70 張「In Progress」票有 65 張停了 10 天以上，卡在提問、狀態與決定都得回到他身上（[原文](https://tej.as/blog/ai-software-factories-were-a-mistake)；單一專案自述，他也說可能是自己的工廠蓋得不好）。
+  - **他改用的規則可以直接借**：同時進行最多 3 件；可逆的決定由 agent 自己做，用一行回報；提問要附選項、建議與被卡住的事；自己用過才算完成。
 
 ## 回查結果（2026-12-17）
 
@@ -128,7 +135,7 @@ tags:
 |---|---|---|
 | Claude Haiku 5.5 單次 prompt 超過 100K tokens 價格變 5 倍 | **對得上**：Claude Platform 上 Haiku 5.5 採階梯費率，單次 prompt 超過 100K 後 input 與 output 單價皆為 5 倍。定價可能變動，引用前回官方定價頁確認 | Anthropic Claude Platform 定價資訊（搜尋核對） |
 | Anthropic `compact-2026-01-12`／`compact_20260112` 自動壓縮 API | **對得上**：Messages API beta header `compact-2026-01-12` 與 `context_management.edits` 的 `compact_20260112` 策略皆存在，支援自訂 `input_tokens` 觸發值。官方現在建議能用就改用由程式決定何時壓縮的[隨需壓縮](https://platform.claude.com/docs/en/build-with-claude/compaction)，兩種都還是 beta（2026-12-24 查，官方文件一手、未實測） | Anthropic Messages API context management 文件（搜尋核對） |
-| 120 步任務單迴圈 29% → 拆 10 階段 85%（口述稱「in my research」） | **口述失真，實為機率模型預測**：配套文章寫的是 122 步任務的數學推算——單步獨立 0.99 成功率下 $0.99^{122} \approx 0.29$；分階段版假設**每階段允許重試一次**才推得約 85%。非現場可核對的實驗統計（**已被取代（2026-12-18）**：閱讀頁其實把兩者並列——口述是講者副業的 120 項任務對照，配套文章另給一個 122 步的「相關試算」，投影片圖說也寫「In Tejas Kumar's experiment」。兩組是否同一來源無法確認；能確定是試算的只有配套文章那組，口述 29%→85% 仍是講者自報、無法核對的副業數據）**已被取代（2026-12-24）**：口述的 120 步數字同樣是推算，講者自己的 repo 寫明由每步 99% 成功率連乘得出 | [harness-workshop 的 phases 分支](https://github.com/TejasQ/harness-workshop/blob/5/CHANGELOG.md)、[How to Build a Coding Agent Harness From an Empty Loop](https://tej.as/blog/how-to-build-a-coding-agent-harness) |
+| 120 步任務單迴圈 29% → 拆 10 階段 85%（口述稱「in my research」） | **口述失真，實為機率推算**：repo 的 120 步與配套文章的 122 步都由每步 99% 成功率連乘得出，分階段版再假設**每階段允許重試一次**才推得約 85%，不是可核對的實驗統計。細節見上方第 7 節 | [harness-workshop 的 phases 分支](https://github.com/TejasQ/harness-workshop/blob/5/CHANGELOG.md)、[How to Build a Coding Agent Harness From an Empty Loop](https://tej.as/blog/how-to-build-a-coding-agent-harness) |
 | 原始碼「eventually」上 GitHub；專案名 `diy-harness` | **已公開，但不叫這個名字**：本場程式碼在 [TejasQ/harness-workshop](https://github.com/TejasQ/harness-workshop)，分支 `0` 到 `8` 一步一支，每支的 `CHANGELOG.md` 附該步的 prompt 與試跑題目。Durable Object 範例不在 repo 裡，仍只見於配套文章（已讀原始碼、未實跑） | [TejasQ/harness-workshop](https://github.com/TejasQ/harness-workshop)、[tej.as 配套文章](https://tej.as/blog/how-to-build-a-coding-agent-harness) |
 | IBM Granite 4 Tiny（`granite4:tiny-h`）經 Ollama Anthropic 相容 API 離線跑工具呼叫 | **模型與 API 皆成立，但能力邊界明確**：7B 總參數中啟用的只有 1B；Ollama 本地端點支援 `/v1/messages` 與 tool calling，但 `tool_choice` 控制與託管功能支援不完整 | [ibm-granite/granite-4.0-h-tiny](https://huggingface.co/ibm-granite/granite-4.0-h-tiny)、[Ollama granite4](https://ollama.com/library/granite4)、[Ollama Anthropic Compatibility](https://docs.ollama.com/api/anthropic-compatibility) |
 | IBM Bob（逐字稿後段誤辨為 Bot） | **對得上**：IBM 確有此企業級 coding agent，符合講者 IBM AI R&D 背景 | 公開產品與講者資料（搜尋核對） |
@@ -140,7 +147,7 @@ tags:
 ## 證據強度與限制
 
 - **本質是現場教學工作坊，不是實證研究**：程式碼分步演進與架構觀念清楚可驗證，但幾乎沒有受控對照實驗。
-- **快取省費與階段成功率兩組核心數字皆不可當嚴謹基準**：快取對照兩輪模型讀檔批次不同、口報費用有小數點口誤；29% → 85% 實為獨立同分佈＋單次重試的機率試算（已被取代（2026-12-18）：口述版為講者自報副業數據，見回查表；**已被取代（2026-12-24）**：口述版也是推算，見回查表），未反映真實軟體任務的步驟相依與錯誤累積。
+- **快取省費與階段成功率兩組核心數字皆不可當嚴謹基準**：快取對照兩輪模型讀檔批次不同、口報費用有小數點口誤；29% → 85% 實為獨立同分佈＋單次重試的機率試算（見回查表），未反映真實軟體任務的步驟相依與錯誤累積。
 - **極端小模型範例有挑題偏差**：GPT-3.5 Turbo 上 Hacker News 按讚是單一、目標明確且外部登入已程式化的窄任務；離線 Granite 4 Tiny 僅展示讀單檔與靠權重寫一篇名人傳記，不足以推論小模型加 harness 能普遍取代大模型做真實軟體開發。
 - **預算護欄未在現場完成驗證**：25 步上限沒有在 demo 中真正觸發，且 `guardrails.ts` 未涵蓋指令參數級檢查、沙箱隔離或跨 session 持久化。
 - **自報與利益衝突**：IBM Granite、IBM Bob 與未在台上點名的 Daiku 都與講者自身工作或副業相關；結尾的「軟體工廠」「super harness 通往 AGI」純屬講者個人預測。
@@ -149,14 +156,15 @@ tags:
 
 - **把 [[Agent-Harness-Engineering-框架綜述]] 具象成教學程式，但存在「過期假設」張力**：綜述頁定義「Agent = Model + Harness」並整理 Anthropic 的 Managed Agents（session／harness／sandbox 三層解耦）；Kumar 用不到數百行 TypeScript 把這些構件現場演了一遍。但綜述頁特別強調 Anthropic 的教訓——「為舊模型缺陷寫進 harness 的機制，模型升級後會變成 dead weight」；Kumar 則強調「靠好 harness 用小模型頂替大模型」，未討論模型世代更迭後的 harness 維護與拆除成本。
 - **與 [[Justin-Schroeder-把整個-harness-標準化]] 在「模型可互換性」上正面衝突**：兩人同認可靠性在 harness、且都用 Cloudflare Durable Objects 談持久化，但 Kumar 把「換模型」和「換領域」當成兩個獨立開關，示範直接把 Claude 換成 Granite 4 Tiny；Schroeder 則主張單一 agent 應**連同確切模型、quant 與 provider 釘死**，反對隨意換模型後祈禱。現場 Granite 4 Tiny 沒主動叫 `read_file` 的表現，反而支撐了 Schroeder「換模型必須重過 eval」的立場。
-- **與 [[Context-優先與多-agent-的適用邊界]]、[[Girish-Konda-把-sub-agent-當分散式系統]] 的互補與缺口**：Kumar 的 `run_phase` 呼應 [[Context-優先與多-agent-的適用邊界]] 所收的 Anthropic「sub-agent 隔離＋精簡摘要」，但未談該頁整理的 Cognition 寫入衝突警告與 UC Berkeley MAST 失敗實證（多 agent 系統失敗率 41%–86.7%）。更尖銳的對照在 [[Girish-Konda-把-sub-agent-當分散式系統]]：Kumar 讓子代理只回最多 5 行純文字筆記，正是 Konda 批評的「string in, string out」交接——缺乏具名狀態（`partial`／`unknown`）、來源新鮮度、副作用 idempotency 與程式碼層強制檢查。
+- **與 [[Context-優先與多-agent-的適用邊界]]、[[Girish-Konda-把-sub-agent-當分散式系統]] 的互補與缺口**：Kumar 的 `run_phase` 呼應 [[Context-優先與多-agent-的適用邊界]] 所收的 Anthropic「sub-agent 隔離＋精簡摘要」，但未談該頁整理的 Cognition 寫入衝突警告與 UC Berkeley MAST 失敗實證（多 agent 系統失敗率 41%–86.7%）。
+  - 更尖銳的對照在 [[Girish-Konda-把-sub-agent-當分散式系統]]：Kumar 讓子代理只回最多 5 行純文字筆記，正是 Konda 批評的「string in, string out」交接——缺乏具名狀態（`partial`／`unknown`）、來源新鮮度、副作用 idempotency 與程式碼層強制檢查。
 - **與 [[Claude-Code-放手運行的安全與驗證]]、[[AI-自主工作流的實證檢驗]] 的安全與壓縮交會點**：Kumar 用工具級 `ASK_FIRST` 示範核准，並用 `compact_20260112` 在 90K 壓縮；但 [[Claude-Code-放手運行的安全與驗證]] 指出人工核准漏網率高、工具級權限擋不到子行程間接讀檔、且對話中的安全邊界會被 compaction 壓掉。[[AI-自主工作流的實證檢驗]] 更記錄 preprint 實證（arXiv 2606.22528）：compaction 會靜默丟棄約束，違規率從 0% 升到 30%（最高 59%）。這代表 Kumar 的早壓縮策略雖然省錢，但更需要把所有硬邊界寫進程式碼閘門與沙箱，不能留在對話歷史裡。
 - **與 [[Walden-Yan-軟體工廠與給-agent-長期-job]]、[[Diogo-Almeida-助理不等於自動化]] 的方向對照**：Kumar 結尾預言的「軟體工廠」與 Walden Yan 的自駕工廠同向（一個從底層 harness 與 eval 切入，一個從本地測試環境與長期 job 切入）；但 [[Diogo-Almeida-助理不等於自動化]] 提出根本質疑——現有 LLM 為「有人在旁修正的助理」最佳化，距離無人值守的可靠自動化仍有本質斷層。
 - **工具與評估層的直接延伸**：Kumar 點名的開源 **pi** 在 [[pi-與-OpenCode-v2-比較]] 有完整對照，是他這套極簡自組哲學最接近的現成工具；他結尾強調的「evals before harness」則可與 [[Ara-Khan-讓-agent-自動爬升-harness-與選題]] 並讀——後者展示了用外層監督 agent 跑 eval 自動修改 harness 的做法與風險。
 
 ## 勿引用
 
-- **「120 步單迴圈實測成功率 29%，拆成 10 個 12 步子代理實測提升到 85%」**：配套文章明示這是 122 步任務在「每步獨立 0.99 成功率＋每階段允許重試一次」下的機率推算，不是實驗量測數據。（已被取代（2026-12-18）：配套文章只說是「相關」試算；口述數字是講者自報的副業對照，仍勿當實驗量測引用，理由改為無法核對）**已被取代（2026-12-24）**：勿引用的理由是它本來就是推算，講者的 repo 對 120 步這組也寫明算法，見回查表。
+- **「120 步單迴圈實測成功率 29%，拆成 10 個 12 步子代理實測提升到 85%」**：這是在「每步獨立 0.99 成功率＋每階段允許重試一次」下的機率推算，不是實驗量測數據。講者的 repo（120 步）與配套文章（122 步）都寫明算法，見回查表。
 - **「開快取後花費從 $0.2 降到 $0.08」**：終端畫面無快取實為 `$0.0214`（約 2 美分），講者口述漏了一個零，且兩輪讀檔批次不同；省費方向可援引官方定價（cache read 比一般 input 低 90%），不可拿現場數字當實測倍率。
 - **「只要 harness 寫得好，GPT-3.5 Turbo 就能做到與 Claude Opus 同品質」**：原示範是單一窄任務（Hacker News 按讚＋程式端接管登入與驗證），不能外推成一般 coding 任務的結論。
 - **「`managed.ts` 等於把所有工具與執行都搬到 Anthropic 雲端」**：投影片圖說與官方文件皆顯示 Claude Managed Agents 支援本地 custom tools 經事件串流走本地核准與執行，不限全雲端 sandbox。

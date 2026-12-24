@@ -15,7 +15,9 @@ tags:
 
 # Apoorva Joshi 用整頁截圖做多模態文件 agent
 
-圖表、表格和文字混排的 PDF，切塊之後，圖和說明它的段落常被拆散。MongoDB 的 Apoorva Joshi 在 [[AI-Engineer-Joshi-Building-Multimodal-AI-Agents-From-Scratch]] 的做法是不拆：整頁截圖直接做 embedding。這是 AI Engineer World's Fair 2025（2025 年 6 月初）的工作坊，影片 2025-06 上架；錄影只有前段約 36 分鐘的講解，實作留給現場的 notebook。提到的模型與產品都是當時的版本。
+圖表、表格和文字混排的 PDF，切塊之後，圖和說明它的段落常被拆散。MongoDB 的 Apoorva Joshi 在 [[AI-Engineer-Joshi-Building-Multimodal-AI-Agents-From-Scratch]] 的做法是不拆：整頁截圖直接做 embedding。這省掉了抽取元素的管線，但檢索不一定比較準：後來一份只測科學論文的 preprint 用開源模型比較，文字與頁面圖像的命中率相近，兩者合用略高，採用前要先用自己的文件測（見「強度與限制」）。
+
+這是 AI Engineer World's Fair 2025（2025 年 6 月初）的工作坊，影片 2025-06 上架；錄影只有前段約 36 分鐘的講解，實作留給現場的 notebook。提到的模型與產品都是當時的版本。
 
 ## 先問需不需要 agent
 
@@ -62,9 +64,13 @@ lab 只做單一對話內的 short-term memory（[34:14](https://www.youtube.com
 - 「整頁截圖簡化前處理、檢索更好」沒有工作坊自己的檢索量測。閱讀頁也指出 lost in the middle 支持的是要挑選內容，不證明頁面截圖一定勝過整份輸入。
 - 後來的量測沒有一面倒支持截圖。[IRPAPERS](https://arxiv.org/abs/2602.17687)（3,230 頁論文、180 題）用開源模型比較，第一筆就命中的比例是文字 46%、圖像 43%、兩者合用 49%；閉源的 Cohere Embed v4 頁面圖像向量最高（58%），但回答階段文字 RAG 較準（0.82 對 0.71）。這是單篇 preprint、只涵蓋科學論文，不能外推到投影片或掃描件；選做法前先用自己的文件測，並考慮混合檢索。
 - 天氣示例是假資料：函式固定回 44F，流程圖用 72°F。
-- 錄影不含實作段；程式在 [lab repo](https://github.com/mongodb-developer/multimodal-agents-lab) 的 notebook。repo 已封存，照原樣跑不起來（2026-12-24 依原始碼判斷，未實測），至少要改兩處：寫死的 `gemini-2.0-flash` [已於 2026-06-01 關閉](https://ai.google.dev/gemini-api/docs/deprecations)，官方建議換 `gemini-3.6-flash`；查詢函式用的 `SERVERLESS_URL` 在 notebook 裡已沒有定義，可改用自己的 Voyage key 和註解掉的 `get_embedding`。
+- 錄影不含實作段；程式在 [lab repo](https://github.com/mongodb-developer/multimodal-agents-lab) 的 notebook。repo 已封存，照原樣跑不起來（2026-12-24 依原始碼判斷，未實測），至少要改兩處：
+  - 寫死的 `gemini-2.0-flash` [已於 2026-06-01 關閉](https://ai.google.dev/gemini-api/docs/deprecations)，官方建議換 `gemini-3.6-flash`。
+  - 查詢函式用的 `SERVERLESS_URL` 在 notebook 裡已沒有定義，可改用自己的 Voyage key 和註解掉的 `get_embedding`。
 - 可能已過時（2025 年的工作坊）：選用的 LLM 與 embedding 模型、lost in the middle 的嚴重程度、點名的解析工具。voyage-multimodal-3 [官方已列為舊模型](https://docs.voyageai.com/docs/multimodal-embeddings)，建議改用 voyage-multimodal-3.5；文件沒說兩代向量能否混用，換模型時應整庫重算（2026-12-24 查）。
 
-[[Jerry-Liu-先快速解析再挑頁做視覺檢查]] 是 2026 年的另一條路：先用不靠模型的快速解析掃過全部文件，只對需要的頁面呼叫視覺解析。Joshi 這場是每頁都做截圖 embedding，檢索命中才讓多模態 LLM 讀圖；兩者都把昂貴的視覺理解留給被挑中的頁。[[Building-Effective-Agents-Anthropic]] 同樣建議先找最簡單的解、只在需要時加複雜度，並指出 agentic system 常以延遲與成本換表現，和 Joshi「需要才用 agent」一致。
+[[Jerry-Liu-先快速解析再挑頁做視覺檢查]] 是 2026 年的另一條路：先用不靠模型的快速解析掃過全部文件，只對需要的頁面呼叫視覺解析。Joshi 這場是每頁都做截圖 embedding，檢索命中才讓多模態 LLM 讀圖；兩者都把昂貴的視覺理解留給被挑中的頁。
+
+[[Building-Effective-Agents-Anthropic]] 同樣建議先找最簡單的解、只在需要時加複雜度，並指出 agentic system 常以延遲與成本換表現，和 Joshi「需要才用 agent」一致。
 
 同場次、同公司的另一場把記憶分成多種型態，並談到 MongoDB 收購 Voyage AI，見 [[Richmond-Alake-把-agent-記憶拆成多種型態存進資料庫]]。跨場對照見 [[AI-Engineer-演講精華-記憶與領域知識]]。

@@ -14,7 +14,7 @@ tags:
 
 # Armin Ronacher 先建工坊再建軟體工廠
 
-一年內開了 141 個 Git repo，固定回去維護的始終只有 10 到 15 個。Armin Ronacher 在 [[AI-Engineer-Ronacher-Build-the-Workshop-Before-the-Software-Factory]] 用自己的 Pi session 紀錄說明：模型變強讓 agent 做得更多，人能照顧的範圍沒有跟著變大。他把 coding agent 比作工坊裡的 CNC 與 3D 印表機，好工具該拿來做更有野心、品質更高的軟體，在學會用之前先別急著擴產。
+一年內開了 141 個 Git repo，固定回去維護的始終只有 10 到 15 個（口述；投影片是 6 到 13 個）。Armin Ronacher 在 [[AI-Engineer-Ronacher-Build-the-Workshop-Before-the-Software-Factory]] 用自己的 Pi session 紀錄說明：模型變強讓 agent 做得更多，人能照顧的範圍沒有跟著變大。他把 coding agent 比作工坊裡的 CNC 與 3D 印表機，好工具該拿來做更有野心、品質更高的軟體，在學會用之前先別急著擴產。
 
 ## 同一組工具，模型自己變了
 

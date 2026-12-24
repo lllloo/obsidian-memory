@@ -14,7 +14,7 @@ tags:
 
 # AI 自主整理知識庫的機制
 
-本頁回答：除了 ingest 當輪的局部維護，現行（2026 下半年）AI 知識庫與 agent 記憶系統怎麼讓 AI **自己整理結構**（去重、拆頁、改名、導覽頁、固化），以及**主動補缺口**（找出單薄區域、自行研究補頁），還有這些做法會怎麼壞。來源是 2026-11-09 一輪 deep-research（22 個來源，25 條主張經三票對抗查證），加上主 agent 回讀一手原文，補核未驗證和被否決的主張。
+本頁回答：除了 ingest 當輪的局部維護，現行（2026 下半年）AI 知識庫與 agent 記憶系統怎麼讓 AI **自己整理結構**（去重、拆頁、改名、導覽頁、固化），以及**主動補缺口**（找出單薄區域、自行研究補頁），還有這些做法會怎麼壞。來源是 2026-11-09 一輪 deep-research，加上主 agent 回讀的一手原文；各條的證據強度就地標註。
 
 **結論先講**：
 
@@ -36,7 +36,12 @@ tags:
 
 ### nvk/llm-wiki：Structural Guardian
 
-[nvk/llm-wiki](https://github.com/nvk/llm-wiki) 的規格寫明，每次寫入後自動跑輕量檢查，原文是「Silent when clean. Auto-fix trivial issues. Warn on structural problems. Never block the user.」自動修的範圍是答案唯一的結構問題：索引列數和實際檔案數不符時，重生該目錄的索引；孤立檔補登進索引；缺少的主題目錄或 `log.md` 直接補建；`wikis.json` 登錄補登、修正過期路徑、移除不存在的項目。舊文章的 schema 欄位與模糊的 raw 來源引用，只在能明確推斷時才補寫（[AGENTS.md](https://github.com/nvk/llm-wiki/blob/master/AGENTS.md) 列在同一節，[SKILL.md](https://github.com/nvk/llm-wiki/blob/master/claude-plugin/skills/wiki-manager/SKILL.md) 則寫由 `lint --fix` 處理）。有歧義的 wikilink、footnote、coverage 都不自動修，hub 層內容也不自動刪。內容層的維護工具 Librarian 只產出分數報告（staleness 與 quality 各 0–100）；`fix <id>` 標為「not yet implemented」，dedup 和 coherence 兩個 pass 列在 future。
+[nvk/llm-wiki](https://github.com/nvk/llm-wiki) 的規格寫明，每次寫入後自動跑輕量檢查，原文是「Silent when clean. Auto-fix trivial issues. Warn on structural problems. Never block the user.」
+
+- **自動修**：只限答案唯一的結構問題。索引列數和實際檔案數不符時，重生該目錄的索引；孤立檔補登進索引；缺少的主題目錄或 `log.md` 直接補建；`wikis.json` 登錄補登、修正過期路徑、移除不存在的項目。
+- **能明確推斷才補寫**：舊文章的 schema 欄位與模糊的 raw 來源引用（[AGENTS.md](https://github.com/nvk/llm-wiki/blob/master/AGENTS.md) 列在同一節，[SKILL.md](https://github.com/nvk/llm-wiki/blob/master/claude-plugin/skills/wiki-manager/SKILL.md) 則寫由 `lint --fix` 處理）。
+- **不自動修**：有歧義的 wikilink、footnote、coverage；hub 層內容也不自動刪。
+- **內容層只報告**：維護工具 Librarian 只產出分數報告（staleness 與 quality 各 0–100）；`fix <id>` 標為「not yet implemented」，dedup 和 coherence 兩個 pass 列在 future。
 
 - 證據強度：clone 一手規格（2026-10-25 HEAD）逐字核對。Guardian 只存在於 prompt 層，沒有程式邏輯，也沒有效果實證。repo 內 Librarian 的品質分數算法有兩處寫法不一致：AGENTS.md 寫四個面向各 25 分、低於 40 標記；`references/librarian.md` 寫各面向 1–5 分、平均後乘 20、低於 50 才列出待審（同檔的門檻 70 是 staleness 用的）。
 - 對照本 vault：ingest 收尾的輕量 lint 和 `vault-lint` 機械層已經涵蓋孤立頁與索引缺口，功能相當。
@@ -69,10 +74,12 @@ tags:
 - 內容被完全取代的頁搬到 `_archive/`，從 index 移除，原本的連結改成純文字加「(archived)」。
 - index 任一分區超過 50 條就再細分，總數超過 200 條才建 `_meta/topic-map.md`。
 
-規格內沒有自動合併重複頁的步驟，2026-12-24 仍是如此。2026-11-28 起多了選用的 typed-graph 模式，內含合併重複實體頁的流程：先分組，再用名稱、屬性、共同鄰居比對，產出合併清單交使用者核准，之後才搬內容、封存舊頁、改寫入鏈並記 log（[typed-graph.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/research/llm-wiki/references/typed-graph.md)；官方規格一手，無效果實證）。規格仍明文禁止自動合併，理由是錯誤合併會無聲混掉兩個實體的事實，比漏合併嚴重得多；沒啟用這個模式的 wiki 行為不變。
+規格內沒有自動合併重複頁的步驟，2026-12-24 仍是如此。
+
+2026-11-28 起多了選用的 typed-graph 模式，內含合併重複實體頁的流程：先分組，再用名稱、屬性、共同鄰居比對，產出合併清單交使用者核准，之後才搬內容、封存舊頁、改寫入鏈並記 log（[typed-graph.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/research/llm-wiki/references/typed-graph.md)；官方規格一手，無效果實證）。規格仍明文禁止自動合併，理由是錯誤合併會無聲混掉兩個實體的事實，比漏合併嚴重得多。沒啟用這個模式的 wiki 行為不變。
 
 - 證據強度：一手規格逐字核對。門檻是經驗值，沒說明理由，也沒有實證。
-- 對照本 vault：65 頁，index 還沒到 topic map 門檻；但已有 11 頁超過 200 行（2026-11-09 實測）。
+- 對照本 vault（2026-11-09 實測）：65 頁，index 還沒到 topic map 門檻；但已有 11 頁超過 200 行，逐頁看過後都不需要拆，見下方試跑結果。
 
 ### Letta：使用者發起的重整、背景 Dreaming
 
@@ -91,7 +98,12 @@ tags:
 
 護欄有四條：原始 daily 永不改寫；digest 必須在 Sources 段，用帶上下文的句子 wikilink 回 daily；更新只能增加、不得刪除既有 wikilink；不得憑空寫 overview。
 
-以上是正式版 v0.4.x 的預設流程（[v0.4.2.3 文件](https://github.com/agentscope-ai/ReMe/blob/v0.4.2.3/docs/en/auto_dream.md)）。main 分支在 2026-12 加入另一套允許刪改的 Auto Dream，要用 `config=proactive` 啟動：直接讀 Codex／Claude Code 對話，不再掃 daily；累積超過 20 個問答回合或距上次成功超過 6 小時才跑；可以合併重複、刪掉失效或被取代的內容，主題沒有有效內容時連檔案一起刪；寫完要通過結構與連結檢查，這一輪才算完成（[main 文件](https://github.com/agentscope-ai/ReMe/blob/main/docs/en/auto_dream.md)）。所以「只增不刪」不能當成 ReMe 的長期立場；新版截至 2026-12-24 尚未進正式版，也沒有效果實證（官方文件與設定檔一手、未實測）。
+以上是正式版 v0.4.x 的預設流程（[v0.4.2.3 文件](https://github.com/agentscope-ai/ReMe/blob/v0.4.2.3/docs/en/auto_dream.md)）。**「只增不刪」不能當成 ReMe 的長期立場**：main 分支在 2026-12 加入另一套允許刪改的 Auto Dream，要用 `config=proactive` 啟動（[main 文件](https://github.com/agentscope-ai/ReMe/blob/main/docs/en/auto_dream.md)）。
+
+- 直接讀 Codex／Claude Code 對話，不再掃 daily；累積超過 20 個問答回合或距上次成功超過 6 小時才跑。
+- 可以合併重複、刪掉失效或被取代的內容，主題沒有有效內容時連檔案一起刪。
+- 寫完要通過結構與連結檢查，這一輪才算完成。
+- 截至 2026-12-24 尚未進正式版，也沒有效果實證（官方文件與設定檔一手、未實測）。
 
 - 證據強度：文件、prompt 與程式 enum 一手核對。除了四動作 enum，其他護欄全靠 prompt，沒有防失真實證。
 - 對照本 vault：Ingest 第 1 步「寫一頁摘要（或更新既有摘要）」已有雛形。「先搜既有頁、再四選一」和「不憑空寫 overview」可以直接移植。
@@ -127,7 +139,7 @@ tags:
 [`wiki-status`](https://github.com/Ar9av/obsidian-wiki/blob/main/skills/wiki-status/SKILL.md) 不列出所有過時頁，只報「`updated` 距今 ≥90 天**且**入鏈 ≥5」的核心頁。理由是別頁依賴它，它過時的代價才大。
 
 - 證據強度：一手規格；門檻是經驗值。
-- 對照本 vault：git 紀錄顯示 2026-09-17 至 10-29 已跑過 5 輪全庫時效核對，其中 10-14 和 10-29 兩輪各逐頁比對約 60 頁。有了這類訊號，下一輪可以先查核心頁，不必每次都掃全庫。
+- 對照本 vault：git 紀錄顯示 2026-09-17 至 10-29 已跑過 5 輪全庫時效核對，其中 10-14 和 10-29 兩輪各逐頁比對約 60 頁。先查核心頁可以省下全庫掃描，但判斷「過時」要看 `verified`，不能看 `updated`，原因見下方試跑結果。
 
 ### 有界研究迴圈：選題、停止與防幻覺
 
@@ -146,11 +158,11 @@ tags:
 
 ## 反面證據：自主整理為什麼會壞
 
-完整的證據強度與場景差距，見 [[Agent-維護知識庫的已知失效模式]] 第 1、5、6 條。這裡只列對「讓 AI 多整理」的直接含意。
+前三條的數據、證據強度與場景差距都在 [[Agent-維護知識庫的已知失效模式]] 第 1、5、6 條，這裡只列對「讓 AI 多整理」的直接含意；後兩條的全文在本頁。
 
-- **反覆固化會讓有用的記憶變壞**（[arXiv 2605.12978](https://arxiv.org/abs/2605.12978)）：記憶效用先升後降，可能跌破無記憶的基線。即使從正確解答固化，GPT-5.4 在 19 題原本不靠記憶就全對的 ARC-AGI 題目上，正確率仍從 100% 掉到 54%（論文摘要寫成「fails on 54%」，與[內文](https://arxiv.org/html/2605.12978v2)和 Table 19 不符，以內文為準）。同一批軌跡一次固化，結果勝過串流固化，可見**傷害來自反覆改寫，不是證據本身**。只保留原始軌跡的對照組，表現與受測的固化器相當。作者建議：把原始紀錄當一等證據保留，固化要明確設閘門觸發，不要每次互動後都跑。
-- **整篇重寫會塌縮**（ACE，[arXiv 2510.04618](https://arxiv.org/abs/2510.04618)，ICLR 2026）：讓 LLM 每一步都整篇重寫累積的 context，一步之內就從 18,282 tokens 塌成 122 tokens，準確率從 66.7 掉到 57.1，低於不做 adaptation 的 63.7。ACE 的解法是 LLM 只產出增量 delta，再由非 LLM 的邏輯合併。
-- **自己寫的文件會被自己優先引用**（RAG collapse，[arXiv 2608.22118](https://arxiv.org/abs/2608.22118)）：檢索到自己寫的參考資料時，引用率是 38.9%；別的 AI 寫的原文是 9.4%，人寫的原文是 7.4%。1,528 次模擬中有 79.6% 以同質化收場，**混入一份自己寫的文件就可能觸發**。本 vault 的 wiki 全由 agent 撰寫，補缺口時若拿 wiki 頁當新主張的證據，就落入這個迴圈。
+- **反覆固化會讓有用的記憶變壞**（[arXiv 2605.12978](https://arxiv.org/abs/2605.12978)，preprint，場景是 agent 經驗記憶）：效用先升後降，可能跌破不用記憶的基線；一次固化勝過串流固化，可見傷害來自反覆改寫。含意是固化要設閘門觸發，不要每次互動後都跑。
+- **整篇重寫會一步塌縮**（ACE，[arXiv 2510.04618](https://arxiv.org/abs/2510.04618)，ICLR 2026，單一案例、場景是 agent playbook）：累積的 context 在一步之內幾乎全失，準確率跌到比不做 adaptation 還低。含意是 LLM 只產出增量，再由非 LLM 的邏輯合併。
+- **自己寫的文件會被自己優先引用**（RAG collapse，[arXiv 2608.22118](https://arxiv.org/abs/2608.22118)，preprint、模擬實驗）：混入一份自寫文件就可能觸發同質化。本 vault 的 wiki 全由 agent 撰寫，補缺口時若拿 wiki 頁當新主張的證據，就落入這個迴圈。
 - **研究管線像傳話遊戲**（[arXiv 2608.24306](https://arxiv.org/abs/2608.24306)）：多 agent 深度研究的錯誤，多數由最上層的彙整者引入。把研究者的綜合筆記換成**來源原文片段**，並要求不用沒有引用的資訊，citation recall 約升 5 點，precision 升 3–7 點。只摘要單一文件的 agent 幾乎不出錯。
 - **主張留著，出處限制與保留語氣不見了**：整理時要把「誰說的、多確定、何時的事」連同主張照原話搬過去，不能只搬結論。依據有三篇，場景都是 agent 對話記憶，套到研究 wiki 是類比：
   - AuthMem-Bench（[arXiv 2608.01679](https://arxiv.org/abs/2608.01679)，AAAI 2027 主會議接受）：49 組固化器與模型的搭配中，48 組出現過「保留主張、抹掉來源權限」，使記憶看起來比原始出處更有權威。把來源權限當成標籤隨記憶一起保存後，未授權動作率從 16.9% 降到 0。
@@ -164,7 +176,7 @@ tags:
 2026-11-09 實測現況：
 
 - 65 頁，其中 11 頁超過 200 行。
-- `01.index.md` 約 2.2 萬字元，單筆「一行摘要」最長約 1,000 字元。依字元數粗估已超過 1 萬 tokens（未實測），可能已達 [[LLM-Wiki-生態實作比較]]「檢索升級門檻」第 ② 條（index 逼近 8–10K tokens）。主因是條目從一行長成段落，不是頁數太多。同日第 1 輪整理已把條目改回各頁 `description`，索引縮到約 1.4 萬位元組，見下方試跑結果。 2026-12-22 補：wiki 增到 248 頁後主索引又長到約 2.8 萬字元，這次的原因是頁數，其中 147 行是 AI Engineer 單場演講的深讀頁。同日把這些行搬到子索引 [[02.index-ai-engineer]]，主索引只留綜合頁，降到約 1.2 萬字元；`vault-lint` 的索引檢查同步改成認子索引。
+- `01.index.md` 約 2.2 萬字元，單筆「一行摘要」最長約 1,000 字元。依字元數粗估已超過 1 萬 tokens（未實測），可能已達 [[LLM-Wiki-生態實作比較]]「檢索升級門檻」第 2 條（index 逼近 8–10K tokens）。主因是條目從一行長成段落，不是頁數太多；同日已整理，見下方試跑結果。
 
 **值得做的（成本低，直接對應已知失效模式）**：
 
@@ -176,14 +188,15 @@ tags:
 **整理輪第 1 輪試跑結果（2026-11-09，使用者同意試跑）**：
 
 - **索引膨脹**：唯一實際動手的一項。條目改用各頁 frontmatter 的 `description`，不從舊的長條目改寫，避免失真；「最近更新」每筆縮成一句。索引從 41.3 KB 縮到 14.3 KB，最長一行從約 1,000 字元降到 149 字元。
+  - 2026-12-22 又長到約 2.8 萬字元，這次的原因是頁數：wiki 增到 248 頁，其中 147 行是 AI Engineer 單場演講的深讀頁。同日把這些行搬到子索引 [[02.index-ai-engineer]]，主索引只留綜合頁，降到約 1.2 萬字元；`vault-lint` 的索引檢查同步改成認子索引。
 - **重疊頁**：用標題 bigram 相似度找候選，再讀章節判斷，4 組都判定不合併（keep-separate），已記進 `schema/BACKLOG.md`「Agent 已判」。中文標題用 bigram 比對可行，但候選多半是刻意的母子分層。
 - **過長頁**：11 頁超過 200 行，逐頁看章節後都是單一主題，長度來自深度，不是混題。**行數不適合當拆頁觸發**，判準應改為「一頁混了多個可獨立查詢的主題」。
-- **核心頁過時**：2 頁符合「updated ≥90 天且入鏈 ≥5」，但這個訊號在本 vault 失準。全庫時效核對時內容沒變的頁不會改 `updated`，所以 `updated` 不等於最後核對日。若要依此縮小時效核對的範圍，得先有地方記「最後核對日」。**已被取代（2026-12-24）**：frontmatter 新增選填的 `verified` 記最後核對日，同日第 7 輪時效核對改成只挑 10 頁核心頁並首次寫入；欄位定義見 `AGENTS.md` 的 frontmatter 表，生態對照見 [[LLM-Wiki-生態實作比較]] 的「2026-12-24 掃描」一節。「`updated` 不等於核對日」仍成立，只是現在有地方記了。
+- **核心頁過時**：2 頁符合「updated ≥90 天且入鏈 ≥5」，但這個訊號在本 vault 失準，因為全庫時效核對時內容沒變的頁不會改 `updated`，所以 `updated` 不等於最後核對日。2026-12-24 起 frontmatter 有選填的 `verified` 記最後核對日（欄位定義見 `AGENTS.md`，生態對照見 [[LLM-Wiki-生態實作比較]] 的「2026-12-24 掃描」一節），同日第 7 輪時效核對改成只挑 10 頁核心頁並首次寫入。
 - 「多處提及卻無專屬頁」與「共現卻無綜合頁」兩個偵測，本輪沒跑（每輪上限 3 項）。
 
 **屬過度工程，或與既有拍板衝突**：
 
-- 自動 MOC／topic map：Hermes 的門檻是 200 條，本 vault 只有 65 頁。
+- 自動 MOC／topic map：Hermes 的門檻是 200 條，本 vault 當時只有 65 頁。
 - 多輪自動研究迴圈、LLM 自算的進度分：成本高，沒有實證。
 - embedding 去重：牴觸向量檢索門檻。
 - AI 自審的第二對話：牴觸「勿提獨立 refuter」。
@@ -191,27 +204,21 @@ tags:
 - `state.db` 之類的旁路狀態。
 - cron 排程固化：牴觸 session 模式。
 
-## 查證過程註記
+## 證據限制與勿引用
 
-- **驗證關卡過度否決、回查後成立**（2026-11-09 主 agent 回讀一手原文）：
-  - Letta「大型重整由使用者要求、動手前先備份 repo」（原判 0-3）：現行文件逐字寫明，成立。
-  - nvk Librarian「只出報告、`fix` 未實作、dedup／coherence 列在 future」（原判 1-2）：AGENTS.md 逐字寫明，核心成立；分數細節 repo 內自相矛盾，見上。
-  - Hermes「約 200 行拆頁、沒有合併步驟」（原判 0-3）：兩項都成立。錯的只是「唯一的結構機制」這個說法，規格另有 `_archive/` 封存。**已被取代（2026-12-24）**：啟用 typed-graph 模式後，有一套要使用者核准的合併流程，仍沒有自動合併，見上方 Hermes 一節。
-- 本輪驗證預算只覆蓋 110 條擷取主張中的 25 條。`wiki-synthesize`、`wiki-status`、jackwener `research`、2605.12978、2608.22118、2608.24306 的內容，由主 agent 回讀一手原文補核，沒有經過三票對抗。
+- 各條的「證據強度」衡量的是「機制確實如文件所述存在」，不是「機制有效」。除了 ACE 的 benchmark、2605.12978 的受控實驗、Anthropic 的小樣本對照與下一條的 WikiKV 消融，其餘都是 prompt 規格或專案自述。
+- 查到的系統都沒有對「AI 自主合併或拆分 wiki 頁」量化過失真率，但調整結構本身有一筆正面數據。WikiKV（[arXiv 2606.14275](https://arxiv.org/html/2606.14275)，微信公眾號 AI 助手的部署系統）每收 30 篇文章，就自動合併常被一起存取的同層分類節點、拆開過長或混題的頁；關掉這兩個動作後，答題正確率從 63.2 掉到 52.5。限制：單一 preprint、作者評自家系統，量的是答題正確率而非事實保留率，兩個動作一起關、分不出各自貢獻，而且合併要靠存取統計，個人 vault 沒有這種資料。
+- ACE、2605.12978 的場景是 agent playbook 與經驗記憶，Anthropic 的語料是程式碼庫與合約任務，套到個人研究 wiki 都只是類比。
+- 來源都落在 2026-06 至 2026-11，repo 變動快，引用前請回查現況。
+- **曾被查證誤否決、實際成立的三條**：Letta「大型重整由使用者要求、動手前先備份 repo」、nvk Librarian「只出報告、`fix` 未實作」、Hermes「約 200 行拆頁、沒有自動合併步驟」。2026-11-09 主 agent 回讀一手原文逐字確認，日後勿依當時的否決票推翻。
+- 2026-11-09 的對抗式查證只覆蓋 110 條擷取主張中的 25 條。`wiki-synthesize`、`wiki-status`、jackwener `research`、2605.12978、2608.22118、2608.24306 的內容只由主 agent 回讀一手原文核對，沒有經過對抗式查證。
 - **勿引用**：
   - 搜尋摘要把 Anthropic 實驗用的模型寫成 Opus 5.5，原文是 Opus 5。
   - RAG collapse 論文另有一個數字：「2026-01 ChatGPT 參考資料中，38.9% 被判為 AI 生成」。它和自寫文件引用率 38.9% 數值巧合相同、意義不同，勿混用。
 
-## 證據限制
-
-- 信心標記衡量的是「機制確實如文件所述存在」，不是「機制有效」。除了 ACE 的 benchmark、2605.12978 的受控實驗、Anthropic 的小樣本對照與下一條的 WikiKV 消融，其餘都是 prompt 規格或專案自述。
-- 查到的系統都沒有對「AI 自主合併或拆分 wiki 頁」量化過失真率，但調整結構本身有一筆正面數據。WikiKV（[arXiv 2606.14275](https://arxiv.org/html/2606.14275)，微信公眾號 AI 助手的部署系統）每收 30 篇文章，就自動合併常被一起存取的同層分類節點、拆開過長或混題的頁；關掉這兩個動作後，答題正確率從 63.2 掉到 52.5。限制：單一 preprint、作者評自家系統，量的是答題正確率而非事實保留率，兩個動作一起關、分不出各自貢獻，而且合併要靠存取統計，個人 vault 沒有這種資料。
-- ACE、2605.12978 的場景是 agent playbook 與經驗記憶，Anthropic 的語料是程式碼庫與合約任務，套到個人研究 wiki 都只是類比。
-- 來源都落在 2026-06 至 2026-11，repo 變動快，引用前請回查現況。
-
 ## 關聯
 
-- 失效面：[[Agent-維護知識庫的已知失效模式]]。本頁「反面證據」節的完整強度與場景差距在該頁第 1、5、6 條；本頁講同一問題「怎麼做」，該頁講「怎麼壞」。
+- 失效面：[[Agent-維護知識庫的已知失效模式]]。本頁講同一問題「怎麼做」，該頁講「怎麼壞」；本頁「反面證據」節前三條的數據與場景差距在該頁第 1、5、6 條。
 - 生態對照：[[LLM-Wiki-生態實作比較]]。nvk、Hermes、ReMe 的既有比較在該頁；本頁補上 obsidian-wiki 與 Synto，只聚焦自主整理這個切面。
 - 設計原型：[[LLM-Wiki-知識管理模式]]。Karpathy 原始 Lint 的缺口偵測，是本頁「主動補缺口」的起點。
 - 導覽頁門檻：[[第二大腦實踐與本-vault-優化]]。該頁「以問題簇觸發小型 MOC」與本頁 Hermes 的分區門檻同方向：沒有使用需求就不預建導覽頁。

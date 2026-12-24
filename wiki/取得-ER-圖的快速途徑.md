@@ -9,7 +9,9 @@ tags:
   - automation
 ---
 
-本頁是 [[不讀碼時該看哪些圖]] ② ER 切片圖的**執行面補充**：該頁答「為什麼 ER 圖值得看、為什麼要切片」，本頁答「今天就想看到一張 ER 圖，走哪條路最短」。核心前提沿用該頁查證結論，此處不重複舉證，只標來源；本頁新增的工具事實凡未經查證者一律標註。
+要一張 ER 圖不必碰 diagram 語法：**只看一次用 DBeaver，要留檔並防過期用 `tbls doc`，表很多的庫用 Azimutt 邊搜邊看**。沒宣告 FK 的 Laravel／Rails 庫要另開依命名推論的選項，否則圖上沒有邊。
+
+本頁是 [[不讀碼時該看哪些圖]] ② ER 切片圖的**執行面補充**：該頁答「為什麼 ER 圖值得看、為什麼要切片」，本頁答「今天就想看到一張 ER 圖，走哪條路最短」。
 
 ## 先釐清：PlantText 這類工具的定位
 
@@ -39,11 +41,11 @@ PlantText（[planttext.com](https://www.planttext.com/)）是 PlantUML 的免費
 
 - **先確認 schema 有沒有宣告 FK**——如 Laravel migration 沒寫 `foreignId()->constrained()`，圖上會沒有邊；讀圖前先確認每條邊是宣告的還是推論的。
 - **沒宣告 FK 也能讓 tbls 依命名補邊**：在 `.tbls.yml` 的 `detectVirtualRelations:` 下設 `enabled: true`、`strategy: default`，就會把 `some_table.user_id` 連到 `users.id`，正好符合 Laravel／Rails 慣例；`original_company_id` 這類對不到表名的欄位，再用 `relations:` 手動宣告（[官方 README](https://github.com/k1LoW/tbls/blob/main/README.md)）。這兩種補出的邊在 svg 上都是虛線、真 FK 是實線（[圖模板原始碼](https://github.com/k1LoW/tbls/blob/v1.97.0/output/dot/templates/table.dot.tmpl)，未實跑），但命名推論仍可能連錯。
-- 要與 DB 保持一致就把產物 commit，CI 掛 `tbls diff` 抓漂移（diff 才是漂移偵測、lint 是品質檢查；exit code 行為 README 未載明，非開箱即擋 PR。**已被取代（2026-11-30）**：[原始碼](https://github.com/k1LoW/tbls/blob/main/cmd/diff.go)顯示 `tbls diff` 有差異即 `os.Exit(1)`，放進 CI 該步驟就會失敗；是否真的擋下合併仍看 repo 的必要檢查設定。讀原始碼、未實跑）。
+- 要與 DB 保持一致就把產物 commit，CI 掛 `tbls diff` 抓漂移。有差異該步驟就會失敗，但它只比對 Markdown 文件、不看 svg，是否擋下合併也要看 repo 的必要檢查設定（讀原始碼與 README、未實跑；細節見 [[不讀碼時該看哪些圖]] 的「圖與程式碼同步」節）。
 
 ### 2.5 SchemaSpy 實測補充（2026-08-11 本機單次實測，非查證研究）
 
-[[不讀碼時該看哪些圖]] 列的另一條成熟路線，實跑後補三個執行面事實：
+[[不讀碼時該看哪些圖]] 列的另一條成熟路線，實跑後補幾個執行面事實：
 
 - **官方 Docker image 免裝 JVM／Graphviz**，掛進 compose 網路即可連容器內 DB，77 張表約 14 秒跑完：
 
@@ -54,8 +56,12 @@ PlantText（[planttext.com](https://www.planttext.com/)）是 PlantUML 的免費
   ```
 
   `-s`（schema）**必給**，漏了會報 `Bad config: Schema was not provided`。產出為可瀏覽 HTML 站：`index.html`（每表有 degree 1／2 切片圖）、`relationships.html`（real／implied 雙版本）、`orphans.html`（孤島表專頁）、`anomalies.html`（schema 異味清單）。
-- **隱含關聯推論對 Laravel／Rails 式命名結構性失效**：推論法是「欄位名＋型別比對他表主鍵名」，而此類慣例的主鍵一律叫 `id`、引用欄叫 `xxx_id`，名字永遠對不上，推論一條真關聯都抓不到；能撞名的反而是 `email` 這類泛用欄（實測 77 表僅推出 4 條、全為誤報，皆為各表 `email` 欄被連到 `password_reset_tokens.email`）。這把 [[不讀碼時該看哪些圖]] 的「誤報實質存在」再收窄一層：對 ORM 慣例命名的庫，**推論不只會誤報、還會漏光真陽性**——孤島表的真實關聯只能回程式碼層查 ORM 關聯宣告（`belongsTo`／`hasMany`／join）。**已被取代（2026-12-24）**：抓不到的只是「預設」推論，而且原因不是名字對不上——它會比對 `*_id` 結尾，但[同時符合多張表的主鍵就放棄](https://github.com/schemaspy/schemaspy/blob/v7.0.2/src/main/java/org/schemaspy/analyzer/ImpliedConstraintsFinder.java)，而每張表的主鍵都叫 `id`。在上面的指令尾端加 [`-rails`](https://schemaspy.readthedocs.io/en/latest/configuration/commandline.html)，就會改用 [Rails 命名慣例](https://github.com/schemaspy/schemaspy/blob/v7.0.2/src/main/java/org/schemaspy/DbAnalyzer.java)把 `user_id` 連到 `users.id`；`original_company_id`、`_uuid` 結尾這類非慣例欄名仍抓不到，才需要回程式碼查。這樣補出的邊畫成實線，和真 FK 看起來一樣，讀圖時別當成已宣告的約束（官方文件與原始碼一手，未對實際 Laravel 庫實跑）。
-- 據此修正本頁定位：SchemaSpy 對「沒宣告 FK 的孤島」的價值**僅在孤島清單本身**（`orphans.html`），不在補出關聯。**已被取代（2026-12-24）**：加 `-rails` 就能依命名補出關聯，補到的表也會從孤島清單消失（依[原始碼](https://github.com/schemaspy/schemaspy/blob/v7.0.2/src/main/java/org/schemaspy/SchemaAnalyzer.java)，未實跑）。因此可以加與不加各跑一次：不加時看哪些表沒有宣告 FK 關聯，加了仍孤立的表才回程式碼查。
+- **Laravel／Rails 式命名的庫，預設推論抓不到真關聯**：實測 77 表僅推出 4 條、全為誤報，皆為各表 `email` 欄被連到 `password_reset_tokens.email`。原因是預設推論雖會比對 `*_id` 結尾，但[同時符合多張表的主鍵就放棄](https://github.com/schemaspy/schemaspy/blob/v7.0.2/src/main/java/org/schemaspy/analyzer/ImpliedConstraintsFinder.java)，而此類慣例每張表的主鍵都叫 `id`。
+- **解法是在上面的指令尾端加 [`-rails`](https://schemaspy.readthedocs.io/en/latest/configuration/commandline.html)**，改用 [Rails 命名慣例](https://github.com/schemaspy/schemaspy/blob/v7.0.2/src/main/java/org/schemaspy/DbAnalyzer.java)把 `user_id` 連到 `users.id`（官方文件與原始碼一手，未對實際 Laravel 庫實跑）。兩個限制：
+  - `original_company_id`、`_uuid` 結尾這類非慣例欄名仍抓不到。
+  - 補出的邊畫成實線，和真 FK 看起來一樣，讀圖時別當成已宣告的約束。
+- **建議加與不加 `-rails` 各跑一次**：不加時看哪些表沒有宣告 FK 關聯；加了之後補到的表會從孤島清單消失（依[原始碼](https://github.com/schemaspy/schemaspy/blob/v7.0.2/src/main/java/org/schemaspy/SchemaAnalyzer.java)，未實跑），仍孤立的表才回程式碼層查 ORM 關聯宣告（`belongsTo`／`hasMany`／join）。
+- **已被取代（2026-12-24）**：原寫「推論對此類命名結構性失效，因為名字永遠對不上」「SchemaSpy 的價值僅在孤島清單本身」，兩句都只適用於沒加 `-rails` 的預設推論，原因也不是名字對不上。
 
 ### 3. Azimutt 互動探索
 

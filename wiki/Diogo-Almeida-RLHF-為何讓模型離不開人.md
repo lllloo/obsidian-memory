@@ -17,6 +17,8 @@ tags:
 
 模型解得了沒人解過的數學題，客服卻還要人來做決定，這兩件事怎麼同時成立？TypeSafe 的 Diogo Almeida 在 [[AI-Engineer-Almeida-Whats-Next-After-RLHF]] 給的解釋是訓練目標。這場錄於 2026 年年中的 AI Engineer World's Fair，8 月上架，原題〈What's next after RLHF?〉，影片後來改名為〈Jev CEO: I made ChatGPT, now I'm building what's next〉。演講當時 TypeSafe 還沒發布產品，全場沒有出現 Jev 這個名字。
 
+他的論點是：RLHF 朝人的偏好最佳化，所以模型擅長讓迴圈裡的人滿意，卻不擅長沒人看著時把事做完；要自動化就得換訓練目標，他提的是「校準的決策」。全場是論證，沒有實驗數據，結論也導向自家要賣的產品。
+
 他自述是 GPT-4、ChatGPT、RLHF／InstructGPT 的共同作者（[1:04](https://www.youtube.com/watch?v=cJ0EOzey--o&t=64s)），並把題目改寫成「ChatGPT 時代之後是什麼」，提示是「不是 Claude Code 時代」。
 
 ## 協助與自動化是兩個目標
@@ -68,6 +70,14 @@ Claude Code 因此被他歸在同一個時代（[9:18](https://www.youtube.com/w
 
 理由是他對 Sutton〈The Bitter Lesson〉的延伸（[16:03](https://www.youtube.com/watch?v=cJ0EOzey--o&t=963s)）："data matters more than compute, and doing the right task matters way more than data"。被問到獎勵是否分散在整個過程時，他沒有回答獎勵怎麼給，只說換了 post-training 目標之後連 API 的形狀都會不同（[16:53](https://www.youtube.com/watch?v=cJ0EOzey--o&t=1013s)）。
 
+## 「原本的 scaling laws 是錯的」指什麼
+
+這句話在演講裡只是預告。他後來在[部落格文章](https://www.completeskeptic.com/p/scaling-laws-honestly)（2026-07-04）說明，指的是 OpenAI 最早那版（Kaplan 等人），並不是說 scaling 無效：
+
+- 那一版讓所有模型都用固定的訓練 token 量，學習率又降到零，看起來像是再加資料也沒用，結果大家把模型做得太大、資料給得太少。
+- 他主張改以 Chinchilla 的版本為準。固定 token 量這個差異，[Chinchilla 論文](https://arxiv.org/abs/2203.15556)也指出過。
+- 把它稱為 bug、並否定「兩邊計算參數量的方式不同」這個主流解釋，是 Almeida 個人的說法。
+
 ## 和既有頁的關係
 
 這場是 [[Diogo-Almeida-助理不等於自動化]]（同年 11 月 CODE keynote）的前身：協助與自動化的二分、RLHF 把人寫進迴圈、選對任務比資料與算力重要，三個論點在這裡都已出現，篇幅較短，也沒有產品可指。11 月那場多了藍光 LED 與第四種邏輯閘的類比、KV cache 等方向，並把論證落回 Jev。閱讀頁的編輯補充寫明 Jev 於 9 月 15 日發布、訓練法稱為 Reinforcement Learning for Calibrated Decisions（RLCD），這些名稱屬於演講之後；產品的契約與實測見 [[Jev-與-System-One-模型]]，該頁記錄型別保證只管輸出形狀、不保證判斷正確。
@@ -80,8 +90,8 @@ Claude Code 因此被他歸在同一個時代（[9:18](https://www.youtube.com/w
 - **對 Bitter Lesson 的轉述**：他說該文在遊戲成立、在現實不成立。閱讀頁補充 Sutton 原文也涵蓋語音辨識與電腦視覺，論點是隨算力擴展的通用方法。
 - **勿引用**：
   - 「依用量算約 100% 的 LLM 都用 RLHF 訓練」：他自己加了 "As far as I can tell"，是估計，不是市場統計。
-  - 19% 這個數字：來自投影片引用的研究，他口頭只說是舊研究、數字可能已變，不宜當成他的主張引用。數字確實變了：它與 METR 的 2025 年初實驗相符，而 [METR 2026-02-24 的後續](https://metr.org/blog/2026-02-24-uplift-update/)估計，原班開發者中續參加者的耗時變動為 -18%（變快，信賴區間 -38% 至 +9%），新招募者為 -4%（-15% 至 +9%）。兩個區間都跨零，METR 也因選樣偏誤自稱證據很弱，所以既不能再說「現在的 AI 讓資深開發者慢 19%」，也不能把 -18% 當定論。
+  - 19% 這個數字：來自投影片引用的研究，他口頭只說是舊研究、數字可能已變，不宜當成他的主張引用。這個數字與 METR 的 2025 年初實驗相符，已經過時：[METR 2026-02-24 的後續](https://metr.org/blog/2026-02-24-uplift-update/)估計的方向轉為變快，但兩組的信賴區間都跨零，METR 也因選樣偏誤自稱證據很弱。所以既不能再說「現在的 AI 讓資深開發者慢 19%」，也不能把後續的 -18% 當定論；兩組數字見 [[AI-自主工作流的實證檢驗]]。
   - 已自動化的工作量是 "a rounding error"：沒有量化。
-  - 「原本的 scaling laws 是錯的」：只是預告，這場沒有展開。他後來在[部落格文章](https://www.completeskeptic.com/p/scaling-laws-honestly)（2026-07-04）說明，指的是 OpenAI 最早那版（Kaplan 等人）：所有模型都用固定的訓練 token 量，學習率又降到零，看起來像是再加資料也沒用，結果大家把模型做得太大、資料給得太少。他主張改以 Chinchilla 的版本為準，並不是說 scaling 無效。固定 token 量這個差異，[Chinchilla 論文](https://arxiv.org/abs/2203.15556)也指出過；但把它稱為 bug、並否定「兩邊計算參數量的方式不同」這個主流解釋，是 Almeida 個人的說法。
+  - 「原本的 scaling laws 是錯的」：只是預告，這場沒有展開，他後來的說明見「『原本的 scaling laws 是錯的』指什麼」一節。
 
 跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。同樣主張把判斷移進程式、但改用確定性檢查取代判斷的做法見 [[Lauren-Tan-把糾正寫進程式庫]]。

@@ -17,6 +17,8 @@ tags:
 
 這是 2025 年 6 月 AI Engineer World's Fair 的演講（影片 2025-07-10 上架），回顧的是演講當時往前六個月；模型名、價格與排名都是當時的狀態。Simon Willison 在 [[AI-Engineer-Willison-2025-in-LLMs-So-Far]] 原本要回顧一整年，因為發布太密而縮成六個月：他數出這段期間有 30 個值得知道的模型發布（[0:40](https://www.youtube.com/watch?v=YpY83-kA7Bo&t=40s)）。他不喜歡 benchmark 的數字，也開始不信 leaderboard，所以用自己的小測驗串起全場：請文字模型 "Generate an SVG of a pelican riding a bicycle"。
 
+模型與價格可能已過時，還能用的判斷有三個：選模型時拿自己的題目跨價位比，貴的不會等比例變好；動 system prompt 風險很高；工具接得越多，越容易湊齊 lethal trifecta（私有資料、惡意指令、外送管道）。
+
 ## 為什麼是鵜鶘騎腳踏車
 
 [1:13](https://www.youtube.com/watch?v=YpY83-kA7Bo&t=73s)：受測的是文字模型，照理不會畫圖，但 SVG 是程式碼。腳踏車的幾何多數人自己都畫不對，鵜鶘也難畫，而鵜鶘的體型根本騎不了車。模型還會在 SVG 裡寫註解，看得出它怎麼把畫面拆成零件。閱讀頁的定位是：結果具體、能直接比，但不宣稱量到模型的所有能力。

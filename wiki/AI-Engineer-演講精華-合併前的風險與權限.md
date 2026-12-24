@@ -14,7 +14,9 @@ tags:
 
 # AI Engineer 演講精華：合併前的風險與權限
 
-一個 PR 的審查意見全清、CI 全綠，還剩什麼需要人判斷？這四場在 2026-12-04 至 07 日上架，各從一個角度回答。四家用不同工具，講者多半在介紹自家產品，沒有共同的成效實驗；以下的跨場判讀是本頁推論。
+一個 PR 的審查意見全清、CI 全綠，還剩什麼需要人判斷？四場合起來的答案是：出事會壞多大、能不能退回，以及 agent 一路上做了哪些決定。綠燈看不出這些，所以要保留過程紀錄，並把規則、豁免與權限上限放在 agent 改不到的地方。
+
+這四場在 2026-12-04 至 07 日上架，各從一個角度回答。四家用不同工具，講者多半在介紹自家產品，沒有共同的成效實驗；以下的跨場判讀是本頁推論。
 
 | 場次 | 主要問題 | 留下的可檢查材料 |
 |---|---|---|
@@ -44,7 +46,7 @@ tags:
 | Poehnelt | 規則與豁免 | 放在遷移範圍外，用 `CODEOWNERS` 要求人審；拒絕未驗證的豁免 |
 | Avilla | 權限上限 | agent 只能在人簽的上限內擴權，不能提高上限；上限只管沙箱的網路存取，管不到 `web_fetch` 與 MCP |
 
-前一批的 [[Luke-Alvoeiro-從-Missions-到-Workstreams-逐步放權]] 從主線讀核准政策、不讓候選分支改它，是同一原則。
+[[Luke-Alvoeiro-從-Missions-到-Workstreams-逐步放權]] 從主線讀核准政策、不讓候選分支改它，是同一原則。
 
 ## 確定性規則能答的範圍很窄
 
@@ -60,6 +62,9 @@ Friedman 說 "Do not allow unknown. That's high risk."；Poehnelt 的遷移 skil
 2. 規則與豁免放在 agent 改不到的位置，改動要人審。
 3. PR 附風險標籤與理由；未知視為高風險。單向門路徑（遷移、對外通知、權限）不靠 agent 自評。
 4. 每次驗證失敗後的處置與 agent 間的分歧寫進紀錄，人從紀錄開始審。
-5. 執行期的權限另設上限，事後抽讀完整 session。Avilla 的人簽上限不是 Managed Agents 的內建設定，而是搭配 NVIDIA OpenShell 的[官方參考實作](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/self-hosted-sandboxes/openshell-policy/README.md)（一手、未實測）；`web_fetch`、`web_search` 與 MCP 不經過沙箱，要另外關掉，前面 `403` 例子的外洩走的就是這條路。被注入的 agent 可以要到上限內的任何權限，所以只簽能接受它全拿的範圍。
+5. 執行期的權限另設上限，事後抽讀完整 session。用 Avilla 的做法要注意三點（細節見 [[CJ-Avilla-用權限上限與事後稽核限制-agent]]）：
+   - 人簽上限不是 Managed Agents 的內建設定，要自己搭參考實作（官方一手、未實測）。
+   - `web_fetch`、`web_search` 與 MCP 不經過沙箱，要另外關掉；前面 `403` 例子的外洩走的就是這條路。`web_fetch` 後來已收緊可開的網址，但沒有完全堵住。
+   - 被注入的 agent 可以要到上限內的任何權限，所以只簽能接受它全拿的範圍。
 
-這是本頁依四場整理的建議順序，未經實測。前一批的整理見 [[AI-Engineer-演講精華-從審查到放權]]，review 瓶頸的整體地景見 [[AI-產碼加速下的-review-瓶頸]]。
+這是本頁依四場整理的建議順序，未經實測。另一組談審查與放權的演講見 [[AI-Engineer-演講精華-從審查到放權]]，review 瓶頸的整體地景見 [[AI-產碼加速下的-review-瓶頸]]。

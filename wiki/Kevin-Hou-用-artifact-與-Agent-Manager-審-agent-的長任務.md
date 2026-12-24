@@ -16,6 +16,8 @@ tags:
 
 agent 能做的事超出改程式碼之後，開發者該在哪裡看它工作？[[AI-Engineer-Hou-Defying-Gravity]] 是 Google Antigravity 產品工程負責人 Kevin Hou 在 AI Engineer Code Summit 2025（2025-11-19 至 11-22）約 25 分鐘的演講，影片 2025-12-03 上架。演講就在 Antigravity 與 Gemini 3 Pro 上市當週，以下的產品功能、模型名稱與容量狀況都是當時的狀態。
 
+他的答案是人不再逐則讀對話，改審 agent 交出的計畫、任務清單、walkthrough 與錄影，並直接在上面留言，不必打斷執行。這是產品說明，沒有成效數據。
+
 ## 三個介面
 
 他把 Antigravity 拆成三塊（編輯器的定位見 [2:45](https://www.youtube.com/watch?v=HN-F-OQe6j0&t=165s)）：
@@ -39,7 +41,9 @@ Editor 與 Agent Manager 用 Command + E 切換，他說不到 100 毫秒（[3:0
 
 ## 瀏覽器的兩個用途
 
-第一是取脈絡：bug 儀表板、實驗結果、文件這類機構知識放在瀏覽器裡，agent 讀得到才知道團隊怎麼做事（[8:22](https://www.youtube.com/watch?v=HN-F-OQe6j0&t=502s)）。Hou 當時的說法是沿用一般 Chrome 的登入狀態；閱讀頁的編輯補充指出，後來的官方文件寫的是獨立的 Chrome profile，原 profile 的 cookie 與登入不共用。**已被取代（2026-12-24）**：現在依介面而定，Antigravity IDE 與 CLI 會共用你正在用的 Chrome 的 cookie 與登入狀態，要先用允許清單限制它能去的網站（[官方文件](https://antigravity.google/docs/ide/separate-chrome-profile)，未實測）。
+第一是取脈絡：bug 儀表板、實驗結果、文件這類機構知識放在瀏覽器裡，agent 讀得到才知道團隊怎麼做事（[8:22](https://www.youtube.com/watch?v=HN-F-OQe6j0&t=502s)）。
+
+登入狀態要留意：Hou 當時的說法是沿用一般 Chrome 的登入狀態；閱讀頁的編輯補充指出，後來的官方文件寫的是獨立的 Chrome profile，原 profile 的 cookie 與登入不共用。**已被取代（2026-12-24）**：現在依介面而定，Antigravity IDE 與 CLI 會共用你正在用的 Chrome 的 cookie 與登入狀態，要先用允許清單限制它能去的網站（[官方文件](https://antigravity.google/docs/ide/separate-chrome-profile)，未實測）。
 
 第二是驗證。航班查詢的示範中，agent 輸入航班編號、看結果卡片，交回 diff 加一段螢幕錄影。同一段錄影有兩個讀者：人拿它審查，有影像能力的模型拿它決定下一步要改什麼。閱讀頁提醒，錄影只證明那幾個互動發生過，不保證應用程式其他行為正確。
 

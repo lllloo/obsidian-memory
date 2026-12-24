@@ -16,6 +16,8 @@ tags:
 
 agent 沒照要求做事時，多數人的第一反應是改提示。IBM 的 Tejas Kumar 在 [[AI-Engineer-Kumar-Harnesses-in-AI-A-Deep-Dive]]（AI Engineer Europe 2026，場次在 4 月、影片 5 月上架，約 20 分鐘）現場做了一個反向實驗：選一個舊模型、任務提示與 system prompt 一個字都不改，只改模型外圍的 TypeScript，看結果會不會變（[7:10](https://www.youtube.com/watch?v=C_GG5g38vLU&t=430s)）。
 
+結果會變：裸迴圈謊報成功，加上確定性驗證後系統能如實回報失敗，再由 harness 代為登入，任務才完成。證據只有單一任務、單一模型的一次現場示範，而且登入那一步的原版程式可能重複投票（見「強度與限制」）。
+
 ## 定義：harness 比 agent loop 大
 
 他把目的訂為 reliability（[1:17 起](https://www.youtube.com/watch?v=C_GG5g38vLU&t=77s)）：推論是租來的，模型是黑箱，context window 有限，能控制的只有模型周圍的系統。比喻是攀岩吊帶，把人接到穩定的錨點上，限制能漂多遠。
@@ -41,7 +43,7 @@ agent loop 只是其中一項；外層還可以有一個 harness loop 管理整�
 | 步驟 | 改了什麼 | 結果 |
 |---|---|---|
 | 0. 裸迴圈 | 只有工具與迴圈，模型回 stop 就結束 | 第四輪回報按讚成功，實際上點擊後被導到登入頁，沒有投成（[9:24](https://www.youtube.com/watch?v=C_GG5g38vLU&t=564s)） |
-| 1. Guardrails | `maxIterations` 到上限就停，`maxMessages` 超過時，他口述是觸發 context 修剪，公開的程式碼則是直接終止（見表後）；預設值是 15 輪與 50 則訊息，[事後文章](https://tej.as/blog/what-is-an-agent-harness)說台上用的是 6 輪；trace 記下每輪的 context 大小與有沒有修剪過 | 行為沒變，多了邊界與可觀測性 |
+| 1. Guardrails | `maxIterations` 到上限就停，`maxMessages` 超過也終止（他口述成觸發 context 修剪，見表後）；預設值是 15 輪與 50 則訊息，[事後文章](https://tej.as/blog/what-is-an-agent-harness)說台上用的是 6 輪；trace 記下每輪的 context 大小與有沒有修剪過 | 行為沒變，多了邊界與可觀測性 |
 | 2. 抽出 `runHarness` | 把開瀏覽器、建工具、建 context、跑迴圈、關瀏覽器收進一個函式，入口剩 19 行 | 只是搬動 |
 | 3. 確定性驗證 | 外層迴圈最多跑三次嘗試；`verifySuccessfulUpvote` 檢查工具歷史裡有沒有一次落回首頁的按讚點擊，落在登入頁就判定失敗 | 任務仍失敗，但 agent 的「成功」被驗證器的失敗原因取代（[14:58](https://www.youtube.com/watch?v=C_GG5g38vLU&t=898s)） |
 | 4. 登入處理器 | 每輪檢查瀏覽器 URL，在登入頁就由 harness 填帳密送出，再加一則訊息告訴 agent 已登入、回去 Hacker News | 一次嘗試、六輪完成；他另外在頁面上看到 unvote 連結，確認票真的投了（[17:20](https://www.youtube.com/watch?v=C_GG5g38vLU&t=1040s)） |
@@ -52,7 +54,7 @@ agent loop 只是其中一項；外層還可以有一個 harness loop 管理整�
 
 Context 修剪的寫法他自己說是 "extremely basic and extremely naive"（[11:16](https://www.youtube.com/watch?v=C_GG5g38vLU&t=676s)）。口述是保留 system prompt、使用者提示與最近兩則訊息，中間全丟；投影片上的程式碼說明則是保留前兩則，再用最新的訊息填滿上限（迴圈設的上限是 20 則）。兩種說法都不做摘要，中間的狀態會直接消失。
 
-修剪與 `maxMessages` 在[程式碼](https://github.com/TejasQ/basically-ai-harness/blob/1/agent/5-loop.ts)裡是兩件事：迴圈每輪先把訊息修到 20 則以內，再檢查護欄，超過 `maxMessages` 會中斷任務而不是壓縮（50 則的上限因此碰不到）。自己實作時兩者要分開寫。
+修剪與 `maxMessages` 在公開的[程式碼](https://github.com/TejasQ/basically-ai-harness/blob/1/agent/5-loop.ts)裡是兩件事，和他的口述不同：迴圈每輪先把訊息修到 20 則以內，再檢查護欄，超過 `maxMessages` 會中斷任務而不是壓縮（50 則的上限因此碰不到）。自己實作時兩者要分開寫。
 
 ## 示範以外的設想
 
@@ -62,7 +64,7 @@ Context 修剪的寫法他自己說是 "extremely basic and extremely naive"（[
 
 - 講者在 IBM 任職，開場說自己與這場沒有利益關係；示範後順帶介紹的 OpenRAG 是雇主的專案。
 - 證據是單一任務、單一模型、現場跑一次的示範。閱讀頁明寫它沒有證明每種任務都能這樣變可靠，也沒有比較不同的 harness 設計或給出更廣的量測。
-- 第 4 步原版有重複投票的漏洞：登入前那次點擊在登入後就已生效，harness 卻叫 agent 回去再投，而驗證器只看有沒有成功點擊過一次。[修正 PR](https://github.com/TejasQ/basically-ai-harness/pull/2) 在 2026-06-16 合併；台上那次是否重複投票無法證實。寫驗證器時，還要檢查有副作用的動作是否只做一次、對象是否正確。
+- 第 4 步原版有重複投票的漏洞：登入前那次點擊在登入後就已生效，harness 卻叫 agent 回去再投，可能因此投到另一篇，而驗證器只看有沒有成功點擊過一次。[修正 PR](https://github.com/TejasQ/basically-ai-harness/pull/2) 在 2026-06-16 合併；台上那次是否重複投票無法證實。寫驗證器時，還要檢查有副作用的動作是否只做一次、對象是否正確。
 - 「好 harness 可以讓便宜或較小的模型夠用、省錢」是他的主張，示範只支持其中有界的一版：一個舊模型在補上登入與驗證後完成一個固定流程。
 - 示範的登入處理器是針對單一網站寫死的；換網站或遇到驗證碼時怎麼辦，演講沒有談。
 

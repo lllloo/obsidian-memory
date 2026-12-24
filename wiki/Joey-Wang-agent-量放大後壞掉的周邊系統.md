@@ -28,16 +28,16 @@ Joey Wang 是 Harvey（法律 AI 公司）的 engineering lead（[Background Age
 ### 0. 開場：規模與定位（0:00–2:38）
 
 - 演講前一個月：平台平均**每分鐘啟動超過一個 agent**，日夜都是；約 **460 人**用過；agent 累計寫了 **10,000 個 PR**。
-- 投影片圖說（[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]）補了任務量：5 月約 10,000 個任務，10 月約 45,000 個；5 到 10 月逐月約 10k、15k、24k、28k、29k、45k，每個月都以 code 類最多，其餘分類是 data and analytics、triage and monitoring、creative work。10,000 多個 agent PR 是合進七個 app repo 的累計。
+- 投影片圖說補了任務量：5 月約 10,000 個任務，10 月約 45,000 個；5 到 10 月逐月約 10k、15k、24k、28k、29k、45k，每個月都以 code 類最多，其餘分類是 data and analytics、triage and monitoring、creative work。10,000 多個 agent PR 是合進七個 app repo 的累計。
 - 用途超出寫 code：有人在 Slack 問資料問題拿到答案；行銷同事丟一個 prototype 和講稿，請它幫忙整理成產品影片的故事。他的結論：「harness 一旦存在，人們會帶來你沒規劃過的工作。」
 - 他引用 4 月 Spectre 部落格的說法：「到某個時間點，harness 本身就成了產品。」
-- **為什麼不用 Claude Code 或 Cursor 就好**：「我們不跟它們競爭，我們跑它們。」他個人的看法是，筆電上實際只能同時跑 **5–10 個** agent；超過就要上雲。但雲端的 agent 需要公司的 secret、真實 stack、alert 與 ticket、一套統一規則，以及足夠的容量讓沒有人被餓死。Spectre 就是這一層，**而壞掉的也正是這一層**。投影片圖說（[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]）把這一層列成五張卡：scoped tokens（每個任務拿一個短效 token）、validation、task triggers、shared policy、fair capacity。
+- **為什麼不用 Claude Code 或 Cursor 就好**：「我們不跟它們競爭，我們跑它們。」他個人的看法是，筆電上實際只能同時跑 **5–10 個** agent；超過就要上雲。但雲端的 agent 需要公司的 secret、真實 stack、alert 與 ticket、一套統一規則，以及足夠的容量讓沒有人被餓死。Spectre 就是這一層，**而壞掉的也正是這一層**。投影片圖說把這一層列成五張卡：scoped tokens（每個任務拿一個短效 token）、validation、task triggers、shared policy、fair capacity。
 - 預告三個故事：不再在「寫 code」上競爭、讓任何 agent 都能驅動平台、驅動之後哪裡壞掉。
 
 ### 1. 第一個故事：不跟 coding agent 比寫 code（2:38–5:19）
 
 - **起點**：越來越多工程師改用 Cursor，問題都一樣：怎麼在 Cursor 拿到公司的 secret？怎麼對真實 stack 測試？若把這些接進 Cursor，下次大家換工具又要重做一遍。最後答案變成一句話：「叫 Cursor 去用 Spectre。」
-- **設計原則**：每個人都有偏好的 agent，而且偏好一直在變，所以讓人自己選（Claude Code、Codex、Cursor 或自己寫）。session 可以在筆電上開始、推到雲端、再拉回來。Spectre 墊在所有 agent 底下。投影片圖說（[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]）列出六種開工入口：Claude Code、Codex、Cursor、ChatGPT Dots、Slack 或 web、手動；不管走哪個，都是同一筆 run 紀錄、同一個沙箱、同樣的後段流程。
+- **設計原則**：每個人都有偏好的 agent，而且偏好一直在變，所以讓人自己選（Claude Code、Codex、Cursor 或自己寫）。session 可以在筆電上開始、推到雲端、再拉回來。Spectre 墊在所有 agent 底下。投影片圖說列出六種開工入口：Claude Code、Codex、Cursor、ChatGPT Dots、Slack 或 web、手動；不管走哪個，都是同一筆 run 紀錄、同一個沙箱、同樣的後段流程。
 - **凌晨兩點的例子**（完整流程）：
   1. alert 在凌晨兩點發到 Slack，agent 自動接手，沒有人下 prompt。
   2. agent 寫修正，啟動一份真實 stack 的副本，把**證據貼到 PR 上**。
@@ -52,11 +52,11 @@ Joey Wang 是 Harvey（法律 AI 公司）的 engineering lead（[Background Age
 
 - **起點**：5 月時要用 Spectre，大家是開瀏覽器分頁或在 Slack tag 它；整個月**只有 1 個**任務來自終端機。
 - **規則**：「人能點的，agent 就能呼叫。」開任務、開 follow-up loop、開 auto-merge、發佈頁面，全都做成 CLI。所以筆電上的 agent、已經在沙箱裡的 agent、CI job 都能呼叫。
-- **結果**：到 10 月，CLI 每月啟動約 **6,500 個任務**，網頁版用量沒有縮，只是其他用法長在它旁邊。投影片圖說（[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]，5:59）的數字：web app 佔任務啟動的比例從 40% 降到 19%；10 月約 1,700 個合併的 PR 來自 CLI 任務、約 1,200 個來自 web 任務。出現一種新使用者：一個月開幾百個任務、從不打開 app。一次和 agent 的對話就能啟動一整批工作。（逐字稿另有一句疑似「從終端機啟動的任務 merge 比較多」，辨識錯誤嚴重，閱讀頁也沒收，**不引用**。）
+- **結果**：到 10 月，CLI 每月啟動約 **6,500 個任務**，網頁版用量沒有縮，只是其他用法長在它旁邊。投影片圖說（5:59）的數字：web app 佔任務啟動的比例從 40% 降到 19%；10 月約 1,700 個合併的 PR 來自 CLI 任務、約 1,200 個來自 web 任務。出現一種新使用者：一個月開幾百個任務、從不打開 app。一次和 agent 的對話就能啟動一整批工作。
 - **兩個方向的用法**（他自己 10 月的例子）：
   - **往外派工**：開一個 coding session 當協調者，把一張大 ticket 切成 10 個 milestone，自己留 1 個，其餘交給 Spectre，變成幾百個任務，每個任務有自己的沙箱做端到端驗證。
   - **把決策收回來**：另一個 agent 盯著 Spectre，找出卡住工作的提問，列出問題、草擬他的回覆，他點頭後再送回去。他不必逐個任務去看它們需要什麼。
-- **小插曲：checkout 才是最慢的一步**。量測任務時間花在哪裡，最慢的不是模型思考，而是 git checkout：checkout 公司所有 repo 平均超過一分鐘。修法：每台機器都保留每個 repo 的副本，讓每個任務**借用本機副本**；同一台機器上的一波任務可以重用已經有的 repo。投影片圖說（[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]，7:21）有數字與機制：submodule 初始化平均約 76 秒，改成 clone by reference 後約 5 秒；每個 node 保留一份 bare clone，背景 job 發佈不可變的 generation，每個任務只 fetch 自己的分支。
+- **小插曲：checkout 才是最慢的一步**。量測任務時間花在哪裡，最慢的不是模型思考，而是 git checkout：checkout 公司所有 repo 平均超過一分鐘。修法：每台機器都保留每個 repo 的副本，讓每個任務**借用本機副本**；同一台機器上的一波任務可以重用已經有的 repo。投影片圖說（7:21）有數字與機制：submodule 初始化平均約 76 秒，改成 clone by reference 後約 5 秒；每個 node 保留一份 bare clone，背景 job 發佈不可變的 generation，每個任務只 fetch 自己的分支。
 
 ### 3. 第三個故事之一：一個 bug 開了約 900 個調查（7:38–8:25）
 
@@ -66,24 +66,27 @@ Joey Wang 是 Harvey（法律 AI 公司）的 engineering lead（[Background Age
 
 ### 4. 第三個故事之二：一台筆電塞爆叢集與公平啟動佇列（8:25–10:06）
 
-- 兩個月後（10 月）又發生一次，這次不是 bot。一位工程師做了團隊一直鼓勵的事：把工作交給 Spectre。一台筆電約 **3 小時送出約 950 個 CLI 任務**，叢集塞滿，所有人的工作都排在這台筆電後面。投影片圖說（[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]，8:26）記的日期是 10 月 23 日，當時沒有每人同時沙箱數的上限，叢集撞到 node 上限時約有 380 個沙箱還在 pending。他說：「這不是使用者的問題，是我們的問題。」
+- 兩個月後（10 月）又發生一次，這次不是 bot。一位工程師做了團隊一直鼓勵的事：把工作交給 Spectre。一台筆電約 **3 小時送出約 950 個 CLI 任務**，叢集塞滿，所有人的工作都排在這台筆電後面。投影片圖說（8:26）記的日期是 10 月 23 日，當時沒有每人同時沙箱數的上限，叢集撞到 node 上限時約有 380 個沙箱還在 pending。他說：「這不是使用者的問題，是我們的問題。」
 - **4 天後上線公平啟動佇列**（fair launch queue）：
   - 送出任務就拿到一個**看得見的排隊位置**。
   - dispatcher 在叢集有空位時才啟動任務，**坐在鍵盤前等的人優先**。
   - 每個人有公平份額，叢集閒時可以**借用更多**。大批工作可以用閒置機器，但下一個空位給誰，仍由 dispatcher 決定。
   - 投影片說明的參數：保留 **40 個互動式名額**；每人同時 **25 個**任務，容量允許時可到 **50 個**。
-- **壓測與成效**：逐字稿說 300 個任務的突發負載下，延遲從「將近 2 秒」降到「70 毫秒」；投影片說明則寫同時執行的任務從 240 降到 20、p95 worker heartbeat 延遲從 5.3 秒降到 19 毫秒。兩者對不上，閱讀頁正文也沒有收這組數字。**已被取代（2026-12-24）**：兩組數字量的是不同指標，並不衝突。現行官方閱讀頁的投影片圖說（[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]，8:58）寫明，逐字稿那組是 p95 task list 延遲，從 1.7 秒降到 71 毫秒；另一張圖說的 5.3 秒降到 19 毫秒是 p95 worker heartbeat 延遲。同時執行數從 240 降到 20，全部來自合成的 300 任務突發。
-- **完成率**：8 月拿來比較的那個忙碌日，約**每 10 個任務有 1 個沒跑完**；11 月 4 日處理量是那天的兩倍以上，完成比例更高。投影片圖說（[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]，9:33）的數字：8 月 14 日約 2,000 個任務啟動、89% 跑完；11 月 4 日約 4,400 個啟動、94% 跑完。他自己說明：同時改了好幾件事，**說不出哪個修正貢獻最大**。
+- **壓測與成效**：以下數字全部來自合成的 300 任務突發，同屬 Harvey 自報（投影片圖說，8:58 前後）。
+  - 同時執行的任務從 240 降到 20。
+  - p95 task list 延遲從 1.7 秒降到 71 毫秒；逐字稿口述的「將近 2 秒」降到「70 毫秒」就是這一組。
+  - p95 worker heartbeat 延遲從 5.3 秒降到 19 毫秒（出自 [[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke]] 收錄的投影片說明），和上一項是不同指標，不要混用。
+- **完成率**：8 月拿來比較的那個忙碌日，約**每 10 個任務有 1 個沒跑完**；11 月 4 日處理量是那天的兩倍以上，完成比例更高。投影片圖說（9:33）的數字：8 月 14 日約 2,000 個任務啟動、89% 跑完；11 月 4 日約 4,400 個啟動、94% 跑完。他自己說明：同時改了好幾件事，**說不出哪個修正貢獻最大**。
 
 ### 5. 新瓶頸：merge queue（10:06–10:45）
 
-- 10 月底，Harvey 的 dev platform 團隊拉警報：全公司 PR 量一個月內漲約 **60%**；merge 一個改動從 **15–30 分鐘**變成**超過 1 小時**，merge queue 一再被迫關掉。投影片圖說（[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]，10:06）補充：關掉 queue 時有 80 個以上的 PR 在排隊。
+- 10 月底，Harvey 的 dev platform 團隊拉警報：全公司 PR 量一個月內漲約 **60%**；merge 一個改動從 **15–30 分鐘**變成**超過 1 小時**，merge queue 一再被迫關掉。投影片圖說（10:06）補充：關掉 queue 時有 80 個以上的 PR 在排隊。
 - 關掉 queue 的退路是：PR rebase 到 `main`、重跑 CI、綠燈就合。所有 PR 都依賴這個共同起點，`main` 壞了，所有人的 CI 跟著壞。
 - 公平啟動佇列解決的是「開始工作」的空間；完成的改動怎麼順利合進去，**他們還沒解決**。
 
 ### 6. 沒人看的時候誰在開工作：自動化（10:45–12:03）
 
-- Spectre 成長最快的工作來源是**自動化**：排程或事件喚醒 agent，去分類 alert、讀 PR、寫文章。演講前一個月約 **110 人**有自動化在跑。投影片圖說（[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]，10:49）的量：自動化啟動的任務從 5 月約 2,700 個增加到 10 月約 13,000 個，其中 alert 分類與 PR review 約佔 10 月的 8,000 個；護欄另列了重複 alert 抑制。
+- Spectre 成長最快的工作來源是**自動化**：排程或事件喚醒 agent，去分類 alert、讀 PR、寫文章。演講前一個月約 **110 人**有自動化在跑。投影片圖說（10:49）的量：自動化啟動的任務從 5 月約 2,700 個增加到 10 月約 13,000 個，其中 alert 分類與 PR review 約佔 10 月的 8,000 個；護欄另列了重複 alert 抑制。
 - 第一天就給的護欄：**連續失敗 5 次就自動停用**；擁有者可以設**預算**或**到期日**。理由是沒人看時，agent 一樣能開出幾千個任務。
 - 他接下來想追的問題（自承還沒有答案）：
   - 每個 Slack 頻道都有一個常駐 agent，跟著對話，自己判斷何時開工？
@@ -106,7 +109,7 @@ Joey Wang 是 Harvey（法律 AI 公司）的 engineering lead（[Background Age
 | Spectre 是內部平台、不和 coding agent 競爭 | **成立**。部落格定位為「internal collaborative cloud agent platform」，從 Slack、web 或自動化接請求，在隔離沙箱執行，回傳摘要、diff、PR。部落格還寫了演講沒講的動機：本機 agent 繼承整台工程師電腦的權限（瀏覽器 session、SSH agent、本機檔案），企業難以回答「這次執行能碰到什麼」 | 同上 |
 | Harvey 另有對外的 cloud agent 基礎設施 | **成立，但和 Spectre 不同件**。2026-06 的部落格說明對外法律 agent 為何自建 runtime：多模型（利益衝突）、zero data retention、成本。Spectre 部落格明說兩邊架構平行發展、彼此影響 | [Harvey 部落格：Why we built our own cloud agent infrastructure](https://www.harvey.ai/blog/why-we-built-our-own-cloud-agent-infrastructure) |
 | 講者身分 | **成立**：2026-05 Background Agents Summit 講者頁寫 Engineering Lead, Harvey，該場談 Slack thread 當協作面、排程 agent | [Background Agents Summit](https://background-agents.com/summit/sessions/joey-wang/) |
-| 每台機器保留 repo 副本、任務借用 | **做法可行，但 Harvey 實際機制未公開**。git 原生的 `git clone --reference` 與 `git worktree` 都能共用本機 object。Harvey 用哪一種沒講（已被取代（2026-12-24）：現行官方閱讀頁的投影片圖說寫明是每個 node 保留 bare clone、任務以 reference 方式 clone 並只 fetch 自己的分支，是 raw 落地時漏抓，已補存於 [[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]） | 本機 `git clone` 說明文件 |
+| 每台機器保留 repo 副本、任務借用 | **做法可行**。投影片圖說寫明 Harvey 是每個 node 保留 bare clone，任務以 reference 方式 clone 並只 fetch 自己的分支；git 原生的 `git clone --reference` 與 `git worktree` 也都能共用本機 object | 本機 `git clone` 說明文件、[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]] |
 | merge queue 的運作 | **背景補充**。GitHub merge queue 為每個排隊項建暫存分支，疊在目標分支與前面的 PR 上一起跑 CI，失敗就移出再重建後面的分支。PR 量暴增時，這種「每個都要疊前面重跑」的設計正是演講說的瓶頸所在 | [GitHub Docs：Managing a merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) |
 | 個人工具裡有沒有 follow-up loop | **Claude Code 有對應功能**：Auto-fix 會在 CI 失敗或有 review comment 時調查，有把握時推修正，模稜兩可的意見會先問人。限制是 base 分支前進造成的 merge conflict，它不會自己處理 | [Claude Code 文件：Auto-fix pull requests](https://code.claude.com/docs/en/claude-code-on-the-web) |
 | session 在筆電與雲端之間來回 | **Claude Code 只做到一半**：CLI 能把雲端 session 拉回終端機，不能把現有終端機 session 推上雲（Desktop app 可以送上雲，但對話以摘要形式帶過去）。Spectre 的雙向交接是它自己的平台能力 | 同上 |
@@ -154,7 +157,7 @@ Joey Wang 是 Harvey（法律 AI 公司）的 engineering lead（[Background Age
 ## 勿引用（2026-11-19 核對）
 
 - **公平佇列的壓測數字**：逐字稿說延遲「將近 2 秒降到 70 毫秒」；投影片說明寫 p95 worker heartbeat「5.3 秒降到 19 毫秒」、同時任務「240 降到 20」。兩組數字對不上，量的也可能不是同一個指標，閱讀頁正文刻意沒收。要引用請回看影片 9:28 前後的投影片原圖。**已被取代（2026-12-24）**：兩組是不同指標，可以引用，但要寫明是 p95 task list 延遲（1.7 秒降到 71 毫秒）還是 p95 worker heartbeat 延遲（5.3 秒降到 19 毫秒），並註明是 Harvey 自報的合成壓測（[官方閱讀頁的投影片圖說](https://www.ai.engineer/talks/ktbAVYsAxpk-agents-were-fine-everything-around-them-broke)）。
-- **「從終端機啟動的任務 merge 比較多」**：逐字稿辨識錯誤（「merging mops」），閱讀頁未收。（已被取代（2026-12-24）：現行官方閱讀頁的投影片圖說有對應數字，10 月約 1,700 個合併 PR 來自 CLI 任務、約 1,200 個來自 web 任務，是 raw 落地時漏抓，已補存於 [[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]；要引用請用圖說的這組數字，不要引逐字稿那一句）
+- **「從終端機啟動的任務 merge 比較多」**：不要引逐字稿那一句，它的辨識錯誤嚴重（「merging mops」），閱讀頁正文也沒收。要引用請用投影片圖說的數字：10 月約 1,700 個合併的 PR 來自 CLI 任務、約 1,200 個來自 web 任務。
 - **把「4/5 PR 經過 follow-up loop」解讀成「follow-up loop 讓 80% PR 成功合併」**：原句只說合進去的 PR 中有 4/5 經過迴圈，不是成功率。
 
 ## 張力與互補

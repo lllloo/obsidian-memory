@@ -14,7 +14,7 @@ tags:
 
 # Ruben Casas 生成式 UI 的三個層級與 MCP Apps
 
-模型寫前端已經寫得很好，agent 產品的介面為什麼大多還是聊天框加幾個固定元件？Postman 的 staff engineer Ruben Casas 在 AI Engineer Europe 2026（2026-04-08 至 04-10）用約 17 分鐘整理了這個問題，影片 2026-06-04 上架，原料見 [[AI-Engineer-Casas-Generative-UI-for-MCP-Apps]]。他把「模型到底產生了什麼」分成三層，再說明第三層為什麼需要 MCP Apps 這類有邊界的交付方式。
+模型寫前端已經寫得很好，agent 產品的介面為什麼大多還是聊天框加幾個固定元件？Postman 的 staff engineer Ruben Casas 在 AI Engineer Europe 2026（2026-04-08 至 04-10）用約 17 分鐘整理了這個問題，影片 2026-06-04 上架，原料見 [[AI-Engineer-Casas-Generative-UI-for-MCP-Apps]]。他把「模型到底產生了什麼」分成三層，再說明第三層為什麼需要 MCP Apps 這類有邊界的交付方式。他認為當時最平衡的是第二層：模型只產生介面的描述，元件沿用自家 design system；第三層由模型在執行期寫程式碼，要當成第三方程式碼關進 sandbox。
 
 ## 起點：模型寫 UI 的能力跑在介面前面
 

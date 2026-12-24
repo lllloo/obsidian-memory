@@ -14,6 +14,12 @@ tags:
 
 `SKILL.md` 裡寫 `python3 scripts/x.py`，執行時到底相對於誰？這個看似瑣碎的問題沒有單一答案：**規範規定一種、harness 實作另一種、主流集合照規範寫但很少真的踩到**。本頁把三者分開記，因為混談正是踩坑的來源。
 
+**重點**：
+
+- 規範只認相對於 skill 目錄根的裸相對路徑，但 harness 沒實作改寫就會找不到檔；有回報的一種型態是首次失敗、agent 改用絕對路徑重試成功。
+- 主流沒被燙到，是因為很少從 `SKILL.md` 呼叫 bundled 腳本，不是裸相對路徑可靠。
+- 本 vault 原本拍板採裸相對路徑，現存的 `vault-lint` 主流程後來改用從 vault root 起算的完整路徑，理由見「本 vault 的拍板」。
+
 ## 規範怎麼規定
 
 Agent Skills 規範（agentskills.io）`skill-creation/using-scripts` L98 逐字：
@@ -44,7 +50,13 @@ Agent Skills 規範（agentskills.io）`skill-creation/using-scripts` L98 逐字
 | (e) 佔位符 `<skill-root>/scripts/…` | ≥4，全在跨工具集合 | `MengTo/Skills`（Codex-first） |
 | (f) 腳本自我定位（`__file__`／`dirname "$0"`） | 0 確認樣本 | — |
 
-`obra/superpowers` 該列為本機實查（v6.3.0）：~~28~~ 個 `SKILL.md`（已被取代（2026-11-25）：v6.3.0 tag 經 GitHub git tree API 實計 14 個）、3 個 `scripts/` 目錄，`CLAUDE_SKILL_DIR` 與 `CLAUDE_PLUGIN_ROOT` 命中數皆 0——**它是 plugin、用得到 `${CLAUDE_PLUGIN_ROOT}` 卻沒用**。**已被取代（2026-10-13）**：上句「命中數皆 0／用得到卻沒用」僅對 `SKILL.md` 正文成立。同一 v6.3.0 tag 全 repo 實查 `CLAUDE_PLUGIN_ROOT` 命中 [`hooks/hooks.json`](https://raw.githubusercontent.com/obra/superpowers/v6.3.0/hooks/hooks.json)（SessionStart hook 指令 `"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start`）、`hooks/session-start`（harness 偵測）、`tests/`、`docs/` 等多處；它是 plugin、在 hook 層確實用 `${CLAUDE_PLUGIN_ROOT}` 定位腳本，只是 skill 正文的腳本路徑不用。且 `RELEASE-NOTES.md` v5.0.1（2026-03-10）明載 brainstorming skill 原本用 `${CLAUDE_PLUGIN_ROOT}/lib/brainstorm-server/`，為跨平台可攜性刻意改成相對 `scripts/` 路徑——「不用」是有意選擇，非遺漏（證據強度：v6.3.0 tag 原檔 WebFetch 回讀＋本機 clone 同 tag grep＋`RELEASE-NOTES.md` 一手，未實測 hook 執行）。`SKILL.md` 內唯一腳本呼叫是 `writing-skills/SKILL.md:320` 的 `./render-graphs.js ../some-skill`，配散文「Use `render-graphs.js` in this directory」，且那是給人手動跑的工具、不在 agent 流程上。
+`obra/superpowers` 該列為 v6.3.0 實查（14 個 `SKILL.md`、3 個 `scripts/` 目錄；本頁早先記成 28 個，2026-11-25 依該 tag 的 git tree 更正）：
+
+- **`SKILL.md` 正文不用替換變數**：`CLAUDE_SKILL_DIR` 與 `CLAUDE_PLUGIN_ROOT` 命中數皆 0。唯一腳本呼叫是 `writing-skills/SKILL.md:320` 的 `./render-graphs.js ../some-skill`，配散文「Use `render-graphs.js` in this directory」，且那是給人手動跑的工具、不在 agent 流程上。
+- **hook 層則確實在用**：[`hooks/hooks.json`](https://raw.githubusercontent.com/obra/superpowers/v6.3.0/hooks/hooks.json) 的 SessionStart 指令是 `"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" session-start`，`hooks/session-start`、`tests/`、`docs/` 也有命中。
+- **正文不用是有意選擇，不是遺漏**：`RELEASE-NOTES.md` v5.0.1（2026-03-10）明載 brainstorming skill 原本用 `${CLAUDE_PLUGIN_ROOT}/lib/brainstorm-server/`，為跨平台可攜性改成相對 `scripts/` 路徑。原句「它是 plugin、用得到 `${CLAUDE_PLUGIN_ROOT}` 卻沒用」**已被取代（2026-10-13）**，只對 `SKILL.md` 正文成立。
+
+（v6.3.0 tag 原檔與 `RELEASE-NOTES.md` 一手，未實測 hook 執行。）
 
 ### 主流沒被燙到的真正原因
 
@@ -52,10 +64,10 @@ Agent Skills 規範（agentskills.io）`skill-creation/using-scripts` L98 逐字
 
 - `wshobson/agents`：180 個 `SKILL.md`，只有 4 個 `scripts/` 目錄；放寬到 `assets/` 下被呼叫的可執行檔也才 6/180（3.3%）
 - `MengTo/Skills`：127 個 `SKILL.md`、10 個 skill 級 `scripts/`
-- `obra/superpowers`：3/14（原記 3/28，分母已被取代（2026-11-25），見上）
+- `obra/superpowers`：3/14
 - `vercel-labs` 的 `find-skills`（skills.sh 顯示約 2.9M installs，人氣最高的單一 skill）：目錄下**只有 `SKILL.md`**，六條可執行指令全是外部 CLI（`npx skills find/add/update/init`）——把邏輯發佈成套件，路徑問題不存在
 
-推論：**把邏輯包進 bundled 腳本、`SKILL.md` 只留呼叫行**這種設計（本 vault 的 skill 全走這條）落在主流最少踩、也最容易壞的那格，「主流用 (a)」對這種設計的參考價值低於表面。
+推論：**把邏輯包進 bundled 腳本、`SKILL.md` 只留呼叫行**這種設計（本 vault 的 skill 走這條）落在主流最少踩、也最容易壞的那格，「主流用 (a)」對這種設計的參考價值低於表面。
 
 ### 宣告不是通例
 
@@ -103,13 +115,13 @@ Agent Skills 規範（agentskills.io）`skill-creation/using-scripts` L98 逐字
 
 ## 本 vault 的拍板（2026-08-13）
 
-**採純 (a)**：全域 `~/.claude/rules/skill-writing.md` 改為「一律寫相對於 skill 目錄根的裸相對路徑，不用工具專屬替換變數」，`vault-lint`／`vault-watch`／`vault-youtube-sync` 共 11 處呼叫同步改寫（[commit `b095ff1`](https://github.com/lllloo/obsidian-memory/commit/b095ff11319e82c89e2a3606bfd5a8d00c12e735)）。取捨是接受首次 not-found 的風險，換取跨工具寫法統一——本 vault 的 skill 實體在 `.agents/skills/`，需被 Codex／OpenCode 讀到，`${CLAUDE_SKILL_DIR}` 與此目標直接衝突。
+**原拍板：採純 (a)**。一律寫相對於 skill 目錄根的裸相對路徑，不用工具專屬替換變數；`vault-lint`／`vault-watch`／`vault-youtube-sync` 共 11 處呼叫同步改寫（[commit `b095ff1`](https://github.com/lllloo/obsidian-memory/commit/b095ff11319e82c89e2a3606bfd5a8d00c12e735)）。取捨是接受首次 not-found 的風險，換取跨工具寫法統一：本 vault 的 skill 實體在 `.agents/skills/`，需被 Codex／OpenCode 讀到，`${CLAUDE_SKILL_DIR}` 與此目標直接衝突。
 
-**`ask-vault` 曾為明列例外**：它由其他專案呼叫，cwd 既不在 vault root 也不在 skill 安裝根，裸相對路徑**結構上無基準可解析**，故維持佔位符寫法——(e) 在本 vault 的唯一適用情境，與 `MengTo/Skills` 的選擇同因。**該 skill 已於 2026-08-14 移除**（見 [[跨專案第二大腦整合模式]]），本 vault 現存 skill 全數為純 (a)，無例外。判斷本身不撤銷：這裡記的是「從別的 cwd 呼叫」這個結構條件會逼出 (e)，日後重做跨專案入口時會再次適用。
+**現況（2026-12-24 核對 repo）：`vault-lint` 已不是純 (a)**。[commit `67f77d8`](https://github.com/lllloo/obsidian-memory/commit/67f77d8bdffea8349067506c4e3bbbbc848c9cd8)（2026-10-16）把主流程的兩個腳本改成 `python3 .agents/skills/vault-lint/scripts/…`，也就是 (d) 專案根相對。commit 訊息的理由是：這個 skill 本來就要求在 vault root 執行，裸相對路徑在非 Claude Code 工具下可能找不到，會讓每輪健檢都判成掃描異常。所以「cwd 固定在專案根」的 repo-local skill 用 (d) 較穩，代價是不能直接搬到別的專案（本頁判讀）。
 
-同輪連帶修正 `vault-youtube-sync` 兩處路徑契約敘述：原寫「所有路徑為 repo root 相對」，機械替換後會自相矛盾，各標出 `scripts/` 相對 skill 目錄根的例外。
+**(e) 佔位符的適用情境**：`ask-vault` 曾是例外，它由其他專案呼叫，cwd 既不在 vault root 也不在 skill 安裝根，裸相對路徑**結構上無基準可解析**，只能用佔位符，與 `MengTo/Skills` 的選擇同因。該 skill 已於 2026-08-14 移除（見 [[跨專案第二大腦整合模式]]），但判斷仍有效：日後重做跨專案入口時會再次遇到。
 
-**2026-10-13 現況**：`vault-watch`、`vault-youtube-sync` 與 `vault-page` 已退場，以上描述保留為歷史決策；[刪除前 skill 永久快照](https://github.com/lllloo/obsidian-memory/tree/4451380c31878fd7aaeeae2efcbb4a55bdb59a08/.agents/skills)可回查當時實作。現存 `vault-lint` 的腳本呼叫路徑維持原狀。
+`vault-watch`、`vault-youtube-sync` 與 `vault-page` 已退場（2026-10-13），當時的實作見[刪除前 skill 永久快照](https://github.com/lllloo/obsidian-memory/tree/4451380c31878fd7aaeeae2efcbb4a55bdb59a08/.agents/skills)。
 
 ## 證據強度與勿引用
 
@@ -117,7 +129,7 @@ Agent Skills 規範（agentskills.io）`skill-creation/using-scripts` L98 逐字
 
 **勿引用**（三票對抗中被否決或有實質限制）：
 
-- ~~「`anthropics/skills` 是遙遙領先的最高星 skill 集合」~~ — 0-3 否決。它是第二（`obra/superpowers` 較高）。且其 skill 標 `license: Proprietary`，屬 Anthropic 第一方家規，做「第三方社群實況」統計時不應與社群樣本混計。**已被取代（2026-12-24）**：「標 `license: Proprietary`」已不成立——`docx`／`pdf`／`pptx`／`xlsx` 四個 Office skill 於 2026-11-06 改採 Apache 2.0（[commit `2c5958e`](https://github.com/anthropics/skills/commit/2c5958ec)「Move Office skills to the Apache 2.0 license」），現行各 `SKILL.md` 的 `license` 欄皆為「Complete terms in LICENSE.txt」、`LICENSE.txt` 為 Apache License 2.0，全 repo 的 `SKILL.md` 已無 `Proprietary` 字樣。「屬 Anthropic 第一方、不與社群樣本混計」的理由只剩第一方這一項（證據強度：GitHub commit 與 `main` 分支原檔一手核對）
+- ~~「`anthropics/skills` 是遙遙領先的最高星 skill 集合」~~ — 0-3 否決。它是第二（`obra/superpowers` 較高）。它屬 Anthropic 第一方家規，做「第三方社群實況」統計時不應與社群樣本混計。原本另一個理由「其 skill 標 `license: Proprietary`」**已被取代（2026-12-24）**：四個 Office skill 於 2026-11-06 改採 Apache 2.0（[commit `2c5958e`](https://github.com/anthropics/skills/commit/2c5958ec)），全 repo 的 `SKILL.md` 已無 `Proprietary` 字樣（GitHub commit 與 `main` 分支原檔一手核對）
 - ~~「規範文件宣稱 cwd 即 skill 目錄」~~ — 0-3 否決。`using-scripts` 只在散文因果子句提到，非 normative 條款
 - ~~「find-skills 是為規避路徑問題而設計」~~ — 那是效果不是意圖，它本來就是查詢型 skill。且它對 (a)–(f) 分布屬 **null 樣本**，不進任何類別分母
 - ~~「Cursor 文件禁止絕對路徑」~~ — 實為「只規定 skill-root 相對路徑這一種形式」，未明文禁止其他

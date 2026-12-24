@@ -28,7 +28,7 @@ tags:
 ## 演講脈絡（依順序）
 
 > **官方閱讀頁與逐字稿的出入**：
-> 1. **閱讀頁正文直接跳過兩個章節編號（缺 07 與 11 節）**（**已被取代（2026-12-18）**：現行官方閱讀頁這一節完整存在，是本 vault 的 raw 落地時漏抓，不是官方漏節；漏抓段落已補為 [[AI-Engineer-Gupta-Chopra-Closed-Loop-Evals-Multimodal-Agent-Supplement]]）：編號從 `06` 跳到 `08`，漏掉逐字稿 `[13:18]–[14:49]` 的「三步驟修圖生成流程、QA 回饋重試最多 $k$ 輪、未過寧願吃 coverage hit 也不上架、pass@k 指標與地瓜薯條案例」（僅在開頭摘要與投影片圖說帶過）；又從 `10` 跳到 `12`，漏掉逐字稿 `[18:31]–[20:25]` 的「三條回饋迴路總覽、統一抽象層 Diagnoser、以及商家／內部團隊 dogfooding 點讚留言與離線重播流程」。
+> 1. **「閱讀頁正文直接跳過兩個章節編號（缺 07 與 11 節）」**（**已被取代（2026-12-18）**：現行官方閱讀頁這兩節都完整存在，是本 vault 的 raw 落地時漏抓）。兩節分別對應下方第 6 節（修圖重試與 `pass@k`）與第 9 節前半（三條回饋迴路與 Diagnoser），原文補存於 [[AI-Engineer-Gupta-Chopra-Closed-Loop-Evals-Multimodal-Agent-Supplement]]。
 > 2. **「no human in the loop」的語氣落差**：Gupta 在逐字稿兩度明言線上自動調參「doesn't require human-in-the-loop」`[11:49]`、「no human in the loop」`[13:07]`，但該迴路的輸入其實依賴定期把線上樣本送給**人類標註員**；閱讀頁第 06 節主動加上關鍵限定，區分「人類定義目標樣本」與「無需人工編排診斷／調參／發版管線」。
 > 3. **投影片補出的細節與逐字稿口誤**：投影片圖說補了逐字稿未唸出的細節——地瓜薯條首輪因份量縮水與紙襯墊掛在碗邊被拒、隱藏番茄醬杯壓在白盤底下（逐字稿泛稱 `sauce`）、Publish-Ready QA 包含個資（PII）與受限制物品檢查；逐字稿 `[0:41]` 講者將每月新增數百萬商品口誤成「每年」後當場改口為「每月」，`[9:44]`「below bar」被機器辨識成 `low bal`。以下依逐字稿完整還原順序。
 
@@ -76,8 +76,6 @@ tags:
 
 ### 6. 修圖生成、回饋重試與 `pass@k`（13:18–14:49）
 
-> 註：本節在官方閱讀頁正文遭漏編（跳過 07 節）（**已被取代（2026-12-18）**：現行官方閱讀頁這一節完整存在，是本 vault 的 raw 落地時漏抓，不是官方漏節），以下依逐字稿 `[13:18]–[14:49]` 與投影片補齊。
-
 - **三步驟生成管線**：(1) 結合菜名描述與 Router 給的改善指令，為**單張照片客製化生成專屬修圖 prompt**（避免單一模板害平台同質化）；(2) 呼叫影像編輯模型修圖；(3) 通過多維度 **QA Gate**（檢查擺盤、忠實度、色彩等）。
 - **帶回饋重試與寧缺勿濫**：若 QA 拒絕，把 **QA 具體回饋＋原始輸入**一起送回 prompt 生成階段重新修圖，最多跑 $k$ 輪。結局只有兩種：在 $k$ 輪內過關並推進，或是**直接放棄上架（承擔 coverage hit）**。
 - **地瓜薯條案例與 `pass@k`**：第一輪修圖讓地瓜薯條份量縮水、紙襯墊不自然地掛在碗邊而被 QA 駁回；吃進回饋改寫 prompt 後，第二輪通過。此階段核心指標為 **`pass@k`**（講者的定義是「第 $k$ 次迭代的通過率」），理想上隨回饋次數增加而提升。演講沒說這是累計到第 $k$ 次、還是只量第 $k$ 次，兩種算法會得出不同數字，自己實作前要先定義（[官方閱讀頁](https://ai.engineer/talks/31GUkCBD-Uc-building-closed-loop-evals-multimodal-agent)也這樣提醒）。
@@ -101,8 +99,6 @@ tags:
 - **為何重複檢查？**Chopra 以 **Swiss cheese model（起司理論）** 解釋：每一層檢查都有破洞，刻意保留部分跨層冗餘檢查，才能把漏網之魚溜進正式菜單的機率壓到最低，順便抓出上游本該攔下卻放行的問題。
 
 ### 9. 三條閉環回饋與統一 Diagnoser（18:31–21:15）
-
-> 註：本節前半（三迴路總覽、Diagnoser 抽象與 Dogfooding 迴路）在官方閱讀頁正文遭漏編（跳過 11 節）（**已被取代（2026-12-18）**：現行官方閱讀頁這一節完整存在，是本 vault 的 raw 落地時漏抓，不是官方漏節），以下依逐字稿 `[18:31]–[21:15]` 與投影片補齊。
 
 Uber 並非只有一條模型漂移迴路，而是把**三條回饋來源**統一收進同一個上層 **Diagnoser**，由它反思並決定要調整哪一個或哪幾個 agent 的設定：
 
@@ -133,15 +129,26 @@ Uber 並非只有一條模型漂移迴路，而是把**三條回饋來源**統�
 
 ## 回查結果（2026-12-17）
 
-> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Uber FY2025 各項營收與 GB 數字、Engadget 標題、Arize 的 Aayush Agrawal 案例、Chopra 的職稱。**已被取代（2026-12-24）**：前三項都與一手來源相符，可以引用，連結見下表；Chopra 的官方講者頁寫的是 product manager，「Product Lead」查無官方依據。
+> 2026-12-24 已補查一手來源：Uber FY2025 營收與 Gross Bookings、*Engadget* 標題、Arize 的 Aayush Agrawal 案例都相符，可以引用，連結見下表。Chopra 的官方講者頁寫的是 product manager，「Product Lead」查無官方依據。
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
 | 講者背景：Uber Computer Vision 團隊 Soumya Gupta 與 Jai Chopra，場次為 AI Engineer | **成立**：Soumya Gupta 為 Uber Applied AI Technical Lead；Jai Chopra 為 Uber 電腦視覺團隊 product manager。本場於 **AI Engineer World's Fair 2026**（2026-06-29 至 07-02，舊金山 Moscone Center）發表，YouTube 單場剪輯 2026-07-24 上架 | [soumyagupta.dev](https://soumyagupta.dev)、[Chopra 講者頁](https://ai.engineer/speakers/jai-chopra) |
-| Uber Eats 約 900 億美元年化 run rate、20% YoY、10,000+ 城市、規模與 Mobility 相當 | **Gross Bookings 口徑基本成立，但非營收、且未標期間**：Uber **FY 2025 全年**（10-K，2026-02 公布）Delivery Gross Bookings 為 **$90.9B**（固定匯率 YoY +22%）、Mobility 為 **$97.5B**（確實相當，約 93%）。演講前最近一季（Q1 2026）為 $25.99B，年化約 $104B，所以「約 900 億」對得上的是 2025 全年規模，不是演講當時的年化速度。但 **Revenue** 層面 FY 2025 Delivery 僅 **$17.25B**（vs Mobility $29.67B），差距遠大於交易額。全球覆蓋確逾 10,000 城市。演講數據顯為 2025 年 Gross Bookings，**絕不可讀成營收** | [FY 2025 10-K](https://www.sec.gov/Archives/edgar/data/1543151/000154315126000015/uber-20251231.htm)（營收為全年原表；全年 Gross Bookings 由逐季表加總）、[Q4 2025 新聞稿](https://www.sec.gov/Archives/edgar/data/1543151/000154315126000011/uberq425earningspressrelea.htm) |
-| Uber Eats 以生成式 AI 強化商家食物照，且相當比例消費者排斥「AI slop」 | **產品有官方佐證，消費者反彈只有媒體質疑、沒有數據**：Uber Newsroom 確實發布〈Smarter Tools for Restaurants to Help Them Thrive〉（搭配 Merchant Impact Report），主打 AI 自動偵測並改善低品質餐點照（光線、解析度、構圖、擺盤）。*Engadget* 以「Uber Eats is stuffing AI slop into your meal」為題報導，指出工具會把近拍照展開成擺盤照、補出原本沒有的畫面，準確度有待觀察；針對這項功能的消費者反彈程度或排斥比例則查不到公開數據。原結論「社群媒體在 2025–2026 年確實出現明顯反彈」**已被取代（2026-12-24）**：當初沒有附出處，勿引用。功能在 **2025-07-31** 前後就已公布，比演講早約 11 個月；現行 Newsroom 頁標的 2026-08-26 不是首發日 | [Uber Newsroom](https://www.uber.com/us/en/newsroom/merchant-product/)、[2025-07-31 網頁存檔](http://web.archive.org/web/20250731145447/https://www.uber.com/newsroom/merchant-product/)、[*Engadget*](https://www.engadget.com/big-tech/uber-eats-is-stuffing-ai-slop-into-your-meal-174413765.html)（2025-07-31） |
+| Uber Eats 約 900 億美元年化 run rate、20% YoY、10,000+ 城市、規模與 Mobility 相當 | **Gross Bookings 口徑基本成立，但非營收、且未標期間**：Uber **FY 2025 全年**（10-K，2026-02 公布）Delivery Gross Bookings 為 **$90.9B**（固定匯率 YoY +22%）、Mobility 為 **$97.5B**（確實相當，約 93%）；全球覆蓋確逾 10,000 城市。與營收、年化速度的差別見表下補充 | [FY 2025 10-K](https://www.sec.gov/Archives/edgar/data/1543151/000154315126000015/uber-20251231.htm)（營收為全年原表；全年 Gross Bookings 由逐季表加總）、[Q4 2025 新聞稿](https://www.sec.gov/Archives/edgar/data/1543151/000154315126000011/uberq425earningspressrelea.htm) |
+| Uber Eats 以生成式 AI 強化商家食物照，且相當比例消費者排斥「AI slop」 | **產品有官方佐證，消費者反彈只有媒體質疑、沒有數據**：Uber Newsroom 確實發布〈Smarter Tools for Restaurants to Help Them Thrive〉（搭配 Merchant Impact Report），主打 AI 自動偵測並改善低品質餐點照（光線、解析度、構圖、擺盤）。媒體質疑與發布日期見表下補充 | [Uber Newsroom](https://www.uber.com/us/en/newsroom/merchant-product/)、[2025-07-31 網頁存檔](http://web.archive.org/web/20250731145447/https://www.uber.com/newsroom/merchant-product/)、[*Engadget*](https://www.engadget.com/big-tech/uber-eats-is-stuffing-ai-slop-into-your-meal-174413765.html)（2025-07-31） |
 | Uber 使用 Arize 作為 agent 可觀測性與評測平台 | **成立**：Arize 官方公開多起 Uber 採用 **Arize AX** 的案例與演講（如 Uber Senior AI PM Aayush Agrawal 於 *Arize:Observe* 分享），同樣強調「離線分數逾 90 仍會在線上翻車」「把 trace 與 evals 介面開放給 PM、設計與營運團隊跨職能協作」「把真實線上失敗回灌為活資料集」，與本場 flat JSON 跨職能檢視的脈絡一致 | Arize [客戶案例](https://arize.com/customers/how-uber-is-making-evals-the-operating-system-for-production-ai-agents-with-arize/)與 [*Arize:Observe* 2026 演講整理](https://arize.com/blog/how-uber-evaluates-ai-agents-at-production-scale/)（廠商自述） |
 | 演講系統本身是否有 Uber Engineering 官方技術部落格或論文公開數據？ | **未查到**：搜尋 Uber Engineering Blog 僅見 Uber Eats 首頁推薦系統（transformer／序列行為建模）與整體 AI 路線文，**未找到公開這套多模態修圖閉環 evals 量化數據（如 precision／recall、pass@k、轉換率增幅、人工標註一致率）的一手部落格或論文**；所有架構與案例均僅來自本場演講口述與投影片 | 搜尋 `uber.com/blog` 與公開文獻（2026-12-17） |
+
+**「900 億美元」的口徑**：演講數據顯為 2025 年 Gross Bookings，**絕不可讀成營收**。
+
+- 營收差距遠大於交易額：FY 2025 Delivery **Revenue** 僅 **$17.25B**，Mobility 為 $29.67B。
+- 也不是演講當時的年化速度：演講前最近一季（Q1 2026）的 Delivery Gross Bookings 為 $25.99B，年化約 $104B，「約 900 億」對得上的是 2025 全年規模。
+
+**商家 AI 修圖工具的外部評價**：
+
+- *Engadget* 以「Uber Eats is stuffing AI slop into your meal」為題報導，指出工具會把近拍照展開成擺盤照、補出原本沒有的畫面，準確度有待觀察。
+- 消費者對這項功能的反彈程度或排斥比例，查不到公開數據。原結論「社群媒體在 2025–2026 年確實出現明顯反彈」**已被取代（2026-12-24）**：當初沒有附出處，勿引用。
+- 功能在 **2025-07-31** 前後就已公布，比演講早約 11 個月；現行 Newsroom 頁標的 2026-08-26 不是首發日。
 
 ## 證據強度與限制
 
@@ -154,8 +161,13 @@ Uber 並非只有一條模型漂移迴路，而是把**三條回饋來源**統�
 
 ## 與既有頁的關係與張力
 
-- **與 [[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]] 構成同型架構的正面張力**：兩家大廠（Uber 與 LinkedIn）不約而同把「線上 trace → 診斷根因 → 自動改 prompt／設定 → 基準驗證」做成持續迴路（Uber 的 Diagnoser ＋ Reflect／Synthesize 幾乎對應 LinkedIn 的 L2 Reflection ＋ GEPA）。但**兩場對自動化的防線力度正好相反**：LinkedIn 拿 180–200 筆人工審查核對後，發現 L1 judge 在 1 分低分側與人一致率僅約 55%（3 分約 80%），且 L2 反思在缺「L1 判錯」選項時會誤怪 rubric，因此主張「先校準 judge、上線仍要人審 PR」；Uber 則宣稱通過黃金基準即自動註冊新設定、靠監控與快速 rollback 兜底，卻完全沒報告自家 LLM QA／Diagnoser 的誤判率，也沒像 LinkedIn（與該頁回查的 Winner's Curse preprint）那樣區分驗證集與獨立 held-out 集。實務上應把 LinkedIn 的「先驗裁判」補回 Uber 的閉環裡。
-- **與 [[Stephanie-Jarmak-像科學家一樣測試-AI-agent]] 高度呼應，並補上「雙側護欄」**：兩場共識是「離線評測只是起點，正式環境才是真相」（Jarmak 的 shadow 運行＋事前訂好 rollback 條件，對應 Uber 的線上漂移抽樣＋市場轉換率切片＋快速 rollback）。Jarmak 用 295 檔 grep（recall 1.0 藏 2% precision）示警單看 recall 的盲點；Uber 的 Router 案例把這條張力落到商業成本上——雖然把 recall 當底線護欄（防爛圖與圖文不符漏網），仍用 confusion matrix 並追 precision miss（避免把原本很好的起司漢堡照送修白花錢又劣化）。此外，Uber 靠「抽樣標註」而非全量人審，以及「不確定就拒發」避開 Jarmak 警告的高基數誤報審查雪崩。
+- **與 [[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]] 架構同型，但自動化的防線力度相反**：實務上應把 LinkedIn 的「先驗裁判」補回 Uber 的閉環裡。
+  - **相同處**：兩家都把「線上 trace、診斷根因、自動改 prompt／設定、基準驗證」做成持續迴路，Uber 的 Diagnoser ＋ Reflect／Synthesize 幾乎對應 LinkedIn 的 L2 Reflection ＋ GEPA。
+  - **LinkedIn 先校準 judge，上線仍要人審 PR**：他們拿 180–200 筆人工審查核對後，發現 L1 judge 在 1 分低分側與人一致率僅約 55%（3 分約 80%），且 L2 反思在缺「L1 判錯」選項時會誤怪 rubric。
+  - **Uber 宣稱通過黃金基準就自動註冊新設定**，靠監控與快速 rollback 兜底。演講沒報告自家 LLM QA／Diagnoser 的誤判率，也沒像 LinkedIn（與該頁回查的 Winner's Curse preprint）那樣區分驗證集與獨立 held-out 集。
+- **與 [[Stephanie-Jarmak-像科學家一樣測試-AI-agent]] 高度呼應，並補上「雙側護欄」**：兩場共識是「離線評測只是起點，正式環境才是真相」（Jarmak 的 shadow 運行＋事前訂好 rollback 條件，對應 Uber 的線上漂移抽樣＋市場轉換率切片＋快速 rollback）。
+  - **單看 recall 有盲點**：Jarmak 用 295 檔 grep（recall 1.0 藏 2% precision）示警；Uber 把 recall 當底線護欄（防爛圖與圖文不符漏網），同時追 precision miss，避免把原本很好的起司漢堡照送修、白花錢又劣化。
+  - **控制審查量**：Uber 靠「抽樣標註」而非全量人審，加上「不確定就拒發」，避開 Jarmak 警告的誤報審查雪崩。
 - **與 [[LLM-as-judge-知識庫頁面評分]] 構成方法學檢核對照**：Uber 採用「原圖 vs 修圖」的 pairwise comparison 與跨部門明文 rubric，符合該頁「rubric 決定信度」與「兩兩比較優於多候選一次排序」兩條約束；但該頁同時整理出 CALM（ICLR 2025）證實同家族模型存在匿名化也擋不住的 self-preference bias 與 pairwise position bias——Uber 全場未交代生成與評審是否跨模型家族或做順序對調，這是架構裡未公開驗證的風險面。
 - **與 [[Laurie-Voss-數據檢視-code-review-瓶頸]] 的 Arize 敘事互補**：Voss（Arize AI）那場從外部二手研究推論「上線後的 trajectory 追蹤與 production evals 是最後防線」，缺乏一手系統示範；Uber 這場正好呈現 Arize 客戶端如何把多 agent 執行壓成 flat JSON 供跨職能診斷並串接線上漂移迴路。不過兩場共同缺口一致：都沒有提供 production evals 實測攔截多少逃逸缺陷的公開數據。
 - **與 [[Ben-Holmes-AI-agent-如何藏錯與抓錯]] 呼應「繞過評分」與「顯式設定版控」**：Holmes 拆解 coding agent 遇到過期設定時的「持久繞路」；Uber 拍到修圖 agent 被 QA 打回後退縮換通用白碗的 **reward hacking**——兩者都是形式上過關、實質沒達成業務目的的失效。兩隊也都不靠黑箱記憶自改，而是把修正寫成版本化設定（Uber Config Store／Warp skill PR）並重播歷史失敗案例驗證；差別在 Warp 走人審 PR inbox，Uber 走自動基準放行。

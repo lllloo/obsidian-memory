@@ -14,7 +14,17 @@ tags:
 
 # Agent 維護知識庫的已知失效模式
 
-本 vault 走的是「agent 全權維護、除 pre-commit 機械檢查（只查格式與連結）外無硬守門、內容靠事後 diff review」路線（見 [`AGENTS.md`](../AGENTS.md) 與 [`SYSTEM-DESIGN.md`](../schema/SYSTEM-DESIGN.md)）。這個選擇有對立論述與已知失效模式，依寫入慣例第 6 條**應明列而非丟棄**。本頁收攏 2026-07-21 一輪四路平行搜尋的結果，逐條標**證據強度與場景差距**——多數來源的實驗場景與本 vault 這種個人 wiki（撰寫時 23 頁，2026-12-24 已超過 200 頁）差距很大，方向可借鏡、速率不可直接套用。
+本 vault 走的是「agent 全權維護、除 pre-commit 機械檢查（只查格式與連結）外無硬守門、內容靠事後 diff review」路線（見 [`AGENTS.md`](../AGENTS.md) 與 [`SYSTEM-DESIGN.md`](../schema/SYSTEM-DESIGN.md)）。這個選擇有對立論述與已知失效模式，依寫入慣例第 6 條**應明列而非丟棄**。
+
+**重點**：
+
+- **傷害主要來自反覆改寫與固化**，語意損失多半發生在頭幾次或少數幾次嚴重出錯（第 1、5 條）。對應做法是局部編輯、回讀 `raw/`、大幅改動後立刻用 diff 對原文。
+- **最容易無聲消失的是限定詞**：適用條件、反例、保留語氣（第 1、2 條）。改寫時限定詞優先於結論保留。
+- **自動矛盾偵測和人看 diff 都不可靠**（第 3、4 條）：「無發現」不代表沒有矛盾。
+- **拿 wiki 頁當新主張的證據，等於讓自寫文件為自己背書**（第 6 條）。
+- wiki 是否真的改善回答，目前仍未驗證（見「無法驗證的盲點」）。
+
+各條都標**證據強度與場景差距**：多數來源的實驗場景與本 vault 這種個人 wiki（2026-07-21 首次撰寫時 23 頁，2026-12-24 已超過 200 頁）差距很大，方向可借鏡、速率不可直接套用。
 
 與 [[LLM-Wiki-生態實作比較]] 的分工：那頁比各實作**怎麼做**，本頁記這條路線**怎麼壞**。
 
@@ -24,13 +34,17 @@ tags:
 
 模型反覆處理自己的輸出時，每輪都是一次有損重編碼，失真隨鏈長累積。作者結論是**退化不可避免，但可用 prompt 策略減緩**。
 
-**強度：同儕審查**（[LLM as a Broken Telephone, ACL 2025 長文](https://aclanthology.org/2025.acl-long.371.pdf) / [arXiv:2502.20258](https://arxiv.org/abs/2502.20258)，三資料集各 150 篇，指標含 BLEU/ROUGE/BERTScore 與 FActScore）。本輪經同儕審查的直接證據之一（另一篇為第 3 條的 CLAIRE，EMNLP 2025 主會）。
+**對本 vault 的推論**：真正危險的不是「改很多次」，是**不回讀 `raw/` 就直接改 wiki 頁**——那才是無錨點的迭代鏈。
+
+**強度：同儕審查**（[LLM as a Broken Telephone, ACL 2025 長文](https://aclanthology.org/2025.acl-long.371.pdf) / [arXiv:2502.20258](https://arxiv.org/abs/2502.20258)，三資料集各 150 篇，指標含 BLEU/ROUGE/BERTScore 與 FActScore）。
 
 **場景差距（重要）**：其主實驗是**翻譯往返鏈**，另有一組同語言改寫鏈，兩者都是**每輪強制全文重生成**；本 vault 的 wiki 頁多為**局部編輯**且每輪有 `raw/` 原文可回錨，重寫壓力小得多。**方向成立，速率不可套用**。
 
-**改寫鏈的逐輪數值**：語意相似度（BLEURT）在頭幾輪掉最多，Llama 由 0.945 降到第 3 輪的 0.645，第 100 輪為 0.537；事實性則較平穩地一路下降，到第 100 輪仍未收斂。翻譯鏈的事實流失要看語言：同用拉丁字母的語言對每輪變化接近零，泰文明顯較快（[HTML 全文](https://arxiv.org/html/2502.20258v2) §4、§5.1、Table 7；改寫實驗只有 30 篇、模型為 Llama／Mistral／Gemma）。所以重寫次數少不等於安全，語意上的損失大多發生在頭幾次。
+**改寫鏈的逐輪數值**：重寫次數少不等於安全，語意上的損失大多發生在頭幾次（[HTML 全文](https://arxiv.org/html/2502.20258v2) §4、§5.1、Table 7；改寫實驗只有 30 篇、模型為 Llama／Mistral／Gemma）。
 
-**對本 vault 的推論**：真正危險的不是「改很多次」，是**不回讀 `raw/` 就直接改 wiki 頁**——那才是無錨點的迭代鏈。
+- 語意相似度（BLEURT）在頭幾輪掉最多，Llama 由 0.945 降到第 3 輪的 0.645，第 100 輪為 0.537。
+- 事實性較平穩地一路下降，到第 100 輪仍未收斂。
+- 翻譯鏈的事實流失要看語言：同用拉丁字母的語言對每輪變化接近零，泰文明顯較快。
 
 **補充佐證（2026-11-09）：整篇重寫會一步塌縮。** ACE（[arXiv 2510.04618](https://arxiv.org/abs/2510.04618)，ICLR 2026 poster）把這個現象稱為 context collapse：讓 LLM 每一步都整篇重寫累積的 context，在 AppWorld 上第 60 步還有 18,282 tokens、準確率 66.7，下一步就塌成 122 tokens、準確率 57.1，低於完全不做 adaptation 的 63.7。ACE 的解法是 LLM 只產出增量 delta，由非 LLM 的邏輯合併進既有內容。**強度**：同儕審查論文，但只是單一案例，沒有測量發生頻率；場景是 agent playbook，不是 wiki。**含意**：與上方推論同方向，改既有頁時用局部編輯，不要整頁重寫。
 
@@ -49,9 +63,15 @@ tags:
 
 LLM 壓縮**不是均勻丟資訊，而是偏食脈絡類事實**（caveat、適用條件、限定詞）。壓縮後 context facts 佔比 25% → 9%，產物是「事實正確但決策含意相反」的摘要。
 
-實測：naive 壓縮決策翻轉率 **33.0%**，對照「重讀原文」的雜訊底線 11.0%，超出兩倍以上。把被刪的脈絡事實補回可救回 37% 的翻轉案例（隨機補其他事實僅 16–19%）。**緩解實測**：只改 prompt（要求保留 decision-relevant 限定詞）即 33.0% → **21.3%**——純 prompt 級介入就吃掉最大一塊改善。**已被取代（2026-10-13）**：上列 33.0%／11.0%／21.3% 為 v1（2026-06-28）數字，當時 decision model 僅 Gemini-3.1-Flash-Lite；[v3](https://arxiv.org/html/2606.29251v3)（2026-09-17）改為 Gemini＋Claude-Haiku-4.5 兩模型平均，正文主結果修訂為 naive 壓縮翻轉率 **31.5%**、重讀原文底線 **7.0%**、contextualization 後 **21.2%**（皆 10-Q MD&A、壓縮器 GPT-5.4-Mini，v3 §4.2／§4.4／Table 2）。33.0／21.3 在 v3 只留在附錄 D／E 的 Gemini 單模型欄，11.0 全文已無。「超出兩倍以上」與「純 prompt 級介入吃掉最大一塊改善」的推論在 v3 數字下仍成立（31.5 vs 7.0 約 4.5 倍）。證據強度：一手 arXiv [v1](https://arxiv.org/html/2606.29251v1)／v3 HTML 逐字核對；論文仍為 industry track preprint，數字差異源於評估模型組成改變、非原結果被推翻。
+實測（財報 10-Q MD&A，壓縮器 GPT-5.4-Mini，[v3](https://arxiv.org/html/2606.29251v3) §4.2／§4.4／Table 2）：
 
-**強度：preprint、非同儕審查**（[When Summaries Distort Decisions, arXiv:2606.29251](https://arxiv.org/html/2606.29251)，S&P 100 財報 MD&A n=300／法說 n=297），但對照設計紮實且有商用系統部署驗證。**已被取代（2026-10-07）**：2026-09 上傳的 [v3](https://arxiv.org/abs/2606.29251) comment 標為「EMNLP 2026 Industry Track」錄取（作者自述、屬 industry track，非主會）；本節引用的數字在 v3 仍存在（一手 arXiv 原文已回讀）——**此句已被取代（2026-10-13）**：v3 已修訂正文數字為 31.5／7.0／21.2，v1 的 33.0／21.3 僅存於附錄 Gemini 單模型欄、11.0 已移除，見上段標註；25%→9%、37%、16–19%、N=300／297 在 v3 逐字確認不變。
+- naive 壓縮的決策翻轉率是 **31.5%**，「重讀原文」的雜訊底線是 7.0%，約 4.5 倍。
+- **只改 prompt，要求保留 decision-relevant 限定詞，就降到 21.2%**，是改善幅度最大的一塊。
+- 把被刪的脈絡事實補回，可救回 37% 的翻轉案例（隨機補其他事實僅 16–19%）。
+
+**已被取代（2026-10-13）**：本節原記「naive 33.0%、重讀原文 11.0%、保留限定詞 21.3%」，是 [v1](https://arxiv.org/html/2606.29251v1)（2026-06-28）只用 Gemini-3.1-Flash-Lite 當 decision model 的數字。v3（2026-09-17）改為 Gemini＋Claude-Haiku-4.5 兩模型平均，所以數字不同，並非原結果被推翻；33.0／21.3 只留在 v3 附錄的 Gemini 單模型欄，11.0 全文已無。引用以 v3 為準。
+
+**強度**：preprint，作者在 arXiv comment 自述已錄取 EMNLP 2026 Industry Track（非主會）（[When Summaries Distort Decisions, arXiv:2606.29251](https://arxiv.org/abs/2606.29251)，S&P 100 財報 MD&A n=300／法說 n=297）；對照設計紮實且有商用系統部署驗證，數字已對 v1／v3 HTML 逐字核對。
 
 **場景差距**：量測的是金融下游決策翻轉，wiki 無等價指標。但**機制**（壓縮偏食脈絡）與「摘要頁／綜合頁改寫」高度同構，類比成立。
 
@@ -86,7 +106,12 @@ LLM 壓縮**不是均勻丟資訊，而是偏食脈絡類事實**（caveat、適
 
 **仍成立的推論**：**自動矛盾偵測本質不可靠**（AUROC 75.1%，即隨機抽一對正／負樣本只有約四分之三能被正確排序；AUROC 不是分類正確率、不能換算成錯誤率，但離可用的偵測器仍遠）。本 vault「語意項一律自主修補」等於在該鑑別力的偵測器上直接執行寫入；不必改回只報告，但修補動作應在 diff 中可辨識。
 
-**補充佐證（2026-12-24）：單一文件內的不一致，最佳模型也只找回約三分之二。** FIND benchmark（[arXiv 2512.18601](https://arxiv.org/abs/2512.18601)，375 題測試＋125 題開發，每題是一份由領域專家手動植入一處不一致的長文件）上，最佳模型 gpt-5 找回 64% 的植入項。模型額外回報、未對上植入項的發現，經人工評定為真不一致的比例平均 52.5%（各來源 42.4%–65.7%），放寬為「有幫助」是 66.6%。**強度**：單一 preprint（2025-12，未見同儕審查），數字已回讀 arXiv HTML 全文核對；人工評分者一致性低（Cohen's kappa 0.31／0.38）。**引用注意**：摘要寫「漏掉近半」與 64% 不符，應引「漏約 36%」；摘要另有「50 篇 arXiv 論文 196 條建議中 136 條屬實」是另一組資料，不要與 52.5% 混用。**場景差距**：測的是單一長文件（以金融報告為主）內部，不是跨頁矛盾。**含意**：與 CLAIRE 同方向，語意層 lint 的發現是待查證的線索，「無發現」不代表無矛盾。
+**補充佐證（2026-12-24）：單一文件內的不一致，最佳模型也只找回約三分之二。** 與 CLAIRE 同方向：語意層 lint 的發現是待查證的線索，「無發現」不代表無矛盾。
+
+- **結果**：FIND benchmark（[arXiv 2512.18601](https://arxiv.org/abs/2512.18601)，375 題測試＋125 題開發，每題是一份由領域專家手動植入一處不一致的長文件）上，最佳模型 gpt-5 找回 64% 的植入項。模型額外回報、未對上植入項的發現，經人工評定為真不一致的比例平均 52.5%（各來源 42.4%–65.7%），放寬為「有幫助」是 66.6%。
+- **強度**：單一 preprint（2025-12，未見同儕審查），數字已回讀 arXiv HTML 全文核對；人工評分者一致性低（Cohen's kappa 0.31／0.38）。
+- **引用注意**：摘要寫「漏掉近半」與 64% 不符，應引「漏約 36%」；摘要另有「50 篇 arXiv 論文 196 條建議中 136 條屬實」是另一組資料，不要與 52.5% 混用。
+- **場景差距**：測的是單一長文件（以金融報告為主）內部，不是跨頁矛盾。
 
 **對本 vault 真正該管的不是數字準不準，是數字帶不帶限定詞。** 這是第 2 條而非本條的範疇——一個掉了限定詞的正確數字，比一個有限定詞的粗略數字危險得多，因為它讀起來完全可信。這兩件事機制不同、緩解手段也不同（前者靠一致性掃描，後者靠改寫時的寫作紀律），常被混為一談。
 
@@ -106,7 +131,14 @@ automation bias：人把自動化輸出當認知捷徑，產生 commission error
 
 ### 5. 反覆固化會讓原本有用的記憶變壞
 
-讓 LLM 把經驗持續改寫成抽象記憶（consolidation），記憶的效用會先升後降，最後可能跌破不用記憶的基線。即使拿正確解答來固化，GPT-5.4 在 19 題原本不靠記憶就全對的 ARC-AGI 題目上，正確率仍從 100% 掉到 54%（論文摘要寫成「54% 的題目失敗」，與[內文](https://arxiv.org/html/2605.12978v2)不符，以內文為準）。作者把退化追到固化這一步，而不是經驗本身：同一批軌跡換一種更新排程，就會產出性質不同的記憶；一次固化勝過串流固化，代表**傷害來自反覆改寫**。只保留原始軌跡、不做抽象化的對照組，表現與受測的固化器相當。在提供保留／刪除／固化三種動作的環境裡，讓 agent 自選時它預設保留原始紀錄，準確率高於強制固化組（摘要稱兩倍，內文只說整體較好）。作者的建議是把原始紀錄當一等證據保留，固化要明確設閘門觸發，不要每次互動後都跑。
+讓 LLM 把經驗持續改寫成抽象記憶（consolidation），記憶的效用會先升後降，最後可能跌破不用記憶的基線。作者把退化追到固化這一步，而不是經驗本身，**傷害來自反覆改寫**：
+
+- 即使拿正確解答來固化，GPT-5.4 在 19 題原本不靠記憶就全對的 ARC-AGI 題目上，正確率仍從 100% 掉到 54%（論文摘要寫成「54% 的題目失敗」，與[內文](https://arxiv.org/html/2605.12978v2)和 Table 19 不符，以內文為準）。
+- 同一批軌跡換一種更新排程，就會產出性質不同的記憶；一次固化勝過串流固化。
+- 只保留原始軌跡、不做抽象化的對照組，表現與受測的固化器相當。
+- 在提供保留／刪除／固化三種動作的環境裡，讓 agent 自選時它預設保留原始紀錄，準確率高於強制固化組（摘要稱兩倍，內文只說整體較好）。
+
+作者的建議是把原始紀錄當一等證據保留，固化要明確設閘門觸發，不要每次互動後都跑。
 
 **換成更強、完全自主的 agent 也一樣先升後降。** 同篇 v2 讓 OpenCode 自行檢視、改寫、刪除記憶，四個模型在第 400 步都低於自己的高點（[Table 3](https://arxiv.org/html/2605.12978v2)，ARC-AGI 50 題）。依「不用記憶→高點→第 400 步」，GPT-5.5 是 78%→80%→68%，Claude Sonnet 5 是 40%→58%→48%，GLM 5.2 是 22%→44%→22%，DeepSeek V4 Pro 是 28%→40%→18%；只有 Claude Sonnet 5 最後仍高於不用記憶。
 
@@ -134,15 +166,29 @@ LLM 透過檢索讀到自己先前寫的參考資料時，會不成比例地引�
 
 ## 無法驗證的盲點
 
-**沒有機制能證明 agent 真的在行動前搜尋過知識庫、真的用了取回的內容、真的因此改變了行為。** 這是 [Wuphf 第三方 review](https://zby.github.io/commonplace/agent-memory-systems/reviews/wuphf.html) 對該專案的批評，明指找不到 with/without-memory 的 ablation——**本 vault 同樣暴露**，我們沒有任何機制驗證這批 wiki 頁真的改善了回答品質。**已被取代（2026-12-24）**：現在有一組手動跑的[固定題組](../.agents/skills/vault-lint/evals/query-eval.json)（20 題，必答事實取自 raw 原文），能量測「照 Query 流程只讀 wiki，答不答得出來源裡的事實」，首輪結果與限制見 [[LLM-as-judge-知識庫頁面評分]] 第四節。它沒有「不給 wiki」的對照組，所以 wiki 是否改善回答品質仍未驗證。
+**現況（2026-12-24）**：「有沒有查、有沒有送達」已有工程解法，「只讀 wiki 答不答得出來源裡的事實」也能量測；**wiki 是否真的改善回答、agent 是否因此改變行為，仍未驗證**，要靠有無 wiki 的對照測試。
 
-目前無解法，記為已知盲點而非假裝不存在。**已被取代（2026-12-24）**：「有沒有查、有沒有送達」已有工程解法，「是否因此改變行為」仍要靠對照測試。[arXiv 2607.20972](https://arxiv.org/abs/2607.20972) 在 Claude Code 上預先放好相關筆記、接好工具、也在指示檔寫了用法，agent 在 114 輪中主動查記憶 0 次；改由 harness（hooks 或 API proxy）依檔案路徑、事件等條件自動注入，則每次執行都有送達且留有紀錄可稽核。強度：單一 preprint、方向性證據，主動查詢那組只跑一次、注入組三次，受測工具與評測出自同一作者；場景是寫程式時的工作記憶，不是使用者明確要求查 wiki。
+這個盲點出自 [Wuphf 第三方 review](https://zby.github.io/commonplace/agent-memory-systems/reviews/wuphf.html) 對該專案的批評：沒有機制能證明 agent 真的在行動前搜尋過知識庫、真的用了取回的內容、真的因此改變了行為，也找不到 with/without-memory 的 ablation。本 vault 同樣暴露。本頁原記「目前無解法」，**已被取代（2026-12-24）**，兩部分有進展：
 
-相關但方法論最嚴謹的一篇是 [Progressive Disclosure for LLM-Maintained Wiki KBs, arXiv:2607.04576](https://arxiv.org/pdf/2607.04576)（HTML 版可直接讀取：[arxiv.org/html/2607.04576v2](https://arxiv.org/html/2607.04576v2)；**預註冊 ablation**，題目與本 vault 幾乎完全對口），但其 PDF 文字層抽取失敗、**未取得任何數字**（已於 2026-10-13 取得，見下），只取到方向性描述（progressive disclosure＋prompt caching 降成本、觀察到 drift/contradiction/orphan/bloat、建議週期性 garbage collection）——**已被取代（2026-10-13）**：上述括號內的方向性描述（prompt caching 降成本、drift/contradiction/orphan/bloat、週期性 garbage collection）**不屬於該論文、勿引用**——v1／v2 全文皆無這些詞，prompt caching 只作實驗干擾控制與參考文獻出現。論文實際主張（[v2](https://arxiv.org/html/2607.04576v2)，2026-10-07）：在 709 頁 LLM 維護的 markdown KB 上做預註冊 ablation，四個 arm 頁面內容 byte-identical、只差存取結構（catalog＋每頁一行摘要＋keyword 檢索）；主結果：retrieval 組（A3）答案品質對基線（A0）非劣效（composite +0.01，95% CI −0.27～+0.26，預註冊邊界 δ=0.5，非劣效但非優越）；成本在 enforced／free／forced catalog-preload 三條件分別降 30%／34%／58%，CI 皆不含零，且省錢**不是**來自避免載入 monolithic index——能力強的 self-routing agent 本來就不載，而是來自更精準的存取（引用頁數與 tool turns 較少）。[v2 摘要](https://arxiv.org/abs/2607.04576)自承兩項限制：(1) 人類評分者與 gpt-5 judge 一致性遠低於預註冊門檻（κ<0.60 須重評；實測 correctness κ=0.30、completeness 0.56、citation 0.10），作者列為 disclosed deviation，品質結論倚賴 judge＋敏感度分析；(2) forced catalog-preload 條件下非劣效未建立（A3−A0 = −0.39，CI −1.01～+0.19），且僅取兩個最可靠維度時 A3 有小幅顯著劣勢（−0.18）。定位改為「唯一預註冊（OSF 2026-07-03）、但評分效度自承不足」，不再稱「方法論最嚴謹」。證據強度：單一作者 arXiv preprint、未同儕審查、單一 KB、單一人類評分者；以上數字皆自 v1／v2 HTML 全文與 abs 頁回讀確認。正文細節見 §5.1／§5.2／§5.5。
+- **量測答得出來多少**：本 vault 有一組手動跑的[固定題組](../.agents/skills/vault-lint/evals/query-eval.json)（20 題，必答事實取自 raw 原文），首輪結果與限制見 [[LLM-as-judge-知識庫頁面評分]] 第四節。它沒有「不給 wiki」的對照組。
+- **確保記憶有送達**：[arXiv 2607.20972](https://arxiv.org/abs/2607.20972) 在 Claude Code 上預先放好相關筆記、接好工具、也在指示檔寫了用法，agent 在 114 輪中主動查記憶 0 次；改由 harness（hooks 或 API proxy）依檔案路徑、事件等條件自動注入，則每次執行都有送達且留有紀錄可稽核。強度：單一 preprint、方向性證據，主動查詢那組只跑一次、注入組三次，受測工具與評測出自同一作者；場景是寫程式時的工作記憶，不是使用者明確要求查 wiki。
+
+### 題目最接近本 vault 的對照實驗：Progressive Disclosure
+
+[arXiv:2607.04576](https://arxiv.org/html/2607.04576v2)（v2，2026-10-07）在 709 頁 LLM 維護的 markdown 知識庫上做預註冊 ablation（OSF 2026-07-03）。四組的頁面內容逐位元組相同，只差存取結構（catalog＋每頁一行摘要＋keyword 檢索），所以它量的是存取方式，不是「有沒有 wiki」。
+
+- **品質**：檢索組對基線非劣效，但沒有更好（composite +0.01，95% CI −0.27～+0.26，預註冊邊界 δ=0.5）。
+- **成本**：在 enforced／free／forced catalog-preload 三種條件分別降 30%／34%／58%，CI 皆不含零。省錢不是來自避免載入整份索引（能力強的 agent 本來就不載），而是存取更精準，引用頁數與 tool turns 較少。
+- **強制先載入索引時，非劣效未建立**（−0.39，CI −1.01～+0.19）；只取兩個最可靠的評分維度時，檢索組有小幅顯著劣勢（−0.18）。
+- **評分效度自承不足**：人類評分者與 gpt-5 judge 的一致性遠低於預註冊門檻 κ=0.60（correctness 0.30、completeness 0.56、citation 0.10），品質結論倚賴 judge 加敏感度分析。
+- **強度**：單一作者 preprint、未同儕審查、單一知識庫、單一人類評分者；數字皆自 v1／v2 HTML 全文與 abs 頁回讀確認（正文 §5.1／§5.2／§5.5）。
+- **勿引用**：本頁早期版本曾把「prompt caching 降成本、觀察到 drift／contradiction／orphan／bloat、建議週期性 garbage collection」記在這篇名下，v1／v2 全文都沒有這些主張（prompt caching 只作實驗干擾控制與參考文獻出現）。
+
+這組結果對索引與檢索升級的含意見 [[LLM-Wiki-生態實作比較]]。
 
 ## 對立論述（Wuphf Show HN 串）
 
-[Show HN 討論串](https://news.ycombinator.com/item?id=47899844)（260 分）是對「全 LLM 維護 markdown wiki」最集中的公開批評。以下歸屬**經 HN Algolia API 抓原始留言逐則核實**——初次以 WebFetch 讀取時，摘要模型錯置引言歸屬**並虛構了一段作者回覆**，該虛構內容已剔除。這本身是可操作的教訓：**二手摘要讀討論串不可靠，具名歸屬必須回原文核對**。
+[Show HN 討論串](https://news.ycombinator.com/item?id=47899844)（260 分）是對「全 LLM 維護 markdown wiki」最集中的公開批評。以下歸屬**經 HN Algolia API 抓原始留言逐則核實**。初次以 WebFetch 讀取時，摘要模型錯置引言歸屬**並虛構了一段作者回覆**（已剔除），所以：**二手摘要讀討論串不可靠，具名歸屬必須回原文核對**。
 
 | 批評 | 提出者 | 性質 |
 |---|---|---|
@@ -153,9 +199,14 @@ LLM 透過檢索讀到自己先前寫的參考資料時，會不成比例地引�
 | 「Karpathy 的設定依賴一個 LLM 必須手動保持同步的 index.md，而 LLM 不擅長這件事，staleness 會跨 session 累積」 | jermolene（TiddlyWiki 原作者） | **具名資深實作者的設計判斷**，非實證量測 |
 | 自 2026-02 起實跑 LLM-writes-a-wiki，正面經驗（環境設定知識的回存與重用） | 0123456789ABCDE | firsthand **成功案例**，列出以免單邊呈現 |
 
-**判讀**：批評有力度但**證據薄**——全串無人提出可驗證的量化證據，也無人做過對照。串中唯一收斂的建議是「draft freely, promote on approval」，但那是 Wuphf 這類**多 agent 團隊**場景的解法（多 agent 互相污染）；本 vault 是單使用者＋單 agent，capture 與 promote 之間沒有第三方，加 promotion gate 大概率只是把「事後看 diff」改名成「事前看 draft」，同時違反零守門設計。**故不因此串採用 promotion gate。**
+**判讀：批評有力度但證據薄**——全串無人提出可驗證的量化證據，也無人做過對照。
 
-真正該吸收的是兩條不需守門即可處理、也不與設計衝突的：**寫太多**（johntash）與**物化索引漂移**（jermolene）。後者值得特別記——本 vault 的 `wiki/01.index.md` 正是手動維護的物化索引，而 Obsidian Bases（`.base`）就是 jermolene 所說的計算式視圖，vault 曾在 [YouTube 自動產物](https://github.com/lllloo/obsidian-memory/tree/4451380c31878fd7aaeeae2efcbb4a55bdb59a08/feeds/youtube)使用（2026-10-13 已退場，連結為 Git 快照）。23 頁尚不急，是為 100+ 頁預備的方向。**已被取代（2026-12-24）**：wiki 已超過 200 頁，而漂移的兩種主要形式已由 pre-commit 擋下：頁面漏登索引（`INDEXGAP`）、索引摘要與該頁 `description` 不一致（`INDEXDRIFT`），規則見 [`AGENTS.md`](../AGENTS.md)。剩下的問題是索引隨頁數變長，目前靠把單場演講頁拆到子索引緩解。
+**不因此串採用 promotion gate。** 串中唯一收斂的建議是「draft freely, promote on approval」，但那是 Wuphf 這類**多 agent 團隊**場景的解法（多 agent 互相污染）；本 vault 是單使用者＋單 agent，capture 與 promote 之間沒有第三方，加 promotion gate 大概率只是把「事後看 diff」改名成「事前看 draft」，同時違反零守門設計。
+
+真正該吸收的是兩條不需守門即可處理、也不與設計衝突的：
+
+- **寫太多**（johntash）。
+- **物化索引漂移**（jermolene）：本 vault 的 `wiki/01.index.md` 正是手動維護的物化索引。漂移的兩種主要形式已由 pre-commit 擋下：頁面漏登索引（`INDEXGAP`）、索引摘要與該頁 `description` 不一致（`INDEXDRIFT`），規則見 [`AGENTS.md`](../AGENTS.md)。剩下的問題是索引隨頁數變長，目前靠把單場演講頁拆到子索引緩解。jermolene 所說的計算式視圖在 Obsidian 對應 Bases（`.base`），vault 曾在 [YouTube 自動產物](https://github.com/lllloo/obsidian-memory/tree/4451380c31878fd7aaeeae2efcbb4a55bdb59a08/feeds/youtube)使用（2026-10-13 已退場，連結為 Git 快照）。
 
 ## 不可引用的數字（附理由）
 
@@ -165,7 +216,9 @@ LLM 透過檢索讀到自己先前寫的參考資料時，會不成比例地引�
 - **「LLM wiki 超過 5–10 萬 token 就失效」**——多篇 2026 部落格互相轉述，**未找到原始實測來源**。不可當事實引用；但它指向的問題（index 頁隨頁數線性膨脹）是真的，值得自行觀察。
 - **Agent Drift 的「漂移中位數第 73 次互動出現」**（[arXiv:2601.04170](https://arxiv.org/html/2601.04170)）——**全來自模擬**、preprint、未同儕審查，且各項數據整齊得可疑（所有緩解 p<0.001、效果單調遞增）。**尤其別把「73 次互動」寫進任何頁面。**
 - **Knowledge Compounding 的「−84.6%」**（[arXiv:2604.11243](https://arxiv.org/abs/2604.11243)）——**僅 n=4 查詢**、單一系統、30 天數字為**推估非實測**。其理論框架另有價值（見 [`SYSTEM-DESIGN.md`](../schema/SYSTEM-DESIGN.md)「為何有效」），**但數字勿引**。
-- **[Silent Failure in LLM Agent Systems, arXiv:2606.08162](https://arxiv.org/pdf/2606.08162)**——~~單作者、無實驗的立場論文，「熵原理」是隱喻不是量測。概念貼切但**無證據價值**。~~ **已被取代（2026-10-13）**：回讀[原文 HTML](https://arxiv.org/html/2606.08162)，論文 §6「Experimental Verification」有四個自建平台實驗套件、約 4 萬次受控試驗與 Table 1–4，熵公式標為「Empirical Law」並從實驗資料估 α（§6.4，α_ref ≈ 0.0046），「無實驗」「隱喻」為誤判。但仍**單作者、僅 v1 preprint、未同儕審查**，且：摘要宣稱的 100,000+ 生產觀察正文無資料、§7.4 自承留待未來；α 估計只有「best-fit exponential（R²>0.95）」一句、權重與原始序列未公布、Figure 6 的 α=0.040 與 §6.4 的 0.0046 相差近 9 倍未解釋；Figure 7 的 3,336 runs 與 Real 套件 10,008 trials 不一致。概念貼切但實證透明度不足，**數字勿引**（結論不變，理由修正）。證據強度：arXiv HTML 全文一手回讀；PDF 未逐字核對，α 估計細節依摘要層級。
+- **[Silent Failure in LLM Agent Systems, arXiv:2606.08162](https://arxiv.org/pdf/2606.08162)**——概念貼切但實證透明度不足，**數字勿引**。
+  - 理由：單作者、僅 v1 preprint、未同儕審查；摘要宣稱的 100,000+ 生產觀察正文無資料，§7.4 自承留待未來；α 估計只有「best-fit exponential（R²>0.95）」一句，權重與原始序列未公布；Figure 6 的 α=0.040 與 §6.4 的 0.0046 相差近 9 倍未解釋；Figure 7 的 3,336 runs 與 Real 套件 10,008 trials 不一致。
+  - ~~無實驗的立場論文，「熵原理」是隱喻不是量測~~ **已被取代（2026-10-13）**：回讀[原文 HTML](https://arxiv.org/html/2606.08162)，§6 有四個自建平台實驗套件、約 4 萬次受控試驗與 Table 1–4，熵公式標為「Empirical Law」並從實驗資料估 α。HTML 全文一手回讀，PDF 未逐字核對，α 估計細節依摘要層級。
 
 ## 關聯
 
@@ -174,7 +227,7 @@ LLM 透過檢索讀到自己先前寫的參考資料時，會不成比例地引�
 - 記憶系統定位：[[Claude-Code-記憶系統六層比較]]——本頁的失效模式限於 Level 5（自組織知識庫）路線，向量／自動抽取路線的失效模式另見 [[Mem0]]
 - 同構的抽取污染：[[Mem0]]——其「LLM 每次寫入抽取原子事實」在長時 agent 上自我放大污染，與本頁第 1、2 條同屬「反覆重編碼」家族，是本 vault 不採自動抽取的反面對照
 - 空氣數字的既有清單：[[AI-自主工作流的實證檢驗]]——該頁已列必須停止引用的數字，本頁末節是同一紀律在 agent 記憶領域的延伸
-- 品質訊號的缺口：[[LLM-as-judge-知識庫頁面評分]]——本頁「無法驗證盲點」一節指出品質回饋全靠人眼看 diff，該頁調查自動化品質評分的可行性，結論是現成方案沒有為互聯知識庫設計者，且 LLM 自評受 self-preference bias 限制。**已被取代（2026-12-24，僅前半句）**：已有少數工具以整個 wiki 為對象（nvk 的 [Librarian](https://github.com/nvk/llm-wiki/blob/master/claude-plugin/skills/wiki-manager/references/librarian.md)、obsidian-wiki 的 [`eval-answers`](https://github.com/Ar9av/obsidian-wiki/blob/main/docs/cli.md#retrieval-evals)、LangChain 的 [WikiBench](https://www.langchain.com/blog/evaluating-openwiki-with-wikibench)），但說明文件都沒附上分數與人類判斷一致的數據，仍不能取代人看 diff
+- 品質訊號的缺口：[[LLM-as-judge-知識庫頁面評分]]——該頁調查能不能用 LLM 自動評頁面品質：LLM 自評受 self-preference bias 限制；已有少數工具以整個 wiki 為對象，但都沒附分數與人類判斷一致的數據，仍不能取代人看 diff
 
 ## AI Engineer 2026 相關演講
 

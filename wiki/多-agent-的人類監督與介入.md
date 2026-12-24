@@ -14,7 +14,7 @@ tags:
 
 同時跑多個 agent 時，人該怎麼盯、什麼時候介入。本頁是 [[平行跑多個-coding-agent-的工具選型]]（選工具）和 [[平行-agent-產出的合併與-review]]（收產出）之間缺的那一段：**跑的過程中，人的注意力怎麼分配**。
 
-> 來源：2026-10-28 deep-research（5 個搜尋角度、23 個來源、105 個 agent）。**方法上的限制**：workflow 只對前 25 條主張做三票對抗驗證，其餘 83 條沒進驗證。下文分兩種強度標註：「**3-0**／**2-1**」是通過對抗驗證的票數；「**主 agent 原文核對**」是事後回原文逐句核對過、但沒有對抗投票。兩者都沒標、也沒另外寫明強度的，屬於抽取階段的摘錄，引用前要再查。
+> 強度標註（2026-10-28 deep-research）：「**3-0**／**2-1**」是通過三票對抗驗證的票數，只有 25 條主張送驗；「**主 agent 原文核對**」是事後回原文逐句核對過、但沒有對抗投票。兩者都沒標、也沒另外寫明強度的，屬於抽取階段的摘錄，引用前要再查。
 
 ## 一句話結論
 
@@ -22,7 +22,7 @@ tags:
 
 ## 一、一個人能同時盯幾個
 
-這是 deep-research 原報告宣稱「沒有答案」的子題。實際上，答案在沒輪到驗證的主張裡。下面每一條都已回原文核對。
+本節每一條都已回原文核對。
 
 ### 理論骨架：fan-out 公式（人機監督控制，2005）
 
@@ -46,8 +46,9 @@ tags:
 
 ### coding agent 的實務經驗值與初步量測
 
-- **Kilo Code 7 位工程師訪談**（廠商部落格，2026-05-26）：多數人同時主動盯（foreground）的 agent 是 **2–4 個**。以跑 20 個以上平行 agent 出名的工程師，foreground 也只有 1–3 個，其餘是 fire-and-forget 的背景任務。另一位工程師說「平均關注 20 個背景 agent 幾乎不可能」。任務切分準則是：一個 agent 任務的產出，要能讓人一次看完、審完。**主 agent 原文核對**。單一廠商的訪談整理，屬經驗值。開發者自述面的材料見 [[Scott-Tolinski-AI-寫碼為何更有產出卻更累]]：問卷中同時跑四個以上 agent 的 569 人，80% 常常或每天超過預定收工時間，跑一到兩個的是 40%（自願填答、相關而非因果）。
-- **Simon Willison**（2025-10-05）：「一次只能專注審核並合入一個重大變更」，平行派出去的只限不增加主工作認知負擔的任務；「從自己寫的規格出發的產出，審起來省力很多」。**主 agent 原文核對**。單一作者經驗。
+- **Kilo Code 7 位工程師訪談**（廠商部落格，2026-05-26）：多數人同時主動盯（foreground）的 agent 是 **2–4 個**。以跑 20 個以上平行 agent 出名的工程師，foreground 也只有 1–3 個，其餘是 fire-and-forget 的背景任務。另一位工程師說「平均關注 20 個背景 agent 幾乎不可能」。任務切分準則是：一個 agent 任務的產出，要能讓人一次看完、審完。**主 agent 原文核對**。單一廠商的訪談整理，屬經驗值。
+- **跑得多的人更常超時工作**：[[Scott-Tolinski-AI-寫碼為何更有產出卻更累]] 的問卷中，同時跑四個以上 agent 的 569 人有 80% 常常或每天超過預定收工時間，跑一到兩個的是 40%（自願填答、相關而非因果）。
+- **Simon Willison**（2025-10-05）：「一次只能專注審核並合入一個重大變更」，平行派出去的只限不增加主工作認知負擔的任務（哪四類見 [[平行跑多個-coding-agent-的工具選型]]）；「從自己寫的規格出發的產出，審起來省力很多」。**主 agent 原文核對**。單一作者經驗。
 - **Morph 部落格**（廠商，2026-03）：手動協調的實務上限約 8 個。1–3 個靠腦子記得住，4–8 個需要一套系統，超過 8 個就改由 lead agent 協調 worker、人只管 lead。原 URL 已改成另一篇文章，內容取自 [Wayback 快照](https://web.archive.org/web/20260418125418/https://www.morphllm.com/parallel-coding-agent-playbook)，**已對照快照原文**；文末推銷自家產品，屬單一作者經驗值、無量測。
 - **實際使用分布**：Jellyfish 統計約 55,000 名 Claude Code 開發者，2026 年 10 月同時執行的 session 數，單月峰值只有 1 個的占 45%、2 個占 33%、3 個占 12%、4 個以上不到 10%。所以 foreground 2–4 個是重度使用者的情形，不是多數人的常態（[Jellyfish Research](https://jellyfishresearch.substack.com/p/botsitting-doesnt-scale)，2026-12-10；廠商自家資料，量的是行為，不是能力上限）。
 - **開多少最好，要看目標**：UNAGI 實驗讓 24 人在 12 分鐘的區塊內並行 1、3、4、5 或 10 個 session，自認可持續的上限中位數是 3 個，個人差異從 1 個到超過 10 個。10 個與 5 個的平均總分接近，但 10 個時完整做完的任務較少（0.46 對 0.96），也就是從 5 個加到 10 個沒有換到更多成品；跟丟 session 的自評程度（滿分 10）則從 1 個時的 1.29 升到 10 個時的 5.38（[arXiv 2612.16094](https://arxiv.org/html/2612.16094)；單一 preprint、小型任務，各 session 數用的題組不同，作者明說不能當因果結論）。
@@ -69,7 +70,10 @@ tags:
 ### Codex：sandbox × approval policy 兩層
 
 - sandbox 決定技術上能做什麼，approval policy 決定越界前要不要停下來問人。官方明說這是為了**降低審核疲勞**。**3-0**，官方文件。
-- `approvals_reviewer = auto_review`：已經需要核准的請求會先交給 reviewer agent 依風險分級審查，失敗時 fail closed（[官方文件](https://learn.chatgpt.com/docs/sandboxing/auto-review.md)）。**3-0**。限制：沒有數據證明這樣真的降低了審核疲勞，還是只把風險移到 reviewer 身上。**已被取代（2026-12-24）**：OpenAI 自測時，停下來等人核准的次數約為手動核准模式的 1/200，合成的越權案例攔下 90.3%；它同時承認紅隊能誤導 reviewer 放行，不能當成安全保證（[Auto-review](https://alignment.openai.com/auto-review/)，2026-04-30；廠商自評，量的是打斷次數，不是人的疲勞）。
+- `approvals_reviewer = auto_review`：已經需要核准的請求會先交給 reviewer agent 依風險分級審查，失敗時 fail closed（[官方文件](https://learn.chatgpt.com/docs/sandboxing/auto-review.md)）。**3-0**。廠商自測的打斷次數大減，但不能當成安全保證：
+  - OpenAI 自測時，停下來等人核准的次數約為手動核准模式的 1/200，合成的越權案例攔下 90.3%；它同時承認紅隊能誤導 reviewer 放行（[Auto-review](https://alignment.openai.com/auto-review/)，2026-04-30；廠商自評，量的是打斷次數，不是人的疲勞）。
+  - Anthropic 委託第三方做的[提示注入測試](https://claude.com/blog/auto-mode-default-in-claude-code)中，5.83% 的攻擊在 auto-review 下成功（2026 年 7 月的版本，競爭對手出資）。
+  - 對照 Claude Code 的 auto mode（同類設計）：Anthropic 早期自測誤擋 0.4% 的真實內部流量，漏放 17% 的真實越權動作（只有 52 例），並說它不能取代高風險操作的仔細人工審查（[工程文](https://www.anthropic.com/engineering/claude-code-auto-mode)，2026-03）。這些數字的資料集各不相同，不可互比。
 - **官方文件還沒跟上 CLI 的新預設**：CLI 自 0.180.0（2026-12-23）起，使用 OpenAI 端點、權限為 `workspace-write`、核准政策支援且沒有指定 reviewer 的 session，預設就由 reviewer agent 審，官方文件仍寫 CLI 由人審；想自己審要設 `approvals_reviewer = "user"`（[PR #68884](https://github.com/openai/codex/pull/68884)；官方一手、未實測）。
 
 ### Claude Agent SDK：canUseTool＋hooks
@@ -118,21 +122,19 @@ tags:
 5. 卡住偵測交給規則：同一錯誤重複、同一階段停滯，就自動終止或升級，接受它有誤報。
 6. 定期看自己駁回過幾次。核准率逼近 100%，代表 gate 已經變成橡皮圖章。
 
-工具面：[[Orca]] 的 supervised loop 與 worker 契約、[[Herdr-使用方法]] 的五態 agent 偵測與 `agent wait`，都是第 1、3、5 點的現成落地。（2026-11-30 補：Orca 已不要求 worker 定期送 heartbeat，協調者改由訊息喚醒，卡住偵測不能再倚賴心跳，見該頁。）
+工具面：[[Orca]] 的 supervised loop 與 worker 契約、[[Herdr-使用方法]] 的五態 agent 偵測與 `agent wait`，都是第 1、3、5 點的現成落地。但 Orca 已不要求 worker 定期送 heartbeat，協調者改由訊息喚醒，所以卡住偵測不能倚賴心跳（2026-11-30，見該頁）。
 
 ## 勿引用
 
 - 「每次 context switch 損失 15–20 分鐘生產力」（Morph 部落格）：沒附出處的二手數字。
 - 「驗證迴圈讓結果好 2–3 倍」（Kilo 轉述 Boris Cherny）：二手轉述、沒附數據。
 - 「one-class 監測器（ESN＋CUSUM）在 5% 誤報預算下偵測率 0.71，對 silent abort 完全看不到」：以 0-3 被否決。主 agent 回原文核對後，**否決只部分成立**。0.707 確實存在於論文，但出自 Section 6 的**模擬器**而非真實 agent，誤報率是 4.4%；「對 silent abort 看不到」的原文是「omission is invisible to telemetry」，摘要只寫 completion check 抓到 7/7。所以可以引用「模擬器中約 0.71」，不能說成真實 agent 的偵測率。
-- 原報告「子題 (4) 注意力管理沒有答案」的結論：是驗證名額用完造成的假陰性，見第一節。
+- 「一人能盯幾個 agent 沒有研究答案」（2026-10-28 研究報告的結論）：是驗證名額用完造成的假陰性，見第一節。
 
 ## 未解問題
 
 - 人機監督控制的 NT／IT 能不能在 coding agent 上量出來？例如從 session log 算出「agent 能自主跑多久」和「一次介入花多久」。目前只有部分工具：Jellyfish 開源的 [agent-attention](https://github.com/Jellyfish-AI/jellyfish-skills/tree/main/skills/agent-attention) 能從本機 Claude Code log 算出同時 session 峰值，以及 agent 跑完後等人的時數，但不量一次介入花多久。
-- Codex `auto_review` 這類「agent 審 agent 的核准請求」，實際誤放和誤擋的比率是多少？**已有部分答案（2026-12-24）**：
-  - Codex：[OpenAI 自測](https://alignment.openai.com/auto-review/)漏放約一成的合成越權案例；Anthropic 委託第三方做的[提示注入測試](https://claude.com/blog/auto-mode-default-in-claude-code)中，5.83% 的攻擊在 auto-review 下成功（2026 年 7 月的版本，競爭對手出資）。真實流量上的誤放與誤擋率仍查不到。
-  - Claude Code 的 auto mode（同類設計）：Anthropic 早期自測誤擋 0.4% 的真實內部流量，漏放 17% 的真實越權動作（只有 52 例），並說它不能取代高風險操作的仔細人工審查（[工程文](https://www.anthropic.com/engineering/claude-code-auto-mode)，2026-03）。這些數字的資料集各不相同，不可互比。
+- Codex `auto_review` 在真實流量上的誤放與誤擋率是多少？目前只有合成案例與提示注入測試的數字，見第三節。
 - plan approval 和事後 diff review，哪個對品質和人類時間最划算？目前沒有直接比較的研究。
 - 「偵測觸發優於定期介入」和「給診斷優於給處方」在人類監督者身上是否成立？
 - Cursor background agents、Devin 的升級機制，本輪沒有主張通過驗證，這裡未涵蓋。

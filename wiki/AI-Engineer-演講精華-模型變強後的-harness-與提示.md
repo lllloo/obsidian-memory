@@ -14,7 +14,15 @@ tags:
 
 # AI Engineer 演講精華：模型變強後的 harness 與提示
 
-模型一代比一代強，上一代留下的 prompt 與 harness 護欄哪些該刪、哪些要留、哪些反而要加？這兩場都出自 AI Engineer New York 2026（2026-10-12 至 14），影片分別在 2026-10-20 與 2026-11-07 上架。Katz 從 harness 工程師的角度講，Martin 從 prompt 與 eval 的角度講；兩人都在介紹自家產品，數據各自獨立。以下的跨場判讀是本頁推論，未經實測。
+模型一代比一代強，上一代留下的 prompt 與 harness 護欄哪些該刪、哪些要留、哪些反而要加？這兩場都出自 AI Engineer New York 2026（2026-10-12 至 14），影片分別在 2026-10-20 與 2026-11-07 上架。Katz 從 harness 工程師的角度講，Martin 從 prompt 與 eval 的角度講；兩人都在介紹自家產品，數據各自獨立。
+
+重點：
+
+- **該刪**：教模型怎麼想、怎麼檢查的通用指示，留著會變貴，互相矛盾的規則還會拉低正確率。
+- **該加**：新任務裡模型還不會的行為，例如寄信前何時該先問。
+- **該留**：runtime、權限與成本控制，這些不會因為模型變強而消失。
+
+以下的跨場判讀是本頁推論，未經實測。
 
 | 場次 | 主要問題 | 留下的可檢查材料或做法 |
 |---|---|---|
@@ -54,12 +62,12 @@ Katz 列了三項模型吸收不了的責任，Martin 的後半段剛好各給�
 | 信任與安全 | 給模型全部 API key 也能解題，但不能這樣上線 | secret 放 vault，Claude 能引用但看不到值 |
 | 效率 | harness 之間分數相近，成本差很多 | 快取前綴由不變到常變排序；有 eval 時搜模型與 effort 的組合 |
 
-效率這一項兩場的證據強度不同。Katz 說調了 cache hit rate、token 效率與 model mix，口述沒有數字；Martin 給了做法與內部 benchmark 的上限（成本最多降 72%，來自原本沒用好快取的 harness）。同一方向的另一組量測見 [[Philipp-Schmid-刪掉九成-harness-反而更好]]，該頁同樣主張 harness 不能只比準確率，要看每題 token 與成本。
+效率這一項兩場的證據強度不同。Katz 說調了 cache hit rate、token 效率與 model mix，口述沒有數字；Martin 給了做法與內部 benchmark 的上限（成本最多降 72%，來自原本沒用好快取的 harness；其他 benchmark 降得較少，也不全靠快取）。同一方向的另一組量測見 [[Philipp-Schmid-刪掉九成-harness-反而更好]]，該頁同樣主張 harness 不能只比準確率，要看每題 token 與成本。
 
-Katz 的「分數相近、成本差很多」引用時要加兩個條件：
+Katz 的「分數相近、成本差很多」引用時要加兩個條件，研究出處與限制見 [[Jediah-Katz-模型吃掉寫碼技巧後-harness-還剩什麼]] 的「強度與限制」：
 
-- **分數相近不能推到所有模型與 harness**：一份 SWE-bench 稽核看到同一模型換 scaffold，分數最多差 29.8 個百分點（[arXiv 2609.17394](https://arxiv.org/abs/2609.17394)；單一 preprint、觀察性資料，不能認定因果，只核對摘要）。
-- **刪到最簡不保證省錢**：Katz 引的 MLE 研究裡，極簡 harness 以 GLM 5.2 跑時推估每次 12.12 美元，約為 AiScientist 的 6.2 倍，因為單一 session 每輪重送全部 context（[arXiv 2609.40303](https://arxiv.org/html/2609.40303v1)；preprint，費用為推估，總成本仍以硬體為主）。修 bug 這類寫碼題則相反，幾個模型平均下來，Claude Code 的成本約為極簡的 Pi 的 2 倍（[HarnessTax](https://arena.ai/blog/coding-agents-harness-tax/)，SWE-bench Lite 抽 30 題）。
+- **分數相近不能推到所有模型與 harness**：一份 SWE-bench 稽核看到同一模型換 scaffold，分數最多差 29.8 個百分點（單一 preprint 的觀察性資料，不能認定因果）。
+- **刪到最簡不保證省錢**：Katz 引的 MLE 研究裡，極簡 harness 以 GLM 5.2 跑時的推估費用反而是專用 harness AiScientist 的約 6.2 倍（單一 preprint，總成本仍以硬體為主）；修 bug 這類寫碼題則相反，幾個模型平均下來，極簡的 Pi 比 Claude Code 便宜約一半（SWE-bench Lite 只抽 30 題）。
 
 ## 怎麼知道可以刪
 
@@ -78,6 +86,6 @@ Katz 的「分數相近、成本差很多」引用時要加兩個條件：
 4. 為補模型行為而加的臨時護欄集中登記、記錄觸發次數，定期看哪些不再觸發（Katz）。
 5. 權限範圍、secret 隔離、花費上限、可復原的 session 紀錄不列入刪除清單（兩場）。
 6. 接新類型的任務（對外寄信、長時間回報進度）時，預期要加新的指示，並照第 4 點登記，方便日後移除（Katz）。
-7. 有 eval 之後再搜模型與 effort；沒有 eval 時 Martin 的起點是強模型配 low effort，不夠再調高。這是他的個人起點；2026-12-24 的[官方 effort 文件](https://platform.claude.com/docs/en/build-with-claude/effort)建議 Opus 5.5、Opus 5.6、Sonnet 5.6 從預設的 `medium` 起步，Fable 5.1 從 `high` 起步，確認品質撐得住才用 `low`。沒有 eval 就無法確認，照官方起點較穩。
+7. 有 eval 之後再搜模型與 effort；沒有 eval 時 Martin 的起點是強模型配 low effort，不夠再調高。這是他的個人起點；官方建議的起點較高，確認品質撐得住才用 `low`。沒有 eval 就無法確認，照官方起點較穩，各模型的起點見 [[Lance-Martin-舊提示讓新模型變貴變差]] 的「effort 從哪裡起步」。
 
 這是本頁依兩場整理的建議順序，未經實測。同一次活動的其他主題見 [[AI-Engineer-演講精華-軟體工廠的規則與代價]]（Katz 只用一段帶過的軟體工廠是那批的主題）與 [[AI-Engineer-演講精華-隔離-coding-agent-與自架推論]]（沙箱與隔離是那批的主題）。較早一批談「模型變強時該拿掉哪些限制」的整理見 [[AI-Engineer-演講精華-判斷留給人的地方]]。

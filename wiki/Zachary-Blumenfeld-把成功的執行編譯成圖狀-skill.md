@@ -17,6 +17,8 @@ tags:
 
 同一個貸款審核 agent 跑兩次，兩次都答對，決策鏈卻一長一短。審核者事後看得出其中一次多查了一筆前例，但下一份申請 agent 會走哪條路，書面指示管不住。Neo4j 的 Zachary Blumenfeld 在 [[AI-Engineer-Blumenfeld-Predictable-Agents-With-Graph-Engineering]] 的做法是把成功的執行編譯成一份圖狀的 skill，路由交給程式。
 
+目前的證據只撐得起較窄的結論：在作者事後自測的單一貸款任務上，走 AIP（Blumenfeld 的圖狀 skill 專案，已是改版後的 0.9）讓小模型追上大模型的正確率，因而省錢；演講裡的 SkillsBench 數字不能證明「路由交給程式」有效（理由見下）。
+
 ## 三種圖回答三個問題
 
 [0:12 起](https://www.youtube.com/watch?v=g_NgCLTibiM&t=12s)，Blumenfeld 用 graph engineering 統稱：
@@ -33,13 +35,18 @@ Neo4j 執行長 Emil Eifrem 在 2024 年談的是把知識圖譜放進 RAG 的�
 
 ## 兩條產生 skill 的路
 
-**把寫好的 skill 編譯成圖**（[6:32](https://www.youtube.com/watch?v=g_NgCLTibiM&t=392s)）。Agent Instruction Protocol（AIP）把 `SKILL.md` 連同 scripts、references、assets 轉成由決策點、路由點與可執行步驟組成的圖，部分散文指示改寫成確定性腳本。投影片的 SkillsBench 結果：27 個任務各跑五次，Claude Sonnet 的通過率從人寫 skill 的 53.3% 升到 67.4%，平均 reward 從 0.599 升到 0.705，AIP 贏 12 題、平 13 題、輸 2 題。數字出自團隊的 [workshop 論文](https://vldb.org/2026/Workshops/VLDB-Workshops-2026/Agents%2BGraphs/AgentGraph26-4.pdf)；Blumenfeld 說這是較早的結果，新模型的實驗還在做，模型名口頭只說「I think it was Sonnet」。
+**把寫好的 skill 編譯成圖**（[6:32](https://www.youtube.com/watch?v=g_NgCLTibiM&t=392s)）。Agent Instruction Protocol（AIP）把 `SKILL.md` 連同 scripts、references、assets 轉成由決策點、路由點與可執行步驟組成的圖，部分散文指示改寫成確定性腳本。
+
+投影片的 SkillsBench 結果：27 個任務各跑五次，Claude Sonnet 的通過率從人寫 skill 的 53.3% 升到 67.4%，平均 reward 從 0.599 升到 0.705，AIP 贏 12 題、平 13 題、輸 2 題。數字出自團隊的 [workshop 論文](https://vldb.org/2026/Workshops/VLDB-Workshops-2026/Agents%2BGraphs/AgentGraph26-4.pdf)；Blumenfeld 說這是較早的結果，新模型的實驗還在做，模型名口頭只說「I think it was Sonnet」。
 
 這組數字不能當成「路由交給程式」有效的證據，[論文](https://arxiv.org/html/2606.04781)自己列了限制：受測版本是 agent 把整份 YAML 讀進 context 再自己照著走，沒有任何機制強制；也分不出功勞來自圖的格式，還是編譯時寫好的腳本。結果也只適用於從人寫 skill 編譯：早期試驗中，只憑任務說明直接生成的版本 15 次全沒過，人寫 skill 過了 11 次。
 
 **從記憶圖蒸餾 skill**（[8:01](https://www.youtube.com/watch?v=g_NgCLTibiM&t=481s)）。成功的執行已經含有決策與工具呼叫的實例。Neo4j Agent Memory Service（NAMS）從執行軌跡導出步驟與相依，LLM 只負責依引用來源寫描述。每一步都連回原本的軌跡與紀錄，工具呼叫變了可以回查來源、比版本、決定要不要改 skill。
 
-客戶例子有兩個，Blumenfeld 說明對方不一定用同一套 Labs 專案：資產管理公司的稽核報告要先解決同一實體在不同來源有不同名稱或代號的問題（投影片：同一資產有三個識別碼）；Uber 把散在各 microservice 的車輛與地區規則連成 configuration graph。閱讀頁依 Uber 案例頁補充了後果：司機通過 onboarding，派單端卻認定車輛不符當地產品，結果核准了卻接不到單。這段後果出自閱讀頁引用的 Uber 案例頁；講者口頭只講到各地區、各車輛零件的規則散在不同 microservice。
+客戶例子有兩個，Blumenfeld 說明對方不一定用同一套 Labs 專案：
+
+- **資產管理公司**：稽核報告要先解決同一實體在不同來源有不同名稱或代號的問題（投影片：同一資產有三個識別碼）。
+- **Uber**：把散在各 microservice 的車輛與地區規則連成 configuration graph。規則分散的後果是司機通過 onboarding，派單端卻認定車輛不符當地產品，核准了卻接不到單（這段後果出自閱讀頁引用的 Uber 案例頁，講者口頭沒講）。
 
 ## 貸款 skill 的結構
 
@@ -74,7 +81,9 @@ Neo4j 執行長 Emil Eifrem 在 2024 年談的是把知識圖譜放進 RAG 的�
 
 ## 強度與限制
 
-講者是 Neo4j 員工，AIP、NAMS、AuraDB 都是自家產品或 Labs 專案，NAMS 的 skill 蒸餾在閱讀頁標為 preview，功能以官方文件為準。SkillsBench 數字是自家 workshop 論文、單一模型、每題五次。貸款 demo 的時間來自「幾次」執行，沒有次數、變異或正確率數字，Blumenfeld 自己說這是 demo、不是正式研究。蒸餾的原料是「成功但路徑不一致」的執行，誰判定成功、編譯出的規則是否忠於政策原文，演講沒有交代驗證方式；轉人用的信心門檻怎麼定、分數有沒有校準過，也沒有說明。投影片上的銀行名稱前後不同（Meridian 與 Lantern Mutual）。
+- **利益關係**：講者是 Neo4j 員工，AIP、NAMS、AuraDB 都是自家產品或 Labs 專案，NAMS 的 skill 蒸餾在閱讀頁標為 preview。
+- **數據**：SkillsBench 數字是自家 workshop 論文、單一模型、每題五次。貸款 demo 的時間來自「幾次」執行，沒有次數、變異或正確率數字，Blumenfeld 自己說這是 demo、不是正式研究。
+- **沒交代的事**：蒸餾的原料是「成功但路徑不一致」的執行，誰判定成功、編譯出的規則是否忠於政策原文，都沒說怎麼驗證；決策模型轉人用的信心門檻怎麼定、分數有沒有校準過，也沒有說明。
 
 **勿引用**：
 

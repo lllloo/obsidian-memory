@@ -14,7 +14,9 @@ tags:
 
 # Justin Poehnelt 用 ast-grep 忽略清單完成 agent 遷移
 
-agent 主導的 Effect 遷移做了兩個月，程式能編譯、測試全過，套件卻同時匯出 `getUser` 和 `getUserEffect`，失敗也越來越難追。Justin Poehnelt 在 [[AI-Engineer-Poehnelt-Agent-Migrations-with-ast-grep]] 講他怎麼把遷移做完。他的[配套文章](https://justin.poehnelt.com/posts/finishing-agent-migrations-ast-grep/)記錄的規模：34.8 萬行 TypeScript／Svelte，泛用的 `ServiceFailure` 出現在 844 個檔，345 個錯誤轉換中 264 個丟掉原因。
+agent 主導的 Effect 遷移做了兩個月，程式能編譯、測試全過，套件卻同時匯出 `getUser` 和 `getUserEffect`，失敗也越來越難追。Justin Poehnelt 在 [[AI-Engineer-Poehnelt-Agent-Migrations-with-ast-grep]] 講他怎麼把遷移做完：ast-grep 規則負責「做完」，skill 負責「不抄捷徑」，兩者要一起用。他在真實程式碼上的實驗（每種設定 8 次）裡，只給規則也能全部完成，但平均捷徑 16.4 個；兩者都給降到 2.0 個。
+
+他的[配套文章](https://justin.poehnelt.com/posts/finishing-agent-migrations-ast-grep/)記錄的規模：34.8 萬行 TypeScript／Svelte，泛用的 `ServiceFailure` 出現在 844 個檔，345 個錯誤轉換中 264 個丟掉原因。
 
 ## 一條規則，一份忽略清單
 
@@ -55,4 +57,10 @@ skill 分兩份，壽命不同：
 
 [22:17](https://www.youtube.com/watch?v=BLXKd0IUqM8&t=1337s)：一次挑一個舊寫法寫規則；檢查放在遷移範圍外並用 `CODEOWNERS` 保護規則與豁免；指名要保留的簽章與該停下的缺依賴；用完即刪的 skill 附範例與禁止捷徑；小 PR 逐檔移除豁免。範本見 [eng-migration skill](https://github.com/jpoehnelt/skills/tree/main/eng-migration)。
 
-強度：實驗數據來自講者自己的 benchmark（[harness 與資料](https://github.com/jpoehnelt/better-auth-effect)），每組真實程式碼只重複兩到三次，合成服務也是同一人設計；捷徑數只計隱藏規則認得的型態。他標為 harness 與資料的這個 repo，到 2026-12-24 只是 Better Auth 的 fork，[沒有任何自己的 commit](https://github.com/better-auth/better-auth/compare/main...jpoehnelt:better-auth-effect:main)，也找不到 harness 或結果檔，所以外人目前無法重算這些數字，也拿不到 harness 重用。本頁的規模、實驗表、豁免 ID、缺依賴與簽章破壞數字，2026-12-18 已回讀配套文章逐項核對無誤。把重複審查意見轉成確定性檢查的同類做法見 [[Ankit-Jain-把審查從讀-diff-移到決策紀錄]]；agent 繞過檢查的整體證據見 [[AI-自主工作流的實證檢驗]]。跨場對照見 [[AI-Engineer-演講精華-合併前的風險與權限]]。
+強度：
+
+- **樣本小、同一人設計**：實驗數據來自講者自己的 benchmark，每組真實程式碼只重複兩到三次，合成服務也是他設計的；捷徑數只計隱藏規則認得的型態。
+- **外人無法重算**：他標為 harness 與資料的 [repo](https://github.com/jpoehnelt/better-auth-effect)，到 2026-12-24 只是 Better Auth 的 fork，[沒有任何自己的 commit](https://github.com/better-auth/better-auth/compare/main...jpoehnelt:better-auth-effect:main)，也找不到 harness 或結果檔。
+- **轉述已核對**：本頁的規模、實驗表、豁免 ID、缺依賴與簽章破壞數字與配套文章一致（2026-12-18 核對）。
+
+把重複審查意見轉成確定性檢查的同類做法見 [[Ankit-Jain-把審查從讀-diff-移到決策紀錄]]；agent 繞過檢查的整體證據見 [[AI-自主工作流的實證檢驗]]。跨場對照見 [[AI-Engineer-演講精華-合併前的風險與權限]]。

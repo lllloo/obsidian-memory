@@ -19,6 +19,8 @@ tags:
 
 **一句話**：coding agent 讓小團隊能用 Rust 重做 Photoshop、InDesign、Premiere、Office 這類大型桌面應用並全部開源。使用者因此能把應用砍到只剩自己流程要的部分，Web 2.0 之後被平台收走的「動手改工具」能力可以拿回來。
 
+**最值得帶走的**：整場重心是開源理念，工程方法只有幾分鐘。可以搬的是「每個動作都是命令，UI、CLI、MCP 共用」，以及依「錯了能不能收回」決定哪些工作交給 agent；但桌面應用的存檔與匯入器會寫使用者檔案，不該算進可放手的那一邊。「24 小時重做 Photoshop」不能拿來估自己的專案，專案自評到 10 月 10 日可真正工作的約 45%。
+
 ## 講者與立場
 
 - Brandon Thomas，ArtCraft CEO（GitHub 組織是 `storytold`，演講末留的聯絡信箱是 storyteller.ai 網域）。自述當了約 15 年工程師：在 Square 做了 8 年基礎設施（線上支付、認證，長期輪值 on-call），之後 7 年做新創，客群是創作者、藝術家和電影人。人在 Atlanta，大學後拍過很多片。
@@ -104,14 +106,28 @@ tags:
 |---|---|---|
 | 超過 30 萬 GitHub star | **成立，但是全組織加總**：`storytold` 組織所有 repo 的 star 合計約 30.3 萬。單一 repo 最高是 PhotoCraft 約 8 萬。社群工程師主導的 3D CAD 應用 SolidCraft 在別的組織（`tangency-labs`），不含在內 | GitHub API |
 | 爆紅一個月 | **時間對得上**：PhotoCraft 等主要 repo 建立於 2026-09-30，距演講約 6 週 | GitHub API |
-| 重做 Photoshop，功能對等約 60% | **repo 存在，對等百分比查不到**：PhotoCraft README 寫明是「clean-room reimplementation of Adobe Photoshop, rebuilt in pure Rust」，狀態標「early alpha」，支援 macOS、Windows、Linux、FreeBSD 與 Web。README 沒有對等百分比，也沒交代「該做的事」清單怎麼定。**已被取代（2026-11-30）：**「對等百分比查不到」是當時漏查。README 連到的 [parity assessment](https://github.com/storytold/photocraft/blob/main/docs/target-app-parity.md) 公開了百分比與權重方法：功能廣度約 76%、可真正工作約 45%、核心功能使用者約 61%（該檔標 2026-10-10）。這是專案自評，部分量測、部分估計，未經第三方驗證；演講的 60% 對應哪個口徑仍無法確認。同一份文件（2026-12-12 更新）的功能廣度已升到約 79%，另兩項沒有重估；它也承認 10 月 3 日的 82% 估計「far too optimistic」，因為只數功能有沒有出現，而首版後約 1,230 個 issue 多半針對已算「有」的功能。照清單重做軟體時，完成率會高估可用度 | [PhotoCraft README](https://github.com/storytold/photocraft) |
+| 重做 Photoshop，功能對等約 60% | **repo 存在，演講的 60% 無法對應**：PhotoCraft README 寫明是「clean-room reimplementation of Adobe Photoshop, rebuilt in pure Rust」，狀態標「early alpha」，支援 macOS、Windows、Linux、FreeBSD 與 Web。原記「對等百分比查不到」已被取代（2026-11-30）：專案有公開自評，見下方「功能對等的公開自評」；演講的 60% 對應哪個口徑仍無法確認 | [PhotoCraft README](https://github.com/storytold/photocraft) |
 | 所有東西 MCP 與 CLI 可操作 | **成立（以 PhotoCraft 為例）**：README 說每個選單、工具和對話框都執行同一個 500 多個命令的 registry，UI、CLI、JSON control channel 和 MCP server 共用；有 `photocraft-cli run`、`batch` 和 `mcp` 子命令 | 同上 |
 | 4,000 位貢獻者 | **無法核實**：PhotoCraft 單一 repo 的 contributors 清單（含匿名）約 600 筆，全組織不重複人數沒有現成數據 | GitHub API |
 | Discord 從 3,000 人成長到比其他 AI 創作社群大 | **成長幅度成立**：ArtCraft Discord 邀請連結回報約 22 萬成員。是否大於 Suno、Higgsfield 沒有查證 | Discord invite API |
-| 每天約 170 萬次下載 | **無法核實，GitHub 數據看起來低很多**：PhotoCraft、PdfCraft、craft-launcher 三個 repo 的 release 下載累計各約 545 萬、457 萬、759 萬，合計約 1,760 萬，分攤到約 7 週約每天 36 萬。他們可能還有其他發行管道，所以這只能說明 GitHub 這部分支撐不了 170 萬／天。**已被取代（2026-12-24）：**上面只加了三個 repo。加總 [`storytold`](https://github.com/storytold) 全部 repo 與 SolidCraft，累計約 7,800 萬次，從 9 月 30 日起平均每天約 92 萬；光是 11 月 9 至 15 日發布的版本就累計約 1,380 萬。170 萬／天因此和 GitHub 數據在同一個數量級，但仍無法證實：API 只給累計值，且含校驗檔、自動更新與重複下載，不等於使用者數 | GitHub API（release asset `download_count`） |
-| Adobe 月繳方案退訂要付最多約 200 美元，寫在小字 | **機制成立，細節不準**：FTC 2024 年控告 Adobe，指控對「年約月繳」方案在第一年內取消收**剩餘月費的 50%** 作為提前解約費，並把揭露藏在小字和需要 hover 的圖示裡。是年約，不是他說的 12 或 18 個月；200 美元是他的個人估算。Engadget 2026-03 報導 Adobe 同意和解（7,500 萬美元付給司法部，另提供 7,500 萬美元的免費服務），仍待法院核准。**已被取代（2026-11-30）：**[MLex 2026-04-10 摘要](https://www.mlex.com/mlex/articles/2464188)載法官 Noël Wise 已核准這筆 1.5 億美元和解（只讀到摘要頁，未讀法院文件） | [FTC 新聞稿](https://ftc.gov/news-events/news/press-releases/2024/06/ftc-takes-action-against-adobe-executives-hiding-fees-preventing-consumers-easily-cancelling)、[Engadget](https://www.engadget.com/big-tech/adobe-agrees-to-pay-settlement-for-making-its-subscriptions-hard-to-cancel-210336635.html) |
+| 每天約 170 萬次下載 | **無法證實，但和 GitHub 數據在同一個數量級**：全組織加上 SolidCraft 的累計下載平均每天約 92 萬。原記「GitHub 數據看起來低很多」已被取代（2026-12-24），見下方「下載數怎麼算」 | GitHub API（release asset `download_count`） |
+| Adobe 月繳方案退訂要付最多約 200 美元，寫在小字 | **機制成立，細節不準**：FTC 2024 年控告 Adobe，指控對「年約月繳」方案在第一年內取消收**剩餘月費的 50%** 作為提前解約費，並把揭露藏在小字和需要 hover 的圖示裡。是年約，不是他說的 12 或 18 個月；200 美元是他的個人估算。Adobe 已和解：Engadget 2026-03 報導和解內容為 7,500 萬美元付給司法部、另提供 7,500 萬美元的免費服務；[MLex 2026-04-10 摘要](https://www.mlex.com/mlex/articles/2464188)載法官 Noël Wise 已核准這筆 1.5 億美元和解（只讀到摘要頁，未讀法院文件） | [FTC 新聞稿](https://ftc.gov/news-events/news/press-releases/2024/06/ftc-takes-action-against-adobe-executives-hiding-fees-preventing-consumers-easily-cancelling)、[Engadget](https://www.engadget.com/big-tech/adobe-agrees-to-pay-settlement-for-making-its-subscriptions-hard-to-cancel-210336635.html) |
 | Google 有論文說 Rust 缺陷率低 | **有一手來源，但情境是 Android**：Google 安全部落格〈Rust in Android: move fast and fix things〉說記憶體安全漏洞密度比 Android 的 C／C++ 低約 1000 倍；中大型改動的 rollback 率低約 4 倍；code review 時間少約 25%；同規模改動需要的修訂少約 20%。這是 Google 內部資料，不是同儕審查論文，也不等於桌面創作應用的缺陷率 | [Google 部落格](https://blog.google/security/rust-in-android-move-fast-fix-things/) |
-| Autocraft「很快會開源」 | **已公開**：[`storytold/autocraft`](https://github.com/storytold/autocraft) 已是公開 repo（Apache-2.0；repo 建立日 2026-11-05，比演講早一週，可能先私有後公開，公開日無法確認）。細節見下節 | GitHub |
+| Autocraft「很快會開源」 | **已公開**：[`storytold/autocraft`](https://github.com/storytold/autocraft) 已是公開 repo（Apache-2.0；repo 建立日 2026-11-05，比演講早一週，可能先私有後公開，公開日無法確認）。細節見下方「Autocraft 實際長什麼樣」 | GitHub |
+
+### 功能對等的公開自評
+
+**照清單重做軟體時，完成率會高估可用度。** PhotoCraft README 連到的 [parity assessment](https://github.com/storytold/photocraft/blob/main/docs/target-app-parity.md) 公開了百分比與權重方法。這是專案自評，部分量測、部分估計，未經第三方驗證。
+
+- 該檔標 2026-10-10 的數字：功能廣度約 76%、可真正工作約 45%、核心功能使用者約 61%。
+- 2026-12-12 更新：功能廣度升到約 79%，另兩項沒有重估。
+- 文件承認 10 月 3 日的 82% 估計「far too optimistic」，因為只數功能有沒有出現，而首版後約 1,230 個 issue 多半針對已算「有」的功能。
+
+### 下載數怎麼算
+
+- **2026-11-19 的算法只加了三個 repo**：PhotoCraft、PdfCraft、craft-launcher 的 release 下載累計各約 545 萬、457 萬、759 萬，合計約 1,760 萬，分攤到約 7 週約每天 36 萬。當時據此認為 GitHub 這部分支撐不了 170 萬／天，這個判斷已被取代（2026-12-24）。
+- **加總全部 repo**：[`storytold`](https://github.com/storytold) 全部 repo 加上 SolidCraft，累計約 7,800 萬次，從 9 月 30 日起平均每天約 92 萬；光是 11 月 9 至 15 日發布的版本就累計約 1,380 萬。
+- **仍無法證實 170 萬／天**：API 只給累計值，且含校驗檔、自動更新與重複下載，不等於使用者數；他們也可能有 GitHub 以外的發行管道。
 
 ### Autocraft 實際長什麼樣（讀 README 前半，未實際安裝）
 
@@ -171,10 +187,10 @@ agent 產改動的速度一上去，CI 先倒。編譯慢的語言（Rust、C++�
 |---|---|
 | 24 小時做出能用的 Photoshop 近似品 | 講者自報、單一案例，無公開可重現的材料 |
 | 啟動比原版快 10 倍 | 講者自報，沒有量測方法 |
-| 功能對等 50% → 60%，最終可達 99.99% | 講者自報；基準清單未公開（已被取代（2026-11-30）：專案有公開的[加權自評](https://github.com/storytold/photocraft/blob/main/docs/target-app-parity.md)，但講者的百分比用哪個口徑無法對應）；99.99% 是推測 |
+| 功能對等 50% → 60%，最終可達 99.99% | 講者自報；專案另有公開的加權自評（見「功能對等的公開自評」），但講者的百分比用哪個口徑無法對應；99.99% 是推測 |
 | star、Discord 規模 | 經 GitHub API、Discord API 部分核實（見回查表） |
 | 4,000 貢獻者、300 多個社群應用、四分之一使用者在 Linux | 講者自報，未核實 |
-| 每天 170 萬次下載 | 講者自報；GitHub release 數據遠低於此，**引用前要重查**（已被取代（2026-12-24）：全組織加總後平均每天約 92 萬，同一數量級，但仍無法證實，見回查表） |
+| 每天 170 萬次下載 | 講者自報；全組織 GitHub release 平均每天約 92 萬，同一數量級，但仍無法證實（見「下載數怎麼算」），**引用前要重查** |
 | 藝術家用 agent 自己寫流程、反 AI 藝術家轉向 | 講者觀察的軼聞，沒有數據 |
 | Rust 缺陷率低 | 有 Google 一手資料，但限 Android 系統程式碼情境 |
 
@@ -191,8 +207,8 @@ agent 產改動的速度一上去，CI 先倒。編譯慢的語言（Rust、C++�
 - 和 [[Lauren-Tan-把糾正寫進程式庫]] **有張力**：Tan 主張先穩內圈（架構、lint、驗證）再自動化，否則自動化只會量產 slop；Thomas 說桌面應用「給 agent 完全信任」。不過從 repo 看，PhotoCraft 其實有 SonarCloud、CodeRabbit 和對照原版輸出的 oracle，Autocraft 也有多層 review 和人工核准。他嘴上說的放手，實際上有一層驗證撐著；演講只是沒講這部分。
 - [[Matt-Pocock-的-PR-瓶頸解法]] 用「單向門／雙向門」判斷 review 強度，和 Thomas 的分流同一個方向。差別是 Matt 提醒小 diff 也可能是單向門，正好反駁「桌面應用不可變」的說法。
 - [[AI-產碼加速下的-review-瓶頸]] 指出 review 之後還有下游佇列；Thomas 的「CI 撐不住、改自架」是瓶頸移到 build／CI 的實例（他的自報經驗）。
-- [[Claude-Code-放手運行的安全與驗證]] 整理了沙箱、deny、CI 的分工；Autocraft 的唯讀 bubblewrap 沙箱、單一寫入模組、per-repo 的自動工作開關（2026-11-30 改述，原寫 per-repo 核准），是同一套思路在多 repo 維運上的做法。
-- [[AI-自主工作流的實證檢驗]] 的結論是 vendor 敘事多、獨立實證少；本場的「60% 對等」「24 小時」正好是沒有定義基準、無法重現的典型（2026-11-30 補：專案另有公開的加權自評，但演講的 60% 沒說明口徑，仍對不上）。
+- [[Claude-Code-放手運行的安全與驗證]] 整理了沙箱、deny、CI 的分工；Autocraft 的唯讀 bubblewrap 沙箱、單一寫入模組、每個 repo 各自的自動工作開關，是同一套思路在多 repo 維運上的做法。
+- [[AI-自主工作流的實證檢驗]] 的結論是 vendor 敘事多、獨立實證少；本場正好是典型：「24 小時」無法重現，「60% 對等」沒說明口徑（專案另有公開的加權自評，仍對不上）。
 
 ## 張力與限制
 

@@ -16,6 +16,8 @@ tags:
 
 "I shipped code I didn't quite understand"（[0:12](https://www.youtube.com/watch?v=eIoohUmYpGI&t=12s)）。Netflix 的 Jake Nations 用這句自白開場：他產生、測試、部署了自己解釋不清楚的程式碼，並賭台下的人也做過。[[AI-Engineer-Nations-The-Infinite-Software-Crisis]] 是 AI Engineer Code Summit 2025（2025 年 11 月）的演講，影片 12 月 21 日上架。閱讀頁說他在 Netflix 協助推動 AI 工具的採用，所以這場的立場是使用者的自我檢討。
 
+他的重點是產碼沒有上限之後，瓶頸變成理解：AI 分不出哪些複雜是必要的，會把舊包袱一起保留。做法是先把系統壓成人審得完的研究與計畫再交給 AI；遇到連研究都無從開始的舊系統，要自己先手做一次。證據是單一公司一個還在進行的遷移。
+
 ## 每一代都撞過牆
 
 他把現況接到 60 年代末、70 年代初的 software crisis：需求大、專案拖、做不好。之後這個循環一再出現（[2:44](https://www.youtube.com/watch?v=eIoohUmYpGI&t=164s)、[2:53](https://www.youtube.com/watch?v=eIoohUmYpGI&t=173s)）：

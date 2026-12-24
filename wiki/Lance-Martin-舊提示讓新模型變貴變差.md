@@ -15,7 +15,14 @@ tags:
 
 # Lance Martin 舊提示讓新模型變貴變差
 
-換了新模型，prompt 裡還留著「一步一步想」「再檢查一遍」，會發生什麼事？Anthropic 的 Lance Martin 在 [[AI-Engineer-Martin-Your-Old-Prompts-Are-Making-Claude-Worse]] 用約 50 張合成客服工單示範：這些句子讓新模型多花 token，互相矛盾的規則還會拉低正確率。這是約 64 分鐘的工作坊，前 19 分鐘講四個做法，接著談長時 agent 的 harness，後 40 分鐘是問答。他的起點是一張圖（[0:00](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=0s)）：成本在橫軸、品質在縱軸，每個任務有一條 Pareto frontier。多數應用落在曲線內側，修掉小的設定問題就能在同品質下往便宜的方向移動。
+換了新模型，prompt 裡還留著「一步一步想」「再檢查一遍」，會發生什麼事？Anthropic 的 Lance Martin 在 [[AI-Engineer-Martin-Your-Old-Prompts-Are-Making-Claude-Worse]] 用約 50 張合成客服工單示範：這些句子讓新模型多花 token，互相矛盾的規則還會拉低正確率。重點：
+
+- **升級模型時分兩步量**：先用舊 prompt 在新模型上跑一次，再清掉叫模型思考、重複驗證與互相矛盾的句子。
+- **不變的內容排前面**：快取是嚴格的前綴比對，前面改一個字，後面全部重算。
+- **自動改 prompt 要隔開測試題**：Claude 只看 train 的失敗，test 沒跟著升是過擬合的訊號。
+- **演講的「成本降 90%」勿引用**，理由見「強度與限制」。
+
+這是約 64 分鐘的工作坊，前 19 分鐘講四個做法，接著談長時 agent 的 harness，後 40 分鐘是問答。他的起點是一張圖（[0:00](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=0s)）：成本在橫軸、品質在縱軸，每個任務有一條 Pareto frontier。多數應用落在曲線內側，修掉小的設定問題就能在同品質下往便宜的方向移動。
 
 ## 一、稽核上一代模型留下的提示
 
@@ -50,9 +57,22 @@ Claude Code 有兩個入口跑同一份 prompt audit（[2:50](https://www.youtub
 
 agent 每一輪只多一點新內容，其餘都是重複。cache read 的價格約為基礎 token 的十分之一，他提醒各模型不同、要查定價頁（[5:54](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=354s)）。部分新模型的比例更低，見[官方模型總覽](https://platform.claude.com/docs/en/models/overview)。快取是嚴格的前綴比對：投影片的例子是第 4 個位置的時間從 9:41am 變成 9:42am，可重用的前綴就從 8 個位置縮到 3 個，後面文字完全相同也沒用。
 
-排序由不變到常變（[6:58](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=418s)）：system 指示與工具定義（跨 session 共用）→ `CLAUDE.md` 與 memory（每個專案）→ session state → 逐輪增加的 messages。Claude Console 看得到應用的 cache hit rate；`/claude-api cost-optimize` 會找出哪裡打斷了前綴，也順便檢查 effort 與 prompt。
+排序由不變到常變（[6:58](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=418s)）：
 
-他和 applied AI 團隊拿這個指令跑幾個內部 benchmark 的預設 harness（[7:41](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=461s)），口述是成本最多降 72%、"no meaningful change in performance"。投影片圖說的範圍是 SWE-bench Verified 降 24.3% 到 tau2-bench retail 降 72.9%；同一張圖說也寫，四個 benchmark 中 LegalBench 的分數變化 95% 信賴區間整段落在零以下。這個範圍不能全算成快取的效果：Anthropic 的[成本文](https://claude.com/blog/reducing-cost-and-improving-performance-with-claude-platform)寫明只有 tau2-bench retail 的約 73% 單靠快取；SWE-bench Verified 早已套用快取，約 24% 是把 effort 調到 medium、限制輸出長度省下的（廠商自測）。快取已經命中的專案，要省錢得靠 effort、輸出長度，或該文另外兩個 benchmark 用到的 Batch API 與裁短文件。
+1. system 指示與工具定義（跨 session 共用）
+2. `CLAUDE.md` 與 memory（每個專案）
+3. session state
+4. 逐輪增加的 messages
+
+Claude Console 看得到應用的 cache hit rate；`/claude-api cost-optimize` 會找出哪裡打斷了前綴，也順便檢查 effort 與 prompt。
+
+他和 applied AI 團隊拿這個指令跑幾個內部 benchmark 的預設 harness（[7:41](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=461s)），口述是成本最多降 72%、"no meaningful change in performance"。這個數字不能全算成快取的效果，表現也不是每項都沒變：
+
+- **範圍**：投影片圖說是 SWE-bench Verified 降 24.3% 到 tau2-bench retail 降 72.9%。
+- **原因**：Anthropic 的[成本文](https://claude.com/blog/reducing-cost-and-improving-performance-with-claude-platform)寫明只有 tau2-bench retail 的約 73% 單靠快取；SWE-bench Verified 早已套用快取，約 24% 是把 effort 調到 medium、限制輸出長度省下的（廠商自測）。
+- **表現**：同一張圖說也寫，四個 benchmark 中 LegalBench 的分數變化 95% 信賴區間整段落在零以下，和口述有出入。
+
+快取已經命中的專案，要省錢得靠 effort、輸出長度，或該文另外兩個 benchmark 用到的 Batch API 與裁短文件。
 
 ## 三、先確認 eval 還有分數可拿
 
@@ -69,7 +89,7 @@ headroom 要讀實際題目才知道。80 分的 eval 看起來還有 20 分，�
 - **改 Claude API skill 本身**（[14:57](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=897s)）：題目出自 Anthropic 官方文件，原 skill 只有 66%。他讓 Claude Code 同時讀 skill 文字與文件，逐輪修。口述沒講終點分數；投影片圖說是 24 輪後從 66.1% 升到 87.9%，第 9、13 輪小跌，期間也修了 grader。
 - **降成本**（[16:29](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=989s)）：目標改成「品質不低於原本、成本盡量低」，可動的是模型、effort 與 prompt。起點是 Opus 4.8 high 配 baseline prompt；hill climber 先換到 Opus 5 low（"a big bump in performance, a minor reduction in cost"），再試 Sonnet 5 low（表現退一些、成本大降），最後改 prompt 把表現救回。
 
-他的總結（[17:39](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=1059s)）是 "a 90% reduction in cost with notable improvement in performance"。投影片圖說寫的是 train split 正確率從 74.4% 到接近 100%、每張約 1¢，並把第一步寫成換模型與稽核 prompt 同時做。eval 已經飽和時，這個用法仍然成立：把分數當地板，只搜更便宜的設定。
+他的總結（[17:39](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=1059s)）是 "a 90% reduction in cost with notable improvement in performance"，其中成本的 90% 查無文字依據（見「強度與限制」）。投影片圖說寫的是 train split 正確率從 74.4% 到接近 100%、每張約 1¢，並把第一步寫成換模型與稽核 prompt 同時做。eval 已經飽和時，這個用法仍然成立：把分數當地板，只搜更便宜的設定。
 
 從哪裡開始爬（[26:37](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=1597s)）：先選 prompt 或 skill 這類文字，改動小、和模型行為直接相關。harness 也有人爬成功，但每輪 diff 大，分數變了較難判斷是哪一處造成。文字好改也有代價：Claude 很會把 prompt 調到剛好適合手上的範例，train／test split 擋不住整組題目共有的偏差，人仍要讀 diff。
 
@@ -80,7 +100,7 @@ headroom 要讀實際題目才知道。80 分的 eval 看起來還有 20 分，�
 他承認 effort 連自己都覺得難懂（[38:45](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=2325s)）：
 
 - **有 eval**：讓 hill climber 從各模型的 low effort 搜起，直到分數低於 baseline。他試過 Haiku 4.5 low，明顯退步，所以圖上沒放。
-- **沒有 eval**：從強模型配 low effort 開始，他舉 Opus 5.5 low；不夠再調高。理由是許多人一開始就用 max，token 花得最兇。這是他的個人起點；[官方 effort 文件](https://platform.claude.com/docs/en/build-with-claude/effort)（2026-12-24 查）對 Opus 5.5、Opus 5.6 與 Sonnet 5.6 都建議從預設的 `medium` 起步，Sonnet 5.6 在 `low` 會較少檢查自己的工作。沒有 eval 時照官方起點較穩。
+- **沒有 eval**：從強模型配 low effort 開始，他舉 Opus 5.5 low；不夠再調高。理由是許多人一開始就用 max，token 花得最兇。這是他的個人起點；[官方 effort 文件](https://platform.claude.com/docs/en/build-with-claude/effort)（2026-12-24 查）對 Opus 5.5、Opus 5.6 與 Sonnet 5.6 都建議從預設的 `medium` 起步，Fable 5.1 從 `high` 起步，確認品質撐得住才用 `low`；Sonnet 5.6 在 `low` 會較少檢查自己的工作。沒有 eval 時照官方起點較穩。
 - **原則的措辭**：18 分處他說強模型配低 effort "often cheaper and more performant"；[39:24](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=2364s) 講到 "more effective" 時當場改口成 "more token efficient and therefore cheaper"。答案是否更好要另外量。
 - **effort 不是 token 硬上限**（[51:13](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=3073s)）：簡單題在高 effort 下不會亂花；難的 coding 題在 extra high 或 max 會比 medium、low 多花很多 token 做驗證，結果卻差不多。他說手上沒有 eval 能佐證這段。
 
@@ -106,10 +126,17 @@ headroom 要讀實際題目才知道。80 分的 eval 看起來還有 20 分，�
 
 - **利益關係**：講者是 Anthropic 員工，介紹的 prompt audit、`build-eval`、hill climb 與 Managed Agents 都是自家產品或 Claude Code 內建 skill。
 - **工單實驗**：講者自建的合成資料，約 50 張；反模式是刻意注入後取平均，沒有真實流量。成本與正確率的精確數字只在投影片圖說。
-- **90% 與其他出處不一致**：口述與閱讀頁都寫成本降 90%。[[Claude-5-世代的指示精簡原則]] 先前回查他的部落格時記的是約五分之一成本；同日重讀[部落格](https://claude.dev/blog/automating-eval-design-and-hillclimbing)：全文沒有把 90% 用在成本上，成本只寫每張工單 4.6¢（Opus 4.8、預設 effort、原 prompt）降到約 1¢（Sonnet 5 low、改良 prompt），以及 held-out 工單上「about one fifth of the cost」；文中接近 90% 的數字都是正確率，例如 held-out 的 90.5%。部落格寫的第一步是換到 Opus 5.5 low，與演講說的 Opus 5 low 不同。4.6¢ 到 1¢ 換算約降 78%（本頁自行計算），所以演講的 90% 查無文字依據，成本數字以部落格的每張金額為準。**勿引用 90%。**
-- **72% 是上限**：口述說來自幾個原本沒用好快取的內部 harness，但四個 benchmark 省錢的原因不同，不全是快取（見第二節）。口述說表現沒有實質變化，圖說則記 LegalBench 的信賴區間整段在零以下，兩者有出入。
+- **成本降 90%（勿引用）**：口述與閱讀頁都這樣寫，但他的[部落格](https://claude.dev/blog/automating-eval-design-and-hillclimbing)全文沒有把 90% 用在成本上。成本數字以部落格的每張金額為準：
+  - 每張工單從 4.6¢（Opus 4.8、預設 effort、原 prompt）降到約 1¢（Sonnet 5 low、改良 prompt），換算約降 78%（本頁自行計算）；held-out 工單上寫「about one fifth of the cost」。
+  - 文中接近 90% 的數字都是正確率，例如 held-out 的 90.5%。
+  - 部落格寫的第一步是 prompt audit 加上換到 Opus 5.5 low，演講口述則是換到 Opus 5 low，兩者用的模型不同。
+- **72% 是上限**：口述說來自幾個原本沒用好快取的內部 harness；各 benchmark 省錢的原因與 LegalBench 的分數出入見第二節。
 - **66.1% 到 87.9%**：期間同時改了 skill、題目與 grader，分數上升不全來自 skill 變好。
 - **勿引用**：「舊提示從 Opus 4.5 開始失效」（他說是粗略測試、分界不精確）；「生成式 UI 的兩兩比較用 Elo 彙整」（他說 "something like an ELO score"，不確定）；「Haiku 需要較多加強語」（他說不知道是否為真）；「hill climb skill 可搬到 DSPy」（他沒用過 DSPy）。
 - **沒有給的東西**：最小資料集大小、train／test 比例、成本、品質、速度三個目標如何加權。前兩項在公開的 skill 有部分答案（官方經驗法則，2026-12-24 查）：[第一個 eval](https://github.com/anthropics/skills/blob/main/skills/claude-api/shared/evals/build-eval.md) 用 15 到 100 個輸入，要 hill climb 就用 50 個以上或增加重複次數，25 題各跑 2 次的誤差約 ±14 個百分點；[切分](https://github.com/anthropics/skills/blob/main/skills/claude-api/shared/evals/eval-hillclimb.md)要隨機並依標籤分層，不可按基線分數挑題，題數太少就不切、結果只當方向參考。
 
-先前只靠機器字幕與部落格查證這場的紀錄在 [[Claude-5-世代的指示精簡原則]]，本頁補上官方閱讀頁與投影片數字。兩兩比較的說法要對照 [[LLM-as-judge-知識庫頁面評分]]：該頁整理的直接比較沒有一方全面較好：兩兩比較較少打平、較能選中好的那份（[arXiv 2603.12520](https://arxiv.org/abs/2603.12520)，單一作者 preprint），但較容易被干擾特徵帶偏（偏好翻轉約 35%，絕對評分 9%，[arXiv 2504.14716](https://arxiv.org/abs/2504.14716)）。Martin 這裡給的是經驗、沒附數據。Managed Agents 的 session、harness、sandbox 三層在 [[Agent-Harness-Engineering-框架綜述]] 有依官方工程文整理的版本。跨場對照見 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]]。
+先前只靠機器字幕與部落格查證這場的紀錄在 [[Claude-5-世代的指示精簡原則]]，本頁補上官方閱讀頁與投影片數字。
+
+兩兩比較的說法是 Martin 的經驗、沒附數據，要對照 [[LLM-as-judge-知識庫頁面評分]]：該頁整理的直接比較沒有一方全面較好，兩兩比較較少打平、較能選中好的那份（單一作者 preprint），但較容易被干擾特徵帶偏。
+
+Managed Agents 的 session、harness、sandbox 三層在 [[Agent-Harness-Engineering-框架綜述]] 有依官方工程文整理的版本。跨場對照見 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]]。

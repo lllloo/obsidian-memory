@@ -16,7 +16,12 @@ tags:
 
 來源：AI Engineer 演講〈An Agent That Fixes Its Own Mistakes〉（YouTube `yH7_SIIgI-Y`，2026-11-10 上傳）的官方閱讀頁與機器逐字稿，落地於 [[AI-Engineer-Gandhi-Guo-Agent-That-Fixes-Its-Own-Mistakes]]；投影片段落與圖說在 [[AI-Engineer-Gandhi-Guo-Agent-That-Fixes-Its-Own-Mistakes-Supplement]]，許多口述沒唸出來的數字只出現在那裡。方法部分另核對 [GEPA 論文](https://arxiv.org/abs/2507.19457)、[gepa-ai/gepa](https://github.com/gepa-ai/gepa)、[DSPy GEPA 文件](https://dspy.ai/current/api/optimizers/GEPA/overview/)。
 
-**一句話**：LinkedIn 把「跑 agent → judge 評分 → 找根因 → 提 prompt 修改 → 同 rubric 評估 → held-out 比較 → 人審後上線」做成一條定期跑的流程，而且已經有第一個由 GEPA 產生的 prompt PR 上線。但整場最有價值的部分在後半：他們拿約 180–200 筆人工審查去對 judge，發現 judge 最常在「低分」這一側出錯，而低分正是送進改進迴圈的樣本；負責找根因的第二層 judge 還會把錯怪到沒問題的 rubric 上。結論是：評估器沒先校準就讓迴圈自動改，可能把正確的元件改壞。
+**一句話**：LinkedIn 把「跑 agent → judge 評分 → 找根因 → 提 prompt 修改 → 同 rubric 評估 → held-out 比較 → 人審後上線」做成一條定期跑的流程，而且已經有第一個由 GEPA 產生的 prompt PR 上線；但評估器沒先校準就讓迴圈自動改，可能把正確的元件改壞。
+
+**最有價值的是後半場**，他們拿約 180–200 筆人工審查去對 judge，發現兩件事：
+
+- judge 最常在「低分」這一側出錯，而低分正是送進改進迴圈的樣本。
+- 負責找根因的第二層 judge 會把錯怪到沒問題的 rubric 上。
 
 ## 講者與立場
 
@@ -126,7 +131,7 @@ Gandhi 的開場論點：**評估器的品質和最佳化系統的品質一樣�
 
 ### 12. 改 rubric 與 L2 的問題（28:18–31:21）
 
-rubric 的修正：
+**rubric 的修正**：
 
 - 格式差異不再算語意失敗（例：「full-time」只因大小寫就被扣分）。
 - 加職稱正規化指引；釐清兼職／多份工作、推論年資、推論地理位置的處理方式。
@@ -134,18 +139,25 @@ rubric 的修正：
 
 結果：與人的一致率從約 57% 升到 64%，mean error 從 0.96 降到 0.74（[投影片](https://assets.ai.engineer/sites/aiecode2025/sha256/8bf15ef92e6cf5224af25fa314e6f9fdde8efbbcf9a6e3de5697eda096da0772.webp)數字；口述省略小數點，逐字稿因此寫成 96 和 74。誤差怎麼算沒有說明）。她強調改善不是靠換模型，而是把「正確的評估長什麼樣」寫得更明確。
 
-接著對 L2（反思／找根因）做同樣的人工審查：
+**L2 的問題**：接著對 L2（反思／找根因）做同樣的人工審查。
 
-- **找根因比找失敗難得多**。L2 把問題歸給底層模型時，人有 70% 同意（n=72）；歸給 rubric 時只有 27%（n=22）。L2 自報的信心也不準：信心 0.95 以上那組的同意率 64%，還低於 0.85–0.95 那組的 68%（[投影片](https://assets.ai.engineer/sites/aiecode2025/sha256/f2975d1dbebdce1a1e1a4d187073a16974d6fdb85a6225341f183a65fdad0d98.webp)）。
+- **找根因比找失敗難得多**。L2 把問題歸給底層模型時，人有 70% 同意（n=72）；歸給 rubric 時只有 27%（n=22）。
+- **L2 自報的信心不準**：信心 0.95 以上那組的同意率 64%，還低於 0.85–0.95 那組的 68%（[投影片](https://assets.ai.engineer/sites/aiecode2025/sha256/f2975d1dbebdce1a1e1a4d187073a16974d6fdb85a6225341f183a65fdad0d98.webp)）。
 - 原本的 cause tag 清單**沒有「L1 判錯了」這個選項**。於是遇到 rubric 合理、只是 L1 套錯的情況，L2 只能退而怪 rubric。
 - L2 有時直接沿用 L1 的理由，沒有自己對照 agent 輸出驗證。一次錯判就會看起來像兩個評估者都同意的發現。
 - 風險：reflection 能產出聽起來很有說服力的解釋，卻診斷錯元件；拿它去產 prompt 修改，會改到原本正常的地方。所以改進 L2 成為下一個優先事項。
 
-L2 的修法是加上「L1 judge 判錯」這個原因、要求它讀 agent 的輸出與推理、把信心改成低／中／高三級。[投影片](https://assets.ai.engineer/sites/aiecode2025/sha256/ab4ae22a4107af0fb593e84dbb9ec7c90ba33852c939f3723fd7a8991f9536a1.webp)給的前後比較（各 300 筆判定）：怪 rubric 從 37 筆降到 8 筆，這類歸因的人類同意率從 22% 升到 62%，整體從 77% 升到 80%。限制也很明顯：新增的「L1 判錯」歸因只有 33% 獲得同意（n=15），歸給模型的同意率反而從 87% 降到 83%，「其實沒有東西失敗」這個選項還沒加。加了選項能減少誤怪 rubric，但「judge 判錯」這個判定本身仍要人看。
+**L2 的修法與結果**：加了選項能減少誤怪 rubric，但「judge 判錯」這個判定本身仍要人看。
+
+- **修法**：加上「L1 judge 判錯」這個原因、要求它讀 agent 的輸出與推理、把信心改成低／中／高三級。
+- **改善**：[投影片](https://assets.ai.engineer/sites/aiecode2025/sha256/ab4ae22a4107af0fb593e84dbb9ec7c90ba33852c939f3723fd7a8991f9536a1.webp)給的前後比較（各 300 筆判定）中，怪 rubric 從 37 筆降到 8 筆，這類歸因的人類同意率從 22% 升到 62%，整體從 77% 升到 80%。
+- **限制**：新增的「L1 判錯」歸因只有 33% 獲得同意（n=15），歸給模型的同意率反而從 87% 降到 83%，「其實沒有東西失敗」這個選項還沒加。
 
 ### 13. 衡量影響的兩個層次（31:21–33:38）
 
-- **流程可靠度**：L1 改善讓分數更穩、更貼近人；L2 改善讓根因診斷更準；用 **majority voting** 降低單次 LLM 判斷的影響，用 held-out 評估確認改善能遷移。她口頭提到「採用門檻」與「信賴區間」有改善但沒唸數值，[投影片](https://assets.ai.engineer/sites/aiecode2025/sha256/f78c13eeacf2d76e51b145cb3f5cbc0795578b692843f4db5afa393e9012c262.webp)上有：300 筆 held-out 案例、每個輸出由 judge 評 2 次，平均分從 0.75083 升到 0.82333（+0.0725），差值的信賴區間是 [0.05274, 0.09226]。採用門檻設為 0，區間整個在門檻之上，所以判定合併。分數由同一類 LLM judge 打出，這代表 judge 給分變高，不等於會員感受到的品質變好；分數尺度也沒說明。
+- **流程可靠度**：L1 改善讓分數更穩、更貼近人；L2 改善讓根因診斷更準；用 **majority voting** 降低單次 LLM 判斷的影響，用 held-out 評估確認改善能遷移。
+  - **held-out 的數字**：她口頭提到「採用門檻」與「信賴區間」有改善但沒唸數值，[投影片](https://assets.ai.engineer/sites/aiecode2025/sha256/f78c13eeacf2d76e51b145cb3f5cbc0795578b692843f4db5afa393e9012c262.webp)上有：300 筆 held-out 案例、每個輸出由 judge 評 2 次，平均分從 0.75083 升到 0.82333（+0.0725），差值的信賴區間是 [0.05274, 0.09226]。採用門檻設為 0，區間整個在門檻之上，所以判定合併。
+  - **怎麼讀**：分數由同一類 LLM judge 打出，這代表 judge 給分變高，不等於會員感受到的品質變好；分數尺度也沒說明。
 - **採用規模**（提議中的指標）：能可靠由 RSI 產生並驗證的 prompt 修改比例、下游回應品質、維護 agent 的工程師省下的時間。投影片上這些欄位都還是 x%、y、z% 佔位符，沒有實際數字。她明說終極目標不是最大化自動 prompt 修改的數量，而是在對改動有信心的前提下，讓 agent 品質有可量測的進步。
 
 ### 14. 推廣到其他團隊（33:38–36:40）

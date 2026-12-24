@@ -13,7 +13,16 @@ tags:
 
 # AI Engineer 演講精華：skill 與 Claude Code 的設計
 
-Claude Code 為什麼做得這麼薄？skill 該怎麼寫、由誰觸發？這六場是 AI Engineer 頻道的長青熱門演講，發表時間從 2025 年 6 月的 World's Fair、2025 年 11 月的 Code Summit，到 2026 年 6 月底的 World's Fair，前後約一年。四場的講者來自 Anthropic，一場是 skill repo 作者，一場是第三方的拆解。六場沒有共同的實驗，多數主張也沒有量測；以下的跨場判讀是本頁推論，未經實測。年份較早的場次，產品細節以各深讀頁的「強度與限制」為準。
+Claude Code 為什麼做得這麼薄？skill 該怎麼寫、由誰觸發？這六場是 AI Engineer 頻道的長青熱門演講，發表時間從 2025 年 6 月的 World's Fair、2025 年 11 月的 Code Summit，到 2026 年 6 月底的 World's Fair，前後約一年。四場的講者來自 Anthropic，一場是 skill repo 作者，一場是第三方的拆解。
+
+對照後的重點：
+
+- **變薄的是 prompt 與流程控制**，權限與沙箱沒有跟著變薄。「只給 Bash 就夠」划不划算，要拿自己的模型與任務重測。
+- **skill 的難處在觸發**。開發者自用、流程固定的 skill 先手動叫；要給別人用或無人值守，就得做觸發評測。
+- **不能出錯的要求別只寫在 prompt**，放進工具、hook 或 agent 自己能跑的測試。
+- **換模型時回頭刪 prompt 與 skill**，再用自己的任務確認沒退步。
+
+六場沒有共同的實驗，多數主張也沒有量測；以上重點與以下的跨場判讀都是本頁推論，未經實測。年份較早的場次，產品細節以各深讀頁的「強度與限制」為準。
 
 | 場次 | 發表 | 主要問題 | 留下的可檢查材料或做法 |
 |---|---|---|---|
@@ -33,11 +42,12 @@ Claude Code 為什麼做得這麼薄？skill 該怎麼寫、由誰觸發？這�
 - **Shihipar（2025-11）**：Bash 是第一個 code mode，也是他眼中最強的 agent 工具；SDK 就是把 Claude Code 的 harness 包出來。
 - **Zoneraich（2025-11）**：從外部得出相同的讀法，「less scaffolding, more model」，工具留五到十個就好。
 
-到 2026 年，Shihipar 說 Claude Code 團隊拿掉了 80% 的 system prompt，連範例都不放，因為範例會框住新模型（說的是 Claude Code 的 system prompt，不是所有 prompt，見文末第 7 步）。這讓 Zoneraich 在 2025 年依外流 prompt 描述的那些行為指示成為歷史快照：他當時整理的是「prompt 裡寫了什麼」，半年多後 Anthropic 的講者說的是「大部分拿掉了」。兩者不矛盾，但引用前者時要標明年份。
+到 2026 年，Shihipar 說 Claude Code 團隊拿掉了 80% 的 system prompt，連範例都不放，因為範例會框住新模型（說的是 Claude Code 的 system prompt，不是所有 prompt，見「可以拿來用的做法順序」第 7 步）。這讓 Zoneraich 在 2025 年依外流 prompt 描述的那些行為指示成為歷史快照：他當時整理的是「prompt 裡寫了什麼」，半年多後 Anthropic 的講者說的是「大部分拿掉了」。兩者不矛盾，但引用前者時要標明年份。
 
-本頁推論：這條線有兩個容易被略過的但書。第一，薄的是 prompt 與流程控制，權限與沙箱沒有變薄；Shihipar 的多層防線與 Zoneraich「最複雜的程式碼在沙箱與權限」的觀察指向同一處。第二，「Bash 就夠了」沒有任何一場附成本或正確率數據；既有頁 [[Philipp-Schmid-刪掉九成-harness-反而更好]] 的投影片數據顯示純 Bash 在他的測試裡反而最貴，可當反例。
+本頁推論：這條線有兩個容易被略過的但書。
 
-這個反例也不能單獨引用，划不划算要看模型與任務，得自己重測。[arXiv 2609.11999](https://arxiv.org/abs/2609.11999) 用 Opus 4.8 與 GPT-5.5 做企業任務，純 Bash 比預先定義的工具分數高，總 token 少 19–72%；[arXiv 2609.20804](https://arxiv.org/abs/2609.20804) 發現擅長 Bash 的模型只用 Bash 成本低得多，較不擅長的模型則仍受益於預先定義的工具（兩篇都是 preprint，只核對摘要）。
+- **權限與沙箱沒有變薄**，薄的是 prompt 與流程控制。Shihipar 的多層防線與 Zoneraich「最複雜的程式碼在沙箱與權限」的觀察指向同一處。
+- **「Bash 就夠了」沒有任何一場附成本或正確率數據**。既有頁 [[Philipp-Schmid-刪掉九成-harness-反而更好]] 的投影片數據顯示純 Bash 在他的測試裡反而最貴，可當反例，但也不能單獨引用：該頁收的兩篇 preprint 裡，擅長 Bash 的模型只用 Bash 更便宜，較不擅長的仍受益於預先定義的工具（只測特定模型與任務）。划不划算要看模型與任務，得自己重測。
 
 ## Skill：從「是什麼」到「誰來叫」
 
@@ -63,7 +73,7 @@ Pocock 的清單補的正是 2025 年沒人講的部分：`SKILL.md` 裡面怎�
 | 要求 | 放的位置 | 出處 |
 |---|---|---|
 | 做完的標準 | agent 自己能跑的測試、截圖、lint | Cherny、Shihipar |
-| 不可違反的規則 | 工具內的確定性檢查與 hook，例如演講當時 Claude Code 沒讀檔就不准寫。現在只有部分較舊的模型一律強制，其他模型在某些情況可直接覆寫（[工具文件](https://code.claude.com/docs/en/tools-reference#write-tool-behavior)，未實測） | Shihipar |
+| 不可違反的規則 | 工具內的確定性檢查與 hook，例如演講當時 Claude Code 沒讀檔就不准寫（現在不再對所有模型強制，見 [[Thariq-Shihipar-用-Bash-檔案與驗證迴圈設計-agent]]） | Shihipar |
 | 固定順序或固定格式的產出 | 包成一個可單獨測試、可管版本的工具 | Zoneraich |
 | 每次都要一樣的程序 | 存進 skill 的腳本，不讓模型每次重寫 | Zhang 與 Murag |
 | 行為偏好 | prompt 或 skill 裡的 leading words | Pocock；Zoneraich 觀察到 to-do 規則也只靠 prompt |

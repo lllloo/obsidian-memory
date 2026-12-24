@@ -13,7 +13,7 @@ tags:
 
 # Max Kanat-Alexander 程式碼品質為何仍關鍵
 
-來源：AI Engineer 演講〈Does Code Quality Still Matter? It Depends on This〉的官方閱讀頁與機器逐字稿，落地於 [[AI-Engineer-Kanat-Alexander-Does-Code-Quality-Still-Matter]]。YouTube ID `bU5gDVyu_28`（2026-10-21 上傳），片長約 16 分鐘（16:23）。本頁以機器逐字稿為準，閱讀頁為主辦方改寫版，兩者有出入處與投影片補充的視覺資訊皆於文中註明。講者背景與演講涉及的工程實務於 2026-12-17 另行回查。
+來源：AI Engineer New York 2026（2026-10-12 至 14）演講〈Does Code Quality Still Matter? It Depends on This〉的官方閱讀頁與機器逐字稿，落地於 [[AI-Engineer-Kanat-Alexander-Does-Code-Quality-Still-Matter]]。YouTube ID `bU5gDVyu_28`（2026-10-21 上傳），片長約 16 分鐘（16:23）。本頁以機器逐字稿為準，閱讀頁為主辦方改寫版，兩者有出入處與投影片補充的視覺資訊皆於文中註明。講者背景與演講涉及的工程實務於 2026-12-17 另行回查。
 
 **一句話**：程式碼品質從來不是為了讓工程師「感覺良好」，而是為了讓系統「可理解」且「可安全修改」，擋住修改風險跨輪非線性複利。AI 時代的答案不在二元是非，而在兩條獨立的工程軸：依四個因子判斷軟體落在「可拋棄」還是「耐用」光譜（並刻意把不該耐用的部分設計成可拋棄），同時靠標準化、流程內自動檢查、共用 in-memory fake 與早期高嚴格度把嚴謹的成本壓到夠低，讓估錯時也改得回來。
 
@@ -115,7 +115,7 @@ tags:
 
 | 演講說法或脈絡 | 回查結果 | 依據 |
 |---|---|---|
-| 演講場次與發佈日期 | **需區分上傳日與錄製日**：YouTube `bU5gDVyu_28` 上傳日為 2026-10-21（長約 16:23）；raw 正文與逐字稿均未明說實際錄製場次（**已被取代（2026-12-18）**：現行官方網頁的場次欄寫明是 AI Engineer New York 2026，2026-10-12 至 14，講者所屬 Capital One；raw 漏抓這一欄。`aiecode2025` 只是素材站路徑前綴，2025 年的場次也用，不能據以判斷年份），不應把 2026-10-21 當成演講發生日 | [[AI-Engineer-Kanat-Alexander-Does-Code-Quality-Still-Matter]] |
+| 演講場次與發佈日期 | **需區分上傳日與錄製日**：YouTube `bU5gDVyu_28` 上傳日為 2026-10-21（長約 16:23）；現行官方網頁的場次欄寫明是 AI Engineer New York 2026，2026-10-12 至 14（raw 漏抓這一欄）。raw 圖片網址裡的 `aiecode2025` 只是素材站路徑前綴，2025 年的場次也用，不能據以判斷年份 | [[AI-Engineer-Kanat-Alexander-Does-Code-Quality-Still-Matter]] |
 | 「理解＋執行」與複雜度複利框架 | **是講者既有著作脈絡的 AI 時代延伸**：他 2012 年 *Code Simplicity* 已提出軟體設計方程式 `D = V / (E + M)`（價值除以實作加維護投入）、Law of Change 與 Law of Defect Probability，核心皆是把維護與修改難度當一等問題；本場再補入「可拋棄 vs 耐用」光譜 | *Code Simplicity*（O'Reilly，2012）公開摘要與 codesimplicity.com |
 | 每個服務提供 in-memory fake 讓測試快速且確定性 | **有成熟的業界前例**：這正是 Google 測試文化的核心做法之一（*Software Engineering at Google*「Test Doubles」章主張高保真 fake 優於 mock，且通常由真實服務擁有者維護）；但「用 coding agent 生成並大規模推廣 in-memory fake」在演講中沒有附成效或漂移率數據 | *Software Engineering at Google*（O'Reilly，2020） |
 | 流程內工具要低誤報、同時主張「maximum strictness」 | **兩句合起來需要但書**：Google 靜態分析平台 Tricorder 的公開論文（Sadowski et al., *Lessons from Building Static Analysis Tools at Google*, CACM 2018）指出，進入 code review 流程的分析器須將 effective false positive rate 壓在 **10% 以下**，且對大型既有碼庫採先清理既有違規再鎖緊（ratchet）或僅檢新改動，而非對舊碼庫硬開全部最嚴規則。講者強調的是「一開始就開（up front）」，落地既有專案時不可漏掉這個前提 | Sadowski et al., CACM 2018；*Software Engineering at Google* Static Analysis 章 |
@@ -128,7 +128,8 @@ tags:
 
 - **整體定位為單一資深從業者的概念框架（經驗推論，非實證研究）**：整場沒有任何對照實驗、團隊前後量測、事故率或生產力統計，也沒有點名任何 benchmark 或研究論文。論點的可信度來自內在邏輯自洽以及講者在 Google／LinkedIn／Capital One 的長期 DevEx 經驗，不能當作「這樣做已被證實可降多少缺陷」的實證引用。
 - **場外已有一份對照實驗，結論比講者窄**：SonarSource 兩位作者用六組架構、依賴與外部行為相同、只差整潔度的 repo，讓 Claude Code 跑 33 個任務共 660 次。較整潔的一側通過率沒有差別，但 token 少 7–8%、重複開啟檔案少約 34%（[arXiv 2605.20049](https://arxiv.org/abs/2605.20049)）。所以在單次短任務上，量到的代價是成本而不是失敗率；講者主張的「跨多次修改會複利惡化」，論文自己列為尚未回答的問題。強度：單一 preprint，repo 與任務由作者自選，只測 Claude Sonnet 4.6 與 Python、Java，作者任職的公司販售程式碼品質工具。
-- **迴避了「模型能力上限」這個變數**：他在 6:12 明言先不討論「未來模型是否能直接理解超高複雜度系統」。這個刻意限定讓框架聚焦在當下可做的工程選擇，但也代表若未來 agent 在大系統理解與重構上的能力出現質變，耐用端的成本曲線形狀可能改變（雖然四因子的風險分類本身仍有效）。他擱置的只是未來模型：在 2026-10-13 發表的[同主題文章](https://www.codesimplicity.com/post/does-code-quality-even-matter-anymore/)裡，他寫明結構複雜度有上限，超過後人改不動，現在的 AI 模型也一再出現同樣的失常（講者本人的經驗主張，文中沒有數據）。要引用他的立場時，這篇比機器逐字稿可靠。
+- **迴避了「模型能力上限」這個變數**：他在 6:12 明言先不討論「未來模型是否能直接理解超高複雜度系統」。這個刻意限定讓框架聚焦在當下可做的工程選擇，但也代表若未來 agent 在大系統理解與重構上的能力出現質變，耐用端的成本曲線形狀可能改變（雖然四因子的風險分類本身仍有效）。
+- **要引用他對現有模型的立場，看他的文章比看機器逐字稿可靠**：他擱置的只是未來模型。在 2026-10-13 發表的[同主題文章](https://www.codesimplicity.com/post/does-code-quality-even-matter-anymore/)裡，他寫明結構複雜度有上限，超過後人改不動，現在的 AI 模型也一再出現同樣的失常（講者本人的經驗主張，文中沒有數據）。
 - **四因子只有定性方向、沒有操作門檻**：演講沒有給出「多少使用者、多少替換小時」算可拋棄或耐用，混合情境（例如使用者很少但觸及客戶 PII、或替換很快但被三個核心服務依賴）仍須工程團隊自行裁量。
 - **「in-memory fake 交給 coding agent 寫」只講了一半問題**：agent 寫出初版 fake 確實變便宜，但 fake 最大的長期風險是**與真實服務的行為漂移**（fake 測試全綠、線上真實服務報錯），演講沒有討論怎麼持續驗證 fake 的保真度。
 - **「maximum strictness」對誤報的容忍度與前一段有張力**：13:59 強調低誤報才感覺免費，14:59 又說「偶爾誤報只要機率低且無災難後果就沒關係」。實務上沒有量化門檻（例如 Google Tricorder 的 10% 上限）與例外機制時，團隊很容易把「嚴格」變成讓開發者想繞過的噪音。
@@ -136,7 +137,7 @@ tags:
 ## 與既有頁的關係與張力
 
 - **與 [[單向門與雙向門-用可逆性決定驗證強度]] 高度同構，且彼此補洞**：該頁以「能不能收回（可逆性）」決定驗證強度，並整理把單向門改造成雙向門的四個模式（feature flag、限制 API 曝光、解耦資料格式、dark launch）；Kanat-Alexander 的四因子光譜與「主動設計可拋棄性（資料隔離、禁外部系統呼叫、保留耐用退路、限縮範圍）」是同一種架構思維在「整套軟體壽命」層級的展開。他提醒估計時要「偏向耐用」，也與該頁引述 Google 與 fffej「雙向門會硬化／自己關上」的警告呼應。同時，該頁補上 Kanat-Alexander 漏談的一條硬條件：**退路本身沒被持續測過就會過期**——如果保留的「老舊耐用備援系統」久沒人走、或資料格式已漂移，vibe-coded 前端掛掉時其實退不回去。
-- **與 [[Lauren-Tan-把糾正寫進程式庫]] 同向但適用邊界不同**：Tan 的信任倒金字塔把「程式庫／架構」與「靜態分析（lint、型別、編譯器、測試）」放在最寬的底層，主張用確定性檢查取代散文與人工 review；Kanat-Alexander 的「標準化＋in-workflow 自動檢查＋早期最高嚴格度」走在完全同一條路線。差別在於：（1）Kanat-Alexander 切出一塊「可拋棄端」允許零品質投入，Tan 討論的是多人協作的長期產品庫；（2）Kanat-Alexander 主張從頭開最嚴，Tan 則在該頁補上接手既有專案的現實過渡——先用 baseline 凍結舊違規、只攔新違規。
+- **與 [[Lauren-Tan-把糾正寫進程式庫]] 同向但適用邊界不同**：Tan 的信任倒金字塔把「程式庫／架構」與「靜態分析（lint、型別、編譯器、測試）」放在最寬的上面兩層，主張用確定性檢查取代散文與人工 review；Kanat-Alexander 的「標準化＋in-workflow 自動檢查＋早期最高嚴格度」走在完全同一條路線。差別在於：（1）Kanat-Alexander 切出一塊「可拋棄端」允許零品質投入，Tan 討論的是多人協作的長期產品庫；（2）Kanat-Alexander 主張從頭開最嚴，Tan 則在該頁補上接手既有專案的現實過渡——先用 baseline 凍結舊違規、只攔新違規。
 - **與 [[Walden-Yan-軟體工廠與給-agent-長期-job]] 在「本地替身基建」收斂**：Kanat-Alexander 提出讓 coding agent 幫忙補齊各服務的 in-memory fake、做成共用測試基建；Yan 在 Cognition 內部軟體工廠花最大力氣建的，正是把整套服務與第三方依賴做成可在本機 VM 獨立跑的 Docker Compose 與 mock 環境。兩者來自完全不同的視角（傳統企業 DevEx vs agent-first 軟體工廠），卻指向同一塊基礎投資。
 - **與 [[用測試約束-AI-產碼]] 形成「fake vs 過度 mock」對照**：該頁列出 AI 寫測試的四種失效模式，其中「過度 mock」會把測試變成實作的鏡子；Kanat-Alexander 提倡的 in-memory fake（實作同一介面合約的輕量替身）在設計上比零散 mock 更健康，但若沒有獨立於 agent 的契約驗證，叫 agent 自己寫 fake 來過自己寫的測試，仍可能落入該頁警告的循環驗證風險。
 - **與 [[Uncle-Bob-的不讀碼約束閘門]] 在「結構不可省」上意外收斂**：表面上 Uncle Bob 主張「人不讀 agent 寫的碼」，似乎與 Kanat-Alexander「程式碼的核心價值是可理解的結構」對立；但回查顯示 Uncle Bob 仍用 CRAP 壓死函式複雜度上限、用 `dependency-checker` 守元件邊界，並派對抗式 reviewer agent 依 Clean Architecture 審查結構。兩邊合起來看，重點不是「人讀不讀每一行」，而是**耐用系統的結構一旦失控就會複利惡化**，就算改由工具與 agent 把關，結構約束依然不能拿掉。

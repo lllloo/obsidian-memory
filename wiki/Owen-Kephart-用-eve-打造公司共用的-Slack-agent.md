@@ -14,7 +14,7 @@ tags:
 
 # Owen Kephart 用 eve 打造公司共用的 Slack agent
 
-在 Vercel，公司 Slack bot 回得慢就可能開事故。Owen Kephart 在 [[AI-Engineer-Kephart-Build-Your-Own-Agent-Harness-with-eve]] 介紹 Vercel 開源的 agent framework [eve](https://github.com/vercel/eve)（演講時是 1.0 候選版），現場做了溫度轉換、多人國旗問答與人工核准。本機 agent 只服務坐在前面的人；放進全公司共用的 Slack，就多出下面幾個問題。 Vercel 內部資料 agent D0 幾次重寫、最後走到 Eve 的經過，見 [[Andrew-Qu-資料-agent-從大提示到檔案系統與-skill-的重寫]]。
+在 Vercel，公司 Slack bot 回得慢就可能開事故。Owen Kephart 在 [[AI-Engineer-Kephart-Build-Your-Own-Agent-Harness-with-eve]] 介紹 Vercel 開源的 agent framework [eve](https://github.com/vercel/eve)（演講時是 1.0 候選版），現場做了溫度轉換、多人國旗問答與人工核准。本機 agent 只服務坐在前面的人；放進全公司共用的 Slack，就多出下面幾個問題：用誰的權限、等人核准時狀態放哪、金鑰放哪、加了新 skill 後舊流程有沒有變差。Vercel 內部資料 agent D0 幾次重寫、最後走到 Eve 的經過，見 [[Andrew-Qu-資料-agent-從大提示到檔案系統與-skill-的重寫]]。
 
 ## 誰在問，用誰的權限
 
@@ -24,11 +24,17 @@ tags:
 
 ## 等人核准時釋放算力
 
-一個 Slack 討論串就是一個 session，不能每串都佔一個行程。eve 用 serverless 函式加 durable workflow：每一步的開始、完成與輸出寫進持久儲存。遇到要核准的操作，函式可以整個退出；幾天後有人按核准，新的呼叫讀事件紀錄接著做。按鈕帶來決定，紀錄帶來脈絡。這份紀錄也是 session 歷史；被問到刪除時，講者說託管版加密儲存，刪除的單位是 workflow run。2026-12-24 查到的現況：eve [不能隨需刪除某個 session 或某人的全部 session](https://eve.dev/docs/guides/deployment/data-storage-and-residency)；[刪 workflow run](https://workflow-sdk.dev/docs/observability/retention) 只對已結束的有效，等核准中的要先取消；trace、Slack 訊息與 memory 要各自刪。
+一個 Slack 討論串就是一個 session，不能每串都佔一個行程。eve 用 serverless 函式加 durable workflow：每一步的開始、完成與輸出寫進持久儲存。遇到要核准的操作，函式可以整個退出；幾天後有人按核准，新的呼叫讀事件紀錄接著做。按鈕帶來決定，紀錄帶來脈絡。
+
+**這份紀錄也是 session 歷史，刪起來很麻煩。** 被問到刪除時，講者說託管版加密儲存，刪除的單位是 workflow run。2026-12-24 查到的現況：eve [不能隨需刪除某個 session 或某人的全部 session](https://eve.dev/docs/guides/deployment/data-storage-and-residency)；[刪 workflow run](https://workflow-sdk.dev/docs/observability/retention) 只對已結束的有效，等核准中的要先取消；trace、Slack 訊息與 memory 要各自刪。
 
 ## 憑證不放沙箱
 
-把整個 agent 塞進沙箱很方便，但憑證檔也在裡面。agent 工具失敗後可能自己找別的方式認證，普通的大量讀檔指令也可能意外讀到金鑰；一旦進了模型輸入就得換金鑰，兩種情況都不需要 agent 有惡意。eve 把 agent loop 與憑證放在 serverless 主機行程，只把要執行的指令送進沙箱。沙箱裡的程式要打 GitHub 時，講者描述的方向是在沙箱外放 proxy 代為加上憑證；他說這還在進行中，有些服務不適用。這和 [[CJ-Avilla-用權限上限與事後稽核限制-agent]] 的 egress 注入是同一個設計。2026-12-24 查到的現況：[Vercel Sandbox 後端](https://eve.dev/docs/concepts/security-model)已能為指定網域設 `transform`，由沙箱防火牆代加憑證；但規則若含 `*` 全開，SSH 這類[辨識不到網域的連線會原樣放行](https://vercel.com/docs/sandbox/concepts/firewall)，要擋就用不含 `*` 的允許清單（官方文件，未實測）。
+把整個 agent 塞進沙箱很方便，但憑證檔也在裡面。agent 工具失敗後可能自己找別的方式認證，普通的大量讀檔指令也可能意外讀到金鑰；一旦進了模型輸入就得換金鑰，兩種情況都不需要 agent 有惡意。
+
+eve 把 agent loop 與憑證放在 serverless 主機行程，只把要執行的指令送進沙箱。沙箱裡的程式要打 GitHub 時，講者描述的方向是在沙箱外放 proxy 代為加上憑證；他說這還在進行中，有些服務不適用。這和 [[CJ-Avilla-用權限上限與事後稽核限制-agent]] 的 egress 注入是同一個設計。
+
+2026-12-24 查到的現況：[Vercel Sandbox 後端](https://eve.dev/docs/concepts/security-model)已能為指定網域設 `transform`，由沙箱防火牆代加憑證；但規則若含 `*` 全開，SSH 這類[辨識不到網域的連線會原樣放行](https://vercel.com/docs/sandbox/concepts/firewall)，要擋就用不含 `*` 的允許清單（官方文件，未實測）。
 
 ## 新 skill 會搶走舊流程
 

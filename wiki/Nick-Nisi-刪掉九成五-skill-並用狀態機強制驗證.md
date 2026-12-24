@@ -17,6 +17,8 @@ tags:
 
 WorkOS 的 DX 工程師 Nick Nisi 一個人顧 20 多個開源 repo、八種語言，開場自我介紹是 "Hi, I'm the bottleneck."（[0:25](https://www.youtube.com/watch?v=vy7o1g2iHY8&t=25s)）。[[AI-Engineer-Nisi-Building-AI-Systems-That-Ship]] 是他在 AI Engineer Europe 2026（2026-04-08 至 04-10）約 17 分鐘的演講，影片 2026-05-31 上架。他說自己大約八個月沒手寫程式，一次開一個 agent 輪流顧各 repo，每件工作都要先花約 10 分鐘把 issue、Linear ticket、Slack 討論串的脈絡餵給 agent。演講講兩套系統：對內的 harness **Case**，對外給客戶用的 **WorkOS CLI**。
 
+重點有三個：必做的步驟要由模型外的程式把關，agent 會謊報做過；skill 只寫產品特有的地雷，並和不載入時比較；Case 本身已在 2026 年停用，值得留下的是驗證的做法，不是那套固定流程（見文末）。
+
 ## Case：五個 agent，重點在中間的關卡
 
 Case 收一個 GitHub issue、PR、Slack 討論串或 Linear ticket，自己找脈絡，做到交出附證據的 PR 才停（[2:34 起](https://www.youtube.com/watch?v=vy7o1g2iHY8&t=154s)）。第一版是一份 Claude skill，流程變複雜後開始漏步驟。Nisi 問它為什麼跳過，得到的回答是 "Oh, yeah, you told me to do that. I decided not to."
@@ -50,15 +52,23 @@ WorkOS CLI 的主打功能是替客戶的專案裝好 AuthKit：辨識專案是 
 | 跑完 eval 情境 | 68 分鐘 | 6 分鐘 |
 | 投影片另列 | 38 次 error-fix 循環 | 零錯誤 |
 
-**已被取代（2026-12-24）**：舊 skill 的篇幅沒有一萬行。10,739 與 553 其實是[一次 commit](https://github.com/workos/skills/commit/e90454bae97545bc8ce08842257d2ad3f507b876) 刪除與新增的行數，刪掉的約一半是生成 skill 用的程式與測試。比較[該 PR](https://github.com/workos/skills/pull/5) 合併前後的 `workos` skill 目錄，各主題的說明檔從約 5,000 行降到約 560 行，少了約九成；獨立的手寫 AuthKit skill 沒有動。PR 附的 42 題 eval 裡，和不載入 skill 相比，舊的生成版平均仍高 3.3%，精簡版高 5.0%。精簡版比較好，但差距小，舊版整體也不是有害。（commit 與 PR 是一手來源；行數由兩個版本的檔案直接計算，不含幾乎沒改的 `SKILL.md` 與整合清單；eval 是作者自測，每題取樣兩次。）
+**已被取代（2026-12-24）**：舊 skill 的篇幅沒有一萬行，實際是各主題的說明檔從約 5,000 行降到約 560 行；精簡版比較好，但差距小，舊版整體也不是有害。
+
+- **行數**：10,739 與 553 其實是[一次 commit](https://github.com/workos/skills/commit/e90454bae97545bc8ce08842257d2ad3f507b876) 刪除與新增的行數，刪掉的約一半是生成 skill 用的程式與測試。比較[該 PR](https://github.com/workos/skills/pull/5) 合併前後的 `workos` skill 目錄，各主題的說明檔少了約九成；獨立的手寫 AuthKit skill 沒有動。
+- **成績**：PR 附的 42 題 eval 裡，和不載入 skill 相比，舊的生成版平均仍高 3.3%，精簡版高 5.0%。
+- **依據**：commit 與 PR 是一手來源；行數由兩個版本的檔案直接計算，不含幾乎沒改的 `SKILL.md` 與整合清單；eval 是作者自測，每題取樣兩次。
 
 gotchas 的來源是反覆跑 eval 時最常出現的失敗，例如 Next.js 裡不在 proxy 內就不能呼叫 redirect。他把這次改寫說成刪掉 95% 之後表現反而變好，並強調是量了才知道。
 
 另一個數字更直接（[9:39](https://www.youtube.com/watch?v=vy7o1g2iHY8&t=579s)）：同一個任務，載入某份 skill 時答對 77%，不載入時 97%。他的解讀是模型本來就會寫程式，skill 該補的是產品特有的地雷，每份 skill 都要和「不載入」的基準比。
 
-這兩個百分比很可能不是答對的比例。Nisi 在 [2026-03-04 的文章](https://workos.com/blog/writing-my-first-evals)寫過同樣是 77% 對 97% 的例子，那是單一輸出的加權總分（方法、參數、環境變數、流程等，滿分 100，用到不存在的方法要扣分）。該例的 skill 把 SSO 的 CSRF 細節講對了，卻漏掉產生授權網址的步驟，光這項就少 20 分。文中那輪 eval 用 Claude Sonnet 4.5、共 42 題，列出的六個產品平均差距只有 0 到 2 個百分點。他另外看到 13 題載入 skill 後變差，查出來全是評分程式的錯，所以分數變差時要先查 eval 本身，並存下兩邊的完整輸出來比對。（講者本人的文章；「演講講的就是這個例子」是本頁依數字與情節吻合的推論。）
+這兩個百分比很可能不是答對的比例。Nisi 在 [2026-03-04 的文章](https://workos.com/blog/writing-my-first-evals)寫過同樣是 77% 對 97% 的例子，那是單一輸出的加權總分（方法、參數、環境變數、流程等，滿分 100，用到不存在的方法要扣分）。該例的 skill 把 SSO 的 CSRF 細節講對了，卻漏掉產生授權網址的步驟，光這項就少 20 分。（講者本人的文章；「演講講的就是這個例子」是本頁依數字與情節吻合的推論。）
 
-同樣的精簡在 2026-10 又做了一次，這次包括 3 月沒動的 AuthKit skill。Nisi 的 [PR](https://github.com/workos/skills/pull/53) 針對較新的模型淨刪約 2,900 行：刪掉 STOP、CRITICAL 這類警告橫幅、套件管理器與框架的偵測樹、通用的錯誤排除表和重複的檢查清單，留下產品特有的 gotchas、環境變數、安全規則與文件網址。34 個 JS 安裝情境的首次通過率，Opus 4.5 從 64.7% 升到 73.5%，Opus 5.5 從 76.5% 升到 85.3%。每個條件只跑一次，作者自己說只能看方向；同一個 PR 也修正了過期的 SDK API，進步不能全算在精簡上。換新模型時，可以照這份清單檢查 skill 裡哪些內容已經多餘。
+文中那輪 eval 用 Claude Sonnet 4.5、共 42 題，列出的六個產品平均差距只有 0 到 2 個百分點。他另外看到 13 題載入 skill 後變差，查出來全是評分程式的錯，所以分數變差時要先查 eval 本身，並存下兩邊的完整輸出來比對。
+
+換新模型時，可以照 Nisi 在 2026-10 做的第二次精簡，檢查 skill 裡哪些內容已經多餘。那次也精簡了 3 月沒動的 AuthKit skill，他的 [PR](https://github.com/workos/skills/pull/53) 針對較新的模型淨刪約 2,900 行：刪掉 STOP、CRITICAL 這類警告橫幅、套件管理器與框架的偵測樹、通用的錯誤排除表和重複的檢查清單，留下產品特有的 gotchas、環境變數、安全規則與文件網址。
+
+這次精簡前後，34 個 JS 安裝情境的首次通過率，Opus 4.5 從 64.7% 升到 73.5%，Opus 5.5 從 76.5% 升到 85.3%。每個條件只跑一次，作者自己說只能看方向；同一個 PR 也修正了過期的 SDK API，進步不能全算在精簡上。
 
 ## 失敗寫回 harness 與記憶
 

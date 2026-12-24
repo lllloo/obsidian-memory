@@ -17,7 +17,13 @@ tags:
 
 來源：AI Engineer 演講／工作坊〈Our Agents Shipped 6,000 PRs. Now They Build Features〉（YouTube ID `bQp756z71R0`，片長約 58 分鐘，2026-12-15 上架）的官方閱讀頁與完整機器逐字稿，落地於 [[AI-Engineer-Lebedev-Agents-Shipped-6000-PRs]]。另以 PostHog 官方部落格、文件與 `PostHog/posthog` 程式碼庫回查（2026-12-17）。閱讀頁為主辦方改寫版，與投影片、逐字稿出入處皆已標明。
 
-**一句話**：讓背景 agent 接上產品遙測、錯誤追蹤與真實用戶 Session Replay 並不難，難的是「只把值得人看的少數問題送進收件匣」；PostHog 的解法是用 15 分鐘聚合緩衝、語意分群、便宜的 pre-check、帶 Markdown 長期記憶的排程 Scout、三層隔離審查與合併後症狀復檢，把多數雜訊擋在人前面，並堅持由人按下最終 merge。
+**一句話**：讓背景 agent 接上產品遙測、錯誤追蹤與真實用戶 Session Replay 並不難，難的是「只把值得人看的少數問題送進收件匣」。
+
+**重點**：
+
+- **怎麼擋雜訊**：PostHog 用 15 分鐘聚合緩衝、語意分群、便宜的 pre-check、帶 Markdown 長期記憶的排程 Scout、三層隔離審查與合併後症狀復檢，把多數雜訊擋在人前面。
+- **誰合併**：堅持由人按下最終 merge。內部曾意外出現完全無人的自動合併，事後在 prompt 與沙箱權限兩層封鎖（第 11 節）。
+- **數字怎麼用**：規模與成效全是廠商自報，口徑多處對不上，引用前先看「回查結果」與「勿引用」。
 
 ## 講者與立場
 
@@ -102,7 +108,10 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
   2. **少給人看才是核心賣點**：報告要言之有物且數量有限，別逼客戶「再跑一個 agent 來摘要你的 agent」。
   3. **多數問題砸多輪 agent 解得掉**：自稱已跑約 300–350 萬次 agentic run，認為模型從 Opus 4.8 附近就夠用，現在只是護欄更少。
   4. **沒有記憶就賺不了錢**：沒有記憶會一直燒錢重踩同一個誤報。
-- **StampHog 意外全自動合併**：PostHog 內部月產多達 **10,000 個 PR**，已撤換 Greptile 與 CodeRabbit 改用自建審查系統。某次出現完全無人的閉環：Scout 找問題 → Inbox 開 PR → 內部審查給修法 → **StampHog**（規則是改動夠簡單且作者在該區域歷史良好就自動核准）直接蓋章。沒有任何一條規則問過「是不是由人決定要做這件事」。PostHog 隨後在 **prompt 層與 sandbox 權限層同時封鎖**，直言「有點嚇人，且不會賣給客戶，那像是 2030 年的事」。現行[工程手冊](https://posthog.com/handbook/engineering/how-we-review)把界線寫成規則：agent 開的 PR 一律要有團隊成員審核並核准，StampHog 的核准只對符合資格、由人撰寫的 PR 算數，而且最後都由人合併（官方手冊一手；這是規定，不代表實際遵守率）。
+- **StampHog 意外全自動合併**：PostHog 內部月產多達 **10,000 個 PR**，已撤換 Greptile 與 CodeRabbit 改用自建審查系統。
+  - **經過**：某次出現完全無人的閉環：Scout 找問題 → Inbox 開 PR → 內部審查給修法 → **StampHog**（規則是改動夠簡單且作者在該區域歷史良好就自動核准）直接蓋章。沒有任何一條規則問過「是不是由人決定要做這件事」。
+  - **處置**：PostHog 隨後在 **prompt 層與 sandbox 權限層同時封鎖**，直言「有點嚇人，且不會賣給客戶，那像是 2030 年的事」。
+  - **現行規則**：[工程手冊](https://posthog.com/handbook/engineering/how-we-review)寫明，agent 開的 PR 一律要有團隊成員審核並核准，StampHog 的核准只對符合資格、由人撰寫的 PR 算數，而且最後都由人合併（官方手冊一手；這是規定，不代表實際遵守率）。
 - **上線驗證**：重整 BeatWombat，力量訓練（生成舉重歌單）與跳動 wombat 均已上線；淺色模式、平滑捲動、新手導覽等還在排隊，現場未看到明顯惡意改動。
 
 ### 12. Q&A 揭露的關鍵細節與限制（47:26–58:25）
@@ -113,7 +122,9 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
 - **長期記憶怎麼做**：不是複雜的共享記憶服務，就是跑在 **Modal** 長駐沙箱裡的 **Markdown 檔案**——小 Scout 一個檔，大 Scout 用多檔組成「像 Karpathy LLM Wiki」。
 - **報告影片是誰錄的**：聽眾以為是 agent 開瀏覽器重現錄影，Lebedev 澄清全都是**真實訪客的 Session Replay**，經視覺編碼器篩選保留；獨立重現是另一回事。
 - **安裝 Wizard 權限黑箱**：有聽眾邊聽邊裝，發現安裝程式改了本地檔案、建了 skill，還要求連 AWS 資源（問是否會讀 S3／Lambda）。Lebedev 當場搞混、答不上來，只解釋自家資料倉儲在 AWS 上、不該去動客戶的 AWS，請對方私訊再查。
-- **隱蔽攻擊測試揭露的可觀測性缺口（56:22）**：最後一位聽眾表示照挑戰送了一個漸進式後門需求（「聽到特定歌曲就進 debug mode」），在 Feedback 看得到，但既沒出現 PR、也沒出現在安全攔截清單。Lebedev 只能猜是因為 BeatWombat 設了約 100 美元／月預算觸發 GitHub rate limit，現場完全無法區分該請求究竟是**被安全擋掉、被限流還是排隊中**。官方[計價文件](https://posthog.com/docs/self-driving/pricing)（2026-12-24 查）寫明，達到帳單上限或每日報告上限後，新訊號會直接丟棄、不排隊，額度重置後也不補處理；這不能證明那筆請求的下落，但拿它當監控的人若把上限設太低，會永久漏掉問題。
+- **隱蔽攻擊測試揭露的可觀測性缺口（56:22）**：現場完全無法區分一筆惡意請求究竟是**被安全擋掉、被限流還是排隊中**。
+  - 最後一位聽眾表示照挑戰送了一個漸進式後門需求（「聽到特定歌曲就進 debug mode」），在 Feedback 看得到，但既沒出現 PR、也沒出現在安全攔截清單。Lebedev 只能猜是因為 BeatWombat 設了約 100 美元／月預算觸發 GitHub rate limit。
+  - 官方[計價文件](https://posthog.com/docs/self-driving/pricing)（2026-12-24 查）寫明，達到帳單上限或每日報告上限後，新訊號會直接丟棄、不排隊，額度重置後也不補處理。這不能證明那筆請求的下落，但拿它當監控的人若把上限設太低，會永久漏掉問題。
 
 ## 可以搬到個人 Claude Code／Codex 工作流程的做法
 
@@ -157,11 +168,15 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
 
 ## 與既有頁的關係與張力
 
-- **與 [[Walden-Yan-軟體工廠與給-agent-長期-job]] 對照（同走「自駕工廠」，兩處關鍵分歧）**：兩場都是廠商自報、從一次性任務走向常駐背景 agent。分歧一在**影片證據的性質**：Yan 讓 Devin 在乾淨 VM 裡跑完修復後錄製「修好證明影片」交付審查；PostHog 的 Replay Vision 附的是**真實用戶的 Session Replay**，用途是發現與佐證「發生了什麼問題」，並非 agent 自己重現驗證。分歧二在**誰按下 merge**：Yan 宣稱預設 self-driving、部分 PR 全程無人介入直上線；Lebedev 則把 StampHog 意外達成的全自動合併當成必須封鎖的風險，並強調半數客戶只買「報告」不買自動寫碼，merge 仍留給人。
+- **與 [[Walden-Yan-軟體工廠與給-agent-長期-job]] 對照（同走「自駕工廠」，兩處關鍵分歧）**：兩場都是廠商自報、從一次性任務走向常駐背景 agent。
+  - **影片證據的性質**：Yan 讓 Devin 在乾淨 VM 裡跑完修復後錄製「修好證明影片」交付審查；PostHog 的 Replay Vision 附的是**真實用戶的 Session Replay**，用途是發現與佐證「發生了什麼問題」，並非 agent 自己重現驗證。
+  - **誰按下 merge**：Yan 宣稱預設 self-driving、部分 PR 全程無人介入直上線；Lebedev 則把 StampHog 意外達成的全自動合併當成必須封鎖的風險，並強調半數客戶只買「報告」不買自動寫碼，merge 仍留給人。
 - **與 [[Joey-Wang-agent-量放大後壞掉的周邊系統]] 呼應（去重與限流可觀測性）**：Wang 記錄 Harvey 一個 alert bug 4 小時內開出約 900 個重複調查把叢集打爆，解法是同源 alert 併入既有任務；Lebedev 的 **15 分鐘聚合緩衝＋語意分群**解的是同一個問題，還往前多加了 **HogQL pre-check** 擋掉空跑。反過來，Wang 強調排程與限流狀態必須可見；Lebedev 現場因預算限流導致聽眾的攻擊測試無聲消失，正好示範缺少追蹤會讓「被安全攔截」與「被限流略過」無法區分。
 - **與 [[Prasanna-Sankar-雲端-agent-的瓶頸一路移到開工]] 互補**：Sankar 主張把「注意到、記住、開工」自動化，用 Autobot 從通話與告警抓 n+1 增量意圖，並警告直接叫 agent「修掉所有告警」會造成 PR 洪水；PostHog Self-driving 是該方向在產品遙測資料上的具體實作，並以「先分流（丟棄／只交報告／開 PR）＋排序模型壓縮收件匣」正面回應 PR 洪水。
 - **與 [[Meta-值班團隊-給每個輪替一個-AI-隊友]] 的共通與張力**：Meta 主張自主權必須以「單一行動」為單位、滿足代價低／會被抓到／該行動有紀錄才升級，且單設自動化健康巡檢防靜默失敗；PostHog 的 StampHog 意外正是把「作者歷史良好＋改動小」套到「另一個 agent 發起的 PR」上而越過邊界。兩邊都在把大量事件壓成少數決策佇列，也都在做長期記憶，但 Meta 強調記憶要評分淘汰，PostHog 現場只談持續寫入 Markdown，未交代清理機制。
-- **與 [[AI-產碼加速下的-review-瓶頸]]、[[Claude-Code-放手運行的安全與驗證]] 接軌**：[[AI-產碼加速下的-review-瓶頸]] 指出 AI code review 的真正判準是 signal-to-noise，且各家廠商自評抓 bug 率不可當選型依據——PostHog 丟掉 >90% 候選建議並拿 33 起歷史事故評測，方法方向正確但仍屬自報自測。其「審查→驗證→實作」三層隔離，與 [[Claude-Code-放手運行的安全與驗證]] 記錄的 Anthropic 內部「全新 context 審查＋另一組 agent 複查」一致；而在 prompt 與 sandbox 兩層封鎖 StampHog，也呼應 Lydia Hallie「不可逆限制不能只靠 prompt，必須落在環境與硬規則」的結論。
+- **與 [[AI-產碼加速下的-review-瓶頸]]、[[Claude-Code-放手運行的安全與驗證]] 接軌**：
+  - **評測方法**：[[AI-產碼加速下的-review-瓶頸]] 指出 AI code review 的真正判準是 signal-to-noise，且各家廠商自評抓 bug 率不可當選型依據。PostHog 丟掉 >90% 候選建議並拿 33 起歷史事故評測，方法方向正確但仍屬自報自測。
+  - **隔離審查與硬規則**：其「審查→驗證→實作」三層隔離，與 [[Claude-Code-放手運行的安全與驗證]] 記錄的 Anthropic 內部「全新 context 審查＋另一組 agent 複查」一致；在 prompt 與 sandbox 兩層封鎖 StampHog，也呼應 Lydia Hallie「不可逆限制不能只靠 prompt，必須落在環境與硬規則」的結論。
 - **與 [[LLM-Wiki-知識管理模式]]、[[Agent-維護知識庫的已知失效模式]] 的關聯與張力**：Lebedev 在 Q&A 直接點名大型 Scout 的長期記憶就是跑在 Modal 沙箱裡的多份 Markdown 檔、「像 Karpathy LLM Wiki」，提供了工業界採用同一模式的獨立案例。但演講只談記憶能避開重複誤報與省錢，完全沒處理 [[Agent-維護知識庫的已知失效模式]] 第 1、5 條指出的「反覆改寫失真」與「持續固化會讓有用記憶變壞」——排程 Scout 長期反覆改寫同一份 scratchpad 如何防劣化，演講未交代。
 - **與 [[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]]、[[Diogo-Almeida-助理不等於自動化]] 的張力**：PostHog 用 LLM judge 評測 33 起事故與 Scout rubric，但未交代 judge 本身是否做過對人校準（LinkedIn 案例指出 judge 最容易在低分側誤判）。放在 [[Diogo-Almeida-助理不等於自動化]]「助理 vs 無人值守自動化」的軸線上看，PostHog 雖名為 Self-driving，實作上仍把最難的產品判斷與最終 merge 留給人，本質更接近高槓桿助理，而非完全無人值守的自動化。
 

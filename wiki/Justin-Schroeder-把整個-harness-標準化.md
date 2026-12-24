@@ -19,6 +19,11 @@ tags:
 
 **一句話**：企業一直在自建 agent，不是因為搞錯方向，而是因為讓 agent 可靠的東西都在 harness 裡：step 上限、tool 執行順序、失敗後保留什麼。prompt、skill、MCP 都帶不走這些。所以他要標準化整個 agent 加 runtime，讓窄領域、綁定小模型的 agent 可以打包、安裝、組合，「放進 USB 隨身碟交給別人」。
 
+**本頁的判斷**：
+
+- 個人用 Claude Code／Codex 開發，不需要採用這份規範。值得搬的是設計原則：用工具清單劃權限、固定模型並以 eval 把關、可預測的決定交給程式。
+- 演講有三處說過頭：「之前沒有任何 runtime 規範」「Builder 今天就能 clone」「最佳化 prompt 一定勝過微調」，見「回查結果」與「勿引用」。
+
 ## 講者與立場
 
 - Justin Schroeder，GitHub 自述是 Standard Agents 與 FormKit 的工程師，做過 dmux、ArrowJS、FormKit、AutoAnimate（[GitHub 個人頁](https://github.com/justin-schroeder)）。`standardagents` 組織底下確實有 arrow-js、dmux 等 repo。
@@ -47,7 +52,7 @@ tags:
 - 保固申請這種小任務本身就是一個好 agent。重點是**每個業務流程都可以各自做 eval**：同樣的申請應該得到同樣處置，特殊個案就交給人。這些個案可以收集、標註、重跑。
 - **Benchmaxing 翻成優點**：通用大模型被很多 benchmark 評測，會往被觀察的指標最佳化，但那些指標不一定是你要的。窄領域 agent 只有一件事要做，針對它的 eval 拚高分正好是目標。
 - 對比現況：用頂級大模型（他舉 Opus 等級）加越來越多工具和 skill。他承認這樣行得通，只是很龐大。另一種做法是用 DeepSeek 的 Flash 級便宜小模型，只做一件事。
-- 金句是「**Gmail agent 勝過 Gmail skill**」：不是說 skill 不能用，而是小模型 agent 更便宜，也能被 eval。投影片圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]）把對照寫得更具體：一邊是 Gmail 當 Claude Opus 5.5 的 41 個 skill 之一，另一邊是 Gmail 當 DeepSeek V4.1 Flash 唯一的工作。
+- 金句是「**Gmail agent 勝過 Gmail skill**」：不是說 skill 不能用，而是小模型 agent 更便宜，也能被 eval。投影片圖說把對照寫得更具體：一邊是 Gmail 當 Claude Opus 5.5 的 41 個 skill 之一，另一邊是 Gmail 當 DeepSeek V4.1 Flash 唯一的工作。
 - 同一份圖說記了一張「每個業務流程各自評分」的示意表（6:34）：分開評分才看得出哪個流程要加強，表中 crew scheduling 的 eval 通過率最低（91%）、每次任務成本最高（$0.011）、延遲最長（3.1 秒）。圖說標明是示意數字，勿當實測引用。
 - 引 GEPA 論文：最佳化 agent 的 prompt 比微調模型更有效（他說「absolutely true」，回查後發現有過度概括，見下）。小模型只做 Gmail agent 時表現很好，要它做更多事才會崩。
 - 組合方式：把 Gmail agent 以 MCP server 形式交給大模型，或者在一個任務明確的上層 agent 下面掛一層小 agent。
@@ -61,7 +66,7 @@ tags:
 
 ### 10:37 周邊都有標準，唯獨 harness 沒有
 
-- 已有的標準：MCP（工具分發）、skill 與 `AGENTS.md`（某種 prompt 標準化）、A2A（agent 間溝通）、ACP，以及付款用的 x402（逐字稿誤辨為 X42）。他的說法是「harness 本身沒有任何標準，沒有 agent runtime 標準」（回查後發現此說過頭，見下）。投影片圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，11:58）寫的是六個既有協定，付款一類列 AP2 與 x402，沒有出現 ACP；與上面依逐字稿記的 ACP 不一致，未能判定哪邊正確。
+- 已有的標準：MCP（工具分發）、skill 與 `AGENTS.md`（某種 prompt 標準化）、A2A（agent 間溝通）、ACP，以及付款用的 x402（逐字稿誤辨為 X42）。他的說法是「harness 本身沒有任何標準，沒有 agent runtime 標準」（回查後發現此說過頭，見下）。投影片圖說（11:58）寫的是六個既有協定，付款一類列 AP2 與 x402，沒有出現 ACP；與上面依逐字稿記的 ACP 不一致，未能判定哪邊正確。
 - 規範帶來四件事：**speed**（不必每次重造 loop，agent 作者不負責那一層）、**consistency**（每個 agent 用同樣方式建，但保留深度客製，客製要能在任何相容 runtime 自動生效）、**portability**（打包後放進 zip 或 USB 交給別人）、**composability**（小零件組成大系統，是領域 agent 能上市的關鍵）。
 - 同場宣布 Standard Agent Specification 開源，網址是 standardagentspec.org。
 
@@ -97,13 +102,13 @@ agent 跑在 runtime 上，就像語言跑在 runtime 上：agent 定義是「�
 ### 22:14 Subagents、parent hooks、hooks、effects
 
 - **Subagent** 是有自己 side A／B 的完整 agent。例子：同一個 calendar agent 開兩個實例，一個管工作行事曆、一個管私人行事曆，各自在 parent 裡負責不同工作。
-- **Parent hooks**：child 安裝到 parent 底下時，會自動掛上並修改 parent 的 hooks，**不必改 parent 的 prompt 告訴它「你有個子 agent」**。例如裝上 Gmail agent，parent 就自動知道怎麼用它。投影片圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，23:24）的說法方向不同：Gmail subagent 宣告一個 `gmail_context` hook，在 parent 執行前把新郵件給 coordinator 看；這項需求在加入 agent 前就能檢視，缺這個 hook 時 agent 不會啟動。
+- **Parent hooks**：child 安裝到 parent 底下時，會自動掛上並修改 parent 的 hooks，**不必改 parent 的 prompt 告訴它「你有個子 agent」**。例如裝上 Gmail agent，parent 就自動知道怎麼用它。投影片圖說（23:24）的說法方向不同：Gmail subagent 宣告一個 `gmail_context` hook，在 parent 執行前把新郵件給 coordinator 看；這項需求在加入 agent 前就能檢視，缺這個 hook 時 agent 不會啟動。
 - **Hooks**：在生命週期固定時點執行的確定性事件，例如 filter messages、before tool call、after update message，都寫在規範裡。
 - **Effects**：排程執行的程式。通常由 tool call 排程，例如「別讓我忘了明天孩子的鋼琴發表會」就是 tool 排一個隔天觸發的 effect。閱讀頁特別區分：effect 在未來時間點執行，hook 在當前回合的固定時點執行（例如 tool call 前）。
 
 ### 24:22 Thread：每個 thread 是一個小沙箱
 
-- 每個 thread 有自己的 messages、tools、subagents、**KV store**、**檔案系統**，也可以寫程式並執行（前提是你給它這個能力）。投影片圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，25:04）補充：tools、hooks、handlers 與 endpoints 都透過同一個 `ThreadState` 介面操作這個環境。
+- 每個 thread 有自己的 messages、tools、subagents、**KV store**、**檔案系統**，也可以寫程式並執行（前提是你給它這個能力）。投影片圖說（25:04）補充：tools、hooks、handlers 與 endpoints 都透過同一個 `ThreadState` 介面操作這個環境。
 - **Code execution**：agent 寫程式、存進 thread 檔案系統，再讀出來執行。作者要明確指定可以 import 什麼，也能禁止上網。他自己常配 code mode 使用，但規範對此不預設立場。
 - **Decisions**：用決策模型判斷情緒，例如客戶是否不滿、要不要升級給真人（他用的是 TypeSafe AI 的 Jev，一個不生成文字、只回傳判斷與機率的決策模型，[官方模型指南](https://standardagentspec.org/models.md)也推薦用它做路由與是非判斷）。
 - **Endpoints**：agent 可以開放自己的 HTTP endpoint，例如自己的 OAuth endpoint 或 API。他舉例可以做出開源、自架的 Grok Bot，或做出類似 Claude artifacts 的東西。
@@ -113,7 +118,7 @@ agent 跑在 runtime 上，就像語言跑在 runtime 上：agent 定義是「�
 
 - 規範不決定實作方式，只規定各種 runtime 狀態怎麼處理：一步怎麼跑、執行程式時怎麼確保安全、檔案怎麼存。
 - 例子是 `readFile`：他們的 hosted 版跑在 Cloudflare Durable Objects 上，`readFile` 實際上是讀資料庫，**根本沒有檔案系統**，但 thread 看到的就是檔案系統。換成本地 runtime，可以真的存在磁碟上。這個契約就是可攜性的關鍵。
-- 自報案例：他們用很多小 subagent 組成一個完整 coding agent，「運作得很好」。因為都是 standard agent，還能像加 skill 一樣，把生態系裡其他人的 agent 裝進來。投影片圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，28:17）描述這個 coding agent 的結構：Architecture & Planning 在上層協調五個分支，從 Baseline 到 Backend & Data，圖上可見 frontend、graphics、systems、backend 等 agent。
+- 自報案例：他們用很多小 subagent 組成一個完整 coding agent，「運作得很好」。因為都是 standard agent，還能像加 skill 一樣，把生態系裡其他人的 agent 裝進來。投影片圖說（28:17）描述這個 coding agent 的結構：Architecture & Planning 在上層協調五個分支，從 Baseline 到 Backend & Data，圖上可見 frontend、graphics、systems、backend 等 agent。
 
 ### 28:36 Standard Agents Builder
 
@@ -125,11 +130,11 @@ agent 跑在 runtime 上，就像語言跑在 runtime 上：agent 定義是「�
 - 他給 Claude Code 一份電池保固流程 PDF。影片有快轉，前段是 Opus 在讀 PDF。Claude Code 依流程寫出專屬的 tools、model 定義和 prompt。他說因為「架構已經被解決」，所以比平常快很多。**實際耗時 5 分 21 秒（自報）**。
 - 產出：battery warranty agent 的 prompt 與 tools（`check battery`、`escalate to lead`、`offer trade-in`、`report safety issue`，還有 demo 中被呼叫的 `ship replacement`）。side A 是 prompt、side B 是人。model 定義名為 `warranty`，用 DeepSeek 的 Flash 級小模型。他強調這些 tool「只能做被指派的事」。閱讀頁補充：工程師 review 時可以直接拿這些操作和原始政策 PDF 對照。
 - Builder 的管理介面可以看到所有 thread、呼叫的 tool、確切模型、成本、token 數、**cache hit 94%（單一請求的數字）**、送了哪 6 個 tool 給模型挑、模型選了 `ship replacement`，以及完整 request body。閱讀頁點出實用價值：如果該升級處理卻寄出了替換品，操作者可以回頭查模型當時有哪些選項。
-- 對外介面：網站上的客服 chatbot 背後就是這個 agent。投影片圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，32:31）記下示範店面叫 Ottoline，賣的是自行車，客服對話提供查電池保固與安排更換。規範要求同時提供 HTTP API 和 WebSocket API。同一個 agent 也能以 MCP server 對外，讓用 ChatGPT 之類助理的人，透過他們的 agent 跟這個 agent 對話。
+- 對外介面：網站上的客服 chatbot 背後就是這個 agent。投影片圖說（32:31）記下示範店面叫 Ottoline，賣的是自行車，客服對話提供查電池保固與安排更換。規範要求同時提供 HTTP API 和 WebSocket API。同一個 agent 也能以 MCP server 對外，讓用 ChatGPT 之類助理的人，透過他們的 agent 跟這個 agent 對話。
 
 ### 32:49 結尾：邀請大家來實作與挑錯
 
-- 歡迎用任何語言實作 runtime（Rust、Go 都行），只要能執行規範裡的 TypeScript。也歡迎做領域 agent，並且「try breaking the spec」。他說「我們絕不是帶著完成品來的」。結尾投影片的圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，33:48）寫得更具體：請大家指出 0.2 版裡難以實作的部分，把實作問題變成 issue 與 pull request。
+- 歡迎用任何語言實作 runtime（Rust、Go 都行），只要能執行規範裡的 TypeScript。也歡迎做領域 agent，並且「try breaking the spec」。他說「我們絕不是帶著完成品來的」。結尾投影片的圖說（33:48）寫得更具體：請大家指出 0.2 版裡難以實作的部分，把實作問題變成 issue 與 pull request。
 - 類比早期 web：各家瀏覽器搶推獨家功能，靠一群熱衷規範的人做出全世界共有的標準。他希望 agent 也走一樣的路。
 
 ## 回查結果
@@ -138,11 +143,18 @@ agent 跑在 runtime 上，就像語言跑在 runtime 上：agent 定義是「�
 |---|---|---|
 | [standardagentspec.org](https://standardagentspec.org) | 開源規範、今天發表 | 存在，首頁的定義句與五原則和演講逐字相符。首頁內嵌的正是這支演講。規範仍是 0.x 早期版本。[spec repo](https://github.com/standardagents/spec) 的 README 和 community 頁寫 MIT License，但 GitHub API 偵測不到授權檔（`license: null`）。repo 2026-01 就已建立，所以「今天發表」指的是公開亮相，規範之前已發展將近一年 |
 | Runtime 契約（[runtime 頁](https://standardagentspec.org/0.2.0/infrastructure/runtime)） | host 要保證儲存與順序 | 對得上：runtime **MUST** 每個 thread 一次一步、**先持久化 messages 與 tool results 再繼續**、強制執行限制與停止條件。tool 錯誤必須存成 tool result，不得讓 loop 崩潰；單一 thread 不得同時跑多個 flow。**值得注意**：演講把「平行 tool 執行」列為 harness 難題，規範給的答案是「tool calls **MUST** 依回傳順序**序列**執行」，也就是用禁止平行來換取一致性 |
-| Standard Agents Builder | 「今天就能 clone」「本地免費跑」 | **部分對不上**：[builder repo](https://github.com/standardagents/builder) 只是 issue tracker，README 寫明「**The Builder source is private**」，不收 PR。實際以 npm 套件 `@standardagents/builder` 發行，授權欄是「SEE LICENSE IN LICENSE」，不是 OSI 開源；[授權條款](https://unpkg.com/@standardagents/builder/LICENSE)只准用於本地開發測試，以及在 Standard Agents 自家 hosting 上跑 production，不能自架上線。issue 範本有「local or hosted」選項，[Builder 文件](https://standardagents.ai/docs)寫「Production deployment uses Standard Agents hosting」，每個 thread 是一個 Cloudflare Durable Object 加獨立 SQLite，和演講說的 `readFile` 實作一致。[runtimes 頁](https://standardagentspec.org/runtimes)目前**只列這一個 runtime**，並註明「列名不代表背書，也不認證合規」 |
+| Standard Agents Builder | 「今天就能 clone」「本地免費跑」 | **部分對不上**：原始碼私有、只能在本地開發測試，production 要用他們的 hosting，細節見表後 |
 | GEPA 論文（逐字稿誤辨為 Jeepa） | 「最佳化 prompt 比微調模型更有效，absolutely true」 | 論文存在：[arXiv 2507.19457](https://arxiv.org/abs/2507.19457)，標註 ICLR 2026 Oral。實際範圍是：反思式 prompt 演化在 **6 個任務**上平均勝過 RL 方法 GRPO 6%、最多 20%，rollout 最多少 35 倍；也勝過 prompt 最佳化器 MIPROv2 一成以上。方向支持他的說法，但**比較對象是 GRPO，範圍是 6 個任務**，「absolutely true」是過度概括 |
 | 「沒有任何 harness／runtime 規範」 | 「no such spec exists until today」 | **說過頭**：Oracle 的 [Open Agent Specification](https://arxiv.org/abs/2510.04173)（2025-10，[oracle/agent-spec](https://github.com/oracle/agent-spec) repo 仍在維護）就是「定義一次、跨 runtime 執行」的框架無關 agent 規範，附參考 runtime 與跨 runtime 評測 harness。差別在於 Agent Spec 是**宣告式**語言，Standard Agents 是**程式碼加 runtime step 語意**。可以說取向不同，不能說之前沒人做 |
 | DeepSeek Flash 小模型 | demo 用 DeepSeek 的 Flash 款 | 型號存在。2026-12-24 的[官方價格頁](https://api-docs.deepseek.com/quick_start/pricing)寫，API 名稱 `deepseek-flash` 由 V4.1 Flash 提供，舊名 `deepseek-v4-flash` 仍可呼叫，但原模型已退役、請求會導到新版。也就是說，用這類名稱釘不住 DeepSeek 自家 API 背後的模型，官方換版後要重跑 eval |
 | 官方 skills | 結尾叫大家「幫 coding agent 加個 skill」 | [standardagents/skills](https://github.com/standardagents/skills) 目前沒有撰寫 standard agent 的 skill；專用 skill 要另外從 CLI 裝，內容是叫 coding agent 去讀公開規範（[CLI README](https://unpkg.com/@standardagents/cli/README.md)，未實測） |
+
+**Builder 的實際限制**：
+
+- [builder repo](https://github.com/standardagents/builder) 只是 issue tracker，README 寫明「**The Builder source is private**」，不收 PR。
+- 實際以 npm 套件 `@standardagents/builder` 發行，授權欄是「SEE LICENSE IN LICENSE」，不是 OSI 開源。[授權條款](https://unpkg.com/@standardagents/builder/LICENSE)只准用於本地開發測試，以及在 Standard Agents 自家 hosting 上跑 production，不能自架上線。
+- issue 範本有「local or hosted」選項，[Builder 文件](https://standardagents.ai/docs)寫「Production deployment uses Standard Agents hosting」。每個 thread 是一個 Cloudflare Durable Object 加獨立 SQLite，和演講說的 `readFile` 實作一致。
+- [runtimes 頁](https://standardagentspec.org/runtimes)目前**只列這一個 runtime**，並註明「列名不代表背書，也不認證合規」。第三方實作見下方「不建議搬的」。
 
 未能核實：5 分 21 秒（影片有快轉，數字是自報）、94% cache hit（單一請求）、「已在 production 用一段時間」、用小 subagent 組成 coding agent「運作很好」、Model Zen Garden 與某模型擅長 3D 禪園的說法。
 
@@ -162,7 +174,10 @@ agent 跑在 runtime 上，就像語言跑在 runtime 上：agent 定義是「�
 **不建議搬的，以及原因**：
 
 - **個人開發工作流不需要採用這份規範**。它要解決的是「把業務 agent 交給別的團隊或客戶，在不同環境照樣運作」。個人用 Claude Code／Codex 寫程式時，harness 已經由工具提供，缺的多半是知識和慣例，用 skill 或 `AGENTS.md` 補比較便宜。這也是 [[Context-優先與多-agent-的適用邊界]] 的判準：缺知識就補 context，不要新建 agent。
-- **生態系還沒形成**：規範是 0.x 版，runtime 只有一個，而且是發起公司自家的閉源產品，也沒看到第三方實作或合規測試。現在投入等於綁在單一廠商上，正好違反它自己的 vendor-agnostic 原則。**已被取代（2026-12-24）**：[官方 runtimes 頁](https://standardagentspec.org/runtimes)仍只列 Builder，但已有第三方 MIT 實作，如 [Spindle](https://github.com/zacharytamas/spindle-runtime)（附公開的合規對照表，自報 1,099 條規範陳述涵蓋 984 條）與只供本地執行的 [@t-works/standardagents-runtime](https://github.com/t-works/standardagents-runtime)，所以不再必然綁死單一廠商。改要擔心的是成熟度：這兩個專案的 repo 都在 2026 年 11 月下旬才建立、星數個位數，查不到公開的官方合規測試套件，規範 0.2.0 本身也有[待釐清的不一致](https://github.com/standardagents/spec/issues/58)，同一個 agent 在不同 runtime 行為是否相同還沒有獨立驗證。
+- **生態系還沒成熟**：
+  - 原判斷：規範是 0.x 版，runtime 只有一個，而且是發起公司自家的閉源產品，也沒看到第三方實作或合規測試。現在投入等於綁在單一廠商上，正好違反它自己的 vendor-agnostic 原則。
+  - **已被取代（2026-12-24）**：[官方 runtimes 頁](https://standardagentspec.org/runtimes)仍只列 Builder，但已有第三方 MIT 實作，所以不再必然綁死單一廠商。例如 [Spindle](https://github.com/zacharytamas/spindle-runtime)（附公開的合規對照表，自報 1,099 條規範陳述涵蓋 984 條）與只供本地執行的 [@t-works/standardagents-runtime](https://github.com/t-works/standardagents-runtime)。
+  - 現在要擔心的是成熟度：這兩個專案的 repo 都在 2026 年 11 月下旬才建立，查不到公開的官方合規測試套件，規範 0.2.0 本身也有[待釐清的不一致](https://github.com/standardagents/spec/issues/58)。同一個 agent 在不同 runtime 行為是否相同，還沒有獨立驗證。
 - 「Gmail agent 勝過 Gmail skill」的前提是**大量執行、在意單位成本、能為窄任務做 eval**。個人偶爾查信沒有這些前提，交給手上的 coding agent 加 skill 就夠了。
 
 ## 證據強度與限制

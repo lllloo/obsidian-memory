@@ -14,7 +14,9 @@ tags:
 
 # Mahesh Murag MCP 工作坊的三種控制權與未解問題
 
-Anthropic 的 Mahesh Murag 在 AI Engineer Summit 2025（2025-02-19 至 02-22）帶了一場 MCP 工作坊，影片 2025-03-02 上架，原料見 [[AI-Engineer-Murag-Building-Agents-with-Model-Context-Protocol]]。當時協定剛發表幾個月，Murag 說首批 server 是前一年 11 月推出的。這場把協定的設計理由講得很完整，問答裡也留下一串當時還沒有答案的題目。以下的產品狀態都是 2025 年 2 月的狀態。
+Anthropic 的 Mahesh Murag 在 AI Engineer Summit 2025（2025-02-19 至 02-22）帶了一場 MCP 工作坊，影片 2025-03-02 上架，原料見 [[AI-Engineer-Murag-Building-Agents-with-Model-Context-Protocol]]。當時協定剛發表幾個月，Murag 說首批 server 是前一年 11 月推出的。這場把協定的設計理由講得很完整，問答裡也留下一串當時還沒有答案的題目。
+
+核心是三種控制權的分法：tools 由模型決定何時用，resources 由應用程式決定，prompts 由使用者決定。sampling 後來被規格棄用，遠端授權與 registry 也都有了後續，現況寫在各節。其餘產品狀態都是 2025 年 2 月的狀態。
 
 ## 出發點：每個 app 各接各的
 
@@ -51,16 +53,22 @@ Murag 沿用 Anthropic〈Building Effective Agents〉的定義，把 agent 說�
 
 被問到接多少 server 算上限（[46:39](https://www.youtube.com/watch?v=kQmXtrmQ5Zg&t=2799s)），Murag 說當時的模型大約 "good up to like fifty or a hundred tools"，Claude 依他的經驗可以到 "a couple hundred"。再多就要換做法：做一個搜尋工具的工具（對工具庫做 RAG、fuzzy 或關鍵字搜尋），或把工具分組、依任務逐步揭露，不要全部放進 system prompt。
 
-Anthropic [現行文件](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)給的門檻比他的經驗值低：可用工具超過 30–50 個，Claude 選對工具的能力就下降（官方文件一手，門檻未附測試條件、只針對 Claude）。「搜尋工具的工具」已內建在 API 與 Claude Code，多數人不必自己做這一層。
+Anthropic [現行文件](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)給的門檻比他的經驗值低：可用工具超過 30–50 個，Claude 選對工具的能力就下降，改用 tool search 按需載入則到數千個仍能維持（官方自述，未附測試條件、只針對 Claude）。「搜尋工具的工具」已內建在 API 與 Claude Code，多數人不必自己做這一層。
 
 ## Sampling 與 composability
+
+**sampling 已在 2026-07-28 版規格[棄用](https://modelcontextprotocol.io/specification/2026-07-28/deprecated)**，官方改建議直接接 LLM 供應商的 API。這一節的分層設想只當設計脈絡讀，不宜再當新設計的基礎。
 
 - **Sampling**（[53:01](https://www.youtube.com/watch?v=kQmXtrmQ5Zg&t=3181s)）：server 反過來請 client 代跑一次 LLM 推論，自己不必接模型。server 可以建議模型偏好、system prompt、temperature、token 上限，要不要照辦由 client 決定，所以模型選擇、隱私與成本仍在應用程式手上。Murag 說這個功能 "underutilized"。
 - **Composability**：client 和 server 是邏輯角色。一個元件可以對上游是 server、對下游是 client。
 
 兩者合起來是一個分層設想：orchestrator 對應用程式是 server，對 analysis、coding、research agent 是 client，推論請求一路傳回控制模型的應用程式。閱讀頁註明講者把這個階層架構當成未來的可能，不是已有的部署模式。
 
-問答裡承認沒解決的有三件。錯誤累積：每一層要自己驗證、整理下游結果再往上傳，協定不處理。觀測：上游 server 可能是黑箱，協定不規定 observability；Inspector 可以看連線與 log，除錯慣例還在形成。資料傳輸：server 之間直接傳大量資料、不繞回 client，不是 first-class 的能力。
+問答裡承認沒解決的有三件：
+
+- **錯誤累積**：每一層要自己驗證、整理下游結果再往上傳，協定不處理。
+- **觀測**：上游 server 可能是黑箱，協定不規定 observability；Inspector 可以看連線與 log，除錯慣例還在形成。
+- **資料傳輸**：server 之間直接傳大量資料、不繞回 client，不是 first-class 的能力。
 
 ## 遠端 server 與授權
 
@@ -96,6 +104,11 @@ Murag 形容當時找 server 的狀況 "kind of a mess"：官方、夥伴與社�
 - 工具數上限（fifty or a hundred、a couple hundred）是個人經驗，沒有測試條件，勿引用為門檻。社群 server 數是口頭估計，同場後段他又說 "like one thousand"。
 - 分層 agent、agent 自行從 registry 裝 server、`.well-known` 探索，在這場都是設想或提案，沒有部署案例。
 - 這是 2025 年 2 月的內容，下列類別可能已過時，以官方規格為準：遠端 transport（當時示範用 SSE）、授權規格（當時是 draft）、registry 與探索機制、sampling 在協定裡的地位、連線是否有狀態、工具數上限的經驗值、client 與 server 的生態數字。
-- 對新設計影響最大的是 **sampling 已在 2026-07-28 版規格棄用**，官方改建議直接接 LLM 供應商的 API，所以上面 sampling 加 composability 的分層設想不宜再當基礎（[棄用清單](https://modelcontextprotocol.io/specification/2026-07-28/deprecated)）；HTTP+SSE 也已棄用、協定改為無狀態，見 [[MCP-無狀態化-2026-07-28]]。
+- 示範用的 HTTP+SSE 也已在 2026-07-28 版棄用，協定改為無狀態，見 [[MCP-無狀態化-2026-07-28]]。
 
-Murag 後來與 Barry Zhang 合講了〈Don't Build Agents, Build Skills Instead〉，見 [[Barry-Zhang-與-Mahesh-Murag-把領域專長包成-skill]]；那是同年 11 月的場次，把 MCP 定位成對外連線、skill 提供專長，可當這場的後續。同批的 [[David-Soria-Parra-MCP-在-agent-連接層的位置與路線圖]] 是一年多後協定維護方對同一批題目的說法，逐題對照見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]。既有頁：[[Building-Effective-Agents-Anthropic]] 是 augmented LLM 與 orchestrator 模式的出處；[[MCP-無狀態化-2026-07-28]] 記錄 stateful／stateless 與 sampling 這兩題後來在規範層的處置。
+## 相關頁
+
+- [[Barry-Zhang-與-Mahesh-Murag-把領域專長包成-skill]]：Murag 同年 11 月與 Barry Zhang 合講的〈Don't Build Agents, Build Skills Instead〉，把 MCP 定位成對外連線、skill 提供專長，可當這場的後續。
+- [[David-Soria-Parra-MCP-在-agent-連接層的位置與路線圖]]：一年多後協定維護方對同一批題目的說法，逐題對照見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]。
+- [[MCP-無狀態化-2026-07-28]]：stateful／stateless 與 sampling 這兩題後來在規範層的處置。
+- [[Building-Effective-Agents-Anthropic]]：augmented LLM 與 orchestrator 模式的出處。

@@ -17,10 +17,14 @@ tags:
 
 一份只寫了「加點數、等級、連續天數」的客戶需求，怎麼變成 agent 可以半夜自己做完的工作？[[AI-Engineer-Pocock-Full-Walkthrough-Workflow-for-AI-Coding]] 是 Matt Pocock 在 AI Engineer Europe 2026（2026 年 4 月）的工作坊，影片同月 24 日上架，長度一個半小時多。他在教學用的課程平台 Cadence 上現場把這條流程走一遍，工具是當時的 Claude Code 加他自己寫的幾個 skill。
 
+流程分兩段。白天人在場，做問答對齊、寫 PRD、拆成垂直切片的 issue；夜班由 agent 在迴圈裡用 TDD 實作，並在新的 context 自動 review。最後由人實際操作：示範裡 284 個測試全過，功能仍然壞掉，是人工操作才發現的。全場是個人做法，沒有對照數據。
+
 ## 流程建立在兩個限制上
 
 - **Smart zone 與 dumb zone**（[3:21](https://www.youtube.com/watch?v=-QFHIoCo-Ko&t=201s)）：對話剛開始時模型判斷最好，token 越積越多就越差。他當時的個人估計是 "about 100K at the moment"（[38:14](https://www.youtube.com/watch?v=-QFHIoCo-Ko&t=2294s)）。聽眾問 1M context 值不值得用滿，他的回答是 "They shipped a lot more dumb zone to you"：長 context 適合檢索，寫碼仍要留在前段（[37:53](https://www.youtube.com/watch?v=-QFHIoCo-Ko&t=2273s)）。
-- **模型像《Memento》的主角**：每個新 session 都從常駐指示重來。所以常駐指示要小（他說看過有人放 250k tokens），而且他寧可清掉 session 重來，不用 `/compact`，因為清掉後的起點每次都一樣（[10:40](https://www.youtube.com/watch?v=-QFHIoCo-Ko&t=640s)）。**已被取代（2026-12-24）**：他[現在的建議](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md)是從訪談到拆 ticket 留在同一個 context，之後每張 ticket 之間才 `/clear`。[換階段時](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/PHASE-BOUNDARIES.md)依序考慮繼續、`/clear`、`/handoff`、subagent，都不適用就用 `/compact`；階段進行中不壓縮（作者本人 repo，個人做法、無對照數據）。
+- **模型像《Memento》的主角**：每個新 session 都從常駐指示重來。所以常駐指示要小（他說看過有人放 250k tokens），而且他寧可清掉 session 重來，不用 `/compact`，因為清掉後的起點每次都一樣（[10:40](https://www.youtube.com/watch?v=-QFHIoCo-Ko&t=640s)）。
+  - **已被取代（2026-12-24）**：他[現在的建議](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md)是從訪談到拆 ticket 留在同一個 context，之後每張 ticket 之間才 `/clear`。
+  - [換階段時](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/PHASE-BOUNDARIES.md)依序考慮繼續、`/clear`、`/handoff`、subagent，都不適用就用 `/compact`，因為清掉仍有關的 context 會失去決策理由；階段進行中不壓縮（作者本人 repo，個人做法、無對照數據）。
 
 示範中 Explore sub-agent 花 93.7k tokens 讀完程式庫，只把摘要交回主對話；主對話的狀態列當時顯示 24.4k。
 
@@ -35,6 +39,8 @@ tags:
 | 拆工 | `/prd-to-issues` | 拆成可獨立驗證的 issue，標出誰擋誰、哪些可 AFK | 依相依順序編號的 issue 檔 |
 
 表中是演講當時的 skill 名稱與問法，後來改過，要照做請看[作者的現行流程](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md)。
+
+「一次問一題」**已被取代（2026-12-24）**：他的 grilling skill 自 2026 年 8 月起改成一輪一輪問，把前提已定的題目編號後一次問完，每題仍附建議答案。想維持一次一題，在全域 `CLAUDE.md` [加一行](https://github.com/mattpocock/skills/blob/main/docs/productivity/grilling.md)即可（[CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md)；作者 repo 一手，未實測）。
 
 **對齊**。示範裡 Claude 先問哪些行為給分，並提案完成一課 10 分、通過測驗 25 分、分數達 90% 再加 10 分；看影片不給分，因為放著播就能刷。後面接著問舊紀錄要不要補發、連續天數用哪個時區算。為了趕進度，他請 Claude 一次回答剩下的設計題，圖說記為 22 題。問題超出開發者能答的範圍時，要把領域專家找進同一場對話。
 
@@ -69,7 +75,9 @@ tags:
 ## 強度與限制
 
 - 講者以教學為業，逐字稿提到他錄了自己的 Claude Code 課程；示範的 skill 與 Sandcastle 都是他自己的作品，Cadence 是教學用程式庫。沒有對照實驗或前後數據。
-- 100K 的 smart zone 是他當時的個人工作門檻。閱讀頁寫明他承認能力會進步，數字不宜當成模型的固定性質。他後來也調高了：[skills repo](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md) 在 2026 年 8 月從約 120k 改為約 150k（指當時最先進的模型），他的[術語頁](https://www.aihero.dev/ai-coding-dictionary/smart-zone)則寫 dumb zone 常從 125K–150K 開始，並註明有爭議；兩者仍是經驗值，沒有測試條件。模型名稱、context 上限、Claude Code 的指令與權限行為都是 2026 年 4 月的狀態，以官方文件為準。
+- 100K 的 smart zone 是他當時的個人工作門檻。閱讀頁寫明他承認能力會進步，數字不宜當成模型的固定性質。
+- 他後來把門檻調高了：[skills repo](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md) 在 2026 年 8 月從約 120k 改為約 150k（指當時最先進的模型），他的[術語頁](https://www.aihero.dev/ai-coding-dictionary/smart-zone)則寫 dumb zone 常從 125K–150K 開始，並註明有爭議；兩者仍是經驗值，沒有測試條件。
+- 模型名稱、context 上限、Claude Code 的指令與權限行為都是 2026 年 4 月的狀態，以官方文件為準。
 - 審查產能沒有解。被問到 agent 產出多到審不完時，他說 "I don't think there's a way to avoid this"（[59:16](https://www.youtube.com/watch?v=-QFHIoCo-Ko&t=3556s)），一次做四個 issue 的迴圈也和「PR 要小而獨立」衝突。閱讀頁同樣記他沒有提出完整解法。
 - grill-me 的題數（他說自己被問過四十、八十題，也有人到一百題）是口述印象，沒有紀錄可查。
 
@@ -79,6 +87,5 @@ tags:
 - [[Matt-Pocock-的-PR-瓶頸解法]] 是同年稍晚的一場，接著處理本場留下的審查產能問題：把自動檢查、AI review、人工 review 排成三層，並沿用「規範只推給 reviewer」與深模組兩個做法。
 - [[用測試約束-AI-產碼]] 整理 AI 寫的測試為何驗證不到東西，可對照本場「先寫失敗測試較難取巧」的經驗說法；該說法在本場沒有數據。
 - 聽眾問到 Spec Kit、OpenSpec、Taskmaster 是否比 grill-me 更有結構，他的回答是工具變太快，規劃流程要自己掌握；這類工具的取捨與實測坑見 [[長跑-Agent-的目標定義與計畫工具]]。
+- [[Matt-Pocock-用四項清單檢查-agent-skill]] 是同講者同年年中的一場，談 skill 怎麼設計。
 - 跨場對照見 [[AI-Engineer-演講精華-規格-規劃與軟體基本功]]。
-
-同講者在本批的另外兩場：[[Matt-Pocock-軟體基本功在-AI-寫碼時更重要]]（主舞台演講）、[[Matt-Pocock-用四項清單檢查-agent-skill]]（同年年中談 skill 設計）。

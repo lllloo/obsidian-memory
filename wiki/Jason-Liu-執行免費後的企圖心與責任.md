@@ -21,11 +21,11 @@ tags:
 
 - **Jason Liu**（網路代號 `jxnl`）：2026 年 3 月加入 OpenAI，任職 Codex 團隊的 Developer Experience Engineer。此前以開源結構化輸出套件 **Instructor** 聞名（OpenAI 曾引用其作為官方 Structured Outputs 的靈感來源），曾任 Stitch Fix Staff ML Engineer、待過 Meta，並曾經營獨立顧問 567 Studios 與 Maven 課程。他在逐字稿自述曾當過 ML 工程師、物理學家與藝術家，回查確有其脈絡，但「物理學家」說得偏大：據他的[自述文章](https://jxnl.co/writing/2024/10/31/whoami/)，高中讀四年公立藝術學校（數位動畫與設計），進滑鐵盧大學時讀數學物理，後來轉向機器學習；[履歷](https://github.com/jxnl/blog/blob/main/docs/resume.md)上的學位是數學學士，主修計算數學與統計，沒有列出物理相關工作。
 - **立場**：他是 OpenAI 開發者體驗團隊成員，也是「raising your ambitions」議程的開場講者。演講刻意淡化工具教學，改走文化與職涯觀點路線，但開場仍細數 OpenAI 當年進展（Codex app、Sites、生物、資安、語音、Computer Use、Navier–Stokes、量子場論、實體工程），結尾則帶回 OpenAI「benefit all」的使命與攤位交流。這本質上是模型廠商的敘事定調——將大眾對 AI 的三大焦慮（slop、思考退化、被取代）轉譯為「需要更多企圖心與責任感」。
-- **閱讀頁與逐字稿的出入**：官方閱讀頁是主辦方改寫版，不只修正了多處機器逐字稿辨識錯誤（如 `Navia Stokes`→Navier–Stokes、`slo`/`SL`/`slot`/`slob`→slop、`self-reras`→self-erasure、`the Walt`→DeWalt、`Winstein's`→Wittgenstein's、`CEX app`→Codex app），也**主動過濾或修補了逐字稿的多處爭議細節**：
-  1. **時間線出入**：閱讀頁 Slide 2（0:43）寫 OpenAI 這一年從「2 月的 Codex app」一路做到「11 月的 3D 與模擬」，但逐字稿講者口述「我 3 月加入時，Codex app 有幾週還沒成氣候（wasn't really a thing for a couple weeks），那時還沒有 Astra」。回查 Codex macOS app 確於 2026-02-02 推出、Windows 版 2026-03-04 推出，口述較可能指剛推出初期尚未成形。
-  2. **引文修補**：逐字稿把 Walter Benjamin 1935 年論文誤稱為「相機剛流行時出版的書」，且把「and to the voice」唸進引文裡；閱讀頁把引文縮回只談手（hand），將「From the hands, to the eye, to the voice」獨立成下一張投影片（4:25）。
-  3. **刪去未證實說法**：逐字稿稱 Steve Ruiz 推文底下「留言都在講大家的 app 變快 20%」，以及「分子生物學創始人是物理學家」「數學家開始領導人類基因組計畫」「發現系外行星」；閱讀頁全數省略，只保留「磁鐵數學幫助神經網路」。
-  4. **刪去背景自述與攤位收尾**：逐字稿的個人頭銜自述（ML engineer / physicist / artist）與片尾 OpenAI 使命／攤位邀約未出現在閱讀頁。此外，官方 Transcript API 產出的逐字稿所有時間戳均為 `[0:00]`，章節時點需對照閱讀頁的近似時間戳。
+- **閱讀頁與逐字稿的出入**：官方閱讀頁是主辦方改寫版，除了修正機器逐字稿的辨識錯誤，也**主動刪掉或修補了幾處有爭議的說法**，引用講者原話時要回逐字稿核對。
+  - **刪去的內容**：「大家的 app 變快 20%」「分子生物學創始人是物理學家」「數學家開始領導人類基因組計畫」「發現系外行星」（前三項的真偽見「回查結果」，第四項未證實；跨領域例子只保留「磁鐵數學幫助神經網路」），以及講者的頭銜自述（ML engineer / physicist / artist）和片尾的 OpenAI 使命與攤位邀約。
+  - **修補的引文**：逐字稿把「and to the voice」唸進 Walter Benjamin 的引文；閱讀頁把引文縮回只談手（hand），將「From the hands, to the eye, to the voice」獨立成下一張投影片（4:25）。
+  - **時間線**：閱讀頁 Slide 2（0:43）寫 OpenAI 這一年從「2 月的 Codex app」一路做到「11 月的 3D 與模擬」，講者口述卻是「我 3 月加入時，Codex app 有幾週還沒成氣候（wasn't really a thing for a couple weeks），那時還沒有 Astra」。回查 Codex macOS app 確於 2026-02-02 推出、Windows 版 2026-03-04 推出，口述較可能指剛推出初期尚未成形。
+  - **時間戳**：官方 Transcript API 產出的逐字稿所有時間戳均為 `[0:00]`，章節時點需對照閱讀頁的近似時間戳。
 
 ## 演講脈絡（依順序）
 
@@ -92,13 +92,18 @@ tags:
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
 | Jason Liu 為 OpenAI DevEx 工程師、約 3 月加入，過去做過藝術、物理、ML 工程 | **大致成立，物理一項偏大**：創辦開源套件 Instructor，約 2026-03 加入 OpenAI Codex DevEx（加入月份只有他本人口述）；高中讀四年公立藝術學校、曾任 Stitch Fix Staff ML Engineer。物理是大學前段讀數學物理的經歷，畢業學位為計算數學與統計 | [jxnl.co](https://jxnl.co)、[自述文章](https://jxnl.co/writing/2024/10/31/whoami/)、[履歷](https://github.com/jxnl/blog/blob/main/docs/resume.md)，皆為本人自述 |
-| OpenAI 2026 年在 Navier–Stokes、量子場論與 11 月 3D／實體工程模擬有重大進展 | **部分成立，略去重大爭議**：Navier–Stokes（2026-09-08）確有發布（宣稱約萬個 agent 跑 88 小時產出帶平滑外力的 3D 奇異點證明），但引發數學界強烈優先權與歸屬爭議。證明本身附 Lean 形式化，受訪數學家多認為[技術上正確](https://www.npr.org/2026/09/22/nx-s1-5968588/openai-navier-stokes-problem-mathematicians-learn-little)；它符合 Clay 官方敘述中允許外力的選項 C，但專家更在意的無外力問題[仍未解決](https://www.scientificamerican.com/article/did-openai-solve-the-wrong-navier-stokes-problem/)（兩篇都是具名引述專家的媒體報導）。QFT（2026-02 膠子振幅、2026-10-26 存在性證明 raw data）仍屬研究與外部審閱中。**已被取代（2026-12-24）**：QFT 存在性證明的純 Yang–Mills 部分已有外部評估，負責審閱的物理學家小組在 2026-11-10 [公開程式碼與結論](https://github.com/yang-mills-group/YM)，認為它確實構造出四維 Yang–Mills 理論，但沒有證明無限體積極限唯一，也沒有證明質量間隙（mass gap），所以不算解決千禧年問題；[Quanta 2026-12-09 的報導](https://www.quantamagazine.org/ai-comes-for-quantum-field-theory-partially-solving-yang-mills-millennium-problem-20261209/)說法一致。實體工程（2026-11-03 發表、BenchCAD 2.0、Mazda／CGR 合作）屬實 | OpenAI 研究公告與科技媒體報導（搜尋摘要） |
+| OpenAI 2026 年在 Navier–Stokes、量子場論與 11 月 3D／實體工程模擬有重大進展 | **部分成立，略去重大爭議**：Navier–Stokes 與量子場論都有發布，但前者引發強烈爭議、兩者都還有未解部分，詳見表後說明。實體工程（2026-11-03 發表、BenchCAD 2.0、Mazda／CGR 合作）屬實 | OpenAI 研究公告與科技媒體報導（搜尋摘要） |
 | 投影片「Me too」梗圖人物稱「I have zero technical ability」 | **出處成立、字詞略改**：實為音樂製作人 Rick Rubin 2023-01 接受 CBS《60 Minutes》專訪，原句為「No. I have **no** technical ability. And I know nothing about music.」 | CBS 60 Minutes / Stereogum 逐字節錄 |
 | Walter Benjamin「相機剛流行時出的書」寫攝影「解放手、交給眼與聲音」 | **多處失準**：《機械複製時代的藝術作品》是 1935 年論文（1936 法譯），距達蓋爾近百年、距柯達近半世紀；且原文只寫移交給「看進鏡頭的眼（the eye looking into a lens）」，**沒有「and to the voice」** | Benjamin 論文原文（MIT / Warwick 譯本摘要） |
 | Steve Ruiz 推文「find all of the implicit state machines in my app」，留言都說 app 變快 20% | **推文成立、20% 加速無根據**：tldraw 創辦人 Steve Ruiz 確於 2026-10-31 發此推文並爆紅，用來抓分散 boolean flags 造成的非法狀態與競態 bug；「大家 app 變快 20%」屬口語誇飾，查無實測依據，閱讀頁亦已刪去 | 開發者社群報導（搜尋摘要） |
 | 分子生物學創始人是物理學家；數學家開始領導人類基因組計畫 | **過度簡化／易誤導**：前者常指物理出身的 Max Delbrück（及 Crick 等人），但該領域由多學科共同奠基；後者指純數學博士 Eric Lander（主導 MIT 中心與定序論文），但 HGP 官方首任與核心領導人是生物學家 James Watson 與遺傳學家 Francis Collins | 科學史與 Eric Lander / Max Delbrück 公開傳記 |
 | ML 顧問用 AI 與分子生物學幫狗治癌 | **大致成立但過度個人化**：對應 2026 年初澳洲資料分析師 Paul Conyngham 救愛犬 Rosie（肥大細胞瘤）的案例。他確用 ChatGPT／AlphaFold 查文獻與輔助設計，但腫瘤定序、mRNA-LNP 疫苗製造與臨床施打是由 UNSW 基因組中心、UNSW RNA 研究所與獸醫團隊完成，且報導為腫瘤縮小並暫時恢復行動力 | UNSW 公告、The Scientist 等報導（搜尋摘要） |
 | 北海道公務員用聊天與電腦視覺建機器人自動化農場 | **部分成立、細節有落差**：對應前公務員轉務農的北海道 100 公頃農夫冨安（Hiroki Tomiyasu，名字的漢字各報導寫法不一）。他沒受過程式教育，確實用 ChatGPT 與 Codex 自建溫室通風遙控、LINE bot 與衛星植生指數圖，也會拍照問 ChatGPT 作物病害。曳引機自動轉向則不是 AI 從頭寫的：核心是開源的 AgOpenGPS 加上買來的硬體套件，再改成能用 Raspberry Pi 與手機操作，App 由合作者開發，他自己說從零做「我辦不到」。公開資料未見「用電腦視覺自製多台機器人」 | 本人文章（[自動轉向](https://note.com/tomiyasu16/n/n701ad937fdcf)）、[Business Insider Japan 專訪](https://www.businessinsider.jp/article/2606-openai-codex-farm-automation/)、[數位時代](https://www.bnext.com.tw/article/91515/ai-farmer-chatgpt-japan)（二手，病害與衛星圖出處） |
+
+**Navier–Stokes 與量子場論的現況**：
+
+- **Navier–Stokes（2026-09-08 發布）**：OpenAI 宣稱約萬個 agent 跑 88 小時，產出帶平滑外力的 3D 奇異點證明，引發數學界強烈優先權與歸屬爭議。證明本身附 Lean 形式化，受訪數學家多認為[技術上正確](https://www.npr.org/2026/09/22/nx-s1-5968588/openai-navier-stokes-problem-mathematicians-learn-little)；它符合 Clay 官方敘述中允許外力的選項 C，但專家更在意的無外力問題[仍未解決](https://www.scientificamerican.com/article/did-openai-solve-the-wrong-navier-stokes-problem/)（兩篇都是具名引述專家的媒體報導）。
+- **量子場論（2026-02 膠子振幅、2026-10-26 存在性證明 raw data）**：2026-12-17 回查時仍屬研究與外部審閱中。其中存在性證明的純 Yang–Mills 部分已有外部評估（2026-12-24 查）：負責審閱的物理學家小組在 2026-11-10 [公開程式碼與結論](https://github.com/yang-mills-group/YM)，認為它確實構造出四維 Yang–Mills 理論，但沒有證明無限體積極限唯一，也沒有證明質量間隙（mass gap），所以不算解決千禧年問題；[Quanta 2026-12-09 的報導](https://www.quantamagazine.org/ai-comes-for-quantum-field-theory-partially-solving-yang-mills-millennium-problem-20261209/)說法一致。
 
 ## 證據強度與限制
 

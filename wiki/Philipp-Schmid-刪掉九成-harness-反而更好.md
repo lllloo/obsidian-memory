@@ -18,7 +18,13 @@ tags:
 
 來源：AI Engineer Code Summit 2026 演講〈I deleted 90% of my harness (And It Got Better)〉的官方閱讀頁與完整機器逐字稿，落地於 [[AI-Engineer-Schmid-I-Deleted-90-Percent-Of-My-Harness]]。YouTube 影片 ID `AnUH-wLTizU`，片長約 16 分鐘（15:59），演講當日為 2026-11-11、影片於 2026-12-07 上架。另檢視官方閱讀頁內嵌的關鍵投影片原圖，並以 Google 官方部落格、Philipp Schmid 伴隨文章、GitHub 與 MCP 規格回查（2026-12-17）。
 
-**一句話**：模型越強，越不需要為讀寫搜檔單獨做十幾個工具與上萬 token 規則——但這不代表「只留純 Bash」就一定最省錢。他自己的投影片數據顯示，**純 Bash 反而是四套 harness 裡最貴、cache hit 最低的**，真正把成本壓低一半的是「Bash 加上 `view_media`」；關鍵不在盲刪工具，而在於每次模型升級時重測 harness，而且不能只看準確率，要同時看每題 token、cache hit rate 與每題美元成本。Cursor 出身的 Jediah Katz 引兩項外部研究得出相近結論，並列出 runtime、權限、成本三項模型吸收不了的責任，見 [[Jediah-Katz-模型吃掉寫碼技巧後-harness-還剩什麼]]。
+**一句話**：模型越強，越不需要為讀寫搜檔單獨做十幾個工具與上萬 token 規則，但這不代表「只留純 Bash」就一定最省錢。
+
+**重點**：
+
+- **他自己的投影片數據顯示，純 Bash 反而是四套 harness 裡最貴、cache hit 最低的**。最省的是「Bash 加上 `view_media`」，每題成本約為 `Bash only` 與 8 工具那套的一半，對 7 工具那套只差約 1.29 倍。
+- **這個排名不是通則**：每題只跑一次、只測一個模型，另有 preprint 測到部分模型改用純 Bash 反而較省、部分模型成功率大跌（見「證據強度與限制」）。
+- **能帶走的做法**：關鍵不在盲刪工具，而在於每次模型升級時重測 harness，而且不能只看準確率，要同時看每題 token、cache hit rate 與每題美元成本。
 
 ## 講者與立場
 
@@ -78,9 +84,10 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 | Structured tools B | 7 個檔案工具 | 72.7% | 5.01M | 1.31x | 84% | $3.01 |
 
 - **為何要加回 `view_media`**：`cat screenshot.png` 只會把二進位資料灌進文字 context，模型看不到畫面；這是文字介面的結構性缺口，所以必須把多模態檢視工具加回來。
-- **關鍵讀表落差（必須注意）**：
-  - 演講口述「只看分數四套差不多，但換成 Bash 後 token 變低、cache hit 變高，以 `Bash + media` 當基準幾乎便宜兩倍」；**官方閱讀頁第 04 節更進一步寫成「The Bash-based runs used fewer tokens per task」**，完全沒指出表格中 **`Bash only` 其實是四套裡 token 最多（5.30M）、cache hit 最低（72%）、最貴（$5.33）的一組**，比兩套結構化工具都貴。
-  - 演講沒有解釋為何 `Bash only` 的 cache hit 掉到 72%（可能來自讀圖片失敗重試、binary 污染或快取前綴實作差異）。同時，`$2.33` 便宜約兩倍只對 `Structured tools A`（$4.68）成立，對 `Structured tools B`（$3.01）差距僅約 1.29 倍。
+- **口述與閱讀頁的說法都和這張表對不上**：
+  - 演講口述「只看分數四套差不多，但換成 Bash 後 token 變低、cache hit 變高，以 `Bash + media` 當基準幾乎便宜兩倍」；**官方閱讀頁第 04 節更進一步寫成「The Bash-based runs used fewer tokens per task」**。兩者都沒指出 **`Bash only` 其實是四套裡 token 最多（5.30M）、cache hit 最低（72%）、最貴（$5.33）的一組**，比兩套結構化工具都貴（閱讀頁只在投影片圖說寫到純 Bash 多用 39% token、每題 $5.33 對 $2.33，正文沒有反映）。
+  - `$2.33` 便宜約兩倍只對 `Structured tools A`（$4.68）成立，對 `Structured tools B`（$3.01）差距僅約 1.29 倍。
+  - 演講沒有解釋為何 `Bash only` 的 cache hit 掉到 72%（可能來自讀圖片失敗重試、binary 污染或快取前綴實作差異）。
 - **這張表現在無法照原條件重跑（2026-12-24 查）**：Gemini 4 Argon 已棄用，既有專案呼叫 `gemini-4-argon` 會自動改由 `gemini-4-carbon` 執行，新專案則不能呼叫；想重測哪套 harness 較省，要換模型重建基準。兩個模型的價格也已調整，投影片又沒註明用哪個價格計算，所以表中美元數只適合看相對差距（[Gemini API 更新紀錄](https://aistudio.google.com/docs/changelog)，官方一手）。
 
 ### 6. Pi 實機錄影對照：省不省 token 取決於模型會不會串指令（9:13–13:14）
@@ -115,7 +122,9 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 
 對使用現成 CLI（Claude Code、Codex、Pi、OpenCode）的個人開發者，不能改寫廠商內建的 agent loop，但核心原則可直接落到指示檔、工具設定與評估習慣上：
 
-1. **換主力模型時，把常駐指示與 skill 當成有保存期限的代碼來刪減**：每逢換代，審視 `CLAUDE.md`／`AGENTS.md` 裡「不要用 grep」「回覆限幾行」「一定要按這五步思考」這類針對舊模型補洞的規則。Claude Code 可先跑 `/doctor prompt-audit` 抓冗餘與衝突規則（細節與驗收法見 [[Claude-5-世代的指示精簡原則]]），流程型與知識型規則的篩法見 [[Nikolay-Petrov-量出-skill-裡模型已知的內容]]。Schmid 在 2026-11-25 的[後續文](https://www.philschmid.de/gemini-4-neon-context-engineering)示範了取捨：刪掉僵硬的程式風格禁令與重複的工具說明，專案指示檔只留簡短摘要和模型無法從程式碼推知的坑，核准、來源查證、長工作監控這類規則則保留在使用者層級。這是他使用 Gemini 4 Neon 的個人經驗，沒有公布量測數字。
+1. **換主力模型時，把常駐指示與 skill 當成有保存期限的代碼來刪減**：每逢換代，審視 `CLAUDE.md`／`AGENTS.md` 裡「不要用 grep」「回覆限幾行」「一定要按這五步思考」這類針對舊模型補洞的規則。
+   - Claude Code 可先跑 `/doctor prompt-audit` 抓冗餘與衝突規則（細節與驗收法見 [[Claude-5-世代的指示精簡原則]]），流程型與知識型規則的篩法見 [[Nikolay-Petrov-量出-skill-裡模型已知的內容]]。
+   - Schmid 在 2026-11-25 的[後續文](https://www.philschmid.de/gemini-4-neon-context-engineering)示範了取捨：刪掉僵硬的程式風格禁令與重複的工具說明，專案指示檔只留簡短摘要和模型無法從程式碼推知的坑，核准、來源查證、長工作監控這類規則則保留在使用者層級。這是他使用 Gemini 4 Neon 的個人經驗，沒有公布量測數字。
 2. **評估改動時，同時記下通過率、模型呼叫數、總 token 與 cache hit**：改 skill、加 MCP 或換工具設定前後，挑 5–10 個自己的真實重複任務，**每題至少跑多次**（避免 Schmid 350 題只跑一次的單輪雜訊），不要只看「有沒有修好」。若加了某組 MCP server 讓 Turn 0 工具定義暴增或害快取失效，分數沒掉但帳單可能翻倍。
 3. **減少多餘 MCP 與重複微工具，保留真正補結構缺口的工具**：能用現有 CLI＋Bash 解決的工作，不必再裝一層包薄 API 的 MCP；反之像看截圖／圖片、瀏覽器互動這類純文字 stdout 表達不了的能力，不要為了極簡硬刪，以免模型用錯誤繞路把 token 燒爆（正如本場 `Bash only` 反而最貴的教訓）。
 4. **善用檔案系統取代額外狀態工具，把長跑指令的背景 log 寫成可讀檔**：在專案裡用簡單 Markdown checklist 追蹤跨輪狀態；跑長時間 build／測試時讓輸出落地檔案，讓 agent 只讀需要的片段，避免把整段 log 灌進 context。
@@ -144,7 +153,10 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 - **全部效能與成本數字皆為講者／廠商自報，無開源重現路徑**：350+ 題評測集、四套匿名 harness 的實作細節、DeepSWE 單題 trace、6 題 Pi 基準與 `-34%` 模型對比均未公開程式碼或完整日誌，無法獨立驗證。
 - **350+ 題每題只跑一次**：講者本人明承「I only ran each task one time, so might be just some noise」，因此 69.4%–74.9% 之間的準確率差距不能當作統計顯著排名；且這也意味著 token 與費用數字同樣缺乏多次重跑的變異範圍。
 - **單一模型家族（Gemini）**：跨模型對比只在 Gemini 3.5 Flash、4 Argon、4 Carbon 之間進行，未測 Claude、GPT 等其他家族在相同 harness 下的行為差異。
-- **其他模型的對照研究顯示，純 Bash 划不划算要看模型與任務**：[arXiv 2609.20804](https://arxiv.org/html/2609.20804v1) 固定 harness 只換工具集，Nemotron-3 550B 改用純 bash 後，SWE-Bench Verified 與 Terminal-Bench 2.1 的每題成本分別降 53% 與 30%，成功率沒有下降；較弱的 30B 成功率大跌，Mistral-Medium-3.5 在 SWE-Bench 也少 23.2 個百分點。[arXiv 2609.11999](https://arxiv.org/abs/2609.11999) 用 Opus 4.8 與 GPT-5.5 測企業任務，純 bash 分數較高，總 token 還少 19–72%。所以上表「`Bash only` 最貴」不能當成通則，選工具前要用自己的模型與任務重測（兩篇都是未見同儕審查標示的 preprint，後一篇只核對摘要；模型、任務與 harness 都和本場不同，不算重現）。
+- **其他模型的對照研究顯示，純 Bash 划不划算要看模型與任務**，所以上表「`Bash only` 最貴」不能當成通則，選工具前要用自己的模型與任務重測：
+  - [arXiv 2609.20804](https://arxiv.org/html/2609.20804v1) 固定 harness 只換工具集，Nemotron-3 550B 改用純 bash 後，SWE-Bench Verified 與 Terminal-Bench 2.1 的每題成本分別降 53% 與 30%，成功率沒有下降；較弱的 30B 成功率大跌，Mistral-Medium-3.5 在 SWE-Bench 也少 23.2 個百分點。
+  - [arXiv 2609.11999](https://arxiv.org/abs/2609.11999) 用 Opus 4.8 與 GPT-5.5 測企業任務，純 bash 分數較高，總 token 還少 19–72%。
+  - 限制：兩篇都是未見同儕審查標示的 preprint，後一篇只核對摘要；模型、任務與 harness 都和本場不同，不算重現。
 - **DeepSWE 的過關與否不是可靠裁判**：Epoch AI 在 2026-09-07 [審查 DeepSWE 1.1](https://epoch.ai/benchmarks/deepswe/review)後評為「Flawed」，113 題中至少 23 題會把正確解判為失敗，其中 18 題是因為模型改動既有測試而弄壞評分器。審查頁沒有點名本場這一題，兩組又都通過，所以這種誤判不影響 47 對 18 次的對照（該審查只查了誤判為失敗的情況）；自己拿它測 harness 時，要先檢查失敗題是不是誤判。
 - **利益衝突明顯**：整場由 Google DeepMind 冠名，夾帶 Gemini 4 Carbon 與 Decisions API 兩項產品發表；對自家新模型「更會串指令、吃掉 harness」的敘事自然對最新旗艦有利。
 - **「刪掉 90%」欠缺程式碼層量測**：投影片未比較重寫前後的實作行數，能對上的量測只有 Turn 0 的 prompt＋工具定義從 12.4k 降到 574 tokens（約少 95%），而實際上把保護搬進 harness（輸出截斷、超時轉背景、沙箱政策）仍需要相當的工程量，只是不在模型看得到的工具表面上。
@@ -157,8 +169,9 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 - **與 [[Justin-Schroeder-把整個-harness-標準化]] 形成鮮明張力**：Schmid 主張「給強模型一台電腦、刪掉九成 harness，讓模型吃掉鷹架」；Schroeder 主張「可靠性就在 harness 裡（step 上限、序列化工具、持久化、工具白名單），企業不該把流程交給什麼都能做的通用大模型，而該做綁定小模型的窄領域標準 agent」。兩條路線其實服務不同場景：Schmid 面向開放式軟體工程與強推理模型，Schroeder 面向高重複、低容錯、需嚴格權限與成本可預測的企業業務流程。
 - **與 [[Ara-Khan-讓-agent-自動爬升-harness-與選題]] 對照**：兩場對「harness 該往哪走」給出相反但未必互斥的實作——Schmid 靠「大刪工具」減摩擦，Cline 靠監督 agent 讀失敗 trace 補進 retry、progress-aware loop detection、liveness 與 `pkill` 指引這類底層韌性修正（這是跑 benchmark 的實驗版；2026-12-24 的現況是 `main` 分支只有 retry 以[另一種設計](https://github.com/cline/cline/pull/14125)加入，裝到的 Cline 沒有其他三項）。這恰好印證 Schmid 前導文的說法：該刪的是**模型面向的微工具**，不該刪的是**執行環境的底層保護與診斷**。
 - **與 [[Ayush-Bhardwaj-把-agent-繞路當成-CLI-的-bug-report]] 形成細部張力**：Schmid 讚賞強模型在 Bash 裡自己寫 `rg`、inline Python 與 pipeline 串接；Bhardwaj 用 20,000 次對話紀錄提醒，當 agent 反覆手寫相同的 `| head`、`grep`、`python` 繞路時，其實暴露了 CLI 缺少選擇型旗標與輸出上限，而且無 `pipefail` 的 pipeline 還會把測試失敗靜默吞成成功。把兩邊合看：Bash 介面要留，但常用 CLI 仍要做好 fail-loudly 與精準切片，否則會付「pipe tax」。
-- **與 [[pi-與-OpenCode-v2-比較]] 互相印證**：Schmid 現場選用 Pi 做工具開關對照，正好利用了該頁記錄的 Pi 定位——極簡、低於 1k tokens 開銷、可程式化切換工具。**「低於 1k tokens」已被取代（2026-12-24）**：較新實測中，pi 第一次請求的系統提示加 5 個工具定義是 2,382 tokens，仍明顯低於 OpenCode 的 7,240（[Upstash 實測](https://upstash.com/blog/claude-code-vs-opencode-vs-pi-vs-fx)；單一廠商部落格，token 數依模型與版本而異）。
-- **與 [[Jev-與-System-One-模型]] 連動**：Schmid 開場發表的 Gemini Decisions API 連題型命名（`noul`、`choice`、`score`）都與 Jev 幾乎一致，可視為 Google 直接切入 System One 決策模型市場；該頁已指出 Jev 的「不 hallucinate」只是形狀保證、仍受 prompt injection 影響，且缺對 fine-tuned encoder 的對照——這些評估框架同樣適用於檢視 Gemini Decision 1。**「缺對照」已被取代（2026-12-24）**：Jev 已有文字分類上的對照，有 500 筆訓練標註時，fine-tuned RoBERTa／DeBERTa 補上與原方法差距的中位 59%，Jev 加校準與提示優化補 72%，微調開源 LLM（Qwen3.8-27B，LoRA）補 97%，所以微調仍最準；原方法本來就用論文標註資料訓練的 38 個測試集，零樣本 Jev 只能取代 4 個（[arXiv 2611.20191](https://arxiv.org/abs/2611.20191)；單一 preprint、未同儕審查）。該論文沒有測 Gemini 的決策模型，結論不能直接套過去。
+- **與 [[pi-與-OpenCode-v2-比較]] 互相印證**：Schmid 現場選用 Pi 做工具開關對照，正好利用了該頁記錄的 Pi 定位——極簡、低於 1k tokens 開銷、可程式化切換工具。**「低於 1k tokens」已被取代（2026-12-24）**：較新實測中，pi 第一次請求的系統提示加 5 個工具定義約 2.4k tokens，仍明顯低於 OpenCode；數字與條件見該頁「實測數據」（單一廠商部落格，token 數依模型與版本而異）。
+- **與 [[Jev-與-System-One-模型]] 連動**：Schmid 開場發表的 Gemini Decisions API 連題型命名（`noul`、`choice`、`score`）都與 Jev 幾乎一致，可視為 Google 直接切入 System One 決策模型市場；該頁已指出 Jev 的「不 hallucinate」只是形狀保證、仍受 prompt injection 影響，且缺對 fine-tuned encoder 的對照——這些評估框架同樣適用於檢視 Gemini Decision 1。**「缺對照」已被取代（2026-12-24）**：已有單一 preprint（未同儕審查）在文字分類上比較，有 500 筆訓練標註時微調開源 LLM 最準，Jev 加校準與提示優化優於 fine-tuned RoBERTa／DeBERTa，數字見該頁「該不該換掉既有的分類器」。該論文沒有測 Gemini 的決策模型，結論不能直接套過去。
+- **與 [[Jediah-Katz-模型吃掉寫碼技巧後-harness-還剩什麼]] 方向相近**：Cursor 出身的 Katz 引兩項外部研究，說明不同 harness 的分數相近、每個任務的成本卻差很多，並列出 runtime、權限、成本三項模型吸收不了的責任。
 
 ## 勿引用
 

@@ -19,6 +19,12 @@ tags:
 
 **一句話主張**：自架 LLM 的 serving stack 裡，gateway、router、engine 各自做決定，卻沒有一層在「request 拿到 GPU 記憶體之前」問一句「現在還有空間嗎？」。coding agent 一個任務就送出 40–50 個呼叫，這一層必須補上：在 ingress 依 request 屬性和 engine 即時指標決定 admit、defer 或 reject，並回傳 agent 能照著做的錯誤碼；再用把被拒絕的 request 也算進分母的 goodput 證明這個 policy 真的有用。
 
+**先看這三點**：
+
+- 站得住的是方法：goodput 分母要含被拒絕的 request、結果要附七項揭露、先確認 policy 看的訊號在壓力下真的會動。
+- 工具的實測站不住：作者 repo 已撤下先前的真實硬體數字，並寫明無法重現；演講裡唯一的真實 GPU 結果（A10）因此不能當已驗證結果引用。
+- 只用託管 API 的人用不到伺服器端做法，但 client 端怎麼處理 429、503、529 與限制併發，人人用得到（見「能搬到個人 Claude Code／Codex 工作流程的做法」）。
+
 ## 講者與立場
 
 - **Harshul Jain**：Audible 資深軟體工程師，負責部分 ML／AI 基礎設施。在寫開源 handbook《LLM Inference at Scale》，也維護 agent harness 框架 agentship。
@@ -39,6 +45,7 @@ tags:
 **request 經過的管線**（4:00–5:00）：app／agent → API gateway（驗 key、數請求數）→ router（挑一個 replica，也就是一份正在跑的模型）→ inference engine（vLLM、SGLang、TensorRT 等，把權重載進 GPU、把多個 request 組成 batch）。engine 會替每個 request 維護 **KV cache**，也就是 request 在生成過程中累積的記憶體；答案越長，KV cache 越大。
 
 **容量上限來自三個互相拉扯的目標**（5:00–7:00）：品質（模型大小與精確度）、延遲（第一個 token 多快、之後每個 token 多快）、吞吐量（同時能服務多少 request）。像「好、快、便宜只能挑兩個」，每個產品只能挑兩個：
+
 | 產品 | 優先 | 理由 |
 |---|---|---|
 | 互動式聊天 | 品質＋延遲 | 使用者對答案變差或等太久都很敏感 |
@@ -104,6 +111,7 @@ gateway 有左邊、engine 有右邊，**沒有人兩邊都有**，所以 admiss
 1. **timeout 從第一個 token 到達時開始算**，不是從送出 request 算；高負載下光 prefill 就可能花幾秒。
 2. **放棄就真的關掉連線**。server 只在 request 完成或 client 斷線時才釋放 KV cache；本地 timeout 但連線還開著的 agent，仍在占 GPU 記憶體。
 3. **stream 可能中途斷掉**，而且沒有狀態碼可看；你手上是半個答案，要決定續寫還是重試。
+
 一句話：「200 是開始的承諾，不是完成的承諾。」
 
 **Defer → 503＋`Retry-After`**。header 告訴 client 等幾秒，數字由 policy 根據 engine 估計，例如正在跑的 batch 多久會釋放足夠的 cache。適用條件是**突發而非趨勢**：queue age 在升但系統還沒飽和、容量很快會回來。如果容量短期回不來，defer 只是把問題往後踢，應該直接誠實 reject。agent 端：睡 `Retry-After` 的秒數再加一點隨機 **jitter**，然後重試。沒有 `Retry-After` 時，每個 agent 自己挑延遲，通常是 0，於是 10 個重試同時回來；一次突發裡每個呼叫重試一次，**40 個呼叫就變 80 個**。
@@ -125,6 +133,7 @@ gateway 有左邊、engine 有右邊，**沒有人兩邊都有**，所以 admiss
 2. **signal**：policy 觀察什麼（KV 壓力、queue 深度、deadline slack……）。**系統變忙時它必須真的會動**。
 3. **rule**：怎麼把訊號變成決定，從耗時微秒的門檻到耗時數秒的最佳化器。
 4. **action**：決定之後對 client 做什麼（上一段的 admit／defer／reject）。
+
 例：deadline 類訊號只在 request 真的帶 deadline 時才有用。
 
 **unit 選 session 的理由**（31:00–32:30）：兩個 agent 任務各 20 個呼叫，容量只夠約一半。逐 request 平分：每個任務各進約 10 個，但兩個都卡在沒進來的呼叫上，**容量用光、完成 0 個任務**。逐 session：A 全部進來、完成；B 得到一個清楚的「晚點再來」。數成功呼叫數看不出「0 個任務完成」和「1 個任務完成」的差別。他承認這張圖是示意，但「我們的 40 個呼叫就是一個 session；coding agent 送的是 session，而大多數已發表的 policy 只 admit 單一 request」。
@@ -178,6 +187,7 @@ gateway 有左邊、engine 有右邊，**沒有人兩邊都有**，所以 admiss
 5. 參數：哪些值在這個環境調過、從別處借來、或用預設。
 6. 分母：被拒絕的 request 有沒有算進 goodput 分母。
 7. 設定：模型、engine 與版本、硬體、工作負載、SLO、baseline。
+
 他強調這不要求別人改評估方法，只要求說清楚做了什麼；可當讀論文和做自己 benchmark 的檢查清單。
 
 **AdmitPerf**（43:50–47:00）：
@@ -187,7 +197,7 @@ gateway 有左邊、engine 有右邊，**沒有人兩邊都有**，所以 admiss
 - **policy 必須宣告它讀哪個訊號**：KV 門檻 policy 宣告需要 KV 使用比例；engine 給不出來，run 在啟動時就報錯停下。否則缺值會被讀成 0，KV 門檻永遠看到 0、admit 一切，**悄悄變成不做 admission 的 baseline，結果卻看起來完全正常**。「看不到訊號的 policy 應該大聲失敗。」
 - 每個決定連同當時看到的狀態一起記錄。
 
-**A10 上的結果：queue 在長，KV cache 卻很空**（47:00–49:30）：
+**A10 上的結果：queue 在長，KV cache 卻很空**（47:00–49:30；作者後來已撤下真實硬體數字，見回查結果）：
 - 設定：Qwen2.5 約 0.5B 參數的小模型、一張 A10、engine 上限同時 4 個 sequence、每秒 14 個 request、重跑 2 次。
 - 不開 admission：p95 TTFT（time to first token）約 2.5 秒，上下浮動約 700 毫秒。
 - queue 上限 policy（最多 2 個 request 在等）：admit 約 63%、拒絕約 37%，p95 TTFT 降到約 1 秒（他說「好 2.5 倍」），goodput 持平。投影片的數字是 2,285 ms ±725 降到 951 ms ±136（2.4 倍），每秒 15 個、總共只有 80 個 request；goodput 前後都是 0.319，等於開不開都有約三分之二的 request 沒達標，拒絕只縮短了被服務者的尾延遲。
@@ -197,21 +207,32 @@ gateway 有左邊、engine 有右邊，**沒有人兩邊都有**，所以 admiss
 
 如果只記一張投影片：在 inference 叢集收 request 時，**要有機制及早說不**，在 ingress、在說 yes 之前、在 request 進 GPU 占記憶體之前。並且處理好 admission policy 回傳的錯誤碼。AdmitPerf 起源於寫 handbook 時做的調查發現了缺口。
 
-## 回查結果（2026-11-19）
+## 回查結果（2026-11-19，部分項目 2026-12-24 補查）
 
 | 項目 | 結果 |
 |---|---|
 | AdmitPerf 現況與演講**不同** | 演講展示的五指令裡，起 GPU／smoke／bench／關機已在 2026-10 移出套件，CLI 還留著 `compare`；[README](https://github.com/harshuljain13/AdmitPerf) 寫「Nothing here provisions, serves, or drives load」，部署與打流量由使用者的 infra 負責。「同一個 decide 函式用在 gateway 與 benchmark」與「缺值不當 0」（README：「Absence is never zero」）仍在 |
-| A10 實測數字 | **作者自己撤下了真實硬體數字**。README「On real hardware: not yet measured」一節寫：現有數字來自模擬 engine，「Earlier figures from real runs were removed rather than carried forward, because they could not be reproduced」。README 沒指名是哪一組，但演講裡唯一的真實 GPU 結果就是 A10 這組。Jain 等人另在 2026-11 公開可重跑的[真實 GPU 實驗](https://github.com/AdmitPerf/admission-control-replay)（Qwen3-8B、單張 L40S、vLLM 與 SGLang），結論偏負面：他們的 KV 餘裕 gate 和固定水位都沒有在五種設定中全部接近最佳；4 倍容量下，換到達順序讓同一 policy 的好請求數差 5–20 個，同順序重跑只差 1 個（[論文草稿](https://github.com/AdmitPerf/admission-control-replay/blob/main/paper/main.tex)自報、未同儕審查、單一模型與 GPU，沒測 queue 門檻） |
+| A10 實測數字 | **作者自己撤下了真實硬體數字**，說無法重現，見表後說明 |
 | 狀態碼對應 | 演講說 pool 全滿回 **529**；AdmitPerf 現行 `reasons.py` 把容量類原因（kv_pressure、queue_depth、deadline_infeasible 等）一律對應 **503**，只有 tenant 配額與 rate limit 回 429，沒有 529。README 的說法是「503 means the server cannot serve anyone right now. 429 means this caller is asking for too much」 |
-| signal liveness 沒人報 | AdmitPerf README 說 16 篇 admission 論文、七個報告項目中，signal liveness 一篇都沒報。這是**作者自己的調查**，調查本身回查時沒找到公開全文（handbook repo 裡沒有對應章節）。**已被取代（2026-12-24）**：調查已公開為預印本〈[Admission Control for LLM Inference Serving: A Systematic Review](https://doi.org/10.20944/preprints202611.1079.v1)〉（2026-11-10，Jain、Khatri 等五人，未同儕審查）。摘要說 16 篇中沒有兩篇的 baseline 組合相同，比演講說的「baseline、engine、工作負載、SLO」範圍窄；七項性質只有「policy 所讀數量的實際變動範圍」沒有任何一篇報告 |
+| signal liveness 沒人報 | 這是**作者自己的調查**，已公開為預印本〈[Admission Control for LLM Inference Serving: A Systematic Review](https://doi.org/10.20944/preprints202611.1079.v1)〉（2026-11-10，Jain、Khatri 等五人，未同儕審查）。AdmitPerf README 說 16 篇 admission 論文、七個報告項目中，signal liveness 一篇都沒報；預印本摘要也說七項性質只有「policy 所讀數量的實際變動範圍」沒有任何一篇報告。但摘要說的是 16 篇中沒有兩篇的 baseline 組合相同，比演講說的「baseline、engine、工作負載、SLO」範圍窄 |
 | README 的另一個 liveness 例子 | A100-40GB 跑 Qwen2.5-7B、`max_num_seqs=64`、2,168-token request 時，`kv_used_fraction` 算術上不會超過約 0.35，門檻設 0.90 的 policy 在任何到達率下都不會觸發。和演講 A10 的論點同方向，但同樣是作者自己的算術 |
 | OpenAI 2023-11-08 事故 | **大致對得上，但成因更具體**。[官方事故頁](https://status.openai.com/incidents/00fpy0yxrx1q)：5:42–7:16 PT 大量 502／503；routing layer 節點撞到記憶體上限、readiness check 失敗；當天 completion 量創新高是臨界點，但慢性根因是程式碼在迴圈裡不斷配置新的 response buffer。處置是限制流量、重新部署、逐步放回；後續包含「Added rate limit controls for more graceful load shedding」。演講說的「加 replica 又撤回」在回查摘要裡沒看到，**未證實** |
 | Anthropic 2026-01-21 事故 | **對得上**。[官方事故頁](https://status.claude.com/incidents/yrxt885v63jw)：約 14:00–15:26 UTC，部分 API 使用者在 Sonnet 4.5 遇到錯誤率升高與變慢；原因「insufficient compute capacity allocated to meet demand」；後續「implement monitoring improvements to detect capacity constraints earlier」 |
 | 529 的意義 | **對得上**。[Claude API errors 文件](https://platform.claude.com/docs/en/api/errors)：529 `overloaded_error` 是 API 整體過載，429 `rate_limit_error` 是呼叫端自己用超過。文件也寫 streaming 在回 200 之後仍可能出錯，與演講「200 不保證完成」一致 |
 | QLM | **存在**：[arXiv 2407.00047](https://arxiv.org/abs/2407.00047)〈Queue Management for SLO-Oriented Large Language Model Serving〉，摘要報 SLO 達成率提升 40–90%、吞吐量 20–400%。演講的「40–90%」對得上；「每個決定約 5 秒」的情境不同：[論文第 8 節](https://arxiv.org/html/2407.00047)的 5 秒是佇列達 40 萬個 request 時，每個 request group 的求解耗時（攤到每個 request 5 毫秒），而且只在預估會違反 SLO 時才啟動，期間照常服務。佇列小的團隊不能只憑這個數字排除這類做法 |
 | Concur | **存在**：[arXiv 2601.22705](https://arxiv.org/abs/2601.22705)，ICML 2026（[PMLR 頁](https://proceedings.mlr.press/v306/chen26fs.html)）。admit 整個 agent 的 middleware，AIMD 式、cache-aware 的 admission 演算法；agentic **batch** inference 吞吐量在 Qwen3-32B 最多 4.09 倍、DeepSeek-V3 1.90 倍。「4 倍」只對 Qwen3-32B 成立；「雙閘門」是演講的分類說法，論文自稱的是 congestion control 式演算法 |
-| 「Fluid wait」與「Kronos」 | **沒查到**。逐字稿辨識不清，閱讀頁也沒寫論文名；搜尋找不到「TTFT deadline miss 99%→0」的形式化上界論文。這兩列數字無法核對。**已被取代（2026-12-24）**：[投影片](https://ai.engineer/talks/ntVpbyDTYaQ-your-self-hosted-llm-needs-say-no)寫的是 Fluid-WAIT 與 Chronos，兩篇都存在。<br>**[Fluid-WAIT](https://arxiv.org/abs/2504.11320)**：門檻是「累積到多少等待中的 request 才開始服務」，並受 KV 記憶體限制約束，不是「KV 用量過高就拒絕」，不能拿來支持 KV 水位類設定；10–20% 在論文裡找不到出處。<br>**[Chronos](https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2026.1873627/full)**（已刊期刊）：99.44% → 0 是 10 倍負載下的模擬結果，沒在真實 GPU 上跑；0 只算被收進來的 53.9%。照這場的分母（含被拒 request）換算，TTFT 達標率約 54%：高於 FCFS 的不到 1%，但低於論文對照組中不拒絕、只重排的 SLAI（約 77%） |
+| 「Fluid wait」與「Kronos」 | 逐字稿誤辨，[投影片](https://ai.engineer/talks/ntVpbyDTYaQ-your-self-hosted-llm-needs-say-no)寫的是 Fluid-WAIT 與 Chronos。**兩篇都存在，但支撐力都比演講說的弱**，見表後說明 |
+
+**A10 實測數字為什麼不能當已驗證結果**：
+
+- README「On real hardware: not yet measured」一節寫：現有數字來自模擬 engine，「Earlier figures from real runs were removed rather than carried forward, because they could not be reproduced」。README 沒指名是哪一組，但演講裡唯一的真實 GPU 結果就是 A10 這組。
+- Jain 等人另在 2026-11 公開可重跑的[真實 GPU 實驗](https://github.com/AdmitPerf/admission-control-replay)（Qwen3-8B、單張 L40S、vLLM 與 SGLang），結論偏負面：他們的 KV 餘裕 gate 和固定水位都沒有在五種設定中全部接近最佳。
+- 同一實驗在 4 倍容量下，換到達順序讓同一 policy 的好請求數差 5–20 個，同順序重跑只差 1 個（[論文草稿](https://github.com/AdmitPerf/admission-control-replay/blob/main/paper/main.tex)自報、未同儕審查、單一模型與 GPU，沒測 queue 門檻）。
+
+**Fluid-WAIT 與 Chronos 實際說了什麼**（2026-12-24 查）：
+
+- **[Fluid-WAIT](https://arxiv.org/abs/2504.11320)**：門檻是「累積到多少等待中的 request 才開始服務」，並受 KV 記憶體限制約束，不是「KV 用量過高就拒絕」，不能拿來支持 KV 水位類設定；10–20% 在論文裡找不到出處。
+- **[Chronos](https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2026.1873627/full)**（已刊期刊）：99.44% → 0 是 10 倍負載下的模擬結果，沒在真實 GPU 上跑；0 只算被收進來的 53.9%。照這場的分母（含被拒 request）換算，TTFT 達標率約 54%：高於 FCFS 的不到 1%，但低於論文對照組中不拒絕、只重排的 SLAI（約 77%）。
 
 ## 證據強度與限制
 
@@ -246,14 +267,17 @@ gateway 有左邊、engine 有右邊，**沒有人兩邊都有**，所以 admiss
 
 **自架模型時可以照做**：
 1. 先不加任何 policy，用 `admitperf watch <engine 的 /metrics URL>` 錄一段尖峰時的指標，看 KV 壓力、queue depth 哪一個真的會動。AdmitPerf README 把這步列為第一步，而且不需要改 gateway。
-2. 依決策樹選 policy：有 deadline 用 deadline 類；KV 會滿用 KV 門檻；KV 不會滿就用 queue 門檻。queue 門檻不一定要另架 proxy：vLLM 有 [`--max-num-queued-reqs`](https://docs.vllm.ai/en/latest/configuration/engine_args/)（等待加執行中的 request 上限），SGLang 有 [`--max-queued-requests`](https://docs.sglang.ai/advanced_features/server_arguments.html)，超過就回 503，預設都不設限（官方文件與原始碼，未實測）。它們只管總量，不分 tenant 或 session，也不看 KV；要做到那些才需要獨立的一層。以 agent session 為單位時，可先試開源 proxy [ThunderAgent](https://github.com/ThunderAgent-org/ThunderAgent)：原版 vLLM／SGLang 不必 fork，client 在請求加 `program_id` 即可，但它是暫停與恢復 session 來提高吞吐量，不負責拒絕，也不管 deadline。
+2. 依決策樹選 policy：有 deadline 用 deadline 類；KV 會滿用 KV 門檻；KV 不會滿就用 queue 門檻。
+   - **queue 門檻不一定要另架 proxy**：vLLM 有 [`--max-num-queued-reqs`](https://docs.vllm.ai/en/latest/configuration/engine_args/)（等待加執行中的 request 上限），SGLang 有 [`--max-queued-requests`](https://docs.sglang.ai/advanced_features/server_arguments.html)，超過就回 503，預設都不設限（官方文件與原始碼，未實測）。
+   - **需要獨立一層的情況**：上面兩個參數只管總量，不分 tenant 或 session，也不看 KV；要做到那些才需要獨立的一層。
+   - **以 agent session 為單位時**，可先試開源 proxy [ThunderAgent](https://github.com/ThunderAgent-org/ThunderAgent)：原版 vLLM／SGLang 不必 fork，client 在請求加 `program_id` 即可，但它是暫停與恢復 session 來提高吞吐量，不負責拒絕，也不管 deadline。
 3. 用 AdmitPerf 的 `enforce` 參數或 shadow mode 先只記錄不擋，比較開與不開的 goodput（分母用所有到達的 request）。這一步先從 main 安裝，不要用 PyPI 的 0.0.2：該版 `enforce` 的分流[每個 process 都不同](https://github.com/AdmitPerf/AdmitPerf/pull/59)，報表也會把 defer 後重來的 request [重複計入分母](https://github.com/AdmitPerf/AdmitPerf/pull/60)，低估會 defer 的 policy。
 4. 負載從 0.5× 掃到 2× 實測容量，至少重跑幾次看變異（要換不同的到達順序，同一份 trace 重跑看不出這種差異），並把七項揭露寫進結果。
 
 ## 與既有頁的關係與張力
 
 - **[[David-Abitbol-Revolut-讓兩千名工程師預設用自架-GLM]] 是沒談 admission 的實例**：Revolut 以首 token 等待超過 5 秒就會被抱怨為界，靠調 context 上限、tensor parallelism 與 cache hit 撐住固定的 GPU；演講沒談容量不足時怎麼拒絕請求。
-- **補 [[Rohan-Pandey-用貝氏最佳化找-serving-設定]] 的另一半**：Pandey 調的是 engine 本身的設定、用 goodput 當目標；這場處理 engine 前面「該不該讓 request 進來」。兩場都用 goodput，但這場把**被拒絕的 request 算進分母**，正好回答 Pandey 頁指出的「goodput 沒交代 SLO 就無法判斷意義」：分母怎麼定同樣要揭露。**已被取代（2026-12-24，僅 Pandey 沒交代 SLO 的部分）**：他口頭沒說，但[報告畫面](https://ai.engineer/talks/cWrYEBlWpcY-stop-shipping-llm-settings-that-only-win)有列出四種流量各自的 TTFT／TPOT 上限，仍未公開的是四種流量的權重；「分母怎麼定同樣要揭露」不變。兩頁的調參結果都要以「這組流量與硬體」為條件。
+- **補 [[Rohan-Pandey-用貝氏最佳化找-serving-設定]] 的另一半**：Pandey 調的是 engine 本身的設定、用 goodput 當目標；這場處理 engine 前面「該不該讓 request 進來」。兩場都用 goodput，但這場把**被拒絕的 request 算進分母**，補上一個提醒：看 goodput 除了要知道 SLO 門檻，分母怎麼定同樣要揭露。Pandey 口頭沒交代 SLO，[報告畫面](https://ai.engineer/talks/cWrYEBlWpcY-stop-shipping-llm-settings-that-only-win)才列出四種流量各自的 TTFT／TPOT 上限，四種流量的權重仍未公開（2026-12-24 查）。兩頁的調參結果都要以「這組流量與硬體」為條件。
 - **和 [[Girish-Konda-把-sub-agent-當分散式系統]] 是同一個問題的兩端**：Konda 從 orchestrator 端說「無界 fan-out 時下游用 429／503 推回，但 orchestrator 看不到推回」；這場從 server 端說「要回 agent 能照做的錯誤碼」。合起來是一個完整的 backpressure 迴圈：server 要回清楚的碼，client 要讀懂並減速。Konda 頁「容量必須在非同步啟動之前預留」也和這場「在 admit 之前決定」同構。
 - **和 [[Joey-Wang-agent-量放大後壞掉的周邊系統]] 互相印證**：Wang 說 agent 量放大後壞的是周邊系統（叢集容量、佇列），Harvey 用每人併發上限與保留互動名額處理；那是在 agent 平台層做 admission，這場是在 inference 層做。兩者都主張「以 session／人為單位限制併發」比單純數請求更有用，但都是單一團隊的經驗。
 - **「看得到的指標不一定會動」與 [[LLM-as-judge-知識庫頁面評分]] 同類**：一個量測若在你的條件下永遠不變，報出來的結果看起來正常其實沒意義；這場的 signal liveness 與那頁「評分規則決定結果可信度」是同一種警覺。

@@ -15,12 +15,19 @@ tags:
 
 # AI Engineer 演講精華：Agent 與 Skill 的 Evals 工程
 
-2026-12-17 擷取。延續同日 [[AI-Engineer-演講精華-AI-測試與驗證實戰]]，補齊本 vault 原先最空缺的「非確定性 Agent 與 `SKILL.md` 評測工程」——從 AI Engineer 頻道挑選 4 場代表演講（涵蓋基礎分界、Skill 評測、高風險合規與多模態閉環，上架日橫跨 2025-08-06 至 2026-10-18），全數落地 `raw/fetched/`（官方閱讀頁＋精確時間碼機器逐字稿），逐場深讀並回查外部一手來源後綜合。
+**重點**：
+
+- 能用程式碼判定的先寫成確定性檢查；LLM judge 沒對人校準前，只當參考分數，不當硬阻擋。
+- 測例要從真實使用紀錄長出來，並放進「不該觸發」的負向案例；評分結果要能表達「無法判定」，不混當通過。
+- 高風險流程要在上線前就有真值，而且評測必須跑在變更生效之前。
+- 四場都沒有公開嚴格對照實驗的商業成效數據，可以借用的是評測結構與踩雷邊界，不是數字。
+
+本頁綜合 AI Engineer 頻道的 4 場演講（上架日 2025-08-06 至 2026-10-18，2026-12-17 擷取並回查外部一手來源），是 [[AI-Engineer-演講精華-AI-測試與驗證實戰]] 的姊妹頁：那頁談如何驗證 agent 寫出的程式碼，本頁談如何評測非確定性的 agent 與 `SKILL.md`。
 
 **證據強度與限制**：
 
-- 本頁為跨場比較入口；單場脈絡、可搬做法、回查依據與勿引用清單見文末「逐場深讀頁」，**引用任何數字或主張前請回對應專頁與 raw 原文核對**。
-- 4 場皆具廠商或平台背景（Uber Eats、Google DeepMind、ClickHouse 旗下 Langfuse、Vercel v0），全場與外部公開資料皆缺少嚴格對照實驗的商業成效數據；主要價值在**評測工程結構與踩雷邊界**。
+- 4 場講者都有廠商或平台背景（Uber Eats、Google DeepMind、ClickHouse 旗下 Langfuse、Vercel v0），演講與外部公開資料都缺少嚴格對照實驗的商業成效數據。
+- 單場脈絡、可搬做法、回查依據與勿引用清單見文末「逐場深讀頁」。**引用任何數字或主張前，請回對應專頁與 raw 原文核對。**
 
 ## 1. Evals 與傳統單元測試的分界，以及四場各自守的層級
 
@@ -33,28 +40,58 @@ tags:
 | 高風險前置（[[Doneyli-De-Jesus-與-Annabell-Schafer-高風險-agent-的-evals]]） | 金融／合規等多步驟 agent | 上線前先走專家策展、Shadow runs 或全 HITL 漸進放權；專家 10–30 秒極簡註記＋LLM 聚類 | **混合評分**：確定性程式碼評分器設硬門檻（如 recall ≥0.80），LLM judge 標 `advisory` | 嚴格對齊 [[單向門與雙向門-用可逆性決定驗證強度]]；但現場 demo 竟犯「先標 production 再跑 CI」的順序漏洞 |
 | 大規模閉環（[[Soumya-Gupta-與-Jai-Chopra-大規模閉環-evals]]） | 多模態修圖多 agent 管線 | 定期抽樣線上流量送人類標註＋內測讚／倒讚＋A/B 漏斗切片 | Router 看 precision/recall；生成走 pairwise QA（`yes/no/unsure`，`unsure` 拒發）；上架前 Swiss Cheese 終檢 | 三條回饋匯流 Diagnoser＋Reflect/Synthesize 自動改設定，但自動發版未揭露 judge 一致率與過擬合防線 |
 
-## 2. 四場高度收斂的 4 條 Evals 紀律
+## 2. 跨場收斂的 4 條 Evals 紀律
 
-1. **確定性評分器先上、LLM-as-a-judge 退居第二線或標 `advisory`**：Pesok 的字串／結構比對、Schmid 的 `CHECK_REGISTRY` regex 斷言、Langfuse Run #29 的程式碼 `source recall` 硬門檻 vs LLM `correctness` advisory、Uber Router 的傳統 confusion matrix，四邊一致反對「什麼都丟給 LLM 打 1–5 分」。
-2. **「無法判定」必須顯性處理，絕不混當通過**：Uber 的 pairwise QA 設 `unsure`（寧吃 coverage hit 也不上架假食物照）、Langfuse 設人工介入與拒答紅線，呼應前批 [[Nick-Nisi-與-Zack-Proser-讓-agent-交出完成證據]] 的 `exit 2` 契約。
+1. **確定性評分器先上，LLM-as-a-judge 退居第二線或標 `advisory`**：Pesok 的字串比對、Schmid 的 `CHECK_REGISTRY` regex 斷言、Langfuse Run #29 的程式碼 `source recall` 硬門檻（LLM `correctness` 只標 advisory），三場方向一致。Uber 是例外：Router 用 confusion matrix 對照人工標註，修圖品質卻是靠多模態 LLM 做 pairwise QA 當關卡，而且沒有公開它與人的一致率。
+2. **「無法判定」必須顯性處理，絕不混當通過**：做得最明確的是 Uber，pairwise QA 設 `unsure`，寧可少上架（coverage hit）也不放出無法驗證的食物照；Langfuse 則靠人工介入與拒答紅線。同一原則的另一種實作是 [[Nick-Nisi-與-Zack-Proser-讓-agent-交出完成證據]] 的 `exit 2` 契約。
 3. **測例必須從真實流量長出來，且不能只測正向案例**：Pesok 強調從線上 👍/👎 與隨機 log 回收測例並剔除「場外」干擾；Schmid 強制加入「近義但不該觸發 skill」的負向案例；Langfuse 按風險切出多語、爭議與 red-team 資料集，並讓專家只寫 10–30 秒短評交由 LLM 聚類、避免叫專家憑空發明分類學。
 4. **模型升級與設定迭代要靠「同一份回歸題庫」決定去留**：Schmid 提出 capability skill 退場後仍保留 evals（graduate evals），Uber 用原始黃金資料集卡關新設定，Pesok 維持常數 `data`＋共用正式環境 middleware 跑變數 `task`。
 
 ## 3. 核心張力與補洞對照
 
-- **自動發版閉環 vs 必須先校準 judge 與人審 PR**：Uber 的 Model Loop 主張 Prompt Optimizer 改完設定、通過原始黃金基準即自動註冊發版；但 [[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]] 實測顯示 L1 judge 在低分側與人一致率僅約 55%、L2 會誤怪 rubric，故 LinkedIn 堅持人審 PR 與獨立 held-out，Langfuse 也反對把 trace 交給 coding agent 直接全自動修補。Uber 未揭露 judge 一致率，也未交代重複對同一 golden set 擇優如何防過擬合。
-- **刪掉 no-op skill 句 vs 誤刪保護條款**：Schmid 主張用 deletion test 與任務 eval 刪冗長句；[[Nikolay-Petrov-量出-skill-裡模型已知的內容]] 補上關鍵風險——刪減看似已知的內容最容易誤傷否定句、版本與順序等保護條款（保護分從高點暴跌至 0.158）。實務上宜以 Petrov 找衝突與候選句、Schmid 乾淨環境 3–6 次任務 eval 做最終裁決。
-- **高敏感度防漏報 vs 誤報雪崩**：Langfuse Q&A 建議上線初期刻意容忍較多 false positives，但 [[Stephanie-Jarmak-像科學家一樣測試-AI-agent]] 以 100 萬×1%＝1 萬筆人工審查警告誤報會壓垮專家佇列——折衷做法是僅對不可逆合規紅線調高敏感度，其餘靠抽樣標註（Uber）或分段歸因控量。
-- **同一作者的前後矛盾**：Schmid 在 2026-07 本場強調非確定性任務每題至少跑 **3–6 次**，但在四個月後的 [[Philipp-Schmid-刪掉九成-harness-反而更好]] 350+ 題對照中卻每題只跑 1 次——兩頁並讀提醒不可把單輪小幅分數差當結論。
+- **自動發版閉環 vs 先校準 judge 與人審 PR**：照搬 Uber 的閉環之前，先補上 judge 校準與獨立 held-out。
+  - 講者說 Uber 的 Model Loop 讓 Prompt Optimizer 改完設定、通過原始黃金基準就自動註冊發版，但未揭露 judge 一致率，也未交代重複對同一份 golden set 擇優時如何防過擬合。
+  - [[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]] 的實測顯示 L1 judge 在低分側與人的一致率僅約 55%，L2 還會誤怪 rubric，所以 LinkedIn 堅持人審 PR 與獨立 held-out。
+  - Langfuse 也反對把 trace 交給 coding agent 全自動修補。
+- **刪掉 no-op skill 句 vs 誤刪保護條款**：用 Petrov 的方法找衝突與候選句，再用 Schmid 的乾淨環境 3–6 次任務 eval 做最終裁決。
+  - Schmid 主張用 deletion test 與任務 eval 刪冗長句。
+  - [[Nikolay-Petrov-量出-skill-裡模型已知的內容]] 補上關鍵風險：刪掉看似已知的內容，最容易誤傷否定句、版本與順序等保護條款（一個縮短版的知識保留分數還有 0.916，保護分數只剩 0.158）。
+- **高敏感度防漏報 vs 誤報雪崩**：折衷做法是只對不可逆的合規紅線調高敏感度，其餘靠抽樣標註（Uber）或分段歸因控量。
+  - Langfuse 在 Q&A 建議上線初期刻意容忍較多 false positives。
+  - [[Stephanie-Jarmak-像科學家一樣測試-AI-agent]] 用算術示例（100 萬次合法動作 × 1% 誤報 ＝ 1 萬筆人工審查，非實測流量）警告誤報會壓垮專家佇列。
+- **同一作者的前後不一**：Schmid 在 2026-07 本場強調非確定性任務每題至少跑 **3–6 次**，四個月後的 [[Philipp-Schmid-刪掉九成-harness-反而更好]] 做 350+ 題對照時每題卻只跑 1 次，所以那場的小幅分數差不能當結論。
 
 ## 4. 本輪回查最關鍵的失真與勿引用清單
 
-| 場次 | 常見誤引說法 | 回查實況 |
-|---|---|---|
-| Schmid（Skill Evals） | 「200–500 行最佳、>1,000 行無效」「50% 失敗來自觸發錯誤」「117 題評測集開源」「自生 skill 證明人寫不如不寫」 | 200–500 行混接 SkillsBench 字數百分位分桶（Comprehensive 僅 N=5）與 `agentskills.io` 經驗值；「50% 觸發失敗」無樣本分母且與 SkillsBench 1.1 Finding 4 有張力；117 題評測集未開源且與 ~20 題原型實驗混談；自生負增益測的是零人審即席生成。另閱讀頁自補程式範例。 |
-| Uber | 「Uber Eats 年營收近 $90B」「閉環自動調參完全不需人類」「實證提升轉換率」 | FY 2025 10-K 的 $90.9B 是 **Gross Bookings**，Delivery Revenue 實為 $17.25B；真值持續依賴人類抽樣標註與內測；全場與外部均無任何前後量化實證。 |
-| Langfuse | 「7 天省 1,400 次真人客服／<$7 成本」「89 次投資建議違規」「Langfuse 全開源無付費限制」 | 1,400 次／$7 全為虛構 Northwind Bank 示範資料；89 筆為 input guardrail 篩查提問數而非助手違規；自架版仍有部分安全與治理功能（如 server-side masking）只在 Enterprise 付費版（[官方價目](https://langfuse.com/pricing-self-host)），且 ClickHouse 已於 2026-01 收購 Langfuse（台上與閱讀頁均未提）。 |
-| Pesok（Vercel v0） | 「Fruit Letter Counter 是 GPT-4.1 實測」「閱讀頁 `scoreAnswer` 是 v0 原碼」「Pesok 推薦 Evalite」 | 水果數字母屬虛構教學故事；閱讀頁 `scoreAnswer` 為編者自造；全場示範的是 Braintrust 與 Vercel AI SDK middleware，完全沒提 Evalite；Q&A 追問單題多次重跑時影片截斷。 |
+每一條的依據都在對應專頁，多數列在「回查結果」與「勿引用」兩節。
+
+**Schmid（Skill Evals）**
+
+- 「200–500 行最佳、超過 1,000 行無效」：把 SkillsBench 的字數百分位分桶（Comprehensive 僅 N=5）與 `agentskills.io` 的經驗值混在一起。
+- 「50% 失敗來自觸發錯誤」：沒有樣本數與分母，且與 SkillsBench 1.1 Finding 4 有張力；但同一論文各配置的 skill 呼叫率從 46% 到 99% 不等，也不能反過來說 skill 都會被讀到。
+- 「117 題評測集開源」：未開源；「只改 description 就修掉 5／7 失敗」出自較早的約 20 題原型，不是這 117 題的結果，兩組不可混談。
+- 「自生 skill 證明人寫不如不寫」：負增益測的是零人審、即席生成的 skill。
+- 閱讀頁有一段程式範例是編者自行補寫，不是講者的程式。
+
+**Uber**
+
+- 「Uber Eats 年營收近 $90B」：FY 2025 的 $90.9B 是 **Gross Bookings**，Delivery 營收是 $17.25B。
+- 「閉環自動調參完全不需人類」：真值持續依賴人類抽樣標註與內測。
+- 「實證提升轉換率」：演講與外部公開資料都沒有前後量化數據。
+
+**Langfuse**
+
+- 「7 天省 1,400 次真人客服、成本不到 $7」：全是虛構 Northwind Bank 的示範資料。
+- 「89 次投資建議違規」：89 筆是 input guardrail 篩出的客戶提問數，不是助手違規次數。
+- 「Langfuse 全開源、無付費限制」：自架版的部分安全與治理功能（如 server-side masking）只在 Enterprise 付費版（[官方價目](https://langfuse.com/pricing-self-host)）。
+- 台上與閱讀頁都沒提 ClickHouse 已於 2026-01 收購 Langfuse。
+
+**Pesok（Vercel v0）**
+
+- 「Fruit Letter Counter 是 GPT-4.1 實測」：這是虛構的教學故事。
+- 「閱讀頁的 `scoreAnswer` 是 v0 原碼」：是閱讀頁編者自行編寫的。
+- 「Pesok 推薦 Evalite」：全場示範的是 Braintrust 與 Vercel AI SDK middleware，沒有提到 Evalite。
+- Q&A 問到單題該重跑幾次時影片截斷，沒有答案可引。
 
 ## 個人開發者最值得試的 5 招
 

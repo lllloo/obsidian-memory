@@ -63,7 +63,12 @@ ParseBench 是 LlamaIndex 自建的企業文件 benchmark（[13:45](https://www.
 
 ## 兩段式與抽取
 
-LiteParse 是低延遲那一格的工具（[17:07](https://www.youtube.com/watch?v=RQi7x-navxU&t=1027s)）：免費、開源、Rust 寫的解析器，不用 VLM，輸出 Markdown，可以裝成 skill。投影片的比較表：LiteParse v2 在 1 頁與 457 頁的 PDF 最快（後者 0.777 秒），24 頁與 60 頁是 PyMuPDF 較快；計時前先跑五次暖機、OCR 關閉；整體準確率 LiteParse 在表中最高，為 39.2%。agent 先拿它掃完全部文件，遇到要讀準表格或圖表數值的頁面，再把 VLM 解析當工具呼叫。閱讀頁提醒這是建議的運作方式，現場沒有實測一千份 PDF 的處理時間。
+LiteParse 是低延遲那一格的工具（[17:07](https://www.youtube.com/watch?v=RQi7x-navxU&t=1027s)）：開源、不用 VLM 的解析器，輸出 Markdown。agent 先拿它掃完全部文件，遇到要讀準表格或圖表數值的頁面，再把 VLM 解析當工具呼叫。閱讀頁提醒這是建議的運作方式，現場沒有實測一千份 PDF 的處理時間。
+
+投影片的比較表（計時前先跑五次暖機、OCR 關閉）：
+
+- **速度**：LiteParse v2 在 1 頁與 457 頁的 PDF 最快（後者 0.777 秒），24 頁與 60 頁是 PyMuPDF 較快。
+- **準確率**：LiteParse 在表中最高，但只有 39.2%；公開榜單上有更準的本機工具，見下方「勿引用」。
 
 抽取（[18:56](https://www.youtube.com/watch?v=RQi7x-navxU&t=1136s)）把文件變成下游系統收得下的結構化輸出。demo 用 JPMorgan Chase 的 10-Q：游標指到抽出的一行，原文件對應位置亮起；表格保留季度對應。每個抽取值附回到原文的引用，另有信心分數，用來在寫入系統前標出不確定的值。閱讀頁指出錄影沒有給信心門檻或校準方法。
 
@@ -71,12 +76,13 @@ LiteParse 是低延遲那一格的工具（[17:07](https://www.youtube.com/watch
 
 ## 強度與限制
 
-講者是 LlamaIndex 執行長，LlamaParse 是商業產品，ParseBench 是自家 benchmark，最高分的也是自家方案。LiteParse 的速度表來自自家投影片，39.2% 是該表內的最高值，絕對值不高，投影片說明沒有交代評分方式。兩段式流程是提案，沒有準確率或端到端延遲的量測。Liu 因超時跳過「What's Next」一節。工具名稱在投影片上是 LiteParse，閱讀頁與逐字稿記成 LightParse／Light Parse，本頁依投影片。
+講者是 LlamaIndex 執行長，LlamaParse 是商業產品，ParseBench 是自家 benchmark，最高分的也是自家方案。LiteParse 的比較表來自自家投影片，沒有交代準確率的評分方式。兩段式流程是提案，沒有準確率或端到端延遲的量測。工具名稱在投影片上是 LiteParse，閱讀頁與逐字稿記成 LightParse／Light Parse，本頁依投影片。
 
 **勿引用**：
 
 - LiteParse 授權的口述說法。Liu 說「I think it's like MIT or Apache license」，自己不確定；[repo](https://github.com/run-llama/liteparse) 標示為 Apache-2.0。選用的 OCRia-nano 模型另有[授權](https://huggingface.co/llamaindex/OCRia-nano)，商用前要先確認條件。
-- 「最快的開源解析器」「不用 VLM 的解析器中最準」。這是講者口頭的最高級說法，閱讀頁註明錄影沒有量化比較；投影片的表也顯示 24 頁與 60 頁是 PyMuPDF 較快。「最準」在自家的 [ParseBench 第一版榜單](https://github.com/run-llama/ParseBench/blob/main/leaderboard.csv)上也有反例：同樣在本機執行的 PyMuPDF4LLM 總分 50.31，LiteParse（不開 OCR）36.9。前者用到機器學習版面分析模型（不是 VLM），且採 AGPL 或商業雙授權，選用前要一併考慮（2026-12-24 讀取，LiteParse 該列標為未驗證）。
+- 「最快的開源解析器」。這是講者口頭的最高級說法，閱讀頁註明錄影沒有量化比較；投影片的表就顯示 24 頁與 60 頁是 PyMuPDF 較快。
+- 「不用 VLM 的解析器中最準」。同樣是口頭說法，自家的 [ParseBench 第一版榜單](https://github.com/run-llama/ParseBench/blob/main/leaderboard.csv)有反例：同樣在本機執行的 PyMuPDF4LLM 總分 50.31，LiteParse（不開 OCR）36.9（2026-12-24 讀取，LiteParse 該列標為未驗證）。PyMuPDF4LLM 用到機器學習版面分析模型（不是 VLM），且採 AGPL 或商業雙授權，選用前要一併考慮。
 
 [[Jeffrey-Pinner-用-ATLAS-找出搜尋漏掉的答案]] 把搜尋錯誤分成「漏了誰」和「哪一格填錯」；Liu 的引用與信心分數處理的是後者，grep 截斷那個例子屬於前者，兩種錯要分開追。[[George-Fraser-讓資料團隊為-AI-提供脈絡]] 處理的是倉儲裡結構化資料的脈絡，Liu 補的是文件這一側，兩人都把「agent 自己決定怎麼查」當前提。跨場對照見 [[AI-Engineer-演講精華-領域規則與文件脈絡]]，同批另一場文件模型見 [[Krishna-Prasad-Srinivasan-從零訓練印度語文件-OCR-模型]]。
 

@@ -18,12 +18,18 @@ tags:
 
 來源：AI Engineer World's Fair 2026 演講〈Don't Ship Skills Without Evals〉的官方閱讀頁與完整機器逐字稿，落地於 [[AI-Engineer-Schmid-Dont-Ship-Skills-Without-Evals]]。對應 YouTube 影片 ID `0vphxNt4wyk`，片長約 22 分鐘（21:45，2026-07-14 上架）。文中提到的數據、基準與工具另以 `philschmid.de` 伴隨文章、Google Developers Blog、`google-gemini/gemini-skills`、SkillsBench 1.1（`arXiv:2602.12670`）、`mattpocock/skills` 與 `agentskills.io` 規格回查（2026-12-17）。
 
-**一句話**：`SKILL.md` 只要寫得順眼就能過人工目測，但沒跑評測就上線，失敗時根本分不出是 skill 寫壞、沒被觸發還是模型能力不足。做法不必大費周章：從 10–20 題含正向與負向案例的真實 prompt 起步，先靠低成本 regex 檢查具體約束、必要時再補 LLM-as-judge，每次改 skill 跑乾淨環境多次重試，最後用「有載入 vs 沒載入」的消融對照決定 skill 該留還是該退場——並永遠保留那份 eval 當回歸防線。 Nick Nisi 的案例是同一種對照：同一任務載入某份 skill 得 77%、不載入得 97%，見 [[Nick-Nisi-刪掉九成五-skill-並用狀態機強制驗證]]（單一任務、講者自述；演講說是答對率，但他的[文章](https://workos.com/blog/writing-my-first-evals)裡同樣數字的例子是單一輸出的加權總分，兩者是同一例屬推論）。
+**一句話**：`SKILL.md` 只要寫得順眼就能過人工目測，但沒跑評測就上線，失敗時根本分不出是 skill 寫壞、沒被觸發還是模型能力不足。做法不必大費周章：從 10–20 題含正向與負向案例的真實 prompt 起步，先靠低成本 regex 檢查具體約束、必要時再補 LLM-as-judge，每次改 skill 跑乾淨環境多次重試，最後用「有載入 vs 沒載入」的消融對照決定 skill 該留還是該退場——並永遠保留那份 eval 當回歸防線。
 
 **閱讀頁與逐字稿的出入**：
 
-- **官方閱讀頁漏掉整整一節（04 直接跳 06）**：正文編號從 `04`（9:03）直接跳至 `06`（14:32），完全略過 `12:21–14:31` 的 **Gemini Interactions API skill 案例研究**（117 題評測集、JSON 測試結構與 Gemini CLI 腳本），只剩頂部 Slide 15 圖說與文末逐字稿保留該段。（**已被取代（2026-12-18）**：現行官方閱讀頁有第 05 節（12:35），是本 vault 的 raw 落地時漏抓，不是官方漏節）（2026-12-24 補：該節全文已補存於 [[AI-Engineer-Schmid-Dont-Ship-Skills-Without-Evals-Supplement]]，標題為「A small harness for a newly released API」）
-- **投影片圖說多出逐字稿沒口述的關鍵數字**：① Slide 1 的 `+35.2% skill lift`（標題示意指令）；② Slide 2 的 `47k+ unique skills across 6,300 repos`（逐字稿口述成 `over 50,000 skills from GitHub`，閱讀頁正文跟著寫 50,000 卻連到實際採 201 萬筆快照的 SkillsBench 1.1）；③ Slide 5 的 `200–500-line` 與 `above 1,000 lines` 表格；④ Slide 7 的「只改 description 就修掉 7 個失敗裡的 5 個」（實出自講者 3 月部落格的 ~20 題原型，而非 117 題）；⑤ Slide 14 的對照卡（`94% vs 32%` 與 `96% vs 95%`）；⑥ Slide 15 的 `6.8–28.2% → 89.7–96.6%`（逐字稿只口述 `almost 90%`）。
+- **「官方閱讀頁漏掉整整一節（04 直接跳 06）」**（**已被取代（2026-12-18）**：現行官方閱讀頁有第 05 節（12:35），是本 vault 的 raw 落地時漏抓。該節講 Gemini Interactions API skill 案例，全文補存於 [[AI-Engineer-Schmid-Dont-Ship-Skills-Without-Evals-Supplement]]）。
+- **投影片圖說多出逐字稿沒口述的關鍵數字**：
+  - Slide 1 的 `+35.2% skill lift`：標題示意指令。
+  - Slide 2 的 `47k+ unique skills across 6,300 repos`：逐字稿口述成 `over 50,000 skills from GitHub`，閱讀頁正文跟著寫 50,000，卻連到實際採 201 萬筆快照的 SkillsBench 1.1。
+  - Slide 5 的 `200–500-line` 與 `above 1,000 lines` 表格。
+  - Slide 7 的「只改 description 就修掉 7 個失敗裡的 5 個」：實出自講者 3 月部落格的 ~20 題原型，不是 117 題。
+  - Slide 14 的對照卡：`94% vs 32%` 與 `96% vs 95%`。
+  - Slide 15 的 `6.8–28.2% → 89.7–96.6%`：逐字稿只口述 `almost 90%`。
 - **閱讀頁自行補寫範例碼**：閱讀頁第 `06` 節給出 `evaluate_case(case, output, skill_read)` 的 `required`/`forbidden` 字典範例，將觸發檢查與輸出檢查寫在同一個函式裡；實際上講者在 Slide 16 與 `philschmid.de/testing-skills` 使用的是 `CHECK_REGISTRY` 對應具名函式的架構，未在該函式檢查 `skill_read`（觸發追蹤出現在 DeepMind 內部腳本驗證器段落）。
 - **機器逐字稿辨識誤差**：`[18:20]` 的 `create outcomes, not paths` 實為 **grade outcomes, not paths**；`[19:41]` 的 `create your eval` 實為 **graduate your evals**（對應 Slide 17 與部落格第 9 條）；`[20:36]` 的 `writing create skills, from Matt` 實為 Matt Pocock 的 **`writing-great-skills`**（現已收編更名為 `writing-for-agents`）。此外，逐字稿建議每題跑 **3–6 次**（`[18:59]`），而講者兩篇部落格寫的是 **3–5 次**。
 
@@ -68,7 +74,7 @@ Philipp Schmid 為 Google DeepMind 成員（在 `developers.googleblog.com` 署�
 
 ### 4. 案例研究：Gemini Interactions API skill 與輕量 Python harness（12:21–15:45）
 
-> 本段上半（12:21–14:31）被官方閱讀頁正文跳過，以下依逐字稿與投影片還原。（已被取代（2026-12-24）：現行官方閱讀頁有這一段，是 raw 落地時漏抓，已補存於 [[AI-Engineer-Schmid-Dont-Ship-Skills-Without-Evals-Supplement]]）
+> 本段上半（12:21–14:31）依逐字稿與投影片還原；官方閱讀頁對應的章節已補存於 [[AI-Engineer-Schmid-Dont-Ship-Skills-Without-Evals-Supplement]]。
 
 - **背景**：Gemini Interactions API 在模型訓練截止日後才推出，因此基礎模型（講者口述提及 Gemini 3、3.1 甚至 3.5）完全不知道這個新介面，常繼續寫舊版 SDK 或已棄用的 `gemini-2.0` 模型。
 - **117 題評測集**：結合真實使用者提問、合成案例與社群回饋（涵蓋 Python 與 TypeScript），每筆案例以簡單 JSON 記錄 `prompt`、`language`、`should_trigger` 與 `expected_checks`。
@@ -134,15 +140,24 @@ Philipp Schmid 為 Google DeepMind 成員（在 `developers.googleblog.com` 署�
 | SkillsBench 顯示自生（self-generated）skill 在三組配置都輸給無 skill | **成立，但實驗條件很特定**：三組配置分數變化分別為 Claude Code＋Opus 4.7 **−8.1 pp**、Codex＋GPT-5.5 **−11.3 pp**、Gemini CLI＋Gemini 3.1 Pro **−11.5 pp**（同期精選 skill 為 +18.2 至 +24.8 pp）。但該條件測的是**推論當下讓 agent 用 Anthropic 的 `skill-creator` 即席生成 skill 並直接解題**（零人工審核與評測迭代），不等於「人機協作撰寫＋人工把關」 | [arXiv:2602.12670](https://arxiv.org/html/2602.12670) §5.1.1 與 [SkillsBench 1.1 部落格](https://www.skillsbench.ai/blogs/skillsbench-1-1) |
 | 投影片稱「200–500 行 skill 增益最高，超過 1,000 行幾乎無增益」與「SKILL.md 應低於 500 行」 | **混接了兩處來源，且分桶不是固定行數**：SkillsBench 1.1 Table 9 確實顯示 Compact（+19.0 pp，N=22）與 Standard（+21.5 pp，N=22）勝過 Detailed（+14.5 pp，N=38）與 Comprehensive（+0.7 pp，**僅 N=5**），但該表是依 `SKILL.md` 總文字量的 **25／50／95 百分位**分桶，並非 200–500／1,000 行硬切點；「500 行（與 5,000 tokens）以內」是 [Agent Skills 官方最佳實踐](https://agentskills.io/skill-creation/best-practices.md) 的經驗建議 | [arXiv:2602.12670](https://arxiv.org/html/2602.12670) Appendix F.2、[agentskills.io best-practices](https://agentskills.io/skill-creation/best-practices.md) |
 | 只改 description 就修掉 7 個失敗裡的 5 個（Slide 7） | **來自較早期的 ~20 題原型，非 117 題**：`philschmid.de/testing-skills`（2026-03-04）記載在 ~20 題原型（文中列表寫 17 題，分類加總為 7+4+3+2=16）上，通過率從 **66.7% 升至 100%**，單改 description 修掉 5／7 失敗 | [philschmid.de/testing-skills](https://www.philschmid.de/testing-skills) |
-| Gemini Interactions API skill 117 題評測從 6.8–28.2% 升至 89.7–96.6%（Slide 15） | **對應 Google 官方 `gemini-api-dev` 文章，但評測集未公開且獨立 skill 已整併**：2026-03-25 Google Developers Blog 以 **117 題**（Python／TypeScript，掛 Gemini CLI 系統提示＋`activate_skill` 與 `fetch_url` 工具）測的是 **`gemini-api-dev`**——基準為 Gemini 3.0 Pro／Flash **6.8%**、Gemini 3.1 Pro **28%**；repo README 報加上 skill 後 Gemini 3 Flash **87%**、Gemini 3.1 Pro **96%**（與 Slide 15 的 89.7–96.6% 略有小數與版本差異）。截至 2026-12-17，[`google-gemini/gemini-skills`](https://github.com/google-gemini/gemini-skills) 已無獨立 `gemini-interactions-api` 目錄（Interactions API 併入 `skills/gemini-api-dev/SKILL.md`），且 **117 題 eval 與腳本並未公開在該 repo 內**。官方文另坦承參考了 Vercel「`AGENTS.md` 勝過 skills」的評測，並指出目前缺乏 skill 自動更新機制、舊 skill 留在使用者工作區可能反害模型。**計分標準很窄**：官方文寫明一題只有在用了舊版 SDK 時才算失敗，所以 96% 是「沒用舊 SDK」的比例，不是程式碼正確率 | [Google Developers Blog](https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/)、[google-gemini/gemini-skills](https://github.com/google-gemini/gemini-skills) |
+| Gemini Interactions API skill 117 題評測從 6.8–28.2% 升至 89.7–96.6%（Slide 15） | **對應 Google 官方 `gemini-api-dev` 文章，但評測集未公開且獨立 skill 已整併**：2026-03-25 Google Developers Blog 以 **117 題**（Python／TypeScript，掛 Gemini CLI 系統提示＋`activate_skill` 與 `fetch_url` 工具）測的是 **`gemini-api-dev`**——基準為 Gemini 3.0 Pro／Flash **6.8%**、Gemini 3.1 Pro **28%**；repo README 報加上 skill 後 Gemini 3 Flash **87%**、Gemini 3.1 Pro **96%**（與 Slide 15 的 89.7–96.6% 略有小數與版本差異）。計分標準與公開狀況見表下補充 | [Google Developers Blog](https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/)、[google-gemini/gemini-skills](https://github.com/google-gemini/gemini-skills) |
 | Matt Pocock 的 skill repo 與「kill no-ops」技巧 | **成立，skill 已更名**：[`mattpocock/skills`](https://github.com/mattpocock/skills) 確有該原則，原名 `write-a-skill`／`writing-great-skills`，現已收編為 [`skills/productivity/writing-for-agents/SKILL.md`](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md)，明載「Hunt no-ops sentence by sentence」與 deletion test（並提醒 no-op 與否取決於模型預設行為，須靠實跑決定而非口頭爭論） | `mattpocock/skills` 一手原文 |
-| 「50% 失敗來自觸發錯誤」與「94% vs 32%、96% vs 95%」退場卡 | **未提供樣本與實測來源**：50% 僅為講者口述（`agent-skills-tips` 則寫成「見過單改 description 就提升 50%」），無樣本數與任務分母；94%／32% 與 96%／95% 為投影片教學示意卡。且對照 SkillsBench 1.1 的 **Finding 4**：在基準環境下「Skill discovery 通常不是瓶頸」（失敗常發生在載入 skill 之後），兩者適用情境不同。但各配置的呼叫率落差很大，從 46% 到 99%：18 組裡只有 4 組約 89% 以上（Codex＋GPT-5.5 為 99.2%），其餘 14 組都低於 85%，Claude Code＋Opus 4.7 只有 68.2%，約三成試跑沒讀任務附帶的 skill（論文 Table 14），所以觸發仍要自己量 | 演講逐字稿、`philschmid.de/agent-skills-tips`、[arXiv:2602.12670](https://arxiv.org/html/2602.12670) Finding 4 |
+| 「50% 失敗來自觸發錯誤」與「94% vs 32%、96% vs 95%」退場卡 | **未提供樣本與實測來源**：50% 僅為講者口述（`agent-skills-tips` 則寫成「見過單改 description 就提升 50%」），無樣本數與任務分母；94%／32% 與 96%／95% 為投影片教學示意卡。且對照 SkillsBench 1.1 的 **Finding 4**：在基準環境下「Skill discovery 通常不是瓶頸」（失敗常發生在載入 skill 之後），兩者適用情境不同，各配置的實際呼叫率見表下補充 | 演講逐字稿、`philschmid.de/agent-skills-tips`、[arXiv:2602.12670](https://arxiv.org/html/2602.12670) Finding 4 |
+
+**117 題評測的補充**：
+
+- **計分標準很窄**：官方文寫明一題只有在用了舊版 SDK 時才算失敗，所以 96% 是「沒用舊 SDK」的比例，不是程式碼正確率。
+- **無法重現**：截至 2026-12-17，[`google-gemini/gemini-skills`](https://github.com/google-gemini/gemini-skills) 已無獨立 `gemini-interactions-api` 目錄（Interactions API 併入 `skills/gemini-api-dev/SKILL.md`），117 題 eval 與腳本也沒有公開在該 repo。
+- 官方文另坦承參考了 Vercel「`AGENTS.md` 勝過 skills」的評測，並指出目前缺乏 skill 自動更新機制，舊 skill 留在使用者工作區可能反害模型。
+
+**SkillsBench 1.1 的 skill 呼叫率補充**（論文 Table 14）：觸發率仍要自己量，因為各配置落差很大，從 46% 到 99%。18 組裡只有 4 組約 89% 以上（Codex＋GPT-5.5 為 99.2%），其餘 14 組都低於 85%；Claude Code＋Opus 4.7 只有 68.2%，約三成試跑沒讀任務附帶的 skill。
 
 ## 證據強度與限制
 
 - **強項在工程流程框架，不在個別百分比**：把 skill 當軟體測、分清 capability 與 preference 壽命、先用便宜確定性斷言再補 LLM judge、隔離乾淨環境並跑多次、做有無 skill 的消融並保留退場 eval——這套操作流程邏輯自洽，也與 `agentskills.io` 及各家廠商實務收斂。
 - **第一方案例皆未開源重現路徑**：117 題評測集、~20 題原型與 DeepMind 內部評測框架均未在公開 repo 釋出，無法獨立檢驗其題目難度、抽樣偏差或 regex 寬鬆度。
-- **「regex 驗出程式碼字串」不等於「程式真的能跑對」**：講者自己承認 117 題主要是檢驗 SDK import、棄用模型與 API 方法名，而非實際編譯執行或對真實 API 做端到端驗證（官方閱讀頁亦點出 regex 測不到執行期正確性）。這在「新舊 API 遷移」類 skill 特別好使，但對複雜行為型 skill 覆蓋度有限。117 題公開的計分標準又比演講說的更窄，只看有沒有用舊 SDK；棄用模型與 `interactions.create()` 等檢查，有公開紀錄的是 Interactions API skill 自己那套 17 題評測（[講者的 PR](https://github.com/google-gemini/gemini-skills/pull/20)，66.7% → 100%）。演講可能把兩套混在一起講，這是比對兩份來源的推論，講者沒有說明。
+- **「regex 驗出程式碼字串」不等於「程式真的能跑對」**：講者自己承認 117 題主要是檢驗 SDK import、棄用模型與 API 方法名，而非實際編譯執行或對真實 API 做端到端驗證（官方閱讀頁亦點出 regex 測不到執行期正確性）。這在「新舊 API 遷移」類 skill 特別好使，但對複雜行為型 skill 覆蓋度有限。
+- **演講可能把兩套評測混在一起講**：117 題公開的計分標準比演講說的更窄，只看有沒有用舊 SDK；棄用模型與 `interactions.create()` 等檢查，有公開紀錄的是 Interactions API skill 自己那套 17 題評測（[講者的 PR](https://github.com/google-gemini/gemini-skills/pull/20)，66.7% → 100%）。這是比對兩份來源的推論，講者沒有說明。
 - **把「觸發當診斷、不硬性綁死」和「50% 失敗來自未觸發」的實務張力未展開**：講者既強調 `description` 決定半數成敗，又主張只要結果對就不必罰未觸發——但若在評測裡沒把「不靠 skill 矇對」與「靠 skill 做對」分開追蹤，就會與他的第 8 條（消融判斷 skill 到底有沒有貢獻）打架；實務上必須把 `trigger_pass` 與 `output_pass` 分開列報。
 - **沒有處理 LLM-as-judge 本身的失準問題**：演講把 LLM judge 簡化成「寫個 rubric 判 pass/fail、失敗就看資料改 skill」，完全沒提 judge 誤差、同家族自評偏誤，以及在低分樣本上誤判率偏高的實務風險。
 - **忽略「skill 更新與過時殘留」的維運難題**：講者自己在 3 月 Google Developers Blog 曾明言「目前沒有好的 skill 更新機制，舊 skill 留在使用者工作區長期可能弊大於利」，但這場演講只談內部 CI 管線，沒觸及分發給外部開發者後的版本過時問題。
@@ -152,6 +167,7 @@ Philipp Schmid 為 Google DeepMind 成員（在 `developers.googleblog.com` 署�
 - **與 [[Nikolay-Petrov-量出-skill-裡模型已知的內容]] 高度互補，且在「刪 no-op」上構成關鍵防線**：Schmid 主張靠外部任務 eval 測整體有無 skill 的差距，並用 Matt Pocock 的 deletion test 砍 no-op；Petrov 則往 `SKILL.md` 內部拆出原子問答，補上 Schmid 沒處理的精細診斷——而且 Dokimi 的實測直接警告：**貪婪縮短或刪「看起來已知」的句子時，最容易誤刪否定句、版本與順序保護條款**（知識保留 0.916 但保護分數只剩 0.158），而且「模型懂概念」不等於「真實執行會照做」（流程型 skill 如 TDD 已知率 96% 仍不能刪）。實務上應結合兩者：用 Petrov 找衝突句與刪除候選、用 Schmid 的乾淨環境多次任務 eval 做最終裁決。
 - **與 [[Philipp-Schmid-刪掉九成-harness-反而更好]] 是同一作者的上下篇，而且自己戳破了自己的單輪盲點**：本場（2026-07 上架）講的是**模型升級後淘汰過時的 capability skill**，並嚴格要求「乾淨隔離＋每題 3–6 次重試」；四個月後的另一場（2026-11 演講）把同一套「模型吃掉鷹架」邏輯放大到**整個 agent harness**，卻在 350+ 題對照裡每題只跑一次（犯了自己這場警告的單輪雜訊忌諱），同時補回本場口述著墨較少但 `philschmid.de/testing-skills` 有寫的關鍵指標——**tokens per solved task 與 cache hit**（不只看通過率，還要看效率成本）。
   - 講者 2026-11-25 的[後續文章](https://www.philschmid.de/gemini-4-neon-context-engineering)替「skill 會退場」補了自己的例子：換到 Gemini 4 Neon 後，許多為舊模型寫的 guardrail、skill 與規則反而拖慢模型，或讓它在邊界案例失敗。他現在把 skill 主要用在團隊慣例、必要檢查，以及變動快的 CLI、SDK 與內部 API，並說這個模型找 skill 很可靠、幾乎不誤觸發。這是單一作者談自家模型的經驗，沒附題數或分數，不能外推到 Claude 或 GPT。
+- **與 [[Nick-Nisi-刪掉九成五-skill-並用狀態機強制驗證]] 是同一種有無 skill 的對照**：Nisi 在同一任務載入某份 skill 得 77%、不載入得 97%（單一任務、講者自述）。演講說是答對率，但他的[文章](https://workos.com/blog/writing-my-first-evals)裡同樣數字的例子是單一輸出的加權總分；兩者是同一例屬推論。
 - **與 [[Ben-Holmes-AI-agent-如何藏錯與抓錯]] 分站「發佈前門禁」與「上線後回看」兩端**：Schmid 的 skill evals 是**事前離線閘門**（寫 10–20 題在乾淨環境測、不改進不准合併）；Holmes 的 Skill Doctor 與 Warp Factories 是**事後線上診斷**（從既有對話、失敗 tool calls 與 diff 撈出過期 skill 導致的繞路，再自動提 PR 修補）。兩者正好接成完整閉環——Holmes 的失敗 trace 正是 Schmid 說的「最該轉成回歸測試的真實生產資料」，而 Schmid 的離線 evals 正是 Holmes 單看合併前後平均分折線圖所缺的嚴格驗收。
 - **與 [[Roey-Ben-Chaim-讀-skill-看不出它會做什麼]] 互補「有效性 vs 安全性」兩面**：兩人都反對「光靠人眼讀 `SKILL.md` 就放行」。Schmid 測的是「skill 有沒有用、會不會誤觸發與退化」，Ben Chaim 測的是「第三方 skill 實跑時會不會透過子行程、間接依賴或遠端 payload 竊密」。導入自家寫的 skill 跑 Schmid 的功能 evals，導入外部 skill 則必先過 Ben Chaim 的原始檔檢查與無憑證沙箱。
 - **與 [[Stephanie-Jarmak-像科學家一樣測試-AI-agent]] 高度收斂且被補強統計嚴謹度**：兩場都強調多次重試、跨 harness 測試（模型與 harness 強耦合）、以及「計分尺要驗真目標」。Jarmak 進一步補上 Schmid 沒展開的兩條底線：一是 regex 或高 recall 檢查容易放過「靠雜訊矇過」的假陽性，二是離線 eval 終究只是 proxy，上線後仍要看含人工返工時間在內的真實成本。

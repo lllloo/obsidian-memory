@@ -14,7 +14,9 @@ tags:
 
 # Frank Coyle 用 RDFS 與 OWL 替 agent 迴圈設護欄
 
-模型提出一個退款動作，誰來判斷它合不合公司的規則？UC Berkeley 的 Frank Coyle 在 [[AI-Engineer-Coyle-Why-Agentic-Systems-Need-Ontologies]] 的答案是把領域規則寫成 ontology，放在模型外面檢查。這是 AI Engineer World's Fair 2026（2026 年 6 月底至 7 月初）的 20 分鐘入門場，影片 2026-07 上架。閱讀頁對投影片的描述是 "the agent proposes, and the ontology permits"；Coyle 把這個組合叫 neurosymbolic AI，也就是神經網路接上規則系統與知識圖譜這類符號式 AI（[4:22](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=262s)）。
+模型提出一個退款動作，誰來判斷它合不合公司的規則？UC Berkeley 的 Frank Coyle 在 [[AI-Engineer-Coyle-Why-Agentic-Systems-Need-Ontologies]] 的答案是把領域規則寫成 ontology，放在模型外面檢查。照做之前要先知道一個缺口：RDFS 只補推論，OWL 的 functional property 遇到第二個值也是先推論成同一個體，都不會自己擋下動作；依講者後來的工作坊教材，要擋得另用 SHACL 驗證，並放在工具執行前（見「推論不會擋下動作」）。
+
+這是 AI Engineer World's Fair 2026（2026 年 6 月底至 7 月初）的 20 分鐘入門場，影片 2026-07 上架。閱讀頁對投影片的描述是 "the agent proposes, and the ontology permits"；Coyle 把這個組合叫 neurosymbolic AI，也就是神經網路接上規則系統與知識圖譜這類符號式 AI（[4:22](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=262s)）。
 
 Coyle 不把幻覺當缺陷（[5:02](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=302s)）："People worry about hallucinations, but that's the feature." 模型本質是機率式的，會想像不存在的東西，所以不能當領域決策的唯一依據。
 
@@ -59,11 +61,19 @@ Coyle 的口訣是 "Pydantic at the door, ontology at the ledger"（[18:23](http
 
 下一張投影片把 reasoner 畫成驗證層：LLM 產生的 triple 對照 ontology 後，標記、拒絕或送去修正，檢查項包含 transitivity、inverse、asymmetry、disjointness 與 domain／range。講者口頭只帶一句，用建在 ontology 上的 reasoner 讓 LLM 不脫軌（[20:00](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=1200s)）。
 
+### 推論不會擋下動作
+
+functional property 在同一場有兩種用法沒有接起來：父親的例子是推論兩個名字指同一人，退款表卻把它當成擋下第二筆退款的檢查。推論結果怎麼變成拒絕，這場沒說。
+
+講者 2026 年 9 月上傳的[工作坊 notebook](https://github.com/frankc/compass_ai/blob/main/guardrails_SOLUTION.ipynb) 補了答案（講者教材，沒有攔截率量測，未實測）：
+
+- RDFS 只補推論、不會擋。顧客自己核准自己的退款時，它只會推出這位顧客是員工；要擋得靠 SHACL。
+- 做法是 agent 先把打算做的動作寫成 triples，執行前併入知識庫推論，再用 SHACL 驗證，不合規就附理由擋下。
+
 ## 強度與限制
 
 - 教學型演講，沒有攔截率、誤擋率或延遲的量測；退款例子全是投影片示例。講者有自己的網站 codesupreme.ai。
 - 時間不夠：OWL 那張表講者請聽眾自己看投影片，reasoner 流程來自閱讀頁對投影片的描述。
-- functional property 在同一場有兩種用法沒有接起來：父親的例子是推論兩個名字指同一人，退款表卻把它當成擋下第二筆退款的檢查。推論結果怎麼變成拒絕，這場沒說。講者 2026 年 9 月上傳的[工作坊 notebook](https://github.com/frankc/compass_ai/blob/main/guardrails_SOLUTION.ipynb) 補了答案：RDFS 只補推論、不會擋，顧客自己核准自己的退款時，它只會推出這位顧客是員工；要擋得靠 SHACL。做法是 agent 先把打算做的動作寫成 triples，執行前併入知識庫推論，再用 SHACL 驗證，不合規就附理由擋下（講者教材，沒有攔截率量測，未實測）。
 - ontology 檢查放在工具執行之後，靠 agent 先不產生 side effect 來保證來得及退回；工具本身就會改動外部狀態時怎麼辦，沒有處理。
 - 勿引用：講者口述 Wikipedia 建立在一個叫 DBpedia 的 ontology 上（[8:50](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=530s)）；閱讀頁沒有採用這句，只把 DBpedia 列為可參考的既有詞彙。方向其實相反：[DBpedia](https://www.dbpedia.org/about/) 是從 Wikipedia 等 Wikimedia 專案抽取結構化內容的社群計畫。
 - ontology 的建置與維護成本、reasoner 放進迴圈後的延遲都沒有提。

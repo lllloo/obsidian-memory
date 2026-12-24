@@ -15,6 +15,12 @@ tags:
 
 [[OpenClaw-與-Hermes-Agent-比較]] 收的是官方文件講的**能力**；本頁收的是使用者講的**實際跑起來如何**。兩者刻意分頁：證詞的強度與官方 release notes 差一個量級，混在一起會稀釋強度標註。
 
+**重點**（全部是個人自陳，強度低）：
+
+- 兩套都有人抱怨越長越重：OpenClaw 每次更新都有東西壞，修理時間多過得到的價值；Hermes 的 skill 越積越多，慢到不堪用。
+- 有人覺得已有 coding agent 就加值有限，也有人天天用；差別看來在有沒有固定用途。
+- 拿 LLM Wiki 模式餵每日 email／Slack 有人跑得動，也有人說自己的做壞了，長期品質未知。
+
 > **證據強度（適用全頁）**：全部為 Hacker News 個別使用者的自陳，非實測、非抽樣調查。三重偏誤要先扣掉——HN 群體對 AI agent 明顯偏懷疑；會留言的人本身有立場（狂熱或幻滅），中間狀態的人不發言；使用時長差異極大（下引證詞從「試 10 分鐘」到「用了幾個月」都有，已逐條標註）。留言 id 皆可回 [news.ycombinator.com](https://news.ycombinator.com) 查證原句。主要來源：[49505310](https://news.ycombinator.com/item?id=49505310)（OpenClaw 2.0, Accidentally，173 則）、[48419000](https://news.ycombinator.com/item?id=48419000)（Hermes Agent，42 則），2026-09-02 經 Algolia API 逐則核對原文；不在這兩串的留言，正文就地附連結。
 
 ## 貫穿兩者的共同失效模式：自主生長會把自己壓垮
@@ -46,7 +52,7 @@ tags:
 
 ### 安全：兩造都在
 
-- ⚠️ **勿引用**：`Topfi` 稱「almost 600 CVEs in less than a year, roughly two per day」——單一留言宣稱，本頁未查證，引用前必須自行核實。**已被取代（2026-12-24）**：數量大致屬實，可以引用。NVD 在該留言當天（2026-08-31）之前已發布 575 筆受影響產品為 OpenClaw 的 CVE，第一筆在 2026-02-01，換算每天約 2.7 筆（[NVD API](https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=openclaw)；官方資料庫，筆數依發布日期自行統計）。筆數反映的是通報與編號量，不等於可實際利用的嚴重漏洞數。
+- `Topfi` 稱「almost 600 CVEs in less than a year, roughly two per day」：**數量大致屬實，可以引用**（原標「未查證、勿引用」，已被取代（2026-12-24））。NVD 在該留言當天（2026-08-31）之前已發布 575 筆受影響產品為 OpenClaw 的 CVE，第一筆在 2026-02-01，換算每天約 2.7 筆（[NVD API](https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=openclaw)；官方資料庫，筆數依發布日期自行統計）。筆數反映的是通報與編號量，不等於可實際利用的嚴重漏洞數。
 - 反方：`stbenjam` 認為 prompt injection 風險被誇大，「vanishingly small with the latest frontier models」，並說自己不會給它 bitwarden 全權但有部分登入權。
 - 打臉反方的具體證詞：`mechazawa`「prompt injection has been super easy for ages. Heck I do it sometimes against coworkers who process my review comments using claude. I'll tell claude to edit its global claude.md file or even dump a key from their env and **it'll do it without confirming with their user**」——這是宣稱的實作經驗，非受控實驗。
 
@@ -70,7 +76,15 @@ tags:
 
 > Hermes basically rules my personal life at this point - it is a _very_ useful personal assistant. [...] Hermes uses an **llm-wiki** as a source of information when drafting suggested replies - I have a **cronjob that feeds it all emails, slack messages, meeting minutes every single day**.
 
-他直接連 Karpathy 的原始 gist，用 LLM Wiki 當回信的知識來源，每日 cron 餵 email／Slack／會議記錄，並用 humanizer 校準自己的語氣。**這是目前唯一一則「LLM Wiki 模式在真實日常負載下跑得動」的第一手證詞**（見 [[LLM-Wiki-知識管理模式]]、[[LLM-Wiki-生態實作比較]]）。**已被取代（2026-12-24）**：不是唯一，但仍是負載寫得最具體的一則。同樣用 Hermes 的還有 [`fallinditch`](https://news.ycombinator.com/item?id=49398021)（2026-08，自己挑內容、下指令收錄，說索引與交叉連結維護得不錯）、[`rnxrx`](https://news.ycombinator.com/item?id=47963936)（2026-04，說很有幫助），以及反例 [`pentakkusu`](https://news.ycombinator.com/item?id=50452331)（2026-11，稱自己建在 Obsidian 上的 llm-wiki「partly botched」，沒說壞在哪裡）；都是個人自陳，沒寫負載量。`igorhvr` 與本 vault 的關鍵差異：他是**自動餵**，沒有本 vault「使用者精選原料進 `raw/`」那道閘門——長期品質如何未知，該串無後續。
+他直接連 Karpathy 的原始 gist，用 LLM Wiki 當回信的知識來源，每日 cron 餵 email／Slack／會議記錄，並用 humanizer 校準自己的語氣（模式本身見 [[LLM-Wiki-知識管理模式]]、[[LLM-Wiki-生態實作比較]]）。
+
+與本 vault 的關鍵差異是他**自動餵**，沒有「使用者精選原料進 `raw/`」那道閘門；長期品質如何未知，該串無後續。
+
+這是「LLM Wiki 模式在真實日常負載下跑得動」的第一手證詞中負載寫得最具體的一則。原寫「目前唯一一則」，**已被取代（2026-12-24）**，另有三則（都是個人自陳，沒寫負載量）：
+
+- [`fallinditch`](https://news.ycombinator.com/item?id=49398021)（2026-08，用 Hermes）：自己挑內容、下指令收錄，說索引與交叉連結維護得不錯。
+- [`rnxrx`](https://news.ycombinator.com/item?id=47963936)（2026-04，用 Hermes）：說很有幫助。
+- 反例 [`pentakkusu`](https://news.ycombinator.com/item?id=50452331)（2026-11）：稱自己建在 Obsidian 上的 llm-wiki「partly botched」，沒說壞在哪裡。
 
 [`rnxrx`](https://news.ycombinator.com/item?id=47786673)（2026-04，用了幾週）：跨三四台機器與多個帳號，「having a competent agent with constant state has been good for memorializing and organizing important info (**directly into Obsidian, too**)」，跑在鎖緊的便宜 VPS 上，並說 self-reinforcement learning 與 skill 累積確實越用越有用——「Surprised even」。
 
@@ -91,22 +105,22 @@ tags:
 
 ## 對本 vault 的三點
 
-1. **自主生長的系統會自己把自己壓垮**（見開頭）——OpenClaw 從功能側、Hermes 從 skill 側，殊途同歸。本 vault 的行數上限與「只抓真的壞了」的 lint 紀律是對症的，這兩則證詞是外部支持；但上限沒有機械檢查，要靠 agent 主動遵守。
+1. **自主生長的系統會自己把自己壓垮**（見開頭）——OpenClaw 從功能側、Hermes 從 skill 側，殊途同歸。這是本 vault 行數上限與「只抓真的壞了」這條 lint 紀律的外部支持。
 2. **`igorhvr` 的自陳顯示 LLM Wiki 撐得住每日 email／Slack 量**，但只有一人、沒有原料閘門，而且也有人（`pentakkusu`）說自己的 llm-wiki 部分做壞了；本 vault 的手動 ingest 是更保守的一端，兩者的長期品質差異目前無證據可判。
 3. **摘要 vs 完整日誌是真實分歧，不是已解問題**——`sshine` 的意見值得留著（雖然他沒用夠久），而 Hermes 與本 vault 其實都是有界摘要加完整紀錄兩邊都留。日後若有人抱怨 vault「記得不夠細」，這就是同一個張力，而不是本 vault 獨有的缺陷。
 
 ## 2026-12-01 補：工具太多後如何收斂
 
-deep-research 回存，HN 引句另經 Algolia API 逐則回讀。**強度**：「此人這樣說」強，推論到一般使用者弱。24 位作者中 16 位同出一個 [HN 串](https://news.ycombinator.com/item?id=50366117)，幾乎都沒寫使用時長，也沒有「有沒有後悔」的追蹤。
+HN 引句皆已逐則回讀。**強度**：「此人這樣說」強，推論到一般使用者弱。24 位作者中 16 位同出一個 [HN 串](https://news.ycombinator.com/item?id=50366117)，幾乎都沒寫使用時長，也沒有「有沒有後悔」的追蹤。
 
 - **回到原生工具**：[`egrm`](https://news.ycombinator.com/item?id=50384963) 試過 opencode、paseo、orca、openclaw、hermes 等，「always end up returning to the default claude and codex」（同則另說有一套編排工具，利害關係未明）；[`leofree`](https://news.ycombinator.com/item?id=50380407) 每次幾週就停掉 OpenClaw 與花俏設定。
-- **Hermes 用不上**：[`sadilek`](https://news.ycombinator.com/item?id=50370886)「it's just a cronjob」（推廣自製 harness，有利害關係）；[`shepherdjerred`](https://news.ycombinator.com/item?id=50373740) 找不到用途，但用 Herdr 管全部 CLI；[`nkotov`](https://news.ycombinator.com/item?id=50367571)、[`world2vec`](https://news.ycombinator.com/item?id=50368325) 同向；[`RamblingCTO`](https://news.ycombinator.com/item?id=50380583) 因安全顧慮關掉 Hermes web（未經投票，主 agent 回讀）。
+- **Hermes 用不上**：[`sadilek`](https://news.ycombinator.com/item?id=50370886)「it's just a cronjob」（推廣自製 harness，有利害關係）；[`shepherdjerred`](https://news.ycombinator.com/item?id=50373740) 找不到用途，但用 Herdr 管全部 CLI；[`nkotov`](https://news.ycombinator.com/item?id=50367571)、[`world2vec`](https://news.ycombinator.com/item?id=50368325) 同向；[`RamblingCTO`](https://news.ycombinator.com/item?id=50380583) 因安全顧慮關掉 Hermes web。
 - **Hermes 有用**：[`vekker`](https://news.ycombinator.com/item?id=50377455) 由 OpenClaw 換來，轉錄整理、家人網站，外出時派工給 Claude，理由是它有完整本地 context 與工具；[`tgel0`](https://news.ycombinator.com/item?id=50377290) 與 Grok Bot 併用做監看摘要。
 - **Herdr＋Grok Bot**：[`brightball`](https://news.ycombinator.com/item?id=50367523) 寫程式全在 herdr，非程式事務全給 Grok Bot；未提 Hermes，不是兩者比較的結果。
 - **Herdr 留存**：`paustint`、`jherdman` 等滿意；[`Arubis`](https://news.ycombinator.com/item?id=50373985) 裝了仍主要用 tmux；[`yipinwong`](https://news.ycombinator.com/item?id=50380509) 用過後停用，編排改交給 Hermes。
 - **手機**：[`geeknees`](https://zenn.dev/geeknees/articles/c9d795d232efe7) PC 用 Herdr、外出用 Paseo，主張不必統一；手機終端的評價是可用但不順手。
 
-**可引用的推論（低強度）**：收斂方向一致，常駐聊天 agent 則兩極，差別看來在有沒有固定用途。沒有人描述 Hermes 串 Herdr 的做法。**已被取代（2026-12-24）**：同一串的 [`hestefisk`](https://news.ycombinator.com/item?id=50375546) 以 Hermes 為主力，說正開始搭配 herdr 使用，但還沒認真用過，也沒寫做法或成效。
+**可引用的推論（低強度）**：收斂方向一致，常駐聊天 agent 則兩極，差別看來在有沒有固定用途。沒有人描述 Hermes 串 Herdr 的做法；同一串的 [`hestefisk`](https://news.ycombinator.com/item?id=50375546) 以 Hermes 為主力，說正開始搭配 herdr 使用，但還沒認真用過，也沒寫做法或成效。
 
 ## 關聯
 

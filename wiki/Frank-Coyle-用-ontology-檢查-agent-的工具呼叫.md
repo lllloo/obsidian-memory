@@ -44,7 +44,7 @@ Coyle 把 LLM 比作「盒子裡的大腦」：token 進、token 出。embedding
 
 ## 一筆訂單能推出什麼
 
-[20:34 起](https://www.youtube.com/watch?v=438fSpJ-FjE&t=1234s)的例子：`EliteCustomer` 是 `Customer` 的子類，`Customer` 是 `foaf:Person` 的子類；`orders` 的 domain 是 `Customer`、range 是 `Product`。只寫入一句事實「Ana 訂了一個馬克杯」（閱讀頁的三元組寫成 `Anna orders Mug`）：
+[20:34 起](https://www.youtube.com/watch?v=438fSpJ-FjE&t=1234s)的例子：`EliteCustomer` 是 `Customer` 的子類，`Customer` 是 `foaf:Person` 的子類；`orders` 的 domain 是 `Customer`、range 是 `Product`。只寫入一句事實「Ana 訂了一個馬克杯」（閱讀頁寫成 Anna，是同一個例子）：
 
 | 推出的陳述 | 依據 |
 |---|---|
@@ -75,8 +75,15 @@ SWRL 的地位和 SHACL 不同：[SWRL](https://www.w3.org/submissions/SWRL/) �
 
 ## 強度與限制
 
-這是教學型演講，沒有任何攔截率、誤擋率或推論延遲的量測；退款案例全是投影片示例值。OntoExplorer 與 CodeSupreme 是講者自己的工具與網站。五種檢查工具講者口頭只各帶一句（講到這裡時說時間快用完了），表中的細節來自投影片說明。ontology 的建置與維護成本、reasoner 放進迴圈後的效能，演講都沒有處理；檢查失敗後該重試、拒絕或轉人，閱讀頁明說留給應用程式決定。投影片把顧客寫成 Ana，閱讀頁寫成 Anna，是同一個例子。
+- **沒有量測**：這是教學型演講，沒有攔截率、誤擋率或推論延遲；退款案例全是投影片示例值。
+- **來源**：OntoExplorer 與 CodeSupreme 是講者自己的工具與網站。五種檢查工具講者口頭只各帶一句，表中的細節來自投影片說明。
+- **沒處理的問題**：ontology 的建置與維護成本、reasoner 放進迴圈後的效能；檢查失敗後該重試、拒絕或轉人，閱讀頁明說留給應用程式決定。
 
 規則放在模型外面這個方向有外部數據支持：[2026 年的研究](https://arxiv.org/abs/2604.15579)分析三個 agent benchmark 的安全需求，74% 可以用程式邏輯強制執行，其中 95% 只需要簡單檢查，例如退票前確認申請人就是票主（單一 preprint；測的不是 SHACL 或 OWL）。據此推論，可以先做執行前的參數與權限檢查，剩下的規則再評估要不要建 ontology。
 
-hook 各 type 實際能回傳什麼（能不能擋、能不能改寫輸入）見 [[Claude-Code-Hook-能力邊界]]，那頁的限制決定了 `PreToolUse` 檢查做得到的範圍。[[Rajath-Kotyal-規格先驗再交給-agent]] 同樣把自然語言規則轉成形式邏輯，但檢查對象是交給 agent 之前的規格，Coyle 檢查的是執行期的每一次工具呼叫，兩者可以前後接。跨場對照見 [[AI-Engineer-演講精華-領域規則與文件脈絡]]。 同一位講者同年年中在 World's Fair 有兩場較早的演講：[[Frank-Coyle-用-RDFS-與-OWL-替-agent-迴圈設護欄]] 談 ontology 檢查，那份 raw 還沒出現 SHACL 與 hook；[[Frank-Coyle-從-CCA-考題情境學-agent-工程的反模式]] 用認證考題情境講 agent 迴圈。
+## 相關頁
+
+- [[Claude-Code-Hook-能力邊界]]：hook 各 type 實際能回傳什麼（能不能擋、能不能改寫輸入），決定了 `PreToolUse` 檢查做得到的範圍。
+- [[Rajath-Kotyal-規格先驗再交給-agent]]：同樣把自然語言規則轉成形式邏輯，但檢查對象是交給 agent 之前的規格，Coyle 檢查的是執行期的每一次工具呼叫，兩者可以前後接。
+- [[AI-Engineer-演講精華-領域規則與文件脈絡]]：跨場對照。
+- 同一位講者同年年中在 World's Fair 的兩場較早演講：[[Frank-Coyle-用-RDFS-與-OWL-替-agent-迴圈設護欄]] 談 ontology 檢查，那份 raw 還沒出現 SHACL 與 hook；[[Frank-Coyle-從-CCA-考題情境學-agent-工程的反模式]] 用認證考題情境講 agent 迴圈。

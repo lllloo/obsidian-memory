@@ -64,6 +64,8 @@ Agentic RAG 的意思是 LLM 不只在最後合成答案，也參與查詢的理
 
 ## Llama Agents：把 agent 當微服務
 
+**現在的 LlamaAgents 和這一節講的同名不同物**（2026-12-24 查官方 repo，未實測）。演講發布的版本後來改名 `llama_deploy`，[已棄用並封存](https://github.com/run-llama/llama_deploy)；現在的 [LlamaAgents](https://github.com/run-llama/llama-agents) 是另一套架構，要裝的是 `llama-index-workflows`；PyPI 上的 `llama-agents` 仍是 2024 年的舊架構。以下是演講當時的內容。
+
 [11:19 起](https://www.youtube.com/watch?v=zeAyuLc_f3Q&t=679s)發布的 Llama Agents 針對第二個問題，Liu 當場說明它是 alpha：
 
 - 每個 agent 是一個獨立服務，可以用 LlamaIndex 或其他框架寫，封裝自己的邏輯，能被不同任務重用
@@ -79,13 +81,18 @@ Agentic RAG 的意思是 LLM 不只在最後合成答案，也參與查詢的理
 - PyPDF 對 LlamaParse 的比較是兩個挑選過的例子，沒有幻覺率或樣本數。
 - 多 agent 的三個好處，講者自己用的是「潛在」的措辭，閱讀頁也註明不是保證的結果。示範沒有比較單一 agent 與多 agent 的成效。
 - Llama Agents 在演講時是 alpha。Liu 說通訊協定該長什麼樣、怎麼和社群其他框架整合，都還在徵求回饋。
-- **可能已過時**：一千個工具會失敗的判斷（講者自己加了「以目前模型能力」的條件）、最穩定的推理迴圈是哪一種、agent 多半寫在 notebook 的現況、Llama Agents 的架構與名稱、LlamaCloud 的開放狀態，都是 2024 年年中的狀態，產品以官方文件為準。2026-12-24 查到的現況（皆為官方一手、未實測）：
-  - **Llama Agents 同名不同物**：演講發布的版本後來改名 `llama_deploy`，[已棄用並封存](https://github.com/run-llama/llama_deploy)；現在的 [LlamaAgents](https://github.com/run-llama/llama-agents) 是另一套架構，要裝的是 `llama-index-workflows`；PyPI 上的 `llama-agents` 仍是 2024 年的舊架構。
-  - **工具過多仍會失準，但不必因此拆 agent**：[Anthropic 文件](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md)寫可用工具超過 30 到 50 個後 Claude 選對的能力會下降，改用 tool search 按需載入，數千個工具仍能維持準確度（單一供應商自述，未附數據）。
+- **可能已過時**：一千個工具會失敗的判斷（講者自己加了「以目前模型能力」的條件）、最穩定的推理迴圈是哪一種、agent 多半寫在 notebook 的現況、Llama Agents 的架構與名稱、LlamaCloud 的開放狀態，都是 2024 年年中的狀態，產品以官方文件為準。
+- **工具過多仍會失準，但不必因此拆 agent**：Anthropic 現行文件寫，可用工具多到一定數量後 Claude 選對的能力會下降，改用 tool search 按需載入，數千個工具仍能維持準確度（單一供應商自述，未附數據；門檻數字與來源見 [[Mahesh-Murag-MCP-工作坊的三種控制權與未解問題]]）。
 
 **勿引用**：
 
 - LlamaParse「數萬名使用者、處理了數千萬頁」。這是講者口述的自報數字，閱讀頁沒有採用。
 - 發布時附的教學數量。講者先說 dozens 又改口 a dozen，投影片摘要寫一打。
 
-這場接在 [[Jerry-Liu-上線-RAG-先建評估再調切塊與檢索]] 之後：前一年 agent 還列在「需要時才用」的最後一層，這一年變成路線的後兩步。隔年的 [[Jerry-Liu-文件-agent-要有工具箱與工作流]] 不再談多 agent 微服務，改談文件工具箱與兩種介面；2026 年的 [[Jerry-Liu-先快速解析再挑頁做視覺檢查]] 把「解析先做好」這一步擴成整場的主題。工具太多的問題，[[Sarah-Simionescu-讓-agent-找得到工具並跨-app-帶資料]] 給的是另一種解法：不拆 agent，改成先搜尋再載入相關工具。跨場對照見 [[AI-Engineer-演講精華-RAG-與文件處理的演進]]。
+## 相關頁
+
+- [[Jerry-Liu-上線-RAG-先建評估再調切塊與檢索]]：前一年的演講，agent 還列在「需要時才用」的最後一層，這一年變成路線的後兩步。
+- [[Jerry-Liu-文件-agent-要有工具箱與工作流]]：隔年的演講，不再談多 agent 微服務，改談文件工具箱與兩種介面。
+- [[Jerry-Liu-先快速解析再挑頁做視覺檢查]]：2026 年的演講，把「解析先做好」這一步擴成整場的主題。
+- [[Sarah-Simionescu-讓-agent-找得到工具並跨-app-帶資料]]：工具太多時的另一種解法，不拆 agent，改成先搜尋再載入相關工具。
+- [[AI-Engineer-演講精華-RAG-與文件處理的演進]]：跨場對照。

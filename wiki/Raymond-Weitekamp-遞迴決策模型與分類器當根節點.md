@@ -17,6 +17,8 @@ tags:
 
 **一句話主張**：很多看似需要推理的任務，其實可以拆成一連串「從已列好的選項裡挑一個」的極快判斷；把只會挑選、不會生成文字的決策模型（decision model／System One model）放在 agent 的**根節點**，LLM 或 coding agent 只當它可以選的其中一個選項，必要時才生成。
 
+**採用前先知道**：這是架構構想，不是驗證過的效果。講者自己說還不知道 RDM 擅長什麼、刻意不做 benchmark；這個架構只在選項能事先列舉時成立；演講裡「LLM 學會新條目」的部分，他自己的部落格寫目前沒有勝過單純挑選。不用 Jev 也能搬走的是「先列選項再挑、分層縮小、平行讀單一寫入」這幾種做法。
+
 原始逐字稿與官方閱讀頁見 [[AI-Engineer-Weitekamp-Recursive-Decision-Models]]（YouTube `hFNbPmzzcEs`，2026-11-10 上傳，約 51 分鐘預錄線上演講）。
 
 ## 講者與立場
@@ -137,11 +139,11 @@ tags:
 4. **平行讀、單一寫入**（arbiter）。多個 subagent 平行調查、提出修改建議，但只讓主 agent 一個寫檔、在綜合所有回報後決定採用哪個。這可以直接避免他講的「快的先改、慢的用舊狀態判斷」的衝突。
 5. **把穩定的判斷降級成腳本**（Earshot 的 fast path 思路）。同一類決策若反覆出現、結果一致（例如某類檔案永遠走同一種處理），就把它寫成 hook 或 shell 腳本，不再每次問 LLM；新情況或腳本信心不足時才回到 LLM。要留觀察期，不要第一次成功就固化。
 6. **不建議照做**：
-   - 拿決策模型當 Claude Code 的工具權限 gate（他列為「decision as a tool」的常見用法）。Jev 官方文件承認 state 裡的對抗內容能移動判決，第三方實測過 prompt injection 能把 block 機率從 0.76 壓到 0.48（細節見 [[Jev-與-System-One-模型]] 第六節）。這個實測早於 2026-12-16 推出的 Jev 1.16；官方稱 1.16 [更能抵抗隱藏的 prompt injection 與工具呼叫劫持](https://docs.typesafe.ai/changelog)，但該頁沒附數據，[官方限制說明](https://docs.typesafe.ai/model-jaggedness)也仍寫對抗內容能移動答案，所以建議不變。權限 gate 應該用確定性規則。
+   - 拿決策模型當 Claude Code 的工具權限 gate（他列為「decision as a tool」的常見用法）。權限 gate 應該用確定性規則：Jev 官方文件承認 state 裡的對抗內容能移動判決，第三方實測過 prompt injection 能把 block 機率從 0.76 壓到 0.48（細節見 [[Jev-與-System-One-模型]] 第六節）。這個實測早於 2026-12-16 推出的 Jev 1.16；官方稱 1.16 [更能抵抗隱藏的 prompt injection 與工具呼叫劫持](https://docs.typesafe.ai/changelog)，但該頁沒附數據，[官方限制說明](https://docs.typesafe.ai/model-jaggedness)也仍寫對抗內容能移動答案，所以建議不變。
    - 讓 LLM 自動往 map 寫新條目並期待效果更好：他自己的部落格寫到，目前試過的專案中 LLM 寫的條目都沒有勝過單純挑選（見下方回查）。
    - Earshot 沒有公開程式碼可查；oSo 已開放的早期版還不是演講描述的樣子（見下方回查表 oSo 列）。Rust `rdm` 適合要自建應用的人，對日常寫 code 的個人流程是過度工程。
 
-## 回查結果（2026-11-19）
+## 回查結果（2026-11-19，部分項目 2026-12-24 補查）
 
 | 演講說法 | 回查來源 | 結果 |
 |---|---|---|
@@ -163,11 +165,13 @@ tags:
 
 ## 證據強度與限制
 
-- **所有延遲數字都是講者自報、單一 demo、無對照**：Earshot 約 45 毫秒只適用「重複出現的八個數字」這個任務，fast path 只需分辨少數熟悉聲音；Hunch 約 150 毫秒未能回查來源。**已被取代（2026-12-24）**：演講畫面上的 Hunch 顯示在 GPU 上每次判斷 156 毫秒（見 [[AI-Engineer-Weitekamp-Recursive-Decision-Models-Supplement]]），同樣是單一 demo 的數字。
+- **所有延遲數字都是講者自報、單一 demo、無對照**：Earshot 約 45 毫秒只適用「重複出現的八個數字」這個任務，fast path 只需分辨少數熟悉聲音；Hunch 約 150 毫秒對應演講畫面顯示的「GPU 上每次判斷 156 毫秒」（見 [[AI-Engineer-Weitekamp-Recursive-Decision-Models-Supplement]]），同樣是單一 demo 的數字。
 - **Factorio、Doom 都是 demo 影片**，沒有成功率、比較基準或公開程式碼（Doom 是 TypeSafe 的 demo，不是他的）。他自己也說 Factorio 是矩陣般重複的玩具場景。
 - **RDM 尚無 benchmark**：講者部落格明說刻意先做新奇性探索；`rdm` 範例預設跑的是寫死規則的 stand-in，輸出固定，證明的是程式管線可跑，不是決策品質。
 - **「推理其實是很多小決策」是假說，不是結論**：演講用例子示意，但沒有任何場景比較過「同一任務用 RDM vs 用推理模型」的成功率或成本。
-- Jev 本身的速度、價格、可靠性宣稱有已知落差（廠商峰值 193 倍未被第三方重現、能被 prompt injection 影響；**前半已被取代（2026-12-24）**：Vals AI 在同一份長文件一次問 32 題時，測到延遲比 GPT-6 Astra 低 194 倍，負載下只問單題則為 47 倍，所以峰值只在特定設定下成立（[Vals AI 評測](https://www.vals.ai/blogs/independent-evaluation-of-jev)；單一機構）），演講把「快又便宜」當前提，但沒有討論這些落差；整理見 [[Jev-與-System-One-模型]]。
+- **演講把 Jev「快又便宜」當前提，沒有討論已知落差**（整理見 [[Jev-與-System-One-模型]]）：
+  - 會被 prompt injection 影響。
+  - 廠商峰值 193 倍未被第三方重現。**已被取代（2026-12-24）**：Vals AI 在同一份長文件一次問 32 題時，測到延遲比 GPT-6 Astra 低 194 倍，負載下只問單題則為 47 倍，所以峰值只在特定設定下成立（[Vals AI 評測](https://www.vals.ai/blogs/independent-evaluation-of-jev)；單一機構）。
 
 ### 勿引用
 
@@ -177,7 +181,10 @@ tags:
 ## 張力：與 vault 既有頁的關係
 
 - **翻轉 routing pattern 的位置**：[[Building-Effective-Agents-Anthropic]] 的 routing 是 LLM workflow 裡的一個分類步驟；Weitekamp 把它推到極端，讓分類器當根、LLM 只是被路由到的選項之一。兩者不衝突，但他的版本只在「選項能事先列舉」時成立，這正是他自己指出的弱點。
-- **與 Jev 頁互補也互相牽制**：[[Jev-與-System-One-模型]] 列出的「該不該換掉既有 fine-tuned encoder 沒人測過」缺口，演講沒有回答（**「沒人測過」已被取代（2026-12-24）**：有標註資料時，微調仍最準；沒有標註、標籤意思又直白時，直接用 Jev 往往就夠（[arXiv 2611.20191](https://arxiv.org/abs/2611.20191)；單一 preprint，只測文字分類））；反過來，演講補上 Jev 頁沒有的東西——多次決策的組合方式（遞迴、map、arbiter）。Jev 頁的 prompt injection 證據直接限制了演講中「拿 Jev 判斷 tool call 能否執行」這個用法。
+- **與 Jev 頁互補也互相牽制**：
+  - 演講補上 [[Jev-與-System-One-模型]] 沒有的東西：多次決策的組合方式（遞迴、map、arbiter）。
+  - 該頁的 prompt injection 證據直接限制了演講中「拿 Jev 判斷 tool call 能否執行」這個用法。
+  - 「該不該換掉既有 fine-tuned encoder」演講沒有回答。另有研究測過：有標註資料時，微調仍最準；沒有標註、標籤意思又直白時，直接用 Jev 往往就夠（[arXiv 2611.20191](https://arxiv.org/abs/2611.20191)；單一 preprint，只測文字分類；2026-12-24 查）。
 - **複雜度 gate**：[[Agent-工作流-Pattern-藍本庫]] 的選用 gate 要求先用簡單解。Galton board 與影像裁切兩例他自己承認一次呼叫或好的 vision model 就能解（分層搜尋則以一次塞 12,000 類會撐爆 context 為遞迴理由），遞迴是為了展示，實際採用前應先過這個 gate。
 - 與 [[AI-Engineer-演講精華-AI-工作流程]] 的「能確定性處理就不用 LLM」那條相呼應：該頁把本場濃縮成一句，本頁補完整論證與回查。
 

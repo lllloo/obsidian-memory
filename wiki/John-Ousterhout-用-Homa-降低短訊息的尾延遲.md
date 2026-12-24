@@ -43,7 +43,9 @@ Homa 是針對資料中心重新設計的傳輸協定，源自學生 Behnam Mont
 2. **接收端發 grant**（[13:29](https://www.youtube.com/watch?v=eZ8WWZzoaR0&t=809s)）。壅塞主要發生在通往接收端的最後一段下行鏈路，所以由接收端控制。傳送端只先送開頭幾個封包（unscheduled packets），其餘（scheduled packets）要等接收端分批發回的 grant。同時有十則訊息進來時，接收端不會全部放行，並優先放行較短的。
 3. **交換器的優先佇列**（[14:57](https://www.youtube.com/watch?v=eZ8WWZzoaR0&t=897s)）。資料中心交換器每個 egress port 通常有八個 queue。Homa 動態指定封包進哪一個：長訊息堆在最低優先的 queue，短訊息走較高優先的 queue，越過已經在排隊的封包。
 
-Ousterhout 自己寫了 Linux kernel module，放在 [GitHub](https://github.com/PlatformLab/HomaModule)，演講當時正在走併入 kernel 上游的流程。到 2026-12-24 還沒併入：[2026-12-15 送出的第 21 版](https://patchwork.kernel.org/project/netdevbpf/cover/20261215214635.67984-1-ouster@cs.stanford.edu/)被標為要求修改。作者在[該版說明](https://patchwork.kernel.org/project/netdevbpf/cover/20261215214635.67984-1-ouster@cs.stanford.edu/mbox/)裡寫，這批只是約 8,000 行的精簡版（完整版約 20,000 行），效能和 TCP 差不多，其餘要等它被接受後才分批送。所以等到第一版進主線也得不到演講裡的尾延遲改善，要試仍得用 GitHub 上的模組。
+Ousterhout 自己寫了 Linux kernel module，放在 [GitHub](https://github.com/PlatformLab/HomaModule)，演講當時正在走併入 kernel 上游的流程。
+
+要試仍得用 GitHub 上的模組；就算等到第一版進主線，也得不到演講裡的尾延遲改善。到 2026-12-24 還沒併入：[2026-12-15 送出的第 21 版](https://patchwork.kernel.org/project/netdevbpf/cover/20261215214635.67984-1-ouster@cs.stanford.edu/)被標為要求修改。作者在[該版說明](https://patchwork.kernel.org/project/netdevbpf/cover/20261215214635.67984-1-ouster@cs.stanford.edu/mbox/)裡寫，這批只是約 8,000 行的精簡版（完整版約 20,000 行），效能和 TCP 差不多，其餘要等它被接受後才分批送。
 
 ## Benchmark 說了什麼
 

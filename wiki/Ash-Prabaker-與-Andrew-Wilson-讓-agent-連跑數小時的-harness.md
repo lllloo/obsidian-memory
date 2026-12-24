@@ -15,7 +15,11 @@ tags:
 
 # Ash Prabaker 與 Andrew Wilson 讓 agent 連跑數小時的 harness
 
-廠商展示 agent 用一句 prompt 連跑五、六個小時做出一個應用程式時，沒被展示的是讓它不走偏的那套機制。Anthropic Applied AI 團隊的 Ash Prabaker 與 Andrew Wilson 在 [[AI-Engineer-Prabaker-Wilson-Build-Agents-That-Run-for-Hours]]（AI Engineer Europe 2026，場次在 4 月、影片 5 月上架，約 75 分鐘含問答）把它攤開：前半由 Wilson 回顧一年來模型與 harness 怎麼一起變，後半由 Prabaker 講 generator／evaluator 迴圈怎麼搭、新模型出來後又刪掉哪些。內容對應 Anthropic 工程部落格〈Harness design for long-running application development〉的實驗。以下的模型名稱與功能都是演講當時的狀態。
+廠商展示 agent 用一句 prompt 連跑五、六個小時做出一個應用程式時，沒被展示的是讓它不走偏的那套機制。Anthropic Applied AI 團隊的 Ash Prabaker 與 Andrew Wilson 在 [[AI-Engineer-Prabaker-Wilson-Build-Agents-That-Run-for-Hours]]（AI Engineer Europe 2026，場次在 4 月、影片 5 月上架，約 75 分鐘含問答）把它攤開：前半由 Wilson 回顧一年來模型與 harness 怎麼一起變，後半由 Prabaker 講 generator／evaluator 迴圈怎麼搭、新模型出來後又刪掉哪些。
+
+他們的核心做法是把寫的和驗的分成兩個 agent，寫碼前先談好驗收契約，再把 evaluator 調到真的會退件。代價是同一個 prompt 從 20 分鐘、$9 變成 6 小時、$200（各跑一次），講者明說這不是預設做法；換模型時，每個構件都要重測還有沒有用。
+
+內容對應 Anthropic 工程部落格〈Harness design for long-running application development〉的實驗。以下的模型名稱與功能都是演講當時的狀態。
 
 ## 長時執行壞在三個地方
 
@@ -108,7 +112,9 @@ Context 那一列與[配套文章](https://www.anthropic.com/engineering/harness
 
 前半結尾的投影片引 Anthropic 工程文（2026 年 3 月）的一句話：模型進步時，值得嘗試的 harness 組合不會變少，只會移動。連續 session 也沒有取消交接的必要，因為 compaction 的摘要有損而且會漂移。
 
-Evaluator 要不要留，也得按模型重測：配套文章說，任務超出模型單獨能可靠完成的範圍時才划算。[Opus 5 的官方指南](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5)進一步建議刪掉 prompt 裡的驗證指示與舊 harness 另加的驗證步驟，說留著只會多花 token。[Haiku 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5) 與 [Sonnet 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5) 的指南則指出，低 effort 時模型可能沒檢查就回報完成，遇到時要加上驗證指示。這些是廠商自述，沒有點名這種連跑數小時的 evaluator。
+Evaluator 要不要留，也得按模型重測：配套文章說，任務超出模型單獨能可靠完成的範圍時才划算。[Opus 5 的官方指南](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5)進一步建議刪掉 prompt 裡的驗證指示與舊 harness 另加的驗證步驟，說留著只會多花 token。
+
+反過來，[Haiku 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5) 與 [Sonnet 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5) 的指南則指出，低 effort 時模型可能沒檢查就回報完成，遇到時要加上驗證指示。以上幾份都是廠商自述，沒有點名這種連跑數小時的 evaluator。
 
 ## 問答裡的邊界
 
@@ -130,6 +136,6 @@ Evaluator 要不要留，也得按模型重測：配套文章說，任務超出�
 ## 相關頁面
 
 - [[Agent-Harness-Engineering-框架綜述]]：整理同一批 Anthropic 工程文，包含「harness 假設會過期」；本場補上了刪除前後的構件對照表與兩個 run 的帳。
-- [[長跑-Agent-的目標定義與計畫工具]]：收錄 initializer 加 feature list 的長時 harness，可對照本場把它換成 sprint contract 的理由。
+- [[長跑-Agent-的目標定義與計畫工具]]：把這套長時 harness 和其他實踐者的路線並列比較；initializer 加 feature list 的細節在 [[Agent-Harness-Engineering-框架綜述]] 第 5 節，可對照本場把它換成 sprint contract 的理由。
 - [[Luke-Alvoeiro-Missions-的三種角色與串行執行]]：另一家廠商的三角色架構；驗收條件一邊由 orchestrator 事先寫，一邊由 generator 與 evaluator 協商。
 - 跨場對照見 [[AI-Engineer-演講精華-harness-engineering-與長時-agent]]。

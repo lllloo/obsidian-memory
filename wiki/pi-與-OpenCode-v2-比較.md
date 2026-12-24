@@ -32,11 +32,24 @@ tags:
 
 **勿引用**：某交易所新聞稿宣稱 OpenCode「160 萬星、月活 750 萬開發者」，星數與 GitHub 實際（約 20.9 萬）差一個數量級，該來源數字不可信，本頁只取其對變更項目的描述且已與 Dax 推文交叉核對。
 
-## 實測數據（單一來源）
+## 實測數據
 
-Composio 2026-08-21 基準：30 題硬任務、同用 DeepSeek V4 Pro。pi 21/30 通過、總花費 $1.64；OpenCode 19/30、$2.25。pi 較慢（中位 363 秒對 281 秒）。作者最後打 6:6 平手。**一次性、單一模型、單一作者**的基準，不能當普遍結論；token 開銷差距（1k 對 6.9k）倒是結構性的，可複現。**已被取代（2026-12-24）**：差距仍在，但數字會隨版本變。[Upstash 2026-12 實測](https://upstash.com/blog/claude-code-vs-opencode-vs-pi-vs-fx)（OpenCode 2.5.1 對 pi 1.10.0，同用 Claude Opus 5.5）第一次請求是 pi 2,382、OpenCode 7,240 tokens，約 3 倍；跑 PR review 的記憶體峰值中位數是 145 對 573 MiB。這是單一廠商部落格、只測非互動指令；token 數依模型而異，不能與舊數字直接相減。本頁舊版寫的 OpenCode「RAM 1GB+」則是 Composio 轉述他人回報的 TUI 用量，不是實測。
+**結論**：pi 的 token 與記憶體開銷明顯較小，通過率則分不出高下。
 
-通過率不足以分出兩者高下：Composio 的[後續基準頁](https://composio.dev/bench/compare/harnesses)同樣用 DeepSeek V4 Pro，2026-10-16 一輪是 pi 17/30、OpenCode 15/30，改用 GPT-6 Astra 時同為 20/29。與 8 月是同一廠商、樣本都只有約 30 題，題組是否相同未明，不宜拿來和 8 月的數字比進退步。
+**開銷**：兩個來源的 token 差距方向一致，數字隨版本與模型而變，不能互相直接相減。
+
+| 量測 | 條件 | pi | OpenCode |
+|---|---|---|---|
+| [Upstash 2026-12](https://upstash.com/blog/claude-code-vs-opencode-vs-pi-vs-fx) 第一次請求 | pi 1.10.0、OpenCode 2.5.1，同用 Claude Opus 5.5 | 2,382 tokens | 7,240 tokens（約 3 倍） |
+| 同上，跑 PR review 的記憶體峰值中位數 | 同上 | 145 MiB | 573 MiB |
+| Composio 2026-08-21 所列的 token 開銷 | 本頁未記下測法 | 約 1k | 約 6.9k |
+
+Upstash 是單一廠商部落格，只測非互動指令。本頁舊版寫的 OpenCode「RAM 1GB+」是 Composio 轉述他人回報的 TUI 用量，不是實測。
+
+**通過率**：兩輪都是 Composio 同一廠商、約 30 題，題組是否相同未明，不宜比進退步。
+
+- **2026-08-21**：30 題硬任務、同用 DeepSeek V4 Pro。pi 21/30 通過、總花費 $1.64；OpenCode 19/30、$2.25。pi 較慢（中位 363 秒對 281 秒）。作者最後打 6:6 平手。一次性、單一模型、單一作者的基準，不能當普遍結論。
+- **2026-10-16**（[後續基準頁](https://composio.dev/bench/compare/harnesses)）：DeepSeek V4 Pro 是 pi 17/30、OpenCode 15/30，改用 GPT-6 Astra 時同為 20/29。
 
 ## 怎麼選
 
@@ -45,7 +58,7 @@ Composio 2026-08-21 基準：30 題硬任務、同用 DeepSeek V4 Pro。pi 21/30
 
 ## 關聯
 
-- [[LLM-方案定價與-coding-agent-比較]]——訂閱額度能否給第三方 harness 用：OpenAI「Codex for Open Source」明列支援 OpenCode 與 pi，兩者都吃得到 ChatGPT 訂閱；~~Claude 訂閱兩者都不能用。~~ **已被取代（2026-11-30）**：OpenCode 自 [v2.2.3](https://github.com/anomalyco/opencode/releases/tag/v2.2.3) 起內建 Claude Agent provider，在本機跑使用者自己登入的 Claude Code，[官方文件](https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/claude-agent.mdx)稱 Claude 訂閱登入的費用由方案涵蓋（廠商自述、該頁標 `noindex`、未實測）。**合規性未明**：Anthropic [條款頁](https://code.claude.com/docs/en/legal-and-compliance)仍寫不允許第三方開發者在自家應用提供 Claude.ai 登入，或代使用者走 Free／Pro／Max／Ultra 方案憑證；這種驅動本機 Claude Code 的做法是否在內，官方未明講。同一頁也寫明這些限制不妨礙終端使用者用自己的訂閱登入未經修改的 Claude Code 執行檔，但方案額度以一般個人使用為前提；據此推論，單一自有帳號有條文可參考，OpenCode 另外支援的多帳號輪替（一個帳號到用量上限就換下一個）風險較高（2026-12-24 條款頁一手；是否適用於 OpenCode 是推論，不是官方說法）。pi 的 Claude 登入說法見 [[四套-coding-agent-能力差異對照]]。本頁是能力取捨，該頁是錢從哪來。
+- [[LLM-方案定價與-coding-agent-比較]]——本頁是能力取捨，該頁是錢從哪來。兩者都吃得到 ChatGPT 訂閱（OpenAI「Codex for Open Source」明列支援）。Claude 訂閱則不同：OpenCode 可經本機登入的 Claude Code 使用，技術可行但合規性未明，依據見該頁；pi 可以登入，但按 token 另外計費、不算方案額度，見 [[四套-coding-agent-能力差異對照]]。
 - [[OpenClaw-與-Hermes-的實地使用心得]]——該頁引用的 `sshine` 試過含 pi 與 opencode 在內五套 harness，批的是 Hermes 過度工程；與本頁「pi 極簡、OpenCode 電池全含」的光譜合看，Hermes 落在比 OpenCode 更重的一端。
 - [[pi-workflow-編排-harness-與本-vault-分野]]——pi-workflow 是給 pi 用的編排 CLI，正是 pi「無內建 subagent、自己用 extension 組」哲學的第三方產物。
 - [[四套-coding-agent-能力差異對照]]——本頁兩家對照的四家擴展版，只列會影響選擇的維度。

@@ -14,7 +14,13 @@ tags:
   - skill
 ---
 
-`obra/superpowers` 是一套 agentic skills 框架：brainstorming → spec → 實作計畫 → subagent-driven development，內建 TDD、systematic debugging 等紀律 skill。選型定位見 [[長跑-Agent-的目標定義與計畫工具]]；本頁補的是該頁標為「未核實」的**機制實作**與**使用面的可調性**。
+`obra/superpowers` 是一套 agentic skills 框架：brainstorming → spec → 實作計畫 → subagent-driven development，內建 TDD、systematic debugging 等紀律 skill。選型定位見 [[長跑-Agent-的目標定義與計畫工具]]；本頁補的是該頁沒有展開的**機制實作**與**使用面的可調性**。
+
+**重點**：
+
+- 每次開 session 都會注入「有 1% 可能適用就必須叫用」的規則，沒有官方開關；要停掉注入，官方答案是停用整個外掛。
+- 小需求會不會被流程拖慢取決於版本：v7.1.0 起小改動核准一次就能做；官方 marketplace 供應的 v7.0.2 則是需求缺了非瑣碎要素、使用者又沒選擇跳過時，就要走到設計文件核准（2026-12-24 狀態）。
+- 官方 marketplace 的更新流程目前停擺；要跟上新版可改用作者自己的 marketplace，代價是沒有 Anthropic 審核。
 
 > 證據強度：本頁主張除另標者外，皆為 2026-10-15 以 `gh` 直讀 GitHub 一手來源（repo 檔案、issue／PR 本文與維護者留言、release tag sha）＋本機外掛快取實查；未做跨 harness 實測。
 
@@ -31,7 +37,12 @@ tags:
 
 ## 能不能關：沒有官方開關
 
-**維護者立場（拍板）**：on/off 開關已多次被拒——[#938](https://github.com/obra/superpowers/issues/938) obra 答「不是外掛自己能控制的，Claude Code 本身能開關外掛」；[#951](https://github.com/obra/superpowers/issues/951)、[#1501](https://github.com/obra/superpowers/issues/1501) 以重複關閉，維護者 arittr 指出**官方支援路徑是直接叫 agent 別用，或寫進 CLAUDE.md**。加 `SUPERPOWERS_SKIP_SESSION_CONTEXT` env var 的 [PR #1006](https://github.com/obra/superpowers/pull/1006) 已關閉未合併。obra 另開的可設定性總追蹤單 [#2398](https://github.com/obra/superpowers/issues/2398) 收的是寫入路徑、流程參數、擴充 hook 點，**不含**關閉注入。2026-11 到 12 月維護者又重申同一立場：加跳過開關的 [PR #2668](https://github.com/obra/superpowers/pull/2668) 被 obra 關閉（「superpowers is supposed to auto trigger」），要求壓縮後不重新注入的 [#2715](https://github.com/obra/superpowers/issues/2715) 也被拒，[#2776](https://github.com/obra/superpowers/issues/2776) 則寫明停用外掛才是官方支援的關閉方式，想改 bootstrap 措辭要附改前改後的 eval（維護者留言一手；#2776 由 AI 代筆、經 arittr 核可）。所以叫 agent 別用或寫進 CLAUDE.md 只能壓制行為，要停掉注入，官方答案是停用整個外掛。
+**維護者立場（拍板）**：on/off 開關已多次被拒。叫 agent 別用或寫進 CLAUDE.md 只能壓制行為；要停掉注入，官方答案是停用整個外掛。以下為維護者留言一手：
+
+- **不做開關**：[#938](https://github.com/obra/superpowers/issues/938) obra 答「不是外掛自己能控制的，Claude Code 本身能開關外掛」；[#951](https://github.com/obra/superpowers/issues/951)、[#1501](https://github.com/obra/superpowers/issues/1501) 以重複關閉，維護者 arittr 指出**官方支援路徑是直接叫 agent 別用，或寫進 CLAUDE.md**。
+- **PR 也不收**：加 `SUPERPOWERS_SKIP_SESSION_CONTEXT` env var 的 [PR #1006](https://github.com/obra/superpowers/pull/1006) 已關閉未合併；加跳過開關的 [PR #2668](https://github.com/obra/superpowers/pull/2668) 被 obra 關閉（「superpowers is supposed to auto trigger」）。
+- **2026-11 到 12 月重申**：要求壓縮後不重新注入的 [#2715](https://github.com/obra/superpowers/issues/2715) 被拒；[#2776](https://github.com/obra/superpowers/issues/2776) 寫明停用外掛才是官方支援的關閉方式，想改 bootstrap 措辭要附改前改後的 eval（由 AI 代筆、經 arittr 核可）。
+- **總追蹤單不含這項**：obra 開的可設定性總追蹤單 [#2398](https://github.com/obra/superpowers/issues/2398) 收的是寫入路徑、流程參數、擴充 hook 點，**不含**關閉注入。
 
 **實際可用的手段**（由硬到軟）：
 
@@ -44,7 +55,10 @@ tags:
 | 把 skills 搬進個人 skills 目錄 | 只關注入 | 失去 `superpowers:` 前綴，skill 間互相引用對不上，不建議 |
 | CLAUDE.md 寫啟動條件（官方支援路徑） | 注入照舊，靠指示優先序壓制行為 | 每 session 仍付注入 token |
 
-**hook 殘留疑慮（狀態不明）**：Claude Code 端曾有「`enabledPlugins` 設 `false` 後外掛的 SessionStart hook 仍觸發」的回報（[anthropics/claude-code#41919](https://github.com/anthropics/claude-code/issues/41919) 以 NOT_PLANNED 關閉、[#59496](https://github.com/anthropics/claude-code/issues/59496) 標重複）。#41919 與 #59496 所指的正本 [#58520](https://github.com/anthropics/claude-code/issues/58520) 都是機器人因久無活動自動關閉，不是官方判定不修，**是否已修查不到**——停用後開新 session 看開頭是否仍有 "You have superpowers." 即可確認。停用無效時先查設定優先序：使用者層設 `false`，但專案的 `.claude/settings.json` 等更高優先的來源設 `true` 時，外掛照樣載入，`claude plugin list` 會標出是誰覆蓋；只想對自己關掉專案啟用的外掛，用 `--scope local`（[官方文件](https://code.claude.com/docs/en/plugins/loading.md)一手，未實測）。
+**停用後要確認真的停了**：停用後開新 session，看開頭是否仍有 "You have superpowers."。仍在的話有兩個可能：
+
+- **被更高優先的設定蓋過（先查這個）**：使用者層設 `false`，但專案的 `.claude/settings.json` 等更高優先的來源設 `true` 時，外掛照樣載入，`claude plugin list` 會標出是誰覆蓋。只想對自己關掉專案啟用的外掛，用 `--scope local`（[官方文件](https://code.claude.com/docs/en/plugins/loading.md)一手，未實測）。
+- **hook 殘留（狀態不明）**：Claude Code 端曾有「`enabledPlugins` 設 `false` 後外掛的 SessionStart hook 仍觸發」的回報（[anthropics/claude-code#41919](https://github.com/anthropics/claude-code/issues/41919) 以 NOT_PLANNED 關閉、[#59496](https://github.com/anthropics/claude-code/issues/59496) 標重複）。#41919 與 #59496 所指的正本 [#58520](https://github.com/anthropics/claude-code/issues/58520) 都是機器人因久無活動自動關閉，不是官方判定不修，**是否已修查不到**。
 
 ## 小需求能不能直接改：版本分水嶺
 
@@ -58,11 +72,16 @@ tags:
 
 ## 官方 marketplace 為何落後上游
 
-- `anthropics/claude-plugins-official` 的 `marketplace.json` 以 **commit sha 釘選**每個外掛；作者發新版不會自動傳到使用者端。
-- 更新靠 `github-actions[bot]` 驗證（`claude plugin validate`）後開 bump PR，PR 說明明寫「not auto-merged by default」，需 Anthropic 人工審核合併。Superpowers 歷次 bump（如 [#5253](https://github.com/anthropics/claude-plugins-official/pull/5253)）都走此流程。
-- 該 repo 曾停用每夜 bump workflow，改由員工分批手動追版本（[#6284](https://github.com/anthropics/claude-plugins-official/pull/6284) 說明）；落後幅度因此可能拉長。**已被取代（2026-12-24）**：bump workflow 自 2026-12-07 起又被手動停用（GitHub API 狀態 `disabled_manually`），之後沒有新的 bump PR，上一條的更新流程目前停擺。該 repo 的 [README](https://github.com/anthropics/claude-plugins-official/blob/main/README.md) 也改寫為 `marketplace.json` 對第三方外掛逐步退場、最後只留 Anthropic 自家外掛，第三方外掛改在 claude.ai 提交並由那裡供應（官方一手）。README 沒給時程也沒點名 Superpowers，但據此推論，這個來源的 Superpowers 日後可能停更或被移除。
+**現況（2026-12-24）**：上游 2026-12-12 發布 v7.1.0，官方 marketplace 仍釘 `22f0b463`（與 v7.0.2 tag 相符），也沒有對應的 bump PR。
+
+- **為什麼會落後**：`anthropics/claude-plugins-official` 的 `marketplace.json` 以 **commit sha 釘選**每個外掛，作者發新版不會自動傳到使用者端。更新靠 `github-actions[bot]` 驗證（`claude plugin validate`）後開 bump PR，PR 說明明寫「not auto-merged by default」，需 Anthropic 人工審核合併。Superpowers 歷次 bump（如 [#5253](https://github.com/anthropics/claude-plugins-official/pull/5253)）都走此流程。
+- **更新流程目前停擺**：bump workflow 自 2026-12-07 起被手動停用（GitHub API 狀態 `disabled_manually`），之後沒有新的 bump PR。這不是第一次，先前也停用過每夜 bump、改由員工分批手動追版本（[#6284](https://github.com/anthropics/claude-plugins-official/pull/6284) 說明）。
+- **日後可能停更或被移除（推論）**：該 repo 的 [README](https://github.com/anthropics/claude-plugins-official/blob/main/README.md) 改寫為 `marketplace.json` 對第三方外掛逐步退場、最後只留 Anthropic 自家外掛，第三方外掛改在 claude.ai 提交並由那裡供應（官方一手）。README 沒給時程也沒點名 Superpowers。
+- **落後會整版跳過，不只是晚到**：v6.4.2 未曾上架（推斷為手動追版空窗期被略過，無明確紀錄），v7.0.1 的 bump PR [#6847](https://github.com/anthropics/claude-plugins-official/pull/6847) 未合併關閉、改由 [#7097](https://github.com/anthropics/claude-plugins-official/pull/7097) 直接上 v7.0.2（`gh pr view`、`gh api` 直讀一手）。Superpowers 作者曾在 [#6365](https://github.com/anthropics/claude-plugins-official/issues/6365)（2026-10-06）公開催更 v6.4.2，並說收到大量使用者抱怨。
+- **別拿外掛頁判斷版本**：[claude.com 外掛頁](https://claude.com/plugins/superpowers)標示 v7.1.0，但同頁的安裝指令裝的是這個 marketplace。
 - OpenAI 端同理：Codex 版落後時 obra 回「There's a manual review process on the OpenAI side」（[#1790](https://github.com/obra/superpowers/issues/1790)）——作者自己也只能等。
-- **狀態快照（2026-12-24）**：上游 2026-12-12 發布 v7.1.0，官方 marketplace 仍釘 `22f0b463`（與 v7.0.2 tag 相符），也沒有對應的 bump PR。先前的落後也不只是晚到，會整版跳過：v6.4.2 未曾上架（推斷為手動追版空窗期被略過，無明確紀錄），v7.0.1 的 bump PR [#6847](https://github.com/anthropics/claude-plugins-official/pull/6847) 未合併關閉、改由 [#7097](https://github.com/anthropics/claude-plugins-official/pull/7097) 直接上 v7.0.2（`gh pr view`、`gh api` 直讀一手）。Superpowers 作者曾在 [#6365](https://github.com/anthropics/claude-plugins-official/issues/6365)（2026-10-06）公開催更 v6.4.2，並說收到大量使用者抱怨。[claude.com 外掛頁](https://claude.com/plugins/superpowers)標示 v7.1.0，但同頁的安裝指令裝的是這個 marketplace，別拿頁面版本判斷會裝到哪版。此快照會過期，自行確認方式：
+
+上面的狀態會過期，自行確認方式：
 
 ```bash
 # 官方 marketplace 目前釘的 sha
@@ -74,7 +93,7 @@ gh api repos/obra/superpowers/commits/<tag> --jq .sha
 
 合併後才跑 `claude plugin marketplace update claude-plugins-official` → `claude plugin update superpowers@claude-plugins-official`；未合併前跑了不會有變化。
 
-不想等官方 marketplace，可改用作者自己的 `obra/superpowers-marketplace`（[上游 README](https://github.com/obra/superpowers/blob/main/README.md)）。它的[條目](https://github.com/obra/superpowers-marketplace/blob/main/.claude-plugin/marketplace.json)沒有釘 sha，v7.1.0 發布當天就跟上。代價是 Anthropic 不審核、自動更新預設關閉；也要先停用 `@claude-plugins-official` 那份，因為兩份同名外掛同時啟用時只有一份的 hook 會註冊（[官方文件](https://code.claude.com/docs/en/plugins/loading.md)）。以上皆一手文件，未實際安裝驗證。
+**不想等官方 marketplace**，可改用作者自己的 `obra/superpowers-marketplace`（[上游 README](https://github.com/obra/superpowers/blob/main/README.md)）。它的[條目](https://github.com/obra/superpowers-marketplace/blob/main/.claude-plugin/marketplace.json)沒有釘 sha，v7.1.0 發布當天就跟上。代價是 Anthropic 不審核、自動更新預設關閉；也要先停用 `@claude-plugins-official` 那份，因為兩份同名外掛同時啟用時只有一份的 hook 會註冊（[官方文件](https://code.claude.com/docs/en/plugins/loading.md)）。以上皆一手文件，未實際安裝驗證。
 
 ## 其他
 

@@ -14,7 +14,9 @@ tags:
 
 # Kevin Bai 何時需要 forward deployed engineer
 
-客戶買了一個功能很強的平台，實際得到什麼？Kevin Bai 在 AI Engineer World's Fair 2026（2026-06-29 至 2026-07-02，影片 7 月上架）把 forward deployed engineering（FDE）當成一種 go-to-market 做法來講。[[AI-Engineer-Bai-Forward-Deployed-Engineering-101]] 是官方閱讀頁與逐字稿。他自我介紹是 Anthropic applied AI 團隊的 member of technical staff，之前是 Rippling FDE 團隊的第一人，更早在 Palantir（[0:16](https://www.youtube.com/watch?v=KwhgfwOSToQ&t=16s)）；問答時他聲明不談目前的工作。
+客戶買了一個功能很強的平台，實際得到什麼？Kevin Bai 在 AI Engineer World's Fair 2026（2026-06-29 至 2026-07-02，影片 7 月上架）把 forward deployed engineering（FDE）當成一種 go-to-market 做法來講。他的判斷是兩個條件都要成立才設 FDE：技術上複雜的產品要賣給非技術買方，而且公司有共用平台，或承諾要蓋。沒有共用的平台元件，FDE 團隊就只是接案公司。
+
+[[AI-Engineer-Bai-Forward-Deployed-Engineering-101]] 是官方閱讀頁與逐字稿。他自我介紹是 Anthropic applied AI 團隊的 member of technical staff，之前是 Rippling FDE 團隊的第一人，更早在 Palantir（[0:16](https://www.youtube.com/watch?v=KwhgfwOSToQ&t=16s)）；問答時他聲明不談目前的工作。
 
 ## FDE 賣的是結果
 

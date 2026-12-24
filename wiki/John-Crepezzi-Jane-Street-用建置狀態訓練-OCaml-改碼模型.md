@@ -17,6 +17,8 @@ tags:
 
 公司的語言、建置系統、版控與編輯器都和外界不同時，現成的 AI 寫碼工具接不上。Jane Street AI Assistance 團隊的 John Crepezzi（之前長年在 GitHub）在 [[AI-Engineer-Crepezzi-AI-Developer-Tools-at-Jane-Street]] 說明他們怎麼自己訓練模型、自己做編輯器整合。這是 AI Engineer Summit 2025（2025-02-19 至 02-22）約 16 分鐘的演講，影片 2025-03-28 上架；內容是當時的做法與當時模型的能力。
 
+值得帶走的是資料與檢查的設計：先定任務，訓練樣本的形狀要和實際提問一致；用工作站快照的建置狀態造樣本；同一套建置與測試服務既當獎勵也當 eval。演講沒有公布任何成效數字。
+
 ## 現成工具為什麼不合用
 
 Jane Street 大部分開發都用 OCaml：網頁應用用 `js_of_ocaml` 編成 JavaScript，FPGA 用 Hardcaml，編輯器外掛用 VCaml（Crepezzi 說它是轉譯成 Vimscript，閱讀頁的編輯補充更正為透過 RPC 的 Neovim 綁定）。他列出三個障礙（[2:06 起](https://www.youtube.com/watch?v=0ML7ZLMdcl4&t=126s)）：

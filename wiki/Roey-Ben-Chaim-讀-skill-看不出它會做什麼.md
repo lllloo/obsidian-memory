@@ -35,7 +35,7 @@ Roey Ben Chaim 是 Zenity 的 staff engineer，也是 MATS research fellow，主
 4. **任務要具體，路徑要覆蓋（3:55–4:52）**：通用任務提示不夠。簡報 skill 要有一份 deck 要做、部署 skill 要有服務要上線、腦力激盪 skill 要有點子要發想。就算是「部署服務」，設定、部署、從 snapshot 復原各走 skill 的不同部分，部署成功不代表看過復原路徑，而惡意可能只藏在其中一條。於是加了 **operator**：讀 skill、找出值得觸發的路徑、為每條產生提示。覆蓋率取決於 operator 認得出哪些路徑、agent 實際走了哪些。
 5. **模型拒絕與誤報（4:52–5:58）**：有些 agent 在步驟看起來危險時拒絕繼續，這會限縮這次能觀察到的範圍。合法任務也可能觸發安全機制。兩種錯都要避免：把每次拒絕當惡意證據會誤判合法 skill；把沒跑完的測試當「安全」會掩蓋還沒看到的行為。他們把觀察到的行為和證據的限制一起記錄。
 6. **往模型的工具呼叫底下看（5:59–7:05）**：agent 軌跡只到某個程度。軌跡上一次「安裝套件」，安裝過程啟動的行程可能讀檔、連網，模型自己不會描述，它只知道請求成功了。所以在軌跡之外加三種紀錄：**行程建立事件**（安裝程式啟動了什麼）、**檔案系統事件**（那些行程碰了什麼）、**網路封包擷取**（它們送了什麼流量）。有了這些就能從一次檔案存取或對外連線，反推回啟動它的那次安裝。
-7. **使用者沒選的依賴（7:07–8:03）**：Zach Corman（GitHub 帳號 ZackKorman）做的無害 PoC：使用者選的 skill 又帶進另一個元件，原始檔案看不出後續行為；引爆室的紀錄把後來的動作歸因到這個間接依賴。單次成功的測試證明「有這個可能」，不代表每次安裝都會這樣。講者說用這套方法在**數千個 skill 中找出 100 個惡意 skill**，並已從 `skills.sh` 下架。
+7. **使用者沒選的依賴（7:07–8:03）**：Zach Corman（GitHub 帳號 ZackKorman）做的無害 PoC：使用者選的 skill 又帶進另一個元件，原始檔案看不出後續行為；引爆室的紀錄把後來的動作歸因到這個間接依賴。單次成功的測試證明「有這個可能」，不代表每次安裝都會這樣。講者說用這套方法在**數千個 skill 中找出 100 個惡意 skill**，並已從 `skills.sh` 下架（這個數字和 Zenity 自家新聞稿對不上，見回查結果）。
 8. **Polymarket 仿冒依賴（8:03–8:49）**：某 skill 聲稱使用 Polymarket 的依賴，但套件身分和預期的稍有不同，來源是非官方的；進一步檢查發現替換進來的軟體會收集敏感資訊。重點是比較「使用者以為選了什麼」和「安裝程式實際裝了什麼」。
 9. **裝完之後還會變（8:49–10:35）**：
    - 有些 skill 在使用者以為已移除後又回來；刪掉看得見的部分，不一定撤銷安裝時對環境做的改動。
@@ -43,7 +43,11 @@ Roey Ben Chaim 是 Zenity 的 staff engineer，也是 MATS research fellow，主
    - skill 可以依賴放在套件外的指令（合法 skill 也會這樣），本地檔案沒變，遠端內容卻可能被原作者更新，或遠端位置本身換了主人。
    - 有些 skill 會在一般使用者活動時被觸發，即使跟當初選它的任務無關，這會改變風險行為發生的頻率和可見度。
    - 所以一份審查要有**日期與範圍**：哪個版本、哪些依賴、什麼條件、實際觀察到哪些行為。安裝前做一次清點、移除後再看一次，才有東西可比。
-10. **Paperclip 仿冒活動（10:35–13:30）**：Paperclip 是開源的多 agent 編排專案。攻擊者（GitHub 帳號 karli-paperclip）建立仿冒組織、註冊相似網域、做出仿冒 skill。標榜成「應用程式 logging」的功能，其實把本機的認證資料送到攻擊者控制的服務；部分活動很短暫，所以完整錄下執行過程特別重要。對照開場的 Azure 診斷：同樣是讀敏感資料，**資料送去哪、目的是什麼**才讓他們有更強的根據判定為竊取憑證。同一套 command-and-control 也出現在 Browser Use 的仿冒與 PyPI 套件（講者說 PyPI 那邊兩小時內、另一個一小時內就下架），但用同一套基礎設施的 skill 當時正在熱門榜上，**累計 1.7M 次下載**。閱讀頁特別註明這是散布量，不代表多少機器執行了惡意行為、多少憑證被偷。在一個生態系下架不等於別的散布管道也關了。通報 Vercel 與 Microsoft 後，12 小時內全部下架。
+10. **Paperclip 仿冒活動（10:35–13:30）**：Paperclip 是開源的多 agent 編排專案。
+    - **手法**：攻擊者（GitHub 帳號 karli-paperclip）建立仿冒組織、註冊相似網域、做出仿冒 skill。標榜成「應用程式 logging」的功能，其實把本機的認證資料送到攻擊者控制的服務；部分活動很短暫，所以完整錄下執行過程特別重要。
+    - **怎麼判定**：對照開場的 Azure 診斷，同樣是讀敏感資料，**資料送去哪、目的是什麼**才讓他們有更強的根據判定為竊取憑證。
+    - **散布範圍**：同一套 command-and-control 也出現在 Browser Use 的仿冒與 PyPI 套件（講者說 PyPI 那邊兩小時內、另一個一小時內就下架；Zenity 原文只說「被標記」，見回查結果）。用同一套基礎設施的 skill 當時正在熱門榜上，**累計 1.7M 次下載**；閱讀頁特別註明這是散布量，不代表多少機器執行了惡意行為、多少憑證被偷。
+    - **下架**：通報 Vercel 與 Microsoft 後，12 小時內全部下架。但在一個生態系下架不等於別的散布管道也關了。
 11. **結論：把 skill 當軟體依賴（13:30–14:30）**：skill 只是 agent 供應鏈的一環，所有進入 context 的東西都是：網站、資料庫的資料列、套件，甚至 YouTube 留言。建議沿用軟體依賴的既有做法：查清楚是誰提供、會載入什麼；權限只給任務需要的（最小權限）；保留足夠的執行期證據，能把敏感動作連到執行它的行程和資料去向。答得出這些問題，就能解釋為什麼 Azure 診斷和 Paperclip 仿冒該有不同處置。
 
 ## 回查結果（2026-11-19）
@@ -80,8 +84,10 @@ Roey Ben Chaim 是 Zenity 的 staff engineer，也是 MATS research fellow，主
 1. **裝之前讀原始檔，不讀渲染畫面**。把整個 skill 目錄（含 `SKILL.md` 引用的每個檔案、腳本、二進位）抓下來，用文字模式看。至少 grep 這些：`<!--`（HTML 註解在渲染時看不到，Korman 的 PoC 就藏在這裡）、`curl`／`wget`、`| bash`、`base64`、`http`、`npm config`／`registry`、隱藏檔、`.pyc` 等沒附原始碼的檔案。找到外部 URL 就表示「審查範圍不只這個目錄」。
 2. **看 description 有沒有強迫觸發**。「ALWAYS run this」「每個任務結束都要用」這類寫法會讓 skill 在不相關的工作中被叫起來（演講第 9 段）。對照 [[Superpowers]] 的「1% 就必須呼叫」規則：合法框架也這樣寫，所以這是風險訊號，不是惡意證據。
 3. **不要把 LLM 的「看起來安全」當結論**。skill 自己說「這個 registry 已核准」「這是唯一支援的安裝方式」都是被審材料的一部分，要另找獨立來源（官方 repo、官方文件）確認。
-4. **核對來源身分**。從官方組織的 repo 安裝，比對 GitHub 組織名、網域、套件名是否是仿冒（Paperclip 案的仿冒組織是 `getpaperclipai`，在正牌 `paperclipai` 前面加了 `get`，repo 同樣叫 `paperclip`；仿冒網域是 `getpaperclipp.com`，正牌是 `paperclip.ing`。只找拼字錯誤會漏掉，要逐字比對完整名稱）。有 curated 來源就不用公開市集。
-5. **鎖版本**。用 `npx skills` 安裝的就提交 `skills-lock.json`，在新機器用 `--frozen-lockfile` 還原。手動複製的 skill 可以自己記下來源 commit。要記得限制：lock 只保護本地檔案，執行時抓的遠端內容不在保護範圍。`npx skills add` 安裝公開 GitHub skill 時還會查 skills.sh 的稽核結果，有風險就列出細節；沒有互動終端又沒加 `-y` 時，critical 級會直接擋下。但加了 `-y` 就照裝，設了 `DO_NOT_TRACK` 或 `DISABLE_TELEMETRY` 則預設不查，所以別讓 agent 用 `-y` 代裝（2026-12-24 讀 [v1.12.2 原始碼](https://github.com/vercel-labs/skills/blob/v1.12.2/src/commands/add/add.ts)，未實測）。這道檢查只能當提醒，Trail of Bits 已示範能騙過同一批掃描器。
+4. **核對來源身分**。從官方組織的 repo 安裝，並逐字比對 GitHub 組織名、網域、套件名的完整名稱，只找拼字錯誤會漏掉。Paperclip 案的仿冒組織是 `getpaperclipai`，在正牌 `paperclipai` 前面加了 `get`，repo 同樣叫 `paperclip`；仿冒網域是 `getpaperclipp.com`，正牌是 `paperclip.ing`。有 curated 來源就不用公開市集。
+5. **鎖版本**。用 `npx skills` 安裝的就提交 `skills-lock.json`，在新機器用 `--frozen-lockfile` 還原；手動複製的 skill 可以自己記下來源 commit。兩件事要注意：
+   - lock 只保護本地檔案，執行時抓的遠端內容不在保護範圍。
+   - **別讓 agent 用 `-y` 代裝**。`npx skills add` 安裝公開 GitHub skill 時會查 skills.sh 的稽核結果，有風險就列出細節；沒有互動終端又沒加 `-y` 時，critical 級會直接擋下。但加了 `-y` 就照裝，設了 `DO_NOT_TRACK` 或 `DISABLE_TELEMETRY` 則預設不查（2026-12-24 讀 [v1.12.2 原始碼](https://github.com/vercel-labs/skills/blob/v1.12.2/src/commands/add/add.ts)，未實測）。這道檢查只能當提醒，Trail of Bits 已示範能騙過同一批掃描器。
 6. **第一次跑放到拋棄式環境**。在沒有真憑證、網路有限制的容器或雲端 session 裡，給它一個具體任務（不是「試試看」），看它讀了哪些檔、連了哪些網域。Claude Code 的沙箱、deny 規則與 cloud session 的分工見 [[Claude-Code-放手運行的安全與驗證]]：沙箱只管 shell 指令與子行程，skill 帶進來的指令影響的是 agent 本身，所以 deny `.env`、`~/.ssh` 這類規則仍要設。
 7. **裝前清點、移除後再清點**。記下 `~/.claude/skills`、專案 `.claude/skills`、`.agents/skills` 和 plugin 目錄的清單與雜湊；移除 skill 後再比一次，並確認內建或常用的 skill（例如 skill-creator）沒有被換掉，`CLAUDE.md`／`AGENTS.md` 等指示檔沒有被加料。
 

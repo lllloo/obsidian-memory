@@ -15,7 +15,9 @@ tags:
 
 # Thariq Shihipar 用 Fable 前先鬆綁模型並找出未知
 
-模型能做的事變多之後，卡住它的常常是舊的 prompt 與使用者沒想清楚的規格。Anthropic Claude Code 團隊的 Thariq Shihipar 在 [[AI-Engineer-Shihipar-Field-Guide-to-Fable]] 把這個想法整理成四段：unhobbling Claude、finding your unknowns、dealing with the grief、being unreasonable。這場在 AI Engineer World's Fair 2026（2026-06-29 至 07-02）發表，影片 2026-07-07 上架；他開場說 "Fable is back"，當天稍晚重新開放（[0:50](https://www.youtube.com/watch?v=9fubhllmsBU&t=50s)），內容原本是一系列文章，趁這個時機濃縮成一場。Fable 5 首次發表是 2026-06-09，6 月 12 日因美國政府出口管制暫停，7 月 1 日起恢復提供（[官方公告](https://www.anthropic.com/news/redeploying-fable-5)）。文中的模型名稱與能力描述都是演講當時的狀態。
+模型能做的事變多之後，卡住它的常常是舊的 prompt 與使用者沒想清楚的規格。Anthropic Claude Code 團隊的 Thariq Shihipar 在 [[AI-Engineer-Shihipar-Field-Guide-to-Fable]] 把這個想法整理成四段：unhobbling Claude、finding your unknowns、dealing with the grief、being unreasonable。
+
+這場在 AI Engineer World's Fair 2026（2026-06-29 至 07-02）發表，影片 2026-07-07 上架；他開場說 "Fable is back"，當天稍晚重新開放（[0:50](https://www.youtube.com/watch?v=9fubhllmsBU&t=50s)），內容原本是一系列文章，趁這個時機濃縮成一場。Fable 5 首次發表是 2026-06-09，6 月 12 日因美國政府出口管制暫停，7 月 1 日起恢復提供（[官方公告](https://www.anthropic.com/news/redeploying-fable-5)）。文中的模型名稱與能力描述都是演講當時的狀態。
 
 ## 鬆綁：限制模型的是我們
 

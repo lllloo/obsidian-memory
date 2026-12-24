@@ -32,8 +32,14 @@ Voss 引 Goldratt《The Goal》的約束理論（[8:01](https://www.youtube.com/
 
 - GitHub Copilot 做了 GitHub 上超過五分之一的 code review；OpenAI 說內部的 PR 人可以審、但不強制（[4:32](https://www.youtube.com/watch?v=kspZP5BgkEU&t=272s)）。
 - Voss 找到的資料測了四個 AI reviewer：四個都抓到真問題，但彼此沒有在任何一個 bug 上一致。結論是不要只跑一個（[5:02](https://www.youtube.com/watch?v=kspZP5BgkEU&t=302s)）。
-- 完全不審的下場（[6:01](https://www.youtube.com/watch?v=kspZP5BgkEU&t=361s)）：Dexter Horthy 鼓吹不讀碼六個月後收回，被迫 "rip and replace whole systems"；Voss 說 Amazon 在一連串事故後要求資深工程師簽核（Amazon 早在 2026-03 就[公開否認](https://www.aboutamazon.com/news/company-news/amazon-outage-ai-financial-times-correction)：稱事故都不涉及 AI 寫的程式碼，也沒有為使用 AI 工具的工程師新增核准要求，只承認其中一起是工程師照了 AI 工具給的錯誤建議。這是當事公司的說法，和《金融時報》的報導相反，此例別當證據）；Anthropic 發過一份 postmortem，講的是人與機器 reviewer 都沒攔住的 bug。
-- Cognition 的 benchmark 把問題從「測試過不過」換成「維護者會不會合併」。口述是通過率從 87% 掉到 54%（[7:01](https://www.youtube.com/watch?v=kspZP5BgkEU&t=421s)）；投影片寫的是測試 80%、維護者願意合併 54%。維護者多看的是程式風格、副作用、外部系統與專案歷史，Voss 把這些叫做 agent 還沒有的「什麼算好」。實際評分不是真人逐一審，而是看有沒有通過維護者事先寫好的[必過判準](https://cognition.com/blog/frontier-code)。[排行榜](https://cognition.com/frontiercode)2026-10 起換成更難的 2.0 版：同一個 SWE-2 在 [1.1 版](https://cognition.com/blog/swe-2)得 50.0%，在 2.0 版只有 24.1%，引用分數要註明版本（基準方一手）。
+- 完全不審的下場，Voss 舉了三例（[6:01](https://www.youtube.com/watch?v=kspZP5BgkEU&t=361s)）：
+  - Dexter Horthy 鼓吹不讀碼六個月後收回，被迫 "rip and replace whole systems"。
+  - Anthropic 發過一份 postmortem，講的是人與機器 reviewer 都沒攔住的 bug。
+  - Voss 說 Amazon 在一連串事故後要求資深工程師簽核。**此例別當證據**：Amazon 早在 2026-03 就[公開否認](https://www.aboutamazon.com/news/company-news/amazon-outage-ai-financial-times-correction)，稱事故都不涉及 AI 寫的程式碼，也沒有為使用 AI 工具的工程師新增核准要求，只承認其中一起是工程師照了 AI 工具給的錯誤建議。這是當事公司的說法，和《金融時報》的報導相反。
+- Cognition 的 benchmark 把問題從「測試過不過」換成「維護者會不會合併」。維護者多看的是程式風格、副作用、外部系統與專案歷史，Voss 把這些叫做 agent 還沒有的「什麼算好」。
+  - 口述是通過率從 87% 掉到 54%（[7:01](https://www.youtube.com/watch?v=kspZP5BgkEU&t=421s)）；投影片寫的是測試 80%、維護者願意合併 54%。兩組百分比都不能相減，見「強度與限制」。
+  - 實際評分不是真人逐一審，而是看有沒有通過維護者事先寫好的[必過判準](https://cognition.com/blog/frontier-code)。
+  - [排行榜](https://cognition.com/frontiercode)2026-10 起換成更難的 2.0 版：同一個 SWE-2 在 [1.1 版](https://cognition.com/blog/swe-2)得 50.0%，在 2.0 版只有 24.1%，引用分數要註明版本（基準方一手）。
 
 ## 「幫我追蹤訂單」不是規格
 
@@ -69,7 +75,11 @@ Voss 也承認喜歡寫程式本身的人會失去東西：手藝會像木工在
 - **數字都是二手**，口述沒有給出處。741% 與 30% 這組數字在 Voss 前一場演講就出現過，[[Laurie-Voss-數據檢視-code-review-瓶頸]] 回查後記為不同工具世代的數字混搭並列入勿引用。要引用就改用 [NBER 論文現行摘要](https://www.nber.org/papers/w35275)的同口徑數字：三代工具累計讓 commit 增 240%，專案數增 80%，實際 release 只增 30%（工作論文，2026-09 修訂；只讀到摘要，裡面沒有 741%）。
 - **勿引用**：「通過率從 87% 掉到 54%」，87% 查不到出處，閱讀頁也註明兩個百分比沒有共同題數。換成投影片的 80% 一樣不能用：口述裡 80% 是 Claude Fable 5 在另一個標準寫碼基準的成績，不能和 54% 相減。「一萬行 diff 要審一週」是口頭估算，上述既有頁記錄的前一場說法是 3 到 4 個工作天。
 - **就業圖**：口述說是 2023 年 1 月以來的勞動統計，閱讀頁的編輯補充說是 ADP 薪資資料、以 2022 年 10 月為基準；閱讀頁同時提醒就業人數看不出 AI 佔多少成因。Stanford 用 ADP 資料做的[開發者就業指數](https://digitaleconomy.stanford.edu/project/indicators/canaries-dashboard/)顯示，2026-11 時 22–25 歲約較 2022-10 高峰少 16%，2025 年 4 月以來在低檔震盪（由官方資料換算，近月可能修訂）。
-- **800%、$240,000、APM 人數**口述沒給來源；10,000 人是講者的需求估計。Voss 演講前的[文章](https://seldo.com/posts/we-are-all-product-engineers-now)寫過這些數字，但 800% 所連的 [Paraform 文](https://www.paraform.com/blog/forward-deployed-engineer-demand-quadrupled)現在查無此數；$240,000 指總薪酬；同類 APM 計畫合計文中寫「幾百人」，和演講的約 1,000 人對不上，**勿引用**。5 到 10 年與「十年後職業更大、薪資相當」都是預測。
+- **職缺與訓練人數**：800%、$240,000、APM 人數口述都沒給來源，Voss 演講前的[文章](https://seldo.com/posts/we-are-all-product-engineers-now)寫過這些數字。**勿引用**，對照文章後各有問題：
+  - 800% 所連的 [Paraform 文](https://www.paraform.com/blog/forward-deployed-engineer-demand-quadrupled)現在查無此數。
+  - $240,000 指總薪酬。
+  - 同類 APM 計畫合計，文中寫「幾百人」，和演講的約 1,000 人對不上。
+- **估計與預測**：10,000 人是講者的需求估計；5 到 10 年與「十年後職業更大、薪資相當」都是預測。
 - **講者自己的保留**（[19:13](https://www.youtube.com/watch?v=kspZP5BgkEU&t=1153s)）：AI 圈常見的陷阱是「什麼都能自動化，除了我擅長的那塊」。找出問題正是 Voss 最喜歡的部分，這個判斷要打折看。
 
 同一個「執行便宜後，剩下的是描述什麼算好」的方向，[[Jason-Liu-執行免費後的企圖心與責任]] 從個人職涯的角度講過。Voss 斷言現在卡在 code review，[[AI-產碼加速下的-review-瓶頸]] 則記錄了審完仍排隊等部署的觀測，主張先確認瓶頸位置再投資，兩者有張力。跨場對照見 [[AI-Engineer-演講精華-產碼變快後的人與組織]]。

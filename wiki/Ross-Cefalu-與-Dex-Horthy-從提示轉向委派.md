@@ -15,7 +15,9 @@ tags:
 
 # Ross Cefalu 與 Dex Horthy 從提示轉向委派
 
-來源：AI Engineer 工作坊〈Stop Prompting, Start Delegating〉的官方閱讀頁與機器逐字稿，落地於 [[AI-Engineer-Cefalu-Horthy-Stop-Prompting-Start-Delegating]]（YouTube ID `OU0iA4Xo3Xw`，片長約 61 分鐘，2026-12-04 上架）。本頁依逐字稿實際順序與現場脈絡整理，並標出官方閱讀頁的改寫與出入處。講者背景、Factory 文件、開源 repo 與外部工具另於 2026-12-17 回查。原檔落地時漏抓的段落另存於 [[AI-Engineer-Cefalu-Horthy-Stop-Prompting-Start-Delegating-Supplement]]，內容是 Horthy 接手示範的一段引言（Cefalu 的現場環境出狀況後，Horthy 改拿一個進行中的真實功能示範，歷史夠長，看得出 agent 做完了什麼、在等什麼、他已經改過哪些規則）與 Resources；Resources 列的延伸閱讀是 Horthy 的另一場演講 [No Vibes Allowed: Solving Hard Problems in Complex Codebases](https://ai.engineer/talks/rmvDxxNubIg-context-engineering-for-complex-codebases)，官方說明為更深入解釋 research、plan、implement，以及怎麼把探索工作壓成新 agent session 能用的文件。
+來源：AI Engineer 工作坊〈Stop Prompting, Start Delegating〉的官方閱讀頁與機器逐字稿，落地於 [[AI-Engineer-Cefalu-Horthy-Stop-Prompting-Start-Delegating]]（YouTube ID `OU0iA4Xo3Xw`，片長約 61 分鐘，2026-12-04 上架）。本頁依逐字稿實際順序與現場脈絡整理，並標出官方閱讀頁的改寫與出入處。講者背景、Factory 文件、開源 repo 與外部工具另於 2026-12-17 回查。
+
+原檔落地時漏抓的段落另存於 [[AI-Engineer-Cefalu-Horthy-Stop-Prompting-Start-Delegating-Supplement]]，內容是 Horthy 接手示範的一段引言（Cefalu 的現場環境出狀況後，Horthy 改拿一個進行中的真實功能示範，歷史夠長，看得出 agent 做完了什麼、在等什麼、他已經改過哪些規則）與 Resources；Resources 列的延伸閱讀是 Horthy 的另一場演講 [No Vibes Allowed: Solving Hard Problems in Complex Codebases](https://ai.engineer/talks/rmvDxxNubIg-context-engineering-for-complex-codebases)，官方說明為更深入解釋 research、plan、implement，以及怎麼把探索工作壓成新 agent session 能用的文件。
 
 **一句話**：多 agent 委派的核心不是一直對單一對話下 prompt，而是把工作拆成四個基礎構件——**不親自寫碼的 orchestrator、同步脈絡的 shared folder、排程／事件驅動的 automations、以及互不搶 port 與記憶體的隔離沙箱**；再用前置規格對齊架構、用結構化 PR Walkthrough 與影片壓低 review 成本、把重複糾正沉澱成 skill 與確定性 lint 規則。
 
@@ -48,7 +50,10 @@ tags:
 - **計算層混搭（Local／BYOM／Cloud）**：本地 orchestrator 可同時委派給自家 Mac mini（BYOM）與雲端臨時沙箱；含機敏資料的工作留在公司可控機器，獨立任務攤到雲端。機器描述（machine descriptions）讓 orchestrator 知道把 iOS 工作送到有 Xcode 的機器。Cefalu 認為擴到 10–40 個 worker 時，可擴展雲端算力才是關鍵。
 - **目標別寫死做法**：Cefalu 建議一開始只給方向與護欄、少規定實作細節，避免開發者先入為主的偏見限縮 agent 的解法空間。
 - **Orchestrator 原則上不寫碼**：刻意讓它避開耗時實作，保持隨時在線回答開發者提問、必要時打斷或轉向 worker（工具含建立 worker、詢問狀態、收訊、中斷、建自動化）。
-- **Shared folder（共享資料夾）**：Missions 暴露的痛點是「把數字變小」很好對齊，但「把產品做好」很主觀——agent 可能擅自刪掉開發者重視的功能，而人不想在每個新 session 重複同一句糾正。共享資料夾讓 orchestrator、worker 與人共用 plans、specs、findings、圖片與 handoffs。Cefalu 會要求 agent 另開一區放給人讀的結構化筆記，其餘空間讓 agent 自行組織；他的 code review Workstream 甚至替**每位同事各建一個資料夾**，記錄其偏好與常犯錯處。針對並發寫入的 race condition，他口述已處理且觀察到 agent 發現文件過時會請另一隻 agent 更新，但未展開技術機制。
+- **Shared folder（共享資料夾）**：讓 orchestrator、worker 與人共用 plans、specs、findings、圖片與 handoffs。
+  - **要解的問題**：Missions 暴露的痛點是「把數字變小」很好對齊，但「把產品做好」很主觀——agent 可能擅自刪掉開發者重視的功能，而人不想在每個新 session 重複同一句糾正。
+  - **用法**：Cefalu 會要求 agent 另開一區放給人讀的結構化筆記，其餘空間讓 agent 自行組織；他的 code review Workstream 甚至替**每位同事各建一個資料夾**，記錄其偏好與常犯錯處。
+  - **並發寫入**：針對 race condition，他口述已處理且觀察到 agent 發現文件過時會請另一隻 agent 更新，但未展開技術機制。
 - **把 PR 審核直接內建進應用**：第一版 Workstreams 沒有內建 PR 介面，結果留下一堆沒人合併的 draft PR。Factory 因此把 PR 列表、Walkthrough、語意 diff 與驗證證據直接搬進 app。
 - **Automations（排程與事件喚醒）**：內建週期任務（如平日早上九點彙整待辦、定時查 Linear 新 bug），且 orchestrator 偵測到重複工作時可主動提議建立自動化。
 - **模型分層（Q&A）**：目前支援設定 orchestrator 模型與 worker 模型兩層，worker 另可派不同模型的 sub-agent；「由 orchestrator 按任務動態選模型」仍是下一步構想。建議最強模型放頂層 orchestrator，越底層越輕量。
@@ -73,11 +78,15 @@ tags:
 
 ### 5. PR Walkthrough、影片驗證與把糾正沉澱成 Skill／Lint（38:54–46:55）
 
-- **用「講解順序」取代字母序 diff**：Cefalu 筆電恢復後示範 PR 32408（長對話的 prompt 導覽列，改動 25 個檔案）。Walkthrough 先講**使用者看得到的產品變更**，再連到程式碼架構圖與按任務分群的**語意 diff**，同時把一般 GitHub inline comment（如畫面中一則指出系統通知誤帶 Assistant 角色的 P2 意見）嵌在對應程式旁。Horthy 補充：在 HumanLayer 時他審 PR 總要從字母序 diff 一路往下捲到 `packages/db` 先看資料表與 schema，再捲回中間看 API，最後才看 web app——**把既有 diff 重排成人類好吸收的順序，正是 AI 很擅長的事**。
+- **用「講解順序」取代字母序 diff**：把既有 diff 重排成人類好吸收的順序，正是 AI 很擅長的事（Horthy 的說法）。
+  - Cefalu 筆電恢復後示範 PR 32408（長對話的 prompt 導覽列，改動 25 個檔案）。Walkthrough 先講**使用者看得到的產品變更**，再連到程式碼架構圖與按任務分群的**語意 diff**，同時把一般 GitHub inline comment（如畫面中一則指出系統通知誤帶 Assistant 角色的 P2 意見）嵌在對應程式旁。
+  - Horthy 補充：在 HumanLayer 時他審 PR 總要從字母序 diff 一路往下捲到 `packages/db` 先看資料表與 schema，再捲回中間看 API，最後才看 web app。
 - **UI 改動附雲端實跑影片**：前端 PR 會派 agent 在雲端把 app 跑起來、走過本次產品變更並錄影交給 reviewer，減少逐行讀碼的負擔。
 - **雙軌防重複糾正**：
   - **規則／skill 軌（Cefalu）**：他在前端 review Workstream 的共享資料夾裡維護一份 `detection-pattern` 檔案，累積自己審了 30 個 PR 後反覆看到的問題，再用另一個自動化嘗試把這些發現寫回 repo 的 skills。
-  - **確定性 lint 軌（Kyle & Cefalu）**：Kyle 主張定期掃描 PR 討論裡人類反覆提的異議，只要工具能可靠辨識，就寫成 formatter 或 linter 規則。兩人大力推薦 TypeScript 用 Rust 寫的 **Oxlint**，並提及 Factory 的開源規則與 Cloudflare Principal Engineer Dillon Mulroy 整理的約百條防 AI 模式規則（見回查：Factory 實際開源的是 ESLint plugin，Oxlint 規則集來自 Mulroy 的 `dmmulroy/anti-slop`）。Kyle 另提及一個閱讀頁未收的細節：**Oxlint 的 Jev plugin**，讓開發者用自然語言寫語意規則（見回查）。
+  - **確定性 lint 軌（Kyle & Cefalu）**：Kyle 主張定期掃描 PR 討論裡人類反覆提的異議，只要工具能可靠辨識，就寫成 formatter 或 linter 規則。
+    - 兩人大力推薦 TypeScript 用 Rust 寫的 **Oxlint**，並提及 Factory 的開源規則與 Cloudflare Principal Engineer Dillon Mulroy 整理的約百條防 AI 模式規則（見回查：Factory 實際開源的是 ESLint plugin，Oxlint 規則集來自 Mulroy 的 `dmmulroy/anti-slop`）。
+    - Kyle 另提及一個閱讀頁未收的細節：**Oxlint 的 Jev plugin**，讓開發者用自然語言寫語意規則（見回查）。
   - **以禁用 `useEffect` 為例**：Cefalu 說 Factory 內部用 lint 規則禁止新增 `useEffect`（該事件曾在 Twitter 爆紅），HumanLayer 也抄去用。以前這類強意見規則會因「人改寫很煩、維護 lint 規則也很煩」而推不動；現在兩邊都能委派給 agent，反而讓團隊敢設高標準的程式碼衛生護欄。
 
 ### 6. 問答與未解難題：信任邊界、worktree 撞牆與無法驗證的擴容（46:55–61:25）
@@ -87,7 +96,9 @@ tags:
   - **Code analysis**：部分結構由確定性靜態分析產生；
   - **Product explanations**：大多是模型的詮釋，語氣自信仍可能說錯（閱讀頁補上：因此需要實跑影片交叉驗證）。
   - Horthy 的底線：linter 必要但不充分；AI review 擅長抓明顯錯誤與冷門 edge case，但**不足以判斷架構六個月後還能不能維護**。Walkthrough 的價值是把人快速帶到最關鍵的檔案與程式區塊。
-- **規格與程式碼漂移、agent 擅作主張**：面對「agent 做了計畫外的決定、兩天後才發現錯了，責任歸誰」的尖銳提問，Cefalu 只說依容錯成本調監督鬆緊（規格越短、agent 裁量權越大），且 worker 仍可讀最新 Git commit 與 Notion。Horthy 則提議用**每日對帳（reconciliation）排程**：比對已寫程式與 spec，過時就叫 agent 更新，凡是 agent 自己做的新決定一律浮報給人確認，把一份超大 prompt 拆成多個小迴圈。閱讀頁直言：這能暴露漂移，但「已釀成錯誤決定的責任歸屬」現場並未正面回答。
+- **規格與程式碼漂移、agent 擅作主張**：面對「agent 做了計畫外的決定、兩天後才發現錯了，責任歸誰」的尖銳提問，現場給了暴露漂移的做法，但閱讀頁直言「已釀成錯誤決定的責任歸屬」並未正面回答。
+  - Cefalu 只說依容錯成本調監督鬆緊（規格越短、agent 裁量權越大），且 worker 仍可讀最新 Git commit 與 Notion。
+  - Horthy 則提議用**每日對帳（reconciliation）排程**：比對已寫程式與 spec，過時就叫 agent 更新，凡是 agent 自己做的新決定一律浮報給人確認，把一份超大 prompt 拆成多個小迴圈。
 - **Git worktree 為什麼撐不到高平行**：
   - 本地少量平行用 Git worktree 有效，但 Cefalu 在 30–50 個 agent 時明顯轉向雲端沙箱。
   - 真正的痛點在遠低於這數字前就會爆發：**worktree 只隔離檔案，不隔離 port、服務與記憶體**。Kyle 說在本機同時跑多服務 monorepo 時，agent 會**互相殺掉對方的服務來搶 port**；Horthy 說哪怕不開 server，同時跑三四個 TypeScript 編譯器（`tsgo`）就能把 Mac 記憶體吃爆。
@@ -126,10 +137,17 @@ tags:
 |---|---|---|
 | Workstreams 是 Missions 的後繼演進，支援 BYOM、shared folder、排程與 webhooks | **機制成立，演講當下細節有落差**：Factory 官方文件與公告確實以 Workstreams 承接 Missions，涵蓋 orchestrator、agent fleet、shared folder、Droid Computer／BYOM 與排程／GitHub／Slack／inbound webhook 觸發。但演講現場 Horthy 對「PR review webhook 轉交特定 worker」是否已上線並不確定，且未示範；2026-12-24 的官方文件已把它列為預設開啟的 auto-fix | [Workstreams 文件](https://docs.factory.com/workstreams/overview)、[PR 文件](https://docs.factory.com/workstreams/pull-requests)、[Missions 文件](https://docs.factory.com/missions/overview) |
 | 「Factory 有很好的開源 Oxlint rules repo」 | **與實際 repo 不符（工具名混淆）**：Factory 公開的是 ESLint 外掛 [`Factory-AI/eslint-plugin`](https://github.com/Factory-AI/eslint-plugin)（含 `@factory/no-use-effect-in-hooks` 等規則）與 `Factory-AI/factory-plugins`；演講同段提到、真正以 Oxlint 撰寫防 AI slop 規則集的是 Dillon Mulroy 的 [`dmmulroy/anti-slop`](https://github.com/dmmulroy/anti-slop) | GitHub：`Factory-AI/eslint-plugin`、`dmmulroy/anti-slop` |
-| 「整個程式庫零 `useEffect`，lint 規則讓你加不進去」 | **方向成立，細節屬口頭簡化**：Factory 確實推廣並開源禁止直接呼叫 `useEffect` 的規則與 `no-use-effect` skill，引導改用衍生狀態、事件處理器、data-fetching 套件或受限封裝（如 `useMountEffect`）；但是否整庫絕對零個無法從外部查證。要照做得選對設定：全面禁止直接呼叫的是該 plugin 的 frontend 設定（用 ESLint 內建的 `no-restricted-syntax`），單獨開 `@factory/no-use-effect-in-hooks` 只管自訂 hook，一般元件照樣能用 effect | [frontend 設定](https://github.com/Factory-AI/eslint-plugin/blob/HEAD/configs/frontend.js)、[規則說明](https://github.com/Factory-AI/eslint-plugin/blob/HEAD/rules/no-use-effect-in-hooks/README.md)、[`no-use-effect` skill](https://github.com/Factory-AI/factory-plugins/blob/HEAD/plugins/typescript/skills/no-use-effect/SKILL.md) |
+| 「整個程式庫零 `useEffect`，lint 規則讓你加不進去」 | **方向成立，細節屬口頭簡化**：Factory 確實推廣並開源禁止直接呼叫 `useEffect` 的規則與 `no-use-effect` skill，引導改用衍生狀態、事件處理器、data-fetching 套件或受限封裝（如 `useMountEffect`）；但是否整庫絕對零個無法從外部查證。要照做得選對設定，見表後 | [frontend 設定](https://github.com/Factory-AI/eslint-plugin/blob/HEAD/configs/frontend.js)、[規則說明](https://github.com/Factory-AI/eslint-plugin/blob/HEAD/rules/no-use-effect-in-hooks/README.md)、[`no-use-effect` skill](https://github.com/Factory-AI/factory-plugins/blob/HEAD/plugins/typescript/skills/no-use-effect/SKILL.md) |
 | Oxlint 的 Jev plugin 可用自然語言寫規則（逐字稿有、閱讀頁漏收） | **成立**：社群專案 `oxlint-plugin-jev`（作者 Robert Soriano，自述為實驗性質）將 TypeSafe AI 的 Jev 決策模型接進 Oxlint，以英文是非題與 `cutoff` 機率門檻回報 lint 錯誤。名稱相近的 `jev-oxlint` 是另一位作者的工具組，把 agent skill 轉成專案專用的 Oxlint 外掛，套件尚未發佈；Kyle 沒說是哪一個，依他的描述較像前者 | [oxlint-plugin-jev](https://github.com/wobsoriano/oxlint-plugin-jev)、[jev-oxlint](https://github.com/cephalization/jev-oxlint) |
-| 演講稱 Missions 升級部落格有「多 agent 拆長任務的基準測試」 | **未見演講所述具體數字**：Factory 確有 Missions 介紹文，以及 Terminal-Bench、Legacy-Bench、FEII 等評測，但演講現場未給任何數字，回查亦未見證明「Workstreams 多 agent 優於單 agent」的獨立對照基準。**前半已被取代（2026-12-24）**：Factory 在 2026-08-27 發表過多角色系統對單一 agent 的自測，24 個 ProgramBench 難題上，三個模型的中位分數都上升（56.7→89.3、45.1→75.4、48.6→66.2），很可能就是講者說的那篇（推測）。這是廠商自測、每格只跑一次、兩邊用量不對等（gdal 一題多用 14 倍額度），文中也沒提 Workstreams，所以獨立基準仍然沒有 | [Factory 對照實驗](https://factory.com/news/what-it-takes-for-coding-agents-to-complete-large-software-tasks)、[Missions 發布文](https://factory.com/news/missions)、[Missions 架構文](https://factory.com/news/missions-architecture) |
+| 演講稱 Missions 升級部落格有「多 agent 拆長任務的基準測試」 | **只有廠商自測，沒有獨立對照基準**：演講現場未給任何數字；Factory 有一份多角色系統對單一 agent 的自測，但測的不是 Workstreams，數字與限制見表後 | [Factory 對照實驗](https://factory.com/news/what-it-takes-for-coding-agents-to-complete-large-software-tasks)、[Missions 發布文](https://factory.com/news/missions)、[Missions 架構文](https://factory.com/news/missions-architecture) |
 | Horthy 先前演講〈Why Software Factories Fail〉（逐字稿誤為 Scale） | **成立**：原標題確為 *Why Software Factories Fail*，核心論點是模型被 RL 訓練成「讓測試通過」而不獎勵長期可維護性，完全關燈運作會累積架構腐化，須前移規格與保留人工架構審查 | [Why Software Factories Fail](https://ai.engineer/talks/Ib5GBkD555M-why-software-factories-fail) |
+
+**禁用 `useEffect` 要選對設定**：全面禁止直接呼叫的是 `Factory-AI/eslint-plugin` 的 frontend 設定（用 ESLint 內建的 `no-restricted-syntax`）。單獨開 `@factory/no-use-effect-in-hooks` 只管自訂 hook，一般元件照樣能用 effect。
+
+**多 agent 對單一 agent 的基準**：
+
+- 原先的回查結論是「未見演講所述具體數字：Factory 確有 Missions 介紹文，以及 Terminal-Bench、Legacy-Bench、FEII 等評測」。**已被取代（2026-12-24）**：Factory 在 2026-08-27 發表過[多角色系統對單一 agent 的自測](https://factory.com/news/what-it-takes-for-coding-agents-to-complete-large-software-tasks)，24 個 ProgramBench 難題上，三個模型的中位分數都上升（56.7→89.3、45.1→75.4、48.6→66.2），很可能就是講者說的那篇（推測）。
+- 限制：這是廠商自測、每格只跑一次、兩邊用量不對等（gdal 一題多用 14 倍額度），文中也沒提 Workstreams。能證明「Workstreams 多 agent 優於單 agent」的獨立對照基準仍然沒有。
 
 ## 證據強度與限制
 
@@ -156,7 +174,10 @@ tags:
 - **與 [[Joey-Wang-agent-量放大後壞掉的周邊系統]] 與 [[AI-產碼加速下的-review-瓶頸]] 的瓶頸呼應**：Harvey 的 Spectre 碰到 PR 量暴增 60% 撐爆 merge queue，Horthy 則在 Factory 內部因一次開太多 open PR 被 CI 團隊叫停、改用「最多 2 個 open PR」手動節流，Cefalu 也遇過一早被丟 37 個 PR。這與 [[AI-產碼加速下的-review-瓶頸]] 的 verification tax 與 decision fatigue 觀察一致：產碼與派工拉高後，瓶頸立刻砸在 CI／review bot 容量與人類決策容量上。
 - **與 [[平行-agent-同時跑測試的-CPU-超額分配]] 直接印證**：本場 Kyle 描述的「worktree 只隔離檔案，agent 互殺服務搶 port」與 Horthy 的「同時跑三四個 `tsgo` 把 Mac 記憶體吃爆」，正好是該頁記錄的「nested parallelism／共用機器資源」第一手現場案例，也是該頁「大量平行時外移遠端沙箱」一級的具體動機。
 - **與 [[Jev-與-System-One-模型]] 的生態延伸**：Kyle 提及的 Oxlint Jev plugin（較可能是 `oxlint-plugin-jev`，見回查表）是 Jev 決策模型落到靜態檢查層的實際第三方應用——把自然語言規則包裝成 Oxlint 插件。不過套用 [[Jev-與-System-One-模型]] 的限制，Jev 保證的是輸出形狀合法而非判斷正確，且對長 state 與 prompt injection 敏感，拿它當 lint gate 時仍不同於純 AST 確定性規則。
-- **與 [[Context-優先與多-agent-的適用邊界]] 的張力**：該頁指出，拆不成互不依賴的部分、又需要共享決策的 coding 任務，堆多 agent 容易因隱含決策衝突而失敗。Workstreams 試圖用「單一 orchestrator＋shared folder＋PR 限流＋依目錄切分」緩和寫入衝突，但現場沒有任何失敗率或衝突率數據，且 20 個 agent 實驗未完成，尚不足以推翻該頁的適用域判準。Factory 自己也有反面經驗：同公司的 Luke Alvoeiro 講 Missions 時說平行實作遇過改動衝突與架構決定不一致，所以那套設計讓功能逐一執行、只平行唯讀的研究與審查（[官方整理](https://factory.com/articles/multi-agent-architecture-missions)，說的是 Missions、不是 Workstreams；細節見 [[Luke-Alvoeiro-Missions-的三種角色與串行執行]]）。
+- **與 [[Context-優先與多-agent-的適用邊界]] 的張力**：本場不足以推翻該頁的適用域判準。
+  - 該頁指出，拆不成互不依賴的部分、又需要共享決策的 coding 任務，堆多 agent 容易因隱含決策衝突而失敗。
+  - Workstreams 試圖用「單一 orchestrator＋shared folder＋PR 限流＋依目錄切分」緩和寫入衝突，但現場沒有任何失敗率或衝突率數據，且 20 個 agent 實驗未完成。
+  - Factory 自己也有反面經驗：同公司的 Luke Alvoeiro 講 Missions 時說平行實作遇過改動衝突與架構決定不一致，所以那套設計讓功能逐一執行、只平行唯讀的研究與審查（[官方整理](https://factory.com/articles/multi-agent-architecture-missions)，說的是 Missions、不是 Workstreams；細節見 [[Luke-Alvoeiro-Missions-的三種角色與串行執行]]）。
 - **與 [[Matt-Pocock-的-PR-瓶頸解法]] 的方法借用**：Horthy 現場點名自己用「Matt Pocock style, like grill me thing」與 worker 做設計訪談，並和 Pocock 的 `retro` 一樣把重複 review 問題回流成檢查或規範。
 
 ## 勿引用

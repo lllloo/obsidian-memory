@@ -11,9 +11,11 @@ tags:
   - agent-framework
 ---
 
-2026-09-22 三輪 Query 的回存：起點是「plugin 大多只支援 Claude Code 與 Codex，pi 與 OpenCode 呢」，追到「Codex 不支援 rules」，再追到「rules 是不是 Claude Code 獨有」。來源全為各家官方文件與 GitHub 原始 repo 當日查得，強度「高」；「為什麼分兩群」一節是本頁判讀，非文件說法。
+**一句話**：「多個規則檔＋glob 條件載入」不是 Claude Code 獨有，是 IDE 型 agent（Cursor、Copilot）的既有設計，Claude Code 是跟進者。終端 CLI 裡有這功能的至少有 Claude Code、GitHub Copilot CLI（`applyTo` glob，[官方文件](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions)一手，未實測）與 Antigravity CLI（agy）三個；**Codex、OpenCode、pi 沒有**，只有目錄層級的 AGENTS.md 串接。
 
-**一句話**：「多個規則檔＋glob 條件載入」不是 Claude Code 獨有，是 IDE 型 agent（Cursor、Copilot）的既有設計，Claude Code 是跟進者；**缺這功能的是終端 CLI 那一群**——Codex、OpenCode、pi 都只有目錄層級的 AGENTS.md 串接。2026-12-04 補查的 Antigravity CLI（agy）是第二個有 glob 條件規則的 CLI，見下。**已被取代（2026-12-24）**：GitHub Copilot 的終端版 Copilot CLI 也支援 `applyTo` glob 條件（[官方文件](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions)一手，未實測），所以有這功能的 CLI 至少有 Claude Code、Copilot CLI、agy 三個；沒有的是 Codex、OpenCode、pi 這三家，不是終端 CLI 整群。
+原句「缺這功能的是終端 CLI 那一群」**已被取代（2026-12-24）**：缺的是 Codex、OpenCode、pi 這三家，不是終端 CLI 整群。
+
+規範檔該多長、怎麼寫才會被照做，實測整理在「長度、寫法與遵循率的實測」一節。載入機制的來源是各家官方文件與 GitHub 原始 repo（2026-09-22 起陸續查得），強度「高」；「為什麼分兩群」一節是本頁判讀，非文件說法。
 
 ## 對照表
 
@@ -50,7 +52,11 @@ tags:
 - **超過大小上限會警告並截斷**：專案檔合併上限 `project_doc_max_bytes` 預設 32 KiB。[PR #59445](https://github.com/openai/codex/pull/59445)（2026-11-04 併入）起，超過時會指出哪個檔只載入了多少 bytes、從哪個檔開始跳過；第一個超出預算的檔是截斷後載入前段，不是整檔不載。
 - **全域檔的重讀時機，官方指南與原始碼不一致**：專案檔改了內容要重開 session；全域 `~/.codex/AGENTS.md` 自 [PR #44675](https://github.com/openai/codex/pull/44675)（2026-09-10 併入）起每次模型請求前重讀，session 中編輯或刪除會在下一次請求生效。官方指南仍寫啟動時建一次鏈。
 
-替代做法與缺口：子目錄放 `AGENTS.md` 只在該目錄啟動時載入（從 root 啟動不會載子目錄的檔，因為只走 root→cwd 路徑，不看實際改了哪個檔）；寫成 skill 可按需載入但觸發靠語意比對；全塞根檔最穩但吃 32 KiB 上限。
+沒有條件載入時的三種替代做法，各有缺口：
+
+- **子目錄放 `AGENTS.md`**：只在該目錄啟動時載入。從 root 啟動不會載子目錄的檔，因為只走 root→cwd 路徑，不看實際改了哪個檔。
+- **寫成 skill**：可按需載入，但觸發靠語意比對。
+- **全塞根檔**：最穩，但吃 32 KiB 上限。
 
 ### OpenCode
 
@@ -74,17 +80,31 @@ Cursor 的官方文件已轉址到 docs.grok.com，產品在文件中稱 Grok Bu
 
 ## 為什麼分兩群（本頁判讀）
 
-IDE 隨時知道使用者開著哪個檔，路徑條件是自然的觸發點；終端 CLI 只在啟動時知道 cwd，所以三家都停在「目錄層級」的 AGENTS.md 串接（OpenCode v2 子目錄檔已改延遲載入，見上）。Claude Code 是 CLI 卻做了 rules，靠的是在 session 中途看工具讀寫到哪個檔再注入——這是它與 Codex、OpenCode、pi 在機制上的實質差異，也是把 `~/.claude/rules/` 那套搬到其他 harness 時會直接撞到的牆。agy 也是 CLI 而有 `trigger: glob`，它的規則系統與 Antigravity IDE、App 共用同一份文件；這條支持「路徑條件源自 IDE 型產品」的判讀，但 agy 不會像 Claude Code 那樣載入子目錄的指示檔。**已被取代（2026-12-24）**：「終端 CLI 只在啟動時知道 cwd，所以停在目錄層級」這個解釋太寬。Copilot CLI 同樣在 session 中途依處理到的檔案套用 glob 規則，Grok Build 則是桌面版套用、終端版不套用（來源見開頭與上節），所以有沒有這功能是各家的實作選擇，不是終端形態的限制。
+**現在的判讀（2026-12-24）**：有沒有路徑條件是各家的實作選擇，不是終端形態的限制。Copilot CLI 同樣在 session 中途依處理到的檔案套用 glob 規則，Grok Build 則是桌面版套用、終端版不套用（來源見開頭與上節）。
+
+原本的解釋是「IDE 隨時知道使用者開著哪個檔，路徑條件是自然的觸發點；終端 CLI 只在啟動時知道 cwd，所以三家都停在『目錄層級』的 AGENTS.md 串接」，**已被取代（2026-12-24）**，理由如上。
+
+仍成立的部分：
+
+- Claude Code 是 CLI 卻做了 rules，靠的是在 session 中途看工具讀寫到哪個檔再注入。這是它與 Codex、OpenCode、pi 在機制上的實質差異，也是把 `~/.claude/rules/` 那套搬到這三家時會直接撞到的牆。
+- agy 也是 CLI 而有 `trigger: glob`，它的規則系統與 Antigravity IDE、App 共用同一份文件，支持「路徑條件源自 IDE 型產品」的判讀；但 agy 不會像 Claude Code 那樣載入子目錄的指示檔。
 
 ## Plugin 分發層的對應現象
 
-大多數 plugin 只做 `.claude-plugin/`＋`.codex-plugin/` 兩份 manifest 就收手，因為 pi 與 OpenCode 各用自己的機制。要覆蓋較多工具，可先做一份 agent-plugins.org 的可攜 `plugin.json`，再加 Claude Code 專屬 manifest：[官方相容清單](https://agent-plugins.org/compatible-clients)（2026-12-24 查閱）列了 Cursor、GitHub Copilot、Google Antigravity 等，沒有列 Claude Code、OpenCode、pi；各家支援的元件不同（標準網站自己的清單，未實測；未列不等於不支援）。本機實查（2026-09-22）：superpowers 6.3.0 做了 `.claude-plugin`、`.codex-plugin`、`.cursor-plugin`、`.devin-plugin`、`.hermes-plugin`、`.kimi-plugin`、`.opencode`、`.pi` 全套；diagram-design 只有 claude＋codex；`openai-codex` 的 codex plugin 只有 `.claude-plugin`。純 skill 型 plugin 把 `skills/` 目錄丟進 pi／OpenCode 的 skills 路徑即可用，前提是 skill 內不用 `${CLAUDE_PLUGIN_ROOT}` 這類 Claude 專屬替換字串（見 [[Agent-Skill-腳本路徑的規範與實況]]）；有 hook 的 plugin 則要各自改寫，沒有自動轉換。
+大多數 plugin 只做 `.claude-plugin/`＋`.codex-plugin/` 兩份 manifest 就收手，因為 pi 與 OpenCode 各用自己的機制。
+
+- **要覆蓋較多工具**：可先做一份 agent-plugins.org 的可攜 `plugin.json`，再加 Claude Code 專屬 manifest。[官方相容清單](https://agent-plugins.org/compatible-clients)（2026-12-24 查閱）列了 Cursor、GitHub Copilot、Google Antigravity 等，沒有列 Claude Code、OpenCode、pi；各家支援的元件不同（標準網站自己的清單，未實測；未列不等於不支援）。
+- **純 skill 型 plugin 可以直接搬**：把 `skills/` 目錄丟進 pi／OpenCode 的 skills 路徑即可用，前提是 skill 內不用 `${CLAUDE_PLUGIN_ROOT}` 這類 Claude 專屬替換字串（見 [[Agent-Skill-腳本路徑的規範與實況]]）。
+- **有 hook 的 plugin 要各自改寫**，沒有自動轉換。
+- **本機實查（2026-09-22）**：superpowers 6.3.0 做了 `.claude-plugin`、`.codex-plugin`、`.cursor-plugin`、`.devin-plugin`、`.hermes-plugin`、`.kimi-plugin`、`.opencode`、`.pi` 全套；diagram-design 只有 claude＋codex；`openai-codex` 的 codex plugin 只有 `.claude-plugin`。
 
 ## 長度、寫法與遵循率的實測（2026-12-24）
 
-上面各節比的是「檔案怎麼載入」。載入之後 agent 照不照做，2026 年有幾篇實測，來源是同日第二輪 deep-research（25 條主張三票查證全數通過；下列數字除另註者外，已回讀 arXiv HTML 全文核對）。這些研究測的幾乎都是 Python 或 TypeScript 編碼任務，其中操弄長度與寫法的兩篇遵循率實驗都只測一條「加標記註解」的規則，沒有一篇測過中文規範檔或 wiki 維護。
+上面各節比的是「檔案怎麼載入」，這節看載入之後 agent 照不照做。**結論**：沒有實測支持為了遵循率去縮短或拆分規範檔；有差的是寫法（每次都該做的事用直接指令句）；一定要做到的規則交給腳本或 hook，過期的內容要清掉。
 
-- **長度與架構沒有測到影響。** [McMillan 的因子實驗](https://arxiv.org/abs/2605.10039)（1,650 個 Claude Code session）操弄檔案大小、指示位置、檔案架構與相鄰檔的矛盾，四個變數在多重檢定校正後都沒有可偵測的差異；大小與矛盾兩項有貝氏證據支持「無影響」，位置與架構只是未能拒絕虛無假設。**強度**：單一作者 preprint，只測一條規則；摘要已核對，各長度的遵循率數字（25 到 500 行約 60% 到 68%）只經 deep-research 查證者核對，未親讀。**含意**：沒有實測依據支持為了遵循率去縮短或拆分規範檔（[Claude Code 官方文件](https://code.claude.com/docs/en/memory)的建議相反：每個 CLAUDE.md 以 200 行內為目標，稱較長的檔會降低遵循，但沒有附數據；兩邊都不足以定論）；但該實驗改變的是填充內容而不是規則條數，不能反推「規則再多也沒差」。
+**證據範圍**：2026 年的幾篇論文，多為 preprint，下列數字除另註者外已回讀 arXiv HTML 全文核對。測的幾乎都是 Python 或 TypeScript 編碼任務，其中操弄長度與寫法的兩篇都只測一條「加標記註解」的規則，沒有一篇測過中文規範檔或 wiki 維護。
+
+- **長度與架構沒有測到影響。** [McMillan 的因子實驗](https://arxiv.org/abs/2605.10039)（1,650 個 Claude Code session）操弄檔案大小、指示位置、檔案架構與相鄰檔的矛盾，四個變數在多重檢定校正後都沒有可偵測的差異；大小與矛盾兩項有貝氏證據支持「無影響」，位置與架構只是未能拒絕虛無假設。**強度**：單一作者 preprint，只測一條規則；摘要已核對，各長度的遵循率數字（25 到 500 行約 60% 到 68%）只經二手核對，未親讀。**含意**：沒有實測依據支持為了遵循率去縮短或拆分規範檔（[Claude Code 官方文件](https://code.claude.com/docs/en/memory)的建議相反：每個 CLAUDE.md 以 200 行內為目標，稱較長的檔會降低遵循，但沒有附數據；兩邊都不足以定論）；但該實驗改變的是填充內容而不是規則條數，不能反推「規則再多也沒差」。
 - **同一 session 內產出越多，遵循越差。** 同一篇量到的最大效應：每多產生一個函式，遵循的勝算約降 5.6%（OR=0.944），且關係不是單調的。這一項是分析時才發現、非預先設定。把「函式」類推成「wiki 頁」沒有實測。
 - **寫法有差：直接指令句優於條件句。** [Do Coding Agents Follow AGENTS.md?](https://arxiv.org/abs/2611.04367) 把同一條規則寫成四種句式放進 86 個任務。Claude Code 配 claude-opus-5 的遵循率：直接指令 78.0%、附理由 77.2%、條件句 64.2%、禁止句 70.7%；配 claude-sonnet-5 依序為 71.6%、49.4%、35.6%、17.3%。**強度**：4 頁 preprint；每種句式只有一句文本，句式與措辭、長度混在一起；測試裡的條件幾乎每次都成立，所以結論只適用於「其實每次都該做，卻寫成條件句」的規則，不適用於真正少數情境才觸發的規則。
 - **寫在檔裡不等於會執行。** 同一篇裡最簡單、可機械檢查的單一規則，最佳組合也只有 78.0% 的 session 完全遵循。沒有研究直接比較「寫在文件」與「腳本或 hook 強制」的遵循率；官方文件只說規範檔是 context、不是強制設定。

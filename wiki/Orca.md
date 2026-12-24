@@ -17,6 +17,12 @@ Orca 是面向多 agent 協同開發的整合開發環境（multi-agent IDE）�
 
 相較於一般的終端多工工具（如 tmux 或 [[Herdr-使用方法]]）或單純的派工看板（如 [[Multica-與-agent-看板的用法與適用邊界]]），Orca 的核心特色在於建立了一套具備狀態機、持久化信箱與合約約束的監督式協作架構（supervised loop）。
 
+用之前先知道三件事：
+
+- `raw/` 裡的官方 skill 快照早於 Orchestration v3，等待、heartbeat、`ask` 的寫法都不能照抄。
+- 重試時會不會沿用原 workspace，官方兩處說法不一致，明給 `--worktree` 最保險。
+- WSL 主機在手機上只會列出 GPT Transcribe 這個雲端轉寫選項，不想接 API 就改用手機本機辨識。
+
 ## 舊快照與現行協調模型的落差
 
 `raw/` 裡的 [[Orca-Orchestration-Skill]] 是 2026-09-24 快照，早於 2026-10-30 的 [Orchestration v3](https://github.com/stablyai/orca/commit/a1f7f976710682b5f781e1f79b65576510635ebe)（PR #36137），以下幾處不能照抄，以 live preamble 與[現行 guide](https://github.com/stablyai/orca/blob/main/src/cli/skills/guides/orchestration.md) 為準（官方 repo 一手，未在本機實測）：
@@ -48,21 +54,21 @@ Orca 有 iOS 與 Android 的 companion app。強度：[官方 mobile 文件](htt
 - **Orca Relay 是否端對端加密，文件沒說明**：Relay 是官方的連線方式之一，手機走行動網路也能連。原始碼顯示手機與桌面之間有一層端對端加密協定，走 Relay 的連線強制使用第 2 版（[連線設定](https://github.com/stablyai/orca/blob/main/src/main/runtime/rpc/mobile/mobile-socket-wiring.ts)、[協定定義](https://github.com/stablyai/orca/blob/main/src/shared/remote-runtime/e2ee/mobile-e2ee-v2-contract.ts)）。官方的 [telemetry 文件](https://github.com/stablyai/orca/blob/main/docs/site/content/docs/telemetry.mdx)提醒，配對、裝置、主機、路由等中繼資料不在加密保護內，推播通知的標題與內文也可能經過推播服務。強度中等：未找到官方明文保證 Relay 看不到內容，也未找到第三方審計。
 - **權限範圍**：文件提醒配對後的手機可以讀檔並送終端輸入，不是唯讀或限定 repo 的沙箱。
 - **語音是聽寫，不是對話**：文件沒有喚醒詞、連續聆聽、說完自動送出或朗讀回覆。
-- **辨識在哪跑**：Android 與 iOS 26 以上可以在手機本機辨識，其餘退回電腦端；偏好可設成自動、只用手機或用電腦（[路由選擇原始碼](https://github.com/stablyai/orca/blob/main/mobile/src/hooks/mobile-dictation-device-engine.ts)）。手機本機辨識的語系取手機的第一語言；電腦端的模型清單含支援中文的本地模型（[model-catalog](https://github.com/stablyai/orca/blob/main/src/main/speech/model-catalog.ts)、[dictation-language](https://github.com/stablyai/orca/blob/main/src/shared/speech/models/dictation-language.ts)），另有走 OpenAI API 的雲端轉寫（依檔名與 release notes 判斷，未讀實作）。中文辨識品質未實測。繁體輸出已於 2026-12-23 合併進 main，當時的最新正式版還沒有：更新後在 Voice 設定選 Traditional Chinese，或介面用繁體中文並選 Auto-detect，電腦端辨識（本地與雲端模型皆可）就會把簡體轉成繁體字形，不改用詞；手機本機辨識不受影響（[PR #73666](https://github.com/stablyai/orca/pull/73666) 一手，PR 自述沒有真人麥克風測試）。
+- **辨識在哪跑**：Android 與 iOS 26 以上可以在手機本機辨識，其餘退回電腦端；偏好可設成自動、只用手機或用電腦（[路由選擇原始碼](https://github.com/stablyai/orca/blob/main/mobile/src/hooks/mobile-dictation-device-engine.ts)）。中文辨識品質未實測。
+  - 手機本機辨識的語系取手機的第一語言。
+  - 電腦端的模型清單含支援中文的本地模型（[model-catalog](https://github.com/stablyai/orca/blob/main/src/main/speech/model-catalog.ts)、[dictation-language](https://github.com/stablyai/orca/blob/main/src/shared/speech/models/dictation-language.ts)），另有走 OpenAI API 的雲端轉寫（依檔名與 release notes 判斷，未讀實作）。
+- **繁體輸出**：2026-12-23 合併進 main，當時的最新正式版還沒有。更新後在 Voice 設定選 Traditional Chinese，或介面用繁體中文並選 Auto-detect，電腦端辨識（本地與雲端模型皆可）就會把簡體轉成繁體字形，不改用詞；手機本機辨識不受影響（[PR #73666](https://github.com/stablyai/orca/pull/73666) 一手，PR 自述沒有真人麥克風測試）。
 - **踩雷：WSL 主機只會列出 GPT Transcribe**：電腦端只在找得到本地語音引擎套件時才把本地模型列給手機，找不到就只剩雲端模型（[runtime-mobile-speech-catalog](https://github.com/stablyai/orca/blob/main/src/main/runtime/speech/runtime-mobile-speech-catalog.ts)、[stt-worker-paths](https://github.com/stablyai/orca/blob/main/src/main/speech/stt-worker-paths.ts)）。2026-12-21 本機檢查：Windows 安裝目錄內有引擎套件，WSL 內的 Orca 背景服務沒有，也沒有收到指向引擎的環境變數；手機實際看到的選項只有 GPT Transcribe，與此相符（原始碼讀的是 main 分支，與本機安裝版可能有出入）。不想接 API 就改用手機本機辨識。
 
 ## 與相鄰工具的定位對照
-
-在多 agent 開發與平行執行的工具光譜中，Orca 的定位如下：
 
 - **對比 [[Herdr-使用方法]]**：
   - Herdr 著重於**終端多工器層**（terminal multiplexer），提供 pane/tab 佈局、五態 agent 狀態自動偵測與基礎的 CLI 派工原語（`agent start/prompt/wait`），本質上是輔助人類即時監看的同步操作層。
   - Orca 則是**全功能 multi-agent IDE**：除了具備完整的 worktree 與 terminal 管理，還內建了以 Run/Task/Dispatch 為基礎的 DAG 編排引擎、強制性的 worker 雙向通訊協定，以及內建瀏覽器控制與排程自動化。
 - **對比 [[平行跑多個-coding-agent-的工具選型]]**：
-  - 在該頁探討的本機平行方案中，Claude Squad 偏向 tmux + worktree 的輕量 TUI；Emdash 與 Nimbalyst 則屬於獨立的 GUI 開發環境。
-  - Orca 提供了深度整合 CLI 與 GUI 運行時的架構，使外部 agent 可以作為 coordinator 自主操控 IDE 內部所有資源，實現「agent 編排 agent」的完整閉環。
-- **對比 [[平行-agent-產出的合併與-review]]**：
-  - 平行 agent 各自在 worktree 產出後，面臨語意衝突與審查難題。Orca 的 Task DAG 相依性與決策閘門機制，使協調者能在合併前安排對抗式 reviewer agent 或自動化驗證步驟，將平行任務的風險收斂在分派生命週期內。
+  - 該頁的 Claude Squad 偏向 tmux + worktree 的輕量 TUI；Emdash 與 Nimbalyst 屬於獨立的 GUI 開發環境。
+  - Orca 同時有 CLI 與 GUI，外部 agent 可以當 coordinator，自主操控 IDE 內的資源，由 agent 編排 agent。
+- **對比 [[平行-agent-產出的合併與-review]]**：各 worktree 的產出要合併時，會遇到該頁說的語意衝突與審查難題。Orca 的 Task 相依性與決策閘門，讓協調者能在合併前安排對抗式 reviewer agent 或自動化驗證步驟。
 
 ## 來源與強度標註
 

@@ -17,6 +17,8 @@ tags:
 
 用框架做 agent，很快能到七、八成的品質；要再往上，就得鑽進七層 call stack 去查 prompt 是怎麼組出來的。Dex Horthy 在 [[AI-Engineer-Horthy-12-Factor-Agents]] 從這個經驗講起（[0:41](https://www.youtube.com/watch?v=8kMaTybvDUw&t=41s)）。這場是 2025 年 6 月的 AI Engineer World's Fair，同年 7 月上架，當時他任職 HumanLayer；文中的模型能力與 context 上限都是演講當時的狀態。
 
+他的答案是把 agent 當一般軟體寫：prompt、context 的組法、狀態與控制流程都自己掌握，再把三到十步的小 agent 嵌進確定性流程。全是實務觀察，沒有對照實驗。
+
 他的另一個例子是早期做的 DevOps agent：給它 Makefile、讓它跑 make 指令，結果建置步驟的順序全錯。他花了兩小時把 prompt 改到寫明每一步的確切順序，才想到同一件事寫成 bash script 大約 90 秒（[1:18](https://www.youtube.com/watch?v=8kMaTybvDUw&t=78s)）。
 
 和一百多位創辦人與工程師談過後，他的觀察是 production 裡的 agent 多半沒那麼 agentic，大部分是一般軟體；做得好的團隊沒有整套重寫，而是把幾個還沒有名字的小做法加進既有程式（[1:46](https://www.youtube.com/watch?v=8kMaTybvDUw&t=106s)）。他仿照 Heroku 的 Twelve-Factor App 把這些做法整理成 [12-Factor Agents](https://github.com/humanlayer/12-factor-agents)。他先聲明這不是反框架的演講，而是給框架的功能願望清單（[3:06](https://www.youtube.com/watch?v=8kMaTybvDUw&t=186s)）。
@@ -36,7 +38,7 @@ tags:
 | 9 把錯誤壓縮進 context | 工具失敗時把呼叫與錯誤放回去讓模型重試；拿到合法呼叫後清掉待處理的錯誤，摘要即可，不放整段 stack trace，並限制重試次數（[11:07](https://www.youtube.com/watch?v=8kMaTybvDUw&t=667s)） |
 | 7 用工具聯絡人 | 把「問人」也做成一種工具呼叫，讓模型在輸出一開始就用自然語言的意圖表明是完成、要澄清、還是要找主管（[11:24](https://www.youtube.com/watch?v=8kMaTybvDUw&t=684s)） |
 | 從任何地方觸發 | 讓人用 email、Slack、Discord、SMS 和 agent 往來，不必再多開一個聊天分頁 |
-| 小而專注的 agent | 見下節 |
+| 小而專注的 agent | 見「Micro agent」一節 |
 | 12 無狀態的 reducer | agent 本身不存狀態，應用擁有狀態並在每一步傳入 |
 
 ## 樸素的 agent 迴圈為什麼撐不久

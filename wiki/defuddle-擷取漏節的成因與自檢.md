@@ -14,7 +14,15 @@ tags:
 
 # defuddle 擷取漏節的成因與自檢
 
-本 vault 貼 URL ingest 時用 [defuddle](https://github.com/kepano/defuddle) 把網頁轉成 markdown 落地 `raw/fetched/`。2026-12 發現 AI Engineer 官方閱讀頁有多場整節沒抓到，而 raw 是 write-once，落地後不能回頭補。2026-12-24 在本機重現並找到成因。這一頁記成因、落地前的自檢與補救方式；背景是同日 deep-research 在「Ingest 擷取完整性」方向零產出，見 [[LLM-Wiki-生態實作比較]] 的「2026-12-24 掃描」一節。
+本 vault 貼 URL ingest 時用 [defuddle](https://github.com/kepano/defuddle) 把網頁轉成 markdown 落地 `raw/fetched/`。raw 是 write-once，漏抓的內容落地後不能回頭補，所以要在落地前抓出來。
+
+**重點**：
+
+- **成因**：章節標題的 slug id 剛好包含 defuddle 的雜訊字串（例如 `-search`），整節就被當成網頁元件刪掉。輸出的 markdown 仍通順完整，看不出缺漏。
+- **自檢**：把原始 HTML 的標題與長段落逐一比對輸出，不要看字數。腳本是 `.agents/skills/vault-lint/scripts/fetch_check.mjs`。
+- **補救**：關掉三個移除步驟重抓，實測補回漏節且沒有帶進雜訊（只測過 ai.engineer 一個站）。
+
+背景：2026-12 發現 AI Engineer 官方閱讀頁有多場整節沒抓到，2026-12-24 在本機重現並找到成因。
 
 ## 成因：章節 id 被當成雜訊元件
 
@@ -58,13 +66,12 @@ Gupta 與 Chopra 那場用同樣的選項補回兩節，那一頁被刪的原因
 
 ## 對本 vault 的做法
 
-- 落地 `raw/fetched/` 前先做標題比對。有缺就用 debug 查原因，再用放寬選項重抓，確認補回後才落地。這比事後另開補充 raw 檔乾淨。
-- 已落地的舊 raw 不回頭改。`schema/BACKLOG.md` 的 AI Engineer 漏抓項仍照「另開補充檔」處理，但補充內容可以改用放寬選項一次產出，不必逐節截 HTML。（2026-12-24 已照此補完，見下節。）
-- 2026-12-24 起比對與放寬重抓寫成腳本 `.agents/skills/vault-lint/scripts/fetch_check.mjs`，`AGENTS.md` 的 Ingest 一節要求落地前先跑。腳本只回報，要不要用放寬版本仍由 agent 看報告決定。
+- 落地 `raw/fetched/` 前先跑 `fetch_check.mjs`（`AGENTS.md` 的 Ingest 一節有要求），它做標題與長段落比對，加 `--relaxed` 可寫出放寬過濾的版本。腳本只回報，要不要用放寬版本仍由 agent 看報告決定；原因不明時用 debug 查。這比事後另開補充 raw 檔乾淨。
+- 已落地的舊 raw 不回頭改，漏抓內容另存補充檔，可用放寬選項一次產出，不必逐節截 HTML。AI Engineer 的部分已照此補完，見下節。
 
 ## 2026-12-24 補完 AI Engineer 舊 raw 的漏抓內容
 
-`schema/BACKLOG.md` 掛著的 AI Engineer 漏抓項在這一天一次處理完。做法是把 132 場官方閱讀頁的現行 HTML 全部重抓，用關掉三個移除步驟的 defuddle 轉成 markdown，逐段與原檔比對，只把原檔沒有的段落另存成補充檔；原檔一個字都沒動。
+做法是把 132 場官方閱讀頁的現行 HTML 全部重抓，用關掉三個移除步驟的 defuddle 轉成 markdown，逐段與原檔比對，只把原檔沒有的段落另存成補充檔；原檔一個字都沒動。
 
 - **比對要用覆蓋率，不能只比開頭。** 第一版只比每段開頭 60 個字元，得出 60 場有缺；其中不少是同一段文字在放寬版本多了投影片標題與時間前綴，原檔其實有。改成用滑動視窗算每段在原檔出現的比例後，結果分成兩群（幾乎全無、幾乎全有），以一半為界，實際有缺的是 34 場。
 - **34 份補充檔**：12 份補的是整個 Slide chapters 區塊（逐張投影片的說明），7 份含原檔缺的正文章節段落，其餘是 Resources 清單裡缺的項目。清單見下表。

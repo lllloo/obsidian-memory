@@ -14,7 +14,9 @@ tags:
 
 # AI Engineer 演講精華：agent 的工作環境與成本
 
-把一個 agent 從自己的筆電搬到團隊共用、可以連跑幾天的環境，要多準備什麼？這四場在 2026-12-06 至 09 日上架，講者分別來自 Google DeepMind、Vercel、Databricks 與 Baseten，都在介紹自家產品，沒有共同的對照實驗；以下的跨場判讀是本頁推論。
+把一個 agent 從自己的筆電搬到團隊共用、可以連跑幾天的環境，要多準備什麼？四場合起來的答案是：金鑰放在 agent 碰不到的地方、權限跟著發問者走、試錯的對象先能分支或複製、重複的糾正寫成確定性工具，成本則以整件任務計算。
+
+這四場在 2026-12-06 至 09 日上架，講者分別來自 Google DeepMind、Vercel、Databricks 與 Baseten，都在介紹自家產品，沒有共同的對照實驗；以下的跨場判讀是本頁推論。
 
 | 場次 | 主要問題 |
 |---|---|
@@ -27,8 +29,8 @@ tags:
 
 三家平台各自走到同一個設計：agent 寫的程式碰不到真正的金鑰，請求離開時才由外部加上。
 
-- Vercel 的 eve 把 agent loop 與憑證放主機行程，沙箱只收指令；沙箱要打 GitHub 時，方向是讓外部 proxy 代加憑證（演講當時講者說還在進行中）。2026-12-24 查時 Vercel Sandbox 後端[已有正式文件](https://eve.dev/docs/concepts/security-model)，由沙箱的網路防火牆代加認證標頭（官方文件，未實測）。
-- 上一批 [[CJ-Avilla-用權限上限與事後稽核限制-agent]] 的 Claude Managed Agents 在 egress 注入。
+- Vercel 的 eve 把 agent loop 與憑證放主機行程，沙箱只收指令；沙箱要打 GitHub 時由外部代加憑證。演講當時還在進行中，現在 Vercel Sandbox 後端已支援，但允許清單含 `*` 時，SSH 這類辨識不到網域的連線會原樣放行（官方文件，未實測），見 [[Owen-Kephart-用-eve-打造公司共用的-Slack-agent]]。
+- [[CJ-Avilla-用權限上限與事後稽核限制-agent]] 的 Claude Managed Agents 在 egress 注入。
 - [[Philipp-Schmid-用-Gemini-Managed-Agents-審查-PR]] 中，沙箱只讀到替代值，代理伺服器在目的地符合時才代入。
 
 Kephart 補了一個上面沒談的維度：共用 agent 要依**當下發問者**取憑證，不能讓同一討論串的後來者繼承前一人的權限。
@@ -41,7 +43,7 @@ agent 自己的狀態也算環境的一部分。Mathur 發現分出去的 agent 
 
 ## 重複的事變成確定性工具
 
-Leo 的門檻是「講到第三次」：程式慣例進 lint、操作流程用 Playwright 驗、熟悉的路徑寫成腳本再長成 CLI。這和上一批 [[AI-Engineer-演講精華-合併前的風險與權限]] 中 Jain 從審查留言萃不變量、Poehnelt 用 ast-grep 規則擋舊寫法是同一個方向。Leo 也提醒反方向：舊限制要定期重測，模型變強後可能已不需要，與 [[Philipp-Schmid-刪掉九成-harness-反而更好]] 一致。
+Leo 的門檻是「講到第三次」：程式慣例進 lint、操作流程用 Playwright 驗、熟悉的路徑寫成腳本再長成 CLI。這和 [[AI-Engineer-演講精華-合併前的風險與權限]] 中 Jain 從審查留言萃不變量、Poehnelt 用 ast-grep 規則擋舊寫法是同一個方向。Leo 也提醒反方向：舊限制要定期重測，模型變強後可能已不需要，與 [[Philipp-Schmid-刪掉九成-harness-反而更好]] 一致。
 
 ## 成本與正確性都要看整體
 

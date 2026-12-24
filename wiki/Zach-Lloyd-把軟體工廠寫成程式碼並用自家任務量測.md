@@ -17,6 +17,8 @@ tags:
 
 Warp 創辦人 Zach Lloyd 在 2026 年講了兩場軟體工廠：年中的 [[AI-Engineer-Lloyd-Software-Engineering-Is-Becoming-Factory-Engineering]] 談流程長什麼樣、人在哪裡介入；秋天的 [[AI-Engineer-Lloyd-Software-Factory-That-Improves-Itself]] 打開 Warp 自家的工程儀表板，示範怎麼量、怎麼改。兩場的主張一致：工程師除了做產品，還要經營「做產品的那個系統」。第二場多了實際畫面與數字，也多了幾個講者自己承認還沒做到的地方。
 
+可以借用的做法集中在第二場：工廠定義進版控、記錄每個 PR 的成本與人為互動次數、把做過的任務重播來比模型。兩場都沒有給出「改了工廠之後變好」的數字。
+
 ## 第一場：流程與人審位置
 
 AI Engineer World's Fair 2026（2026-06-29 至 07-02），影片 2026-09-28 上架。他開場說自己仍常出貨，但已經六個月沒寫過一行程式。
@@ -73,7 +75,11 @@ AI Engineer New York 2026（2026-10-12 至 10-14），影片 2026-11-09 上架�
 
 自己做這種重播時，[Warp 的 benchmark 文件](https://docs.warp.dev/factories/benchmarks/)補了演講沒講的條件：舊任務要把 repo 釘在解法出現之前的 commit，否則 agent 可能直接看到答案；每題可設重複次數；比較前先看評分涵蓋率警告，因為圖上的分數可能來自不完整的結果。文件不能證明台上那張圖有照這些條件跑。
 
-問答補了三件事：圖上的「正確」全由 LLM judge 判定，他建議加人工評分但 Warp 還沒做；第一套 benchmark 建議手挑幾個簡單、中等、困難的任務，之後再讓工廠從舊 session 找遺漏的案例；驗證他推薦 spec 加上從使用者角度產生的 computer use 證據，預算用每個 PR 的成本去估。
+問答補了三件事：
+
+- **評分**：圖上的「正確」全由 LLM judge 判定，他建議加人工評分但 Warp 還沒做。
+- **選題**：他建議第一套 benchmark 先手挑幾個簡單、中等、困難的任務，之後再讓工廠從舊 session 找遺漏的案例。
+- **驗證與預算**：驗證他推薦 spec 加上從使用者角度產生的 computer use 證據，預算用每個 PR 的成本去估。
 
 ## 兩場之間變了什麼
 

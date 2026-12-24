@@ -17,13 +17,19 @@ tags:
 
 同樣是「用 markdown 給 agent 記憶」，實務上分兩條目的不同的路線：**A 知識資產複利** vs **B 專案工作記憶**。分清楚這兩條，才好判斷哪些內容該進本 vault、哪些該留在各專案本地。
 
+**重點**：A 收跨來源、可泛化的知識，先讀索引再鑽進單頁；B 服務單一專案的續作，每次任務開始就把固定的一組檔全部讀完。本 vault 走純 A 路線，專案的當前焦點、進度與決策 log 留在各專案本地。
+
 **與既有頁分工**（本頁不重述）：A 路線內部各實作的收斂/分歧/實證細比在 [[LLM-Wiki-生態實作比較]]；各種記憶外掛按「儲存位置／召回機制」的技術光譜在 [[Claude-Code-記憶系統六層比較]]。本頁補的是前兩頁都沒正面收的角度——把 A、B 兩條路線的**目的與取捨**擺在一起對比，並收進 coding-agent memory bank 這條線。
 
 ## 路線 A：LLM-wiki／編譯式知識庫
 
 **目的**：把知識**編譯一次、持續維護**成互聯 markdown wiki，取代 RAG 每次重檢索——「累積並複利」。三層（raw 只讀／wiki LLM 全權／schema）＋三動作（Ingest／Query／Lint），query-first、raw write-once、markdown 為事實來源。代表：Karpathy 原 gist、nvk、[[Hermes-Agent]] 的官方 llm-wiki skill（把 Karpathy 模式複刻成產品化實例；2026-10-29 起改為[選裝](https://github.com/NousResearch/hermes-agent/commit/183b5ddd)，官方 repo 一手核對、未實測安裝流程）、Astro-Han、本 vault。
 
-細節見 [[LLM-Wiki-知識管理模式]]（原型）與 [[LLM-Wiki-生態實作比較]]（各實作＋實證與風險：多跳 QA 對 RAG 有 preprint 級優勢，但這是[對 HippoRAG 2、LightRAG、GraphRAG](https://arxiv.org/abs/2605.25480) 的自報結果；讓同一個 agent 逐檔查找時，[62 題多跳題](https://arxiv.org/abs/2612.35420)上 wiki 與原始文件的答案涵蓋率沒有顯著差異，wiki 只省下約一半查詢 token，且不含一次性的編譯成本（單一 preprint，合成企業文件、單一模型）。大規模盲目編譯有 53–60% 災難失敗率、錯誤複利是核心風險）。
+原型與 wiki 對 RAG 的對照實驗見 [[LLM-Wiki-知識管理模式]]，各實作、其餘實證與風險見 [[LLM-Wiki-生態實作比較]]。效果證據的重點：
+
+- **對 RAG**：多跳 QA 有 preprint 級優勢，但這是[對 HippoRAG 2、LightRAG、GraphRAG](https://arxiv.org/abs/2605.25480) 的自報結果。
+- **對「agent 直接逐檔查原始文件」**：[62 題多跳題](https://arxiv.org/abs/2612.35420)上，wiki 與原始文件的答案涵蓋率沒有顯著差異，wiki 只省下約一半查詢 token，且不含一次性的編譯成本（單一 preprint，合成企業文件、單一模型）。
+- **風險**：大規模盲目編譯有 53–60% 災難失敗率，錯誤複利是核心風險。
 
 ## 路線 B：coding-agent memory bank
 
@@ -76,4 +82,4 @@ tags:
 - [[Mem0]] — 本頁 A／B 分野在單一工具上的落地案例：拍板讓 mem0 只當「隨手記收件匣」、A 路線的嚴謹知識仍留 vault。**注意它不歸 B 路線**——B 是服務單一專案的 memory bank（固定角色檔、無獨立來源層、每次讀全部），mem0 則是跨專案跨機器的雲端記憶層；兩者共通處只有「非知識資產複利」這個否定性質，故本頁用「隨手記」而非路線歸屬描述它。其失效模式（抽取污染、幻覺自我複製）正是「什麼不該交給自動抽取」的反面教材。
 - [[LLM-Wiki-知識管理模式]] — A 路線的原型定義（raw/wiki/schema 三層與三動作）。
 - [[跨專案第二大腦整合模式]] — 本頁「什麼進 vault、什麼留專案」的邊界，正是該頁知識／行動單向交接的展開。
-- [[第二大腦整合的現成工具與做法]] — B 路線「近期熱脈絡層」（hot.md）承載方式的現成工具與拍板在該頁；memory bank 六檔（如 activeContext）的結構細節見本頁「路線 B」節，非本連結頁涵蓋。
+- [[第二大腦整合的現成工具與做法]] — B 路線「近期熱脈絡層」（hot.md）的現成工具在該頁；不建獨立熱檔的拍板理由與各家承載方式在 [[LLM-Wiki-生態實作比較]]；memory bank 六檔（如 activeContext）的結構細節見本頁「路線 B」節，非本連結頁涵蓋。

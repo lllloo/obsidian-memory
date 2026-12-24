@@ -48,15 +48,21 @@ Mantle 的故事在公司內傳得很快，但團隊太強，別人學不來；P
 
 - **過勞**（[15:48](https://www.youtube.com/watch?v=pqlWNihgdjI&t=948s)）：工程師熬夜調 prompt，想讓 agent 跑一整夜；平行跑多個 agent 要不停切換終端機分頁；審 AI 的產出對資淺工程師特別吃力，因為還沒有審別人程式碼的經驗。
 - **組織要允許變慢**（[16:44](https://www.youtube.com/watch?v=pqlWNihgdjI&t=1004s)）：她承認自己和其他主管都問過「工具這麼強為什麼沒變快」。團隊需要大約兩個月整理程式庫、找出自己的做法。
-- **不要一次推太廣**：先有 pathfinder、衝刺與試點才有可學的東西。講者說 2026 年對 Amazon 的課題是從 50 個團隊擴到下一批 2,000 個，這是目標，演講時還不是結果。2026-12-24 查不到達成與否的公開結果；[二手報導](https://www.businessinsider.jp/article/2612-amazon-ai-development-habits-4x-speed/)轉述 2026-11-30 的 re:Invent keynote，說改變習慣的 Stores 團隊幾乎都先變慢，花 1–2 個月或更久調整，之後 release 頻率中位數約 4 倍，比 2025 年快 10 倍以上的有數十個。這和 4.5 倍是不是同一批團隊沒有說明，不能當成退步。
+- **不要一次推太廣**：先有 pathfinder、衝刺與試點才有可學的東西。講者說 2026 年對 Amazon 的課題是從 50 個團隊擴到下一批 2,000 個，這是目標，演講時還不是結果。
+  - 2026-12-24 查不到達成與否的公開結果。[二手報導](https://www.businessinsider.jp/article/2612-amazon-ai-development-habits-4x-speed/)轉述 2026-11-30 的 re:Invent keynote，說改變習慣的 Stores 團隊幾乎都先變慢，花 1–2 個月或更久調整，之後 release 頻率中位數約 4 倍，比 2025 年快 10 倍以上的有數十個。這和 4.5 倍是不是同一批團隊沒有說明，不能當成退步。
 - **決策變成瓶頸**（[18:47](https://www.youtube.com/watch?v=pqlWNihgdjI&t=1127s)）：原本要 9 到 12 個月的產品，現在程式碼 1 到 2 個月寫完；決定要不要做花兩個月、核准上線再花兩個月，這兩段就成了最長的部分。她的建議是加快決策，尤其是容易收回的那種。
 
 ## 強度與限制
 
 - **利益關係**：講者在 AWS 做 Kiro，三個案例都用 Kiro。「差別不在工具」這個結論仍出自工具的製作方。
-- **數據性質**：全是 Amazon 內部自述，演講沒有公開方法。[AWS 部落格文章](https://aws.amazon.com/blogs/machine-learning/how-frontier-teams-are-reinventing-ai-native-development/)（2026-06）補了定義：Mantle 量的是每位開發者每週的 commit 數，Stores 量的是每個 sprint 部署的功能數、對照歷史基準；Mantle 的原估工期寫 12–18 個月，演講只講上限。文章仍沒有給缺陷率、重工或各團隊的數字分佈。三個案例量的東西不同（commit、修訂後的預估、部署速度），不能互相換算。Prime Video 的 24 週是預估，不是已完成的交付。
+- **數據性質**：全是 Amazon 內部自述，演講沒有公開方法。三個案例量的東西不同（commit、修訂後的預估、部署速度），不能互相換算。Prime Video 的 24 週是預估，不是已完成的交付。
+- **事後補的定義**：[AWS 部落格文章](https://aws.amazon.com/blogs/machine-learning/how-frontier-teams-are-reinventing-ai-native-development/)（2026-06）補了定義：Mantle 量的是每位開發者每週的 commit 數，Stores 量的是每個 sprint 部署的功能數、對照歷史基準；Mantle 的原估工期寫 12–18 個月，演講只講上限。文章仍沒有給缺陷率、重工或各團隊的數字分佈。
 - **試點是觀察，不是實驗**：50 個團隊事後分成兩半比較，無法分離個別習慣的效果，也不能當成其他團隊的預期值。上述 AWS 文章則稱它為實驗，說團隊對半分成沿用舊流程與改造流程兩組，但沒交代是事先指派還是事後歸類。
 - **勿引用為一般預期**：「中位數 4.5 倍」只屬於表現較好的那一半團隊；「最高 20 倍」是 Mantle 以 commit 計的單一案例。
 - **當時狀態**：提到的模型與 Kiro 的功能是 2026 年年中的說法，以官方文件為準。
 
-跨場對照見 [[AI-Engineer-演講精華-生產力數據與工程師角色]]。[[Scott-Tolinski-AI-寫碼為何更有產出卻更累]] 的問卷是過勞這一段在開發者自述端的材料。[[Justin-Reock-四百家組織的-AI-交付數據]] 的跨公司資料量的是 PR throughput，2024 年 11 月到 2026 年 2 月的中位數增幅不到一成，和這裡的倍數差很遠；DX 之後公布的 [2026 Q3 數字](https://getdx.com/news/new-dx-data-finds-94-of-ai-token-usage-is-re-reading-existing-context/)高出許多，四季內中位數增 75.5%（廠商自家客戶資料）。這幾份資料的指標與樣本都不同，不能直接比。「容易收回的決策要快」可接 [[單向門與雙向門-用可逆性決定驗證強度]]，那頁整理了這個判準的出處。
+跨場對照見 [[AI-Engineer-演講精華-生產力數據與工程師角色]]。和其他頁的關係：
+
+- [[Scott-Tolinski-AI-寫碼為何更有產出卻更累]] 的問卷是過勞這一段在開發者自述端的材料。
+- [[Justin-Reock-四百家組織的-AI-交付數據]] 的跨公司資料量的是 PR throughput，2024 年 11 月到 2026 年 2 月的中位數增幅不到一成，和這裡的倍數差很遠；DX 之後公布的 2026 Q3 數字高出許多，見那頁（廠商自家客戶資料）。這幾份資料的指標與樣本都不同，不能直接比。
+- 「容易收回的決策要快」可接 [[單向門與雙向門-用可逆性決定驗證強度]]，那頁整理了這個判準的出處。

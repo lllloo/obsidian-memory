@@ -32,23 +32,26 @@ tags:
 
 **不將 `wiki/` 遷移為 OKF bundle，也不全面加入 `type` 或雙寫連結。** 現有結構服務 Obsidian 圖譜、raw write-once 證據鏈與 agent 綜合流程，直接套用 OKF 的互通性成本目前沒有明確受益者。
 
-**保留 OKF 作為未來的匯出 profile。** 若需要讓外部 agent、工具或組織消費選定知識時，另建獨立 bundle（對應 [[跨專案第二大腦整合模式]] 的「模式 5：可攜知識 bundle」對外交換邊界層）：映射既有 `title`、`description`、`tags`、`updated`，補 `type`，將 wikilink 轉成 bundle-relative Markdown links，並保留來源 citation。（匯出時的兩個細節：`generated.at` 填純日期也有效，轉成帶 offset 的完整 datetime 只是建議（SHOULD），因為 consumer 要拿它和 `verified` 的時間比先後；真正必填的是 `generated.by`，不能只映射日期。來源寫進 frontmatter `sources` 而非 body `# Citations`。依據 [SPEC §5、§5.2](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)，一手。）這不改動內部 wiki，也不影響 [[LLM-Wiki-生態實作比較]] 已拍板的不採 nvk 雙連結決定。
+**保留 OKF 作為未來的匯出 profile。** 若需要讓外部 agent、工具或組織消費選定知識時，另建獨立 bundle（對應 [[跨專案第二大腦整合模式]] 的「模式 5：可攜知識 bundle」對外交換邊界層）：映射既有 `title`、`description`、`tags`、`updated`，補 `type`，將 wikilink 轉成 bundle-relative Markdown links，並保留來源 citation。這不改動內部 wiki，也不影響 [[LLM-Wiki-生態實作比較]] 已拍板的不採 nvk 雙連結決定。
+
+匯出時要注意兩個細節（依據 [SPEC §5、§5.2](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)，一手）：
+
+- `generated.by` 必填，不能只映射日期。`generated.at` 填純日期也有效，轉成帶 offset 的完整 datetime 只是建議（SHOULD），因為 consumer 要拿它和 `verified` 的時間比先後。
+- 來源寫進 frontmatter `sources`，而非 body `# Citations`。
 
 ## 重新評估條件
 
 - 要公開或交付一組 wiki 知識給非 Obsidian 消費者。
 - 外部 agent 或工具要求可驗證的標準 bundle。
-- OKF 結束 draft，且出現實際的消費工具或交換案例。（2026-09-17：前半疑似接近觸發——v0.2 標題已無 Draft；後半「實際消費工具或交換案例」未查，條件尚不算滿足，本頁決定不變。**已被取代（2026-11-30）**：後半已有實例——OpenClaw 的 [`wiki okf import`](https://github.com/openclaw/openclaw/blob/main/docs/cli/wiki.md) 可把未打包的 OKF bundle 匯入成 wiki concept 頁（一手文件，未實測）；前半見下節重判。）
+- OKF 到 1.0，**且**有具體消費者要讀本 vault 的內容，兩者都滿足才觸發（2026-11-30 改寫，理由見下節；原條件為「OKF 結束 draft，且出現實際的消費工具或交換案例」）。
 
 ## 重新評估（2026-11-30）
 
 **維持不遷移、也不先做匯出層。** 依據為現行 [SPEC v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) 原文：
 
-- 「結束 draft」這個條件問錯了：規格沒有 draft／stable 之分，真正的穩定度界線是 1.0。**已被取代（2026-12-24）**：前半句不對，規格各版定稿前會標 draft，v0.3 的標記已在 [2026-11-18 移除](https://github.com/open-knowledge-format/open-knowledge-format/commit/f097ae8ef309be3fafbe5cd2db21f135ac2d6bd1)，所以「結束 draft」其實已滿足（官方 repo commit，一手）；後半句仍成立，定稿不代表跨版相容，相容性要到 1.0 才有保證。§12 明訂 1.0 之前 minor 版可含 breaking change，v0.1→v0.2、v0.2→v0.3 都各有兩項（後者是 path 欄位改從所在檔的目錄解析、只有現行的 verification event 才計入 trust tier）。現在建匯出層，每次改版都要跟著改。
-- 工具面已有實例（OpenClaw 匯入），但前兩個條件都沒發生：沒有要交付給非 Obsidian 消費者，也沒有外部工具要求 bundle。有工具能讀，不等於本 vault 有人要讀。
+- **「結束 draft」不足以當條件，穩定度界線是 1.0。** v0.3 的 draft 標記已在 [2026-11-18 移除](https://github.com/open-knowledge-format/open-knowledge-format/commit/f097ae8ef309be3fafbe5cd2db21f135ac2d6bd1)（官方 repo commit，一手；2026-11-30 曾寫「規格沒有 draft／stable 之分」，**已被取代（2026-12-24）**），但定稿不代表跨版相容：§12 明訂 1.0 之前 minor 版可含 breaking change，v0.1→v0.2、v0.2→v0.3 都各有兩項（後者是 path 欄位改從所在檔的目錄解析、只有現行的 verification event 才計入 trust tier）。現在建匯出層，每次改版都要跟著改。
+- **「出現消費工具」也已滿足，但沒有人要讀本 vault。** OpenClaw 的 [`wiki okf import`](https://github.com/openclaw/openclaw/blob/main/docs/cli/wiki.md) 可把未打包的 OKF bundle 匯入成 wiki concept 頁（一手文件，未實測）；但前兩個條件都沒發生：沒有要交付給非 Obsidian 消費者，也沒有外部工具要求 bundle。
 - 日後真要匯出，不必從零寫匯出層：官方 repo 附有 [`okf-generate`](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/skills/okf-generate/SKILL.md)（產生、更新、遷移 bundle，並附驗證腳本）與 [`okf-consume`](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/skills/okf-consume/SKILL.md)（從 bundle 回答問題並回報信任層級與新鮮度）兩個 Agent Skills。兩者仍屬早期版本，驗證腳本還有[未修的崩潰問題](https://github.com/open-knowledge-format/open-knowledge-format/issues/32)（官方 README 與 repo 一手，未實測）；這只降低匯出成本，不改變不遷移的決定。
-
-**第三個條件改寫為**：OKF 到 1.0，**且**有具體消費者要讀本 vault 的內容。只滿足其一不再觸發重評。
 
 ## Citations
 

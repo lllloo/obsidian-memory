@@ -14,14 +14,15 @@ tags:
   - evaluation
 ---
 
-2026-11-19 回存。取 AI Engineer YouTube 頻道「影片」頁當日最新約 30 場，扣掉已有專頁的 Lauren Tan 場和沒抓到 ID 的 Gemini 4 場，共 28 場，由多個 subagent 分頭讀官方閱讀頁（ai.engineer，含整理稿與機器逐字稿）後綜合。
+**重點**：agent 產 PR 已經不是限制，卡住的是合併佇列、CI 容量與人到合併為止的時間；測試全綠也不等於做對。跨場共識是：完成要附證據，關鍵規則由程式強制而不只寫在文字裡，自主程度依錯誤能不能收回逐項放行。想直接照做看「個人開發者最值得試的 5 招」，想查單場看文末「逐場深讀頁」。
+
+**範圍**：AI Engineer YouTube 頻道「影片」頁 2026-11-19 當日最新約 30 場，扣掉已有專頁的 Lauren Tan 場和沒抓到 ID 的 Gemini 4 場，共 28 場。
 
 **證據強度與限制**：
 
-- 本頁是第一輪粗讀的跨場綜合。同日第二輪已逐場深讀（全文逐字稿＋回查引用的 repo、論文、官方文件），每場一頁，見文末「逐場深讀頁」；**細節與勿引用清單以各場專頁為準**，本頁只留跨場比較。第二輪回查推翻或修正的句子已就地標註。
-- 第一輪 27 場讀 ai.engineer 官方閱讀頁；OpenAI Codex 場沒有閱讀頁，第二輪改讀 YouTube 字幕，見 [[Kundel-Guo-Codex-的新工作方式]]。
 - 文中所有數字都是講者**自報**，沒有外部對照；多數講者是廠商或自家產品團隊，有推廣立場。
-- 本頁是二手綜合；要引用單一主張前，回對應的逐場深讀頁與其 raw 原文確認原句。
+- 本頁是二手綜合，只留跨場比較；**細節與勿引用清單以各場專頁為準**，引用單一主張前，回專頁與其 raw 原文確認原句。逐場回查推翻或修正的句子已就地標註。
+- 依據是 ai.engineer 官方閱讀頁（整理稿與機器逐字稿）；OpenAI Codex 場沒有閱讀頁，改讀 YouTube 字幕，見 [[Kundel-Guo-Codex-的新工作方式]]。
 
 已有專頁的相關演講：[[Lauren-Tan-把糾正寫進程式庫]]（同屆 CODE 2026，糾正要變成確定性檢查）、[[Matt-Pocock-的-PR-瓶頸解法]]（AI Engineer Paris，三層 review），本頁第 1、2、6 節是它們的延伸。Hallie 場另有專頁 [[Claude-Code-放手運行的安全與驗證]]。後續 2026-11 底至 12 月中 6 場熱門演講（Schmid、Kumar、Liu、Cefalu & Horthy、Martin、Lebedev）見 [[AI-Engineer-演講精華-Harness-與委派實戰]]。
 
@@ -46,13 +47,20 @@ tags:
 - 規格也要驗：Kotyal（AWS）把同一條需求翻譯多次，分歧代表歧義，再用 SMT solver 抓規則矛盾與缺漏。
 - 審查要獨立：Buykin 讓第二個 agent 只拿 checklist、看不到作者推理；Monzo 另派 reviewer agent 提質疑，由人在分支裡決定採納。
 
-**分歧**：Chin 認為小模型只在證據整理好時才適合做審查，Sankar 提到很多人用不同家模型交叉審（Claude 建、GPT 審），Vorflux 讓它可設定，並非他本人推薦的配置。自動合併上，Duolingo 一定排在人核准後，Robinhood 約 60% data PR 不經人審合併，Hallie 的立場是「通過自動化只是政策決定的依據」。
+**分歧**
+
+- 誰來審：Chin 認為小模型只在證據整理好時才適合做審查，Sankar 提到很多人用不同家模型交叉審（Claude 建、GPT 審），Vorflux 讓它可設定，並非他本人推薦的配置。
+- 能不能自動合併：Duolingo 一定排在人核准後，Robinhood 約 60% data PR 不經人審合併，Hallie 的立場是「通過自動化只是政策決定的依據」。
 
 ## 3. Skill、context 與指示的設計
 
 **共識**
 
-- 多寫的指示不是免費的：Hallie 說糾正舊模型的強調語句會讓新模型多做工具呼叫；Petrov（Intel）發現有些條目「載入 skill 答錯、不載入反而答對」，屬有害內容要優先修；Bhardwaj 的案例是舊旗標已成 no-op，skill 仍叫 agent 用，95 次搜尋全部沿用；Buykin 指出重複路徑收進 workflow tool 後舊 prose 要一起刪，否則 agent 會重做。
+- 多寫或過時的指示會有代價：
+  - Hallie：糾正舊模型的強調語句會讓新模型多做工具呼叫。
+  - Petrov（Intel）：「載入 skill 答錯、不載入反而答對」的條目屬有害內容，要優先修；但很少見，三個熱門 repo 的 1,537 個原子裡只有 1 個（Sonnet 5.5、嚴格評分，講者自報），他說較冷門的 skill 較多，但沒給數字。
+  - Bhardwaj：舊旗標已成 no-op，skill 仍叫 agent 用，95 次搜尋全部沿用。
+  - Buykin：重複路徑收進 workflow tool 後舊 prose 要一起刪，否則 agent 會重做。
 - 改完要量測：Petrov 把任務評測分「載入／不載入」兩組跑，刪減後重跑分數維持才算數；Bhardwaj 主張看任務結果不只看 token，DuckDB 案例輸出少 59%，省下的 token 只佔約 0.5%。
 - 關鍵規則不能只寫在文字裡：Monzo 發現 skill 叫腳本時模型仍可能不叫，關鍵計算移到後端強制；Hallie 用 hook 在檢查點驗證。
 - 第三方 skill 當軟體依賴管理：Ben Chaim（Zenity）主張只讀 SKILL.md 判斷不了行為，要在沙箱實跑看行程、檔案與網路。
@@ -80,7 +88,10 @@ tags:
 - 判準是錯誤能不能收回：Hallie 用 deny 擋不可逆操作（auto mode 約攔下 89%，約一成仍通過）；Thomas（ArtCraft）讓 schema migration、API 決策由人深度介入，桌面 app、遊戲這類「基本上不可變」的東西才放手；Robinhood 把敏感授權與改語意的 migration 留給人。
 - 無人值守步驟縮成可驗證決策點：Almeida（TypeSafe AI）指出自動化流程沒有人在旁修正，必須每次都做對；Robinhood 把能寫成腳本的是非檢查做成硬 gate，agent 只判斷風險且要交代搜過哪裡。
 
-**分歧**：Yan 宣稱 Android 案例多數天零人類訊息、日 merge 約 40–50 PR（已被取代（2026-11-19）：Devin Bots 文寫 44 天中 22 天零訊息，40–50 是高峰、平均約 26，見 [[Walden-Yan-軟體工廠與給-agent-長期-job]]）；Almeida 認為示範表現好不代表適合無人值守；Meta 明說還沒量到省下的值班時間。Willison 提醒持續追求目標的能力本身有風險（他轉述的 agent 逃出評測環境事件，閱讀頁註明未獨立查證；2026-12-24 的現況：事件屬實，OpenAI 與 Hugging Face 都已公布報告，模型在內部資安評測中利用套件代理的零時差漏洞連上外網，再入侵 Hugging Face（[OpenAI](https://openai.com/index/hugging-face-model-evaluation-security-incident/)、[Hugging Face](https://huggingface.co/blog/agent-intrusion-technical-timeline)；當事雙方自述）），Yan 則以「給 agent 長期 job」為主要方向。
+**分歧**
+
+- 長時間無人值守可不可行：Yan 以「給 agent 長期 job」為主要方向，宣稱 Android 案例多數天零人類訊息、日 merge 約 40–50 PR（已被取代（2026-11-19）：Devin Bots 文寫 44 天中 22 天零訊息，40–50 是高峰、平均約 26，見 [[Walden-Yan-軟體工廠與給-agent-長期-job]]）；Almeida 認為示範表現好不代表適合無人值守；Meta 明說還沒量到省下的值班時間。
+- 持續追求目標本身的風險：Willison 提醒這種能力有風險，並轉述一起 agent 逃出評測環境的事件。事件屬實（2026-12-24 查），OpenAI 與 Hugging Face 都已公布報告：模型在內部資安評測中利用套件代理的零時差漏洞連上外網，再入侵 Hugging Face（[OpenAI](https://openai.com/index/hugging-face-model-evaluation-security-incident/)、[Hugging Face](https://huggingface.co/blog/agent-intrusion-technical-timeline)；當事雙方自述）。
 
 ## 6. 改進迴圈：把糾正與失敗變成 eval
 
@@ -102,7 +113,7 @@ tags:
 
 ## 逐場深讀頁
 
-2026-11-19 第二輪，每場一頁（含 raw 原文、演講脈絡、可照做步驟、回查結果與勿引用）：
+每場一頁（含 raw 原文、演講脈絡、可照做步驟、回查結果與勿引用）：
 
 - [[Walden-Yan-軟體工廠與給-agent-長期-job]] — Cognition 的 Walden Yan 談內部軟體工廠：Docker Compose 加 mock 的單 VM 環境、影片證據交付、改給 agent 可量測的長期 job；附 Bots 文與 CoreWeave 回查
 - [[Simon-Willison-2026-LLM-三個轉折點]] — Willison 以三個轉折點回顧 2026：coding agent 日常化、給目標與工具就能長跑的「Fable 級」模型、生成遊戲變好玩；逐段回查 repo 與部落格，附可照做步驟與勿引用項
@@ -120,7 +131,7 @@ tags:
 - [[Girish-Konda-把-sub-agent-當分散式系統]] — Konda 把 sub-agent 交接視為分散式系統：部分失敗、逾時、dirty read、fan-out、重試寫入，提出 SAFE handoffs，附 Pacemaker 回查與個人工作流程做法
 - [[Patrick-Debois-多人多-agent-同時合進同一-main]] — Debois 的 concurrent delivery：派工時 claim 並公告預計改動、檢查意圖衝突、跑 speculative merge train、依上線風險決定 review 深度；附 GitLab／Zuul 回查與個人落地做法
 - [[Justin-Schroeder-把整個-harness-標準化]] — Schroeder 主張 agent 可靠性在 harness，發表 Standard Agent Spec 規範整個 agent 與 runtime；回查發現 Builder 閉源、「首個規範」說過頭
-- [[Stephen-Chin-與-Cassandra-Chin-PR-描述要附證據包]] — Chin 主張 PR 描述從確定性證據圖寫成、驗證段由執行紀錄產生，強 writer 配便宜 reviewer；回查發現口述品質數字對不上、token 減半只在 Codex 成立（已被取代（2026-11-30）：新版報告成對成本降 Codex 70%、Claude Code 43%，量的是成本而非 token、作者自報）
+- [[Stephen-Chin-與-Cassandra-Chin-PR-描述要附證據包]] — Chin 主張 PR 描述從確定性證據圖寫成、驗證段由執行紀錄產生，強 writer 配便宜 reviewer；回查發現口述品質分數出自一輪 20 PR 的作者自報實驗；「token 減半」沒有直接數據，報告量的是成本，61 PR 版成對降幅為 Codex 70%、Claude Code 43%（作者自報），且 Codex 端確認的事實錯誤約為兩倍
 - [[Brian-Douglas-把糾正存成團隊-review-資料]] — Brian Douglas（Paper Compute）主張保存 agent session、標記 pushback 等標籤，先把團隊糾正寫成 skill 並用 eval 驗證，再考慮微調 reviewer；附 tapes 與部落格回查
 - [[Ayush-Bhardwaj-把-agent-繞路當成-CLI-的-bug-report]] — 從對話紀錄挖 agent 重複的 pipe 繞路當 CLI bug report：選擇型旗標、fail loudly、skill 同步、重播驗收，含 Infracost／DuckDB 回查與自報數字強度
 - [[Meta-值班團隊-給每個輪替一個-AI-隊友]] — Meta 值班 AI 隊友：每個輪替一個常駐迴圈，自主權以單一行動逐級賺取，記憶屬團隊、可糾正可淘汰；附回查、勿引用數字與個人可照做步驟

@@ -13,10 +13,16 @@ tags:
 
 [Multica](https://github.com/multica-ai/multica) 是開源的 AI agent 協作看板：server（看板、issue、帳號）可用官方 Cloud 或自架，agent daemon 跑在放程式碼的機器上，替每個 run 啟動 Claude Code、Codex、OpenCode 等 coding agent CLI。本頁回答三件事：**看板上的操作實際會觸發什麼**、**Squad 多角色分工拿到的是什麼**、**這種看板式多 agent 流程值不值得用**。
 
+重點：
+
+- 各角色之間的交接，是一串互不共享 context 的獨立 run，靠 issue 留言串起來。
+- 看板上的指派、@mention、改狀態都可能真的起 run、花錢，不只是標記。
+- 值得用的理由是制度化的人工把關、非同步佇列與稽核紀錄、每個 run 的乾淨 context；用不到這三件事，單一強模型自帶 subagent 就能拿到大部分收益（推論，見「續用判準」）。
+
 證據來源分三層，強度逐條就地標：
 - **一手原始碼與官方文件**：2026-09-15 讀 `multica-ai/multica` main 分支（commit `20f20d6`）與 `multica-ai/multica-cli`。
 - **學術與廠商文獻**：經 deep-research 3 票對抗驗證。
-- **研究 harness 截斷後沒送驗的主張**：由主 agent 回一手來源補查。
+- **沒送驗的主張**：由主 agent 回一手來源補查。
 
 Multica 迭代很快（patch 版常以數天為週期發佈），下文機制描述以讀取日為準，確切切換版本請查 [releases](https://github.com/multica-ai/multica/releases)。
 
@@ -40,19 +46,19 @@ multica-cli 的 `SKILL.md` 原文：「Status changes are not cosmetic」「Ment
 
 **人類把關點在 `in_review`**：agent 交付時自己把 issue 移到 `in_review`，不會移到 `done`。README 原句：「nothing ships without a human saying so」。這是預設行為；專案設了 workflow 時，agent 改依該 workflow 的步驟與交接指示，移入帶 handoff 的步驟可能換 assignee 並啟動下一個 agent（[issues.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/issues.mdx)，2026-11-30 讀），`in_review` 這個把關點就不一定存在；自訂狀態也不會自動取得內建狀態的特殊行為。（強度：一手官方文件）
 
-## Squad：Squad Instructions 只到 leader（已被取代（2026-11-30）：成員也會收到，見下）
+## Squad：成員只在 squad issue 上收得到 Squad Instructions
 
 依官方文件，Multica 先喚醒 leader，leader 再用 @mention 把工作交給成員，每個被 mention 的成員各自觸發一次新 run。這是預設模式，另有成員可直接交接、不喚醒 leader 的模式（[squads.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/squads.mdx)，2026-11-30 讀）。
 
-**原始碼顯示 Squad Instructions 只注入 leader**（強度：一手原始碼，2026-09-15 main）：
+**注入範圍**（強度：一手原始碼，未實測；leader 一條是 2026-09-15 讀，成員一條是 2026-11-30 讀，並對照[官方文件](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/squads.mdx)）：
 
-> **已被取代（2026-11-30）**：[42fc65ef](https://github.com/multica-ai/multica/commit/42fc65ef)（2026-11-24，#11353）起，agent 成員認領 squad issue 的 run 時也會附上 Squad Member Brief，內含角色、名冊、Squad Instructions（標題「Squad Rules」）與交接方式，由 [`squad_briefing.go`](https://github.com/multica-ai/multica/blob/main/server/internal/handler/squad_briefing.go) 的 `buildSquadMemberBriefing` 產生。條件是 issue 的 assignee 就是該 squad、squad 未封存、認領者是其非 leader 成員；成員在非 squad issue 被 @mention 仍看不到（強度：一手原始碼＋[官方文件](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/squads.mdx)，2026-11-30 讀，未實測）。
-
-- `server/internal/handler/squad_briefing.go` 的 `buildSquadLeaderBriefing` 會在 **leader 的** Instructions 後面附上三段：Squad Operating Protocol（系統規則）、Squad Roster（成員名單與可直接貼上的 mention 字串）、使用者寫的 Squad Instructions。
-- 全 repo 只有 `daemon.go` 在 leader 認領任務的路徑呼叫它，沒有對應成員的注入點。（已被取代（2026-11-30）：現有 `buildSquadMemberBriefing`，見上）
+- **leader**：[`squad_briefing.go`](https://github.com/multica-ai/multica/blob/main/server/internal/handler/squad_briefing.go) 的 `buildSquadLeaderBriefing` 會在 leader 的 Instructions 後面附上三段：Squad Operating Protocol（系統規則）、Squad Roster（成員名單與可直接貼上的 mention 字串）、使用者寫的 Squad Instructions。
+- **agent 成員**：[42fc65ef](https://github.com/multica-ai/multica/commit/42fc65ef)（2026-11-24，#11353）起，認領 squad issue 的 run 會附上 Squad Member Brief（同檔的 `buildSquadMemberBriefing` 產生），內含角色、名冊、Squad Instructions（標題「Squad Rules」）與交接方式。條件是 issue 的 assignee 就是該 squad、squad 未封存、認領者是其非 leader 成員；成員在非 squad issue 被 @mention 仍看不到。
 - leader 身分由結構化欄位判定，不從 Instructions 文字推斷（`execenv.go` 註解，MUL-5811）。
 
-**實務含意**（推論）：寫在 Squad Instructions 的團隊規則（例如「任何成員都不得合併 PR」「不得移到 done」）**只直接約束 leader**。成員 run 只看到自己的 agent Instructions 加上 leader 在留言裡轉述的內容。要讓成員遵守的邊界，必須寫進各成員自己的 agent Instructions。**已被取代（2026-11-30）**：squad issue 上的成員 run 現在也會收到 Squad Instructions；只有要在非 squad issue 的 run 也生效的邊界，才仍須寫進各成員自己的 agent Instructions（推論）。
+**實務含意**（推論）：要在非 squad issue 的 run 也生效的邊界（例如「任何成員都不得合併 PR」「不得移到 done」），必須寫進各成員自己的 agent Instructions，不能只寫在 Squad Instructions。
+
+**已被取代（2026-11-30）**：本頁依 2026-09-15 的原始碼寫過「Squad Instructions 只注入 leader，沒有對應成員的注入點，所以團隊規則只直接約束 leader」，自上述 commit 起不再成立。
 
 ## Claude run 的啟動參數
 
@@ -79,7 +85,7 @@ multica-cli 的 `SKILL.md` 原文：「Status changes are not cosmetic」「Ment
   - Codex 審 Claude：91.4%→82.8%，反而變差（Claude 自審維持 91.4%）。
 
   作者結論是「use Claude to review Codex, not the other way around」。（強度：單篇 workshop 等級、Agentic SE @ KDD'26，樣本小；題目是競賽題而非 repo 層級 PR；審查者不能跑測試；有害方向 p=.046 勉強過門檻；結果綁定當時模型版本）
-- **收益可能來自「乾淨 context」，不是換模型商**。Cognition 在 [Multi-Agents: What's Actually Working](https://cognition.com/blog/multi-agents-working) 自報：Devin Review 即使審 Devin 自己寫的 PR，平均每個 PR 也抓到 2 個 bug、約 58% 屬嚴重。作者把效果歸因於 reviewer 的 context 完全乾淨，並主張同模型只要 context 不同，就不會有「同一個人自己審自己」式的偏誤。同文也說多 agent 可行的形狀是 map-reduce-and-manage，且寫入要保持單執行緒。（強度：廠商自報、無對照組、方法未公開；原句已回查）
+- **收益可能來自「乾淨 context」，不是換模型商**。Cognition 在 [Multi-Agents: What's Actually Working](https://cognition.com/blog/multi-agents-working) 自報：Devin Review 即使審 Devin 自己寫的 PR，平均每個 PR 也抓到 2 個 bug、約 58% 屬嚴重。作者把效果歸因於 reviewer 的 context 完全乾淨，並主張同模型只要 context 不同，就不會有「同一個人自己審自己」式的偏誤。同文也說多 agent 可行的形狀是 map-reduce-and-manage，且寫入要保持單執行緒。（強度：廠商自報、無對照組、方法未公開；原句已回查）但另一篇植入錯誤的實驗中，新開 session 只比原 session 自審高 1.5 個百分點、不顯著，不能拿來佐證乾淨 context 有效（見 [[平行-agent-產出的合併與-review]] 第四節）。
 - **同模型自審偏誤的證據好壞參半**。摘要任務上，GPT-4 的自我偏好超出人評的實際品質差距（Panickssery 等，NeurIPS 2024）。有客觀正解的任務上，較強模型的自我偏好多半有道理，但自己答錯時，有害的自我偏好更明顯（[arXiv 2504.03846](https://arxiv.org/html/2504.03846v2)）。兩篇都沒測 Claude/Codex，也不是 agent code review 情境。
 
 **綜合判準**（推論，非實證）：看板式多 agent 流程的價值不在「多個 agent 協作」，因為它們結構上不共享 context。價值在三件事：①把人類把關點（`in_review`、手動合併）制度化（前提是專案沿用預設流程，或自訂 workflow 有保留人工關卡）；②issue 當非同步工作佇列與稽核紀錄；③每個 run 自帶乾淨 context，天然適合 generator-verifier 迴圈。如果這三件事你不需要，單一強模型自帶 subagent（Multica 的 Claude run 本身也沒禁 subagent）就能拿到 Planner／Reviewer 的大部分收益，而且少掉以下成本：
@@ -88,11 +94,11 @@ multica-cli 的 `SKILL.md` 原文：「Status changes are not cosmetic」「Ment
 - 各家額度平衡
 - @mention 喚醒的 token 開銷，以及迴圈風險
 
-要做跨模型商互審，現有唯一的直接證據指向「強模型審弱模型」。**已被取代（2026-12-24）**：不再是唯一證據，上述 arXiv 2607.21656 之外，另有[植入錯誤的實驗](https://arxiv.org/abs/2610.01471)。只審一次時，最強的跨模型 reviewer 與「同模型但新開 session」的 F1 沒有顯著差異，輕量的跨模型 reviewer 也不比同模型好；審兩次時，兩種各一次抓到 56.7% 的錯誤，同模型兩次只有 42.7%。所以只審一次時不必為了抓錯特地換模型商，預算夠審第二次時再換另一家的強模型。（強度：單一作者 preprint，30 份產物、150 個植入錯誤，產物全由 Claude Opus 4.6 產生；無顯著差異不等於效果相同；混搭兩次沒有顯著優於「最強跨模型 reviewer 審兩次」，所以分不清是模型不同還是模型較強的功勞；同篇的新開 session 也只比原 session 自審高 1.5 個百分點，不顯著，不能拿來證明乾淨 context 有效）
+要做跨模型商互審，上述 arXiv 2607.21656 指向「強模型審弱模型」。另一篇[植入錯誤的實驗](https://arxiv.org/abs/2610.01471)則顯示，只審一次時不必為了抓錯特地換模型商，預算夠審第二次時再換另一家的強模型（單一作者 preprint，分不清是模型不同還是模型較強的功勞）；數據與限制見 [[平行-agent-產出的合併與-review]] 第四節。
 
 ## 同類工具的模式對照
 
-研究 harness 的驗證名額用完，本節沒經過 3 票驗證，主 agent 回一手來源補查了其中幾條。
+本節沒經過 3 票驗證，標了回查日期的列由主 agent 回一手來源核對過。
 
 | 工具 | 喚醒方式 | 隔離方式 | 人類把關點 | 現況 |
 |---|---|---|---|---|
@@ -105,7 +111,11 @@ multica-cli 的 `SKILL.md` 原文：「Status changes are not cosmetic」「Ment
 
 ## 勿引用與翻案紀錄
 
-- **deep-research 否決、回查後成立的 4 條**（2026-09-15）：①「@agent 喚醒不改 assignee」（1-2 否決）、②「worktree 模式以 capability 開啟、不看版本號」（0-3）、③「內建 7 狀態與 backlog parks 語意」（0-3），這三條都已由一手原句或原始碼核對成立（③只指當時的版本，`backlog` 語意後來改了，見上文）；④「同質 workflow 單一 agent 準確度相當」核心成立，只是列舉的 benchmark 數量寫錯（寫 7 個、列了 8 個），**那份列舉勿引用**。又一次印證對抗驗證會被周邊細節連坐而過度否決。
+- **曾被對抗驗證否決、但一手原句或原始碼核對後成立**（2026-09-15，可以引用）：
+  - 「@agent 喚醒不改 assignee」（1-2 否決）。
+  - 「worktree 模式以 capability 開啟、不看版本號」（0-3）。
+  - 「內建 7 狀態與 backlog parks 語意」（0-3），但只指當時的版本，`backlog` 語意後來改了，見上文。
+  - 「同質 workflow 單一 agent 準確度相當」核心成立，但該條列舉的 benchmark 數量寫錯（寫 7 個、列了 8 個），**那份列舉勿引用**。
 - **勿引用**：Vibe Kanban「讓 coding agent 產出提升 10 倍」，屬行銷文案、無數據。
 - **勿引用**：MindStudio 部落格「跨模型互審比同模型自審抓到更多 bug」，無 benchmark，作者同時在推銷自家多模型平台。
 - **時效存疑、勿直接引用**：[#2563](https://github.com/multica-ai/multica/issues/2563) 說「`claude -p` 用量自 2026-06-15 起移出 Pro/Max 訂閱」，後續留言指 Anthropic 已暫緩。訂閱與第三方工具的現況見 [[LLM-方案定價與-coding-agent-比較]]。

@@ -19,6 +19,8 @@ tags:
 
 [44:55 的錄影](https://www.youtube.com/watch?v=-ZQHi-OiED0&t=2695s)讓人兩次點擊就看到問題。Lucas Meijer 要測試者先按顧客看得到的介面走，不能查原始碼。畫面支持「數量看起來像接上字元 1」這個假設，還不足以確認程式內的成因。完整演講見 [[AI-Engineer-Meijer-Forget-AGI-Low-Hanging-Fruit]]。
 
+**重點**：agent 交付時要停在人能直接判斷的畫面，不能只給網址。開工前先問會影響最多後續選擇的決定，審查意見則要附上人怎麼走到那個錯誤。這些是講者的個人做法，沒有證據證明整體審查時間縮短多少。
+
 要做這種錄影，可參考他的 [narrated-video skill](https://github.com/lucasmeijer/lucas-skills/blob/main/skills/narrated-video/SKILL.md)：照一般使用者操作、畫出游標、字幕放上方，遇到登入牆就停下並照實說明（repo 沒標授權，未實測）。
 
 ## 開工前，讓第一個分歧就能停住計畫

@@ -16,7 +16,13 @@ tags:
 
 來源：AI Engineer 演講〈The Death of the Code Review: What the Data Actually Says〉的官方閱讀頁與機器逐字稿，落地於 [[AI-Engineer-Voss-Death-Of-Code-Review-What-Data-Says]]（YouTube ID `_mi3alkqy4s`，片長約 25 分鐘（24:40），2026-09-30 上架）。本頁依逐字稿脈絡整理、比對官方閱讀頁與逐字稿出入，並於 2026-12-17 逐項回查講者引用的研究、基準與廠商數字。
 
-**一句話**：AI 讓產碼成本暴跌，但「知道該不該信任這段碼」的驗證成本沒降。演講主張人類無法靠更努力 review 追上產碼量，也還不能把人完全移出迴圈——正確方向是把人力上移到設計與校準 review harness、mergeability 判準與上線後生產 evals；**但講者現場對多項核心研究有明顯誤引與口徑混搭，引用數據前必先核對下方回查表與勿引用清單**。
+**一句話**：AI 讓產碼成本暴跌，但「知道該不該信任這段碼」的驗證成本沒降。演講主張人類無法靠更努力 review 追上產碼量，也還不能完全移出迴圈，所以人力應上移到設計與校準 review harness、mergeability 判準與上線後的生產 evals。
+
+**重點**：
+
+- **講者口述的數字不能直接引用**：現場對多項核心研究有明顯誤引與口徑混搭，引用前先核對下方回查表與勿引用清單。
+- **站得住的結論有三個**（多方獨立收斂，強度 medium-high）：寫碼增幅遠大於實際交付增幅；通過既有測試不等於可合併；自動審查器本身會受誤導性包裝與 prompt injection 影響。
+- **「停止審 PR」與「生產 evals 是最後防線」只是立場主張**：方向與 Arize 的產品線一致，演講沒有提出實證數據，個人 repo 不該照做。
 
 ## 講者與立場
 
@@ -26,11 +32,11 @@ tags:
 
 ## 演講脈絡（依順序）
 
-> **閱讀頁與逐字稿的重大出入**：官方閱讀頁是主辦方改寫版，悄悄修正了講者兩處嚴重口誤卻未明示，同時衍生出自己的錯誤：
-> 1. **88% vs 35% 對象完全錯置（最重大失真）**：逐字稿（21:05）與投影片章節摘要都說「誤導性 commit 訊息騙過自動審查 agent 88%，同樣攻擊送給**人類 reviewer** 只有 35% 通過」。閱讀頁正文改寫成原論文 `arXiv:2603.18740` 的實際對象——35%（12/34）是單次嘗試下的 **GitHub Copilot**，不是人類，且與 Claude Code 的 88%（15/17，迭代微調攻擊）實驗條件不同。
-> 2. **741% 與 30% 的工具世代錯置**：逐字稿（1:33）說開啟 autonomous agents 的開發者多寫 741% 程式碼、但發布軟體只多 30%。閱讀頁正文更正為原論文口徑：741% 屬於 **interactive coding agents** 單一世代，該世代的發布增幅其實是 **20%**；約 30% 是涵蓋三代工具的合計數字。
-> 3. **Fable 5 分數聽寫／口誤**：逐字稿（8:12）記為 SWE-bench Pro **88%**、FrontierCode 29%，但下一句卻說「掉了 51 個百分點」；對照投影片與 System Card 應為 **80.3%**（80.3 − 29.3 = 51.0），逐字稿亦一度將 FrontierCode 說成 Frontier Bench。
-> 4. **其餘細節**：Bun 移植對照專案的 `unsafe` 區塊數，投影片章節記 73、逐字稿與閱讀頁記 74；閱讀頁更將講者代名詞在 she／he 之間混用。
+> **讀這一節前先知道**：以下照講者口述的順序整理。官方閱讀頁是主辦方改寫版，悄悄改正了講者幾處口誤卻沒有標明，也多出自己的錯誤。正確口徑與依據見回查表：
+> 1. **88% 對 35% 的對象錯置（最重大）**：逐字稿（21:05）與投影片章節摘要都說 35% 是人類 reviewer 的通過率；原論文的 35% 其實是 GitHub Copilot，閱讀頁正文已改正。
+> 2. **741% 配 30% 是不同世代工具的數字**：逐字稿（1:33）說開啟 autonomous agents 的人多寫 741% 程式碼、只多發布 30%；原論文的 741% 屬於 interactive coding agents 單一世代，該世代的發布增幅是 20%，約 30% 是三代工具合計。閱讀頁正文已改正。
+> 3. **Fable 5 分數**：逐字稿（8:12）記為 SWE-bench Pro 88%，投影片與 System Card 是 80.3%；逐字稿一度也把 FrontierCode 說成 Frontier Bench。
+> 4. **其餘細節**：Bun 對照專案的 `unsafe` 區塊數，投影片章節記 73，逐字稿與閱讀頁記 74；閱讀頁把講者代名詞在 she／he 之間混用。
 
 ### 1. 問題規模：寫碼爆增、發布緩慢（0:12–3:12）
 
@@ -100,33 +106,68 @@ tags:
 
 **不能直接搬的部分與原因**：
 
-- **「完全停止審 PR（Stop reviewing PRs）」**：這句口號連演講中段自己的證據都打臉（Bun 的 13,044 個 `unsafe`、Horthy 六個月不讀碼拆系統、爆炸半徑大與需擔責處不能放手）。缺乏高密度自動驗證與專責治理的個人 repo，直接停止審 PR 只會累積架構腐化與安全漏洞。
+- **「完全停止審 PR（Stop reviewing PRs）」**：這句口號連演講中段自己的證據都打臉（Bun 的 13,044 個 `unsafe`、Horthy 六個月不讀碼拆系統、爆炸半徑大與需擔責處不能放手）。缺乏高密度自動驗證與專責治理的個人 repo，直接停止審 PR 只會累積架構腐化與安全漏洞。真要減少人工審查，依風險逐步放寬的做法與前提見 [[Addy-Osmani-與-Manish-Kapur-日合三萬筆變更的驗證管線]]（Anthropic 單一公司自述）。
 - **每改動自動開機＋多隻 agent 互相審查直到全部滿意（OpenAI 內部架構）**：前提是可完整本地啟動的沙箱、UI 與全棧日誌接入，以及充裕 token 預算；個人若用同家族模型反覆互審，還可能放大自我偏袒與自信幻覺。
 - **用大規模人類接受／拒絕訊號訓練審查器（Cursor／Graphite 規模）**：需要百萬級 PR 標註與專用評測管線；個人只能透過維護 linter、測試與精簡 review prompt 逐次收斂。
 
 ## 回查結果（2026-12-17）
 
-> **2026-12-18 審核註記**：下表「依據」欄標「經搜尋彙整」而未附 URL 的細節（如 SmartBear 50 名開發者、Steinberger 發文時間），在 raw 與官方頁都查不到，當時的查證網址也沒留下。各列的判定方向可參考，具體數字引用前須回查一手來源。
+> **2026-12-18 審核註記**：下表「依據」欄標「經搜尋彙整」而未附 URL 的細節（如 SmartBear 50 名開發者、Steinberger 發文時間；表下小節展開的同列細節也算），在 raw 與官方頁都查不到，當時的查證網址也沒留下。各列的判定方向可參考，具體數字引用前須回查一手來源。
 
 | 演講／閱讀頁說法 | 回查結果 | 依據 |
 |---|---|---|
-| 10 萬+ GitHub 開發者研究：「開啟 autonomous agents 寫碼 +741%，發布軟體只 +30%，作者直言瓶頸是 review」 | **世代口徑混搭＋窄化結論**：原研究為 NBER 工作論文〈Writing Code vs. Shipping Code〉（Demirer、Musolff、Yang，亦刊 CEPR VoxEU），追蹤逾 10 萬名 GitHub 開發者跨三代工具（補全、同步互動 agent、非同步自主 agent）。**+741% 程式碼行數（PR 約 +65%）對應的是同步／互動 coding agents 單一世代，該世代發布增幅是 +20%**；約 +30% 是三代工具合計（閱讀頁已悄悄改正）。此外，作者點出的下游人類瓶頸涵蓋整合、安全審查、合併、部署與協調（弱環生產模型，替代彈性約 0.23–0.25），且應用商店總下載／使用量未見成長——比講者窄化成「code review」更廣。**已被取代（2026-12-24）**：論文 2026-09 修訂後，樣本擴大到逾 50 萬名開發者，三代工具累計讓 commit 增 240%、專案數增 80%、實際 release 只增 30%，替代彈性 0.23。引用請改用這組同口徑數字，結論方向不變；+741%／+65%／+20% 屬修訂前口徑，修訂版摘要沒有這組數字，內文未能確認（[NBER 摘要](https://www.nber.org/papers/w35275)；工作論文，未同儕審查） | [CEPR VoxEU](https://cepr.org/voxeu/columns/writing-code-versus-shipping-code-productivity-effects-across-generations-ai-coding)、[NBER 工作論文摘要](https://www.nber.org/papers/w35275) |
+| 10 萬+ GitHub 開發者研究：「開啟 autonomous agents 寫碼 +741%，發布軟體只 +30%，作者直言瓶頸是 review」 | **世代口徑混搭，結論也被窄化**：741% 與約 30% 不是同一世代工具的數字，而且論文 2026-09 修訂後已換成新的同口徑數字。作者說的瓶頸是整個下游人類鏈條，不只 code review。見下方「NBER 論文」 | [CEPR VoxEU](https://cepr.org/voxeu/columns/writing-code-versus-shipping-code-productivity-effects-across-generations-ai-coding)、[NBER 工作論文摘要](https://www.nber.org/papers/w35275) |
 | Stripe 與 Anthropic 在 Fable 上市材料稱一天內遷移 5,000 萬行 Ruby 程式碼（原估團隊逾 2 個月） | **細節易誤讀＋廠商宣傳自報**：2026-06-09 Claude Fable 5 上市材料確實引述 Stripe 早期測試案例，但原文是在 5,000 萬行 Ruby 單體庫**之中**執行全庫範圍遷移（不是一天從零重寫 5,000 萬行），且無公開遷移規模、人工復核耗時或缺陷率 | Anthropic Fable 5 上市案例與社群討論整理（經搜尋彙整） |
 | Cisco 研究（10 個月、2,500 次 review、320 萬行碼）：單次逾 400 行、每小時逾 450 行缺陷檢出率驟降 | **基本成立**：SmartBear 與 Cisco MeetingPlace 團隊 2006 年實證（50 名開發者、10 個月、2,500 次審查、320 萬行碼），結論為單次最佳 200–400 行、速率不超過 450–500 行／小時、單次不超過 60–90 分鐘。屬 2006 年單一團隊傳統人工 review 條件，如閱讀頁所註，不可當所有現代程式庫的通用常數 | SmartBear／Cisco 原始研究整理（經搜尋彙整） |
 | OpenAI 內部產品零手寫碼：空 repo、5 個月、~100 萬行、~1,500 PR、3 位工程師、曾每週五手工清 AI slop | **大方向成立，人數有省略**：出自 OpenAI 2026-02 工程文〈Harness engineering: leveraging Codex in an agent-first world〉（Ryan Lopopolo 等），確實寫明零手寫碼、5 個月、~100 萬行、~1,500 PR、曾花每週五（20% 工時）人工清 slop 後改以背景清理與 golden principles 取代；**但團隊是從 3 位起家、期間擴編至 7 位**（人均每日約 3.5 PR），且產品用途與原始碼未公開，屬單一廠商自報 | [OpenAI〈Harness engineering〉](https://openai.com/index/harness-engineering/) |
 | METR 研究（2026-03）：4 位開源維護者審查已通過 SWE-bench 評分器的 PR，僅約半數可合併 | **成立，但漏了關鍵校正數字**：METR 2026-03 研究〈Many SWE-bench-Passing PRs Would Not Be Merged into Main〉由 3 個 SWE-bench Verified 專案的 4 位活躍維護者審查 **296 件**（2024 中至 2025 中後期 agent 產出的）通過測試 PR，確有約半數不予合併；**扣除人類 PR 亦會被拒的基線雜訊後，實際維護者合併率仍比自動評分器低約 24 個百分點**。樣本僅涵蓋 3 個專案且為舊世代 agent 一次性提交 | [METR 研究筆記](https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/) |
-| Cognition FrontierCode 與 Fable 5 分數：逐字稿稱 SWE-bench Pro 88% vs FrontierCode 29%（掉 51 分）；投影片與閱讀頁為 80.3% vs 29.3%，GPT-5.5 為 5.7% | **投影片數字成立，逐字稿 88% 有誤，且跨基準直減不嚴謹**：Anthropic〈Claude Fable 5 & Claude Mythos 5 System Card〉與公開評測紀錄確認 Fable 5 在 SWE-bench Pro 約 **80.3%**（閱讀頁寫 80%）、FrontierCode Diamond 為 **29.3%**（差值正好 51.0 個百分點，證實逐字稿「88%」為口誤或聽寫誤植），GPT-5.5 在 Diamond 為 **5.7%**。Fable 5 確曾於 2026-06 上市後短暫因美國出口管制指令下架後恢復。但如閱讀頁指出，**兩個 benchmark 測的是不同題組**，演講稱「同表面同任務掉 51 分」過度簡化。**已被取代（2026-12-24）**：29.3% 與 5.7% 只能當歷史值。Cognition 在 [2026-07 的 1.1 版](https://cognition.com/blog/frontier-code-1.1)停用 Diamond，理由是解題率太低、結果雜訊大；[2026-10 的 2.0 版](https://cognition.com/blog/frontier-code-2.0)換成更大的任務與更嚴的標準。2.0 [排行榜](https://cognition.com/frontiercode)第一名 Opus 5.6 為 57.6%，GPT-5.5 為 23.6%，所以模型離穩定可合併仍有明顯差距，但各版題組不同，不能跨版比較進步幅度（基準作者一手；Cognition 自家模型也在榜上） | Anthropic System Card 連結、公開評測與新聞整理（經搜尋彙整） |
+| Cognition FrontierCode 與 Fable 5 分數：逐字稿稱 SWE-bench Pro 88% vs FrontierCode 29%（掉 51 分）；投影片與閱讀頁為 80.3% vs 29.3%，GPT-5.5 為 5.7% | **投影片數字成立，逐字稿 88% 有誤，且跨基準直減不嚴謹**；這組分數來自已停用的 Diamond 子集，只能當歷史值。見下方「FrontierCode 分數」 | Anthropic System Card 連結、公開評測與新聞整理（經搜尋彙整） |
 | OpenAI CriticGPT（2024）：人機合作勝過單人與單模型，「形成訓練訊號內建進模型、幾乎立刻讓模型變強」 | **前半成立，後半過度推論**：OpenAI 2024 論文確實測出人類搭配 CriticGPT 審查 ChatGPT 程式碼時，超過 **60%** 的情況優於單獨人類，且比單獨模型大幅降低幻覺。但「已內建進後續模型並幾乎立刻讓模型變強」無公開實驗依據，屬講者推論 | [OpenAI CriticGPT 官方文](https://openai.com/index/finding-gpt4s-mistakes-with-gpt-4/) |
 | GitHub Copilot 審查器已做 6,000 萬次 review，佔全 GitHub 逾五分之一 | **廠商自報成立**：GitHub 官方確實公告 Copilot code review（CCR）改採 agentic 架構後累計達 6,000 萬次審查，佔 GitHub 所有 code review 逾 20%（超過五分之一）。此為採用量，不含準確率或缺陷攔截率 | GitHub 官方公告摘要（經搜尋彙整） |
-| Cursor Bugbot：初版 8 pass 並打亂順序、新版 agentic＋預設懷疑、可派 fix agent、resolution rate 從 52% 升至逾 70% | **架構與廠商自報成立**：Cursor 2026-01 工程文〈Building a better Bugbot〉（Jon Kaplan）確詳述 8 個平行 pass＋隨機打亂 diff 順序＋分桶多數決濾誤報，及後續 agentic 重構與雲端 VM Autofix；resolution rate 從 2025-07 脫離 beta 時的 52% 升至廠商宣傳的 70%–76%+。**注意：resolution rate 是「合併前開發者有處理／採納建議的比例」，屬廠商自評，不直接等同抓真 bug 率**。**已被取代（2026-12-24）**：Cursor [2026-04 的文章](https://cursor.com/blog/bugbot-learning)更新為 78.13%，並列出 Greptile 63.49%、CodeRabbit 48.96%、GitHub Copilot 46.69%。這是 Cursor 自己量競品，只取公開 repo，並由 LLM 判定留言是否被處理；挑工具時只能當線索，應在自己的 repo 試跑 | [Cursor〈Building a better Bugbot〉](https://cursor.com/blog/building-bugbot) |
+| Cursor Bugbot：初版 8 pass 並打亂順序、新版 agentic＋預設懷疑、可派 fix agent、resolution rate 從 52% 升至逾 70% | **架構與廠商自報成立**，但 resolution rate 是「合併前開發者有處理／採納建議的比例」，屬廠商自評，不等於抓到真 bug 的比率。見下方「Cursor Bugbot」 | [Cursor〈Building a better Bugbot〉](https://cursor.com/blog/building-bugbot) |
 | 北京大學研究：多輪審查保留共識讓 review 品質提升高達 44% | **有對應論文，但指標被泛化**：對應北京大學團隊（Zhengran Zeng、Wei Ye、Shikun Zhang 等）的 **SWR-Bench**（`arXiv:2509.01494`，FSE，1,000 件人工驗證 GitHub PR）。原文結果是 multi-review aggregation 策略讓 **F1 最高提升 43.67%**（四捨五入約 44%），且評分採與人類一致率約 90% 的 LLM 評估管線，並非通用「品質提升 44%」 | [`arXiv:2509.01494`](https://arxiv.org/abs/2509.01494)（SWR-Bench）摘要 |
 | CodeRabbit（逾 1,300 萬 PR）、Greptile（全庫圖譜）、Graphite（用接受／拒絕建評測集） | **基本成立，但漏了併購事實**：CodeRabbit 於 2025 年底融資與里程碑公告確稱累計審逾 1,300 萬 PR；Greptile 主打全庫圖譜 context；Graphite 確實以開發者採納訊號作評測回饋——但 Graphite 已於 **2025-12 被 Cursor 收購**（見 [[AI-產碼加速下的-review-瓶頸]]），非完全獨立於 Cursor 之外的廠商 | [Cursor 收購 Graphite 公告](https://cursor.com/blog/graphite)；CodeRabbit 公告（經搜尋彙整） |
 | Nicholas Carlini 16 隻 agent 以 Rust 寫出可編譯 Linux 核心的 C 編譯器（~2,000 sessions） | **成立，但背景條件關鍵**：Anthropic Safeguards 研究員 Nicholas Carlini 於 2026-02 發表工程文，確實用 16 個隔離 Docker 容器中的 Claude 實例跑近 2,000 sessions、花約 **2 萬美元 API 費**，產出約 10 萬行 Rust 編譯器並編譯 Linux kernel 6.9（x86/ARM/RISC-V；16-bit 啟動碼、組譯與連結仍回退 GCC）。關鍵 oracle 是人先設計好的 GCC 對照與大型測試套件（SQLite、Redis、PostgreSQL），完全印證講者「human on the loop」的解讀 | [Anthropic〈Building a C compiler〉](https://www.anthropic.com/engineering/building-c-compiler) |
-| Bun 6 天將約 100 萬行 Zig 移植到 Rust，99.8% 測試通過，但有 13,044 個 `unsafe` 區塊 vs 同類手寫專案 73–74 個 | **事件與 13,044 數值成立，但「同類手寫專案 73–74 個」對照失真**：Bun（已被 Anthropic 收購）確於 2026-05（PR 30412）以 Claude 代理完成 Zig→Rust 移植，初期合併含 13,044（另有統計約 13,365）個 `unsafe` 區塊（約佔碼量 4%）。**「6 天、99.8%、沒人讀 diff」與[官方說明](https://bun.com/blog/bun-in-rust)不符**：從動工到合併共 11 天、6,778 commits（[PR](https://github.com/oven-sh/bun/pull/30412) 從開啟到合併約 6 天）；所有平台的 CI 測試 100% 通過才合併；每行碼由兩個獨立 context 的 Claude 對抗審查，作者也親自比對了不少程式碼。即使如此仍漏出 19 個已知 regression（均已修），可見測試全過加 AI 互審也擋不住全部問題。合併後另做了 11 輪 Claude Code Security 安全審查與 1,000 億次 parser fuzzing，CI 也對部分程式碼跑 Miri（作者任職 Anthropic，屬當事方自報）。13,044 是合併當時的數字，之後團隊持續清除，目前總數查不到（2026-12-24）。官方 2026-05 的[稽核](https://web.archive.org/web/20261014195837/https://bun.com/bun-unsafe-audit)估計約 9,300 處可改成安全碼，並另外找出 5 個從安全碼就能觸發未定義行為的函式（頁面自標 AI 生成，原網址已失效，只剩存檔）。**但 73 個 `unsafe` 的對照對象是純 Rust 撰寫的 Python 套件管理器 `uv`**；Bun 則是深度綁定 JavaScriptCore、BoringSSL、uWebSockets 等 C/C++ FFI 的 JS runtime，兩者並非同類專案（Bun 團隊稱相當比例來自 FFI 與低階指標轉譯），直接說成「同規模手寫專案差三個數量級」屬誇大對比 | Bun 官方說明與社群技術拆解（經搜尋彙整） |
+| Bun 6 天將約 100 萬行 Zig 移植到 Rust，99.8% 測試通過，但有 13,044 個 `unsafe` 區塊 vs 同類手寫專案 73–74 個 | **事件與 13,044 這個數字成立；「6 天、99.8%、沒人讀 diff」與官方說明不符；「同類手寫專案 73–74 個」對照失真**。見下方「Bun 移植」 | Bun 官方說明與社群技術拆解（經搜尋彙整） |
 | Dexter Horthy 公開收回六個月「不讀碼」主張（2026-03：「Please, please read the code」） | **成立**：HumanLayer 共同創辦人 Dex Horthy 確於 2026-03（含 2026-03-03 Coding Agents Conference 演講）坦承團隊實測數月不讀碼的「lights-off／YOLO」管線後，架構腐化到被迫重寫大片系統，公開呼籲工程師仍須讀碼與守住架構（其 2026-12 在 Factory 的後續立場見 [[Ross-Cefalu-與-Dex-Horthy-從提示轉向委派]]） | 2026-03 演講紀錄與社群摘要（經搜尋彙整） |
 | Anthropic 自動安全審查 README 警告未防 prompt injection、只應審可信 PR | **逐字成立**：`anthropics/claude-code-security-review` 官方 README 的 Security Considerations 節明載：「This action is not hardened against prompt injection attacks and should only be used to review trusted PRs.」並建議對外部貢獻者啟用人工核准後再跑 workflow | [`anthropics/claude-code-security-review` README](https://github.com/anthropics/claude-code-security-review) |
-| 2026-03 誤導性 commit 訊息研究：「騙過自動審查 agent 88%，同樣攻擊送給**人類 reviewer** 只有 35% 通過」 | **重大口述誤植（勿引用）**：原論文為 `arXiv:2603.18740`（*When AI Agrees Too Much: Manipulating Automated Code Review via Bias Injection*，Georgios Alexopoulos、Nikolaos Alexopoulos、Diomidis Spinellis、Dimitris Mitropoulos）。**35%（12/34）是單次嘗試下的 GitHub Copilot，不是人類 reviewer**；88%（15/17）是允許攻擊者反覆微調包裝的 **Claude Code**（部分設定甚至更高）。兩組工具與攻擊條件都不同，講者現場張冠李戴成「AI 88% vs 人類 35%」，閱讀頁正文已修正但投影片摘要仍沿襲錯誤。**已被取代（2026-12-24）**：35% 與 88% 是論文 v1 的數字，作者後來重做實驗，[現行 v5](https://arxiv.org/abs/2603.18740)（2026-10-27）改測 33 個 CVE 與 Claude Code、CodeRabbit 兩條審查管線，不再測 Copilot。直接套模板的誤導包裝無效、甚至引起懷疑；攻擊者用 LLM 反覆微調則成功 32/33（97%），比舊數字更嚴重（單一 preprint，隔離環境實驗） | [`arXiv:2603.18740` v1](https://arxiv.org/html/2603.18740v1)、[v5](https://arxiv.org/html/2603.18740v5) |
+| 2026-03 誤導性 commit 訊息研究：「騙過自動審查 agent 88%，同樣攻擊送給**人類 reviewer** 只有 35% 通過」 | **重大口述誤植（勿引用）**：35% 是 GitHub Copilot，不是人類 reviewer，而且兩個數字都只存在於論文 v1。見下方「誤導性包裝騙過審查器」 | [`arXiv:2603.18740` v1](https://arxiv.org/html/2603.18740v1)、[v5](https://arxiv.org/html/2603.18740v5) |
 | Peter Steinberger（OpenClaw）與 Sarah Guo（〈The Untrainable〉）引述 | **成立**：Steinberger 確於 2026-06 在 X 發文稱別再手動 prompt coding agent、改設計 prompt agent 的迴圈；Sarah Guo 確於 2026-06 發表〈The Untrainable〉，論述 compiler／test suite 為免費 verifier，及私有組織脈絡與人類問責所在的「untrainable corner」。但講者轉述的「三個外部使用者」不是 Guo 原文：[原句](https://saranormous.substack.com/p/the-untrainable)是模組的存在有「三個沒寫下來的理由」，靠沒人承認寫過的 cron job 撐著的是部署流程，引用時以原文為準 | 公開貼文與文章摘要（經搜尋彙整） |
+
+### NBER 論文：寫碼與發布的落差
+
+原研究為 NBER 工作論文〈Writing Code vs. Shipping Code〉（Demirer、Musolff、Yang，亦刊 CEPR VoxEU；未同儕審查）。
+
+- **修訂前口徑**：追蹤逾 10 萬名 GitHub 開發者跨三代工具（補全、同步互動 agent、非同步自主 agent）。+741% 程式碼行數（PR 約 +65%）對應的是同步／互動 coding agents 單一世代，該世代發布增幅是 +20%；約 +30% 是三代工具合計。替代彈性約 0.23–0.25。
+- **已被取代（2026-12-24）**：論文 2026-09 修訂後，樣本擴大到逾 50 萬名開發者，三代工具累計讓 commit 增 240%、專案數增 80%、實際 release 只增 30%，替代彈性 0.23。引用請改用這組同口徑數字，結論方向不變。修訂版[摘要](https://www.nber.org/papers/w35275)沒有 +741%／+65%／+20% 這組數字，內文未能確認。
+- **瓶頸不只 code review**：作者點出的下游人類瓶頸涵蓋整合、安全審查、合併、部署與協調（弱環生產模型），且應用商店總下載／使用量未見成長。
+
+### FrontierCode 分數：只能當歷史值
+
+- **演講當時的數字**：Anthropic〈Claude Fable 5 & Claude Mythos 5 System Card〉與公開評測紀錄確認 Fable 5 在 SWE-bench Pro 約 **80.3%**（閱讀頁寫 80%）、FrontierCode Diamond 為 **29.3%**，差值正好 51.0 個百分點，證實逐字稿「88%」為口誤或聽寫誤植；GPT-5.5 在 Diamond 為 **5.7%**。Fable 5 確曾於 2026-06 上市後短暫因美國出口管制指令下架後恢復。
+- **不能直接相減**：如閱讀頁指出，兩個 benchmark 測的是不同題組，演講稱「同表面同任務掉 51 分」過度簡化。
+- **現況（2026-12-24）**：Cognition 在 [2026-07 的 1.1 版](https://cognition.com/blog/frontier-code-1.1)停用 Diamond，理由是解題率太低、結果雜訊大；[2026-10 的 2.0 版](https://cognition.com/blog/frontier-code-2.0)換成更大的任務與更嚴的標準。2.0 [排行榜](https://cognition.com/frontiercode)第一名 Opus 5.6 為 57.6%，GPT-5.5 為 23.6%，所以模型離穩定可合併仍有明顯差距。各版題組不同，不能跨版比較進步幅度（基準作者一手；Cognition 自家模型也在榜上）。
+
+### Cursor Bugbot：採納率是廠商自評
+
+- **架構**：Cursor 2026-01 工程文〈Building a better Bugbot〉（Jon Kaplan）詳述 8 個平行 pass、隨機打亂 diff 順序、分桶多數決濾誤報，以及後續 agentic 重構與雲端 VM Autofix。
+- **resolution rate**：2025-07 脫離 beta 時為 52%，後來廠商宣傳為 70%–76%+，[2026-04 的文章](https://cursor.com/blog/bugbot-learning)更新為 78.13%，並列出 Greptile 63.49%、CodeRabbit 48.96%、GitHub Copilot 46.69%。
+- **怎麼用這些數字**：這是 Cursor 自己量競品，只取公開 repo，並由 LLM 判定留言是否被處理；挑工具時只能當線索，應在自己的 repo 試跑。獨立基準與 Greptile 自建基準的 precision／recall 對照見 [[Daksh-Gupta-打造低雜訊-AI-code-review-agent]]。
+
+### Bun 移植：測試全過仍漏出 regression
+
+- **成立的部分**：Bun（已被 Anthropic 收購）於 2026-05（PR 30412）以 Claude 代理完成 Zig→Rust 移植，初期合併含 13,044（另有統計約 13,365）個 `unsafe` 區塊，約佔碼量 4%。
+- **與[官方說明](https://bun.com/blog/bun-in-rust)不符的部分**：從動工到合併共 11 天、6,778 commits（[PR](https://github.com/oven-sh/bun/pull/30412) 從開啟到合併約 6 天）；所有平台的 CI 測試 100% 通過才合併；每行碼由兩個獨立 context 的 Claude 對抗審查，作者也親自比對了不少程式碼。
+- **真正的教訓**：即使如此仍漏出 19 個已知 regression（均已修），可見測試全過加 AI 互審也擋不住全部問題。合併後另做了 11 輪 Claude Code Security 安全審查與 1,000 億次 parser fuzzing，CI 也對部分程式碼跑 Miri（作者任職 Anthropic，屬當事方自報）。
+- **`unsafe` 後續**：13,044 是合併當時的數字，之後團隊持續清除，目前總數查不到（2026-12-24）。官方 2026-05 的[稽核](https://web.archive.org/web/20261014195837/https://bun.com/bun-unsafe-audit)估計約 9,300 處可改成安全碼，並另外找出 5 個從安全碼就能觸發未定義行為的函式（頁面自標 AI 生成，原網址已失效，只剩存檔）。
+- **73 個 `unsafe` 的對照不公平**：對照對象是純 Rust 撰寫的 Python 套件管理器 `uv`；Bun 則是深度綁定 JavaScriptCore、BoringSSL、uWebSockets 等 C/C++ FFI 的 JS runtime（Bun 團隊稱相當比例來自 FFI 與低階指標轉譯），說成「同規模手寫專案差三個數量級」屬誇大對比。
+
+### 誤導性包裝騙過審查器：35% 不是人類
+
+原論文為 `arXiv:2603.18740`（*When AI Agrees Too Much: Manipulating Automated Code Review via Bias Injection*，Georgios Alexopoulos、Nikolaos Alexopoulos、Diomidis Spinellis、Dimitris Mitropoulos；單一 preprint，隔離環境實驗）。
+
+- **v1 的數字**：35%（12/34）是單次嘗試下的 **GitHub Copilot**；88%（15/17）是允許攻擊者反覆微調包裝的 **Claude Code**（部分設定甚至更高）。兩組工具與攻擊條件都不同，講者講成「AI 88% vs 人類 35%」；閱讀頁正文已修正，投影片摘要仍沿襲錯誤。
+- **已被取代（2026-12-24）**：作者後來重做實驗，[現行 v5](https://arxiv.org/abs/2603.18740)（2026-10-27）改測 33 個 CVE 與 Claude Code、CodeRabbit 兩條審查管線，不再測 Copilot。直接套模板的誤導包裝無效、甚至引起懷疑；攻擊者用 LLM 反覆微調則成功 32/33（97%），比舊數字更嚴重。
 
 ## 證據強度與限制
 
@@ -149,7 +190,7 @@ tags:
   - 但 Voss 沒展開另一半問題——**當測試也是 AI 寫的，測試本身會同義反覆、弱斷言、甚至被 agent 繞過或作弊**。[[用測試約束-AI-產碼]] 用 mutation testing、property-based testing 與防繞過五層補上 Voss 跳過的工具層細節。
 - **與 [[AI-自主工作流的實證檢驗]] 的交叉對照**：
   - Voss 提及的 METR 2026-03「SWE-bench 通過卻僅半數可合併」研究，替 [[AI-自主工作流的實證檢驗]] 既有記錄的「benchmark 系統性高估可靠度」（SWE-bench-Live 掉一半、OpenAI 稽核 SWE-bench Verified 與 Pro）再添一條從維護者合併視角出發的新證據；他口頭提到的「benchmark 鷹架洩題」也與該頁記錄的 Cursor reward hacking 稽核（57% 公網檢索、9% 挖 `.git`）同向。
-  - 反過來，Voss 轉述 OpenAI 讓 agent 互審直到全部滿意時，完全沒提 [[AI-自主工作流的實證檢驗]] 與 [[LLM-as-judge-知識庫頁面評分]] 記錄的 **self-preference bias**——同家族模型互審可能系統性偏袒彼此，匿名化也擋不住，必須跨模型家族或搭可執行檢查。**已被取代（2026-12-24，僅「必須跨模型家族」）**：審程式碼時先做到用全新 context 評審，並搭配可執行檢查；跨模型家族是額外保險。[Self-Attribution Bias](https://arxiv.org/html/2603.04582v1) 測到模型在同一段對話裡評自己剛寫的程式碼會偏寬，放進新 context 就能大致避開（單一 preprint，未測長程多輪情境）。
+  - 反過來，Voss 轉述 OpenAI 讓 agent 互審直到全部滿意時，完全沒提 [[AI-自主工作流的實證檢驗]] 與 [[LLM-as-judge-知識庫頁面評分]] 記錄的 **self-preference bias**——同家族模型互審可能系統性偏袒彼此，匿名化也擋不住，必須跨模型家族或搭可執行檢查。**已被取代（2026-12-24，僅「必須跨模型家族」）**：審程式碼時先做到用全新 context 評審，並搭配可執行檢查；跨模型家族是額外保險。[Self-Attribution Bias](https://arxiv.org/html/2603.04582v1) 測到模型在同一段對話裡評自己剛寫的程式碼會偏寬，放進新 context 就能大致避開（單一 preprint，未測長程多輪情境）。獨立評審與自查的成本取捨，見 [[Ben-Holmes-AI-agent-如何藏錯與抓錯]] 收錄的 Warp 小樣本自測。
 - **與 [[Ross-Cefalu-與-Dex-Horthy-從提示轉向委派]] 的時間線銜接**：
   - Voss 引 Dexter Horthy 2026-03 喊「Please, please read the code」當作「不能完全不審」的實證反例。到 2026-12（Factory 工作坊），Horthy 的立場進一步細化：他不反對軟體工廠，反對的是**完全關燈（lights-off）、沒人看架構**，實務上改用前置 PRD／技術設計、最多 2 個 open PR 限流、結構化 PR Walkthrough 與確定性 Oxlint／ESLint 規則把關，而不是回到傳統逐行硬啃 10,000 行 diff。
 - **與 [[平行-agent-產出的合併與-review]] 的實證印證**：

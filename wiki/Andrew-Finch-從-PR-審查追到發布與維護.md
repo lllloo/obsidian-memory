@@ -15,7 +15,7 @@ tags:
 
 # Andrew Finch 從 PR 審查追到發布與維護
 
-一個 PR 改了 API，所有測試都過了。假如另一個 repo 的客戶端仍讀舊欄位，或同事手上另一個 PR 正準備使用那個欄位，兩種衝突要到哪裡找？這是套用 Andrew Finch 演講的例子。原始材料見 [[AI-Engineer-Finch-Building-a-Safe-Software-Factory]]。
+一個 PR 改了 API，所有測試都過了。假如另一個 repo 的客戶端仍讀舊欄位，或同事手上另一個 PR 正準備使用那個欄位，兩種衝突要到哪裡找？這是套用 Andrew Finch 演講的例子。他提出的做法是不只在 PR 當下查，而是把檢查分到審查、發布、定期重掃與下次動筆前四個時機，並把擋下、核准、合併當成三項分開開放的權限。原始材料見 [[AI-Engineer-Finch-Building-a-Safe-Software-Factory]]。
 
 ## 同一個改動，四個檢查時機
 

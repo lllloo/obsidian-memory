@@ -20,11 +20,16 @@ tags:
 
 **一句話**：AI 寫的 PR 被退，常常不是程式碼爛，而是描述講錯了（說測試過了但其實沒在最終版本上跑過）。與其讓 agent 一輪又一輪重讀 session log 重建歷史，不如先用確定性程式把「哪個請求→哪段改動→哪次測試跑在哪個版本上」的關係算成一張小圖，交給一個強 writer 照著寫，再讓便宜 reviewer 對照同一包證據檢查。
 
+**怎麼用這場**：
+
+- 最值得搬的是一條規則：驗證段由執行紀錄產生，不讓模型自己宣稱「測試通過」；最後一次改檔之前跑的檢查不算通過。
+- 效果數字全是作者自報。演講說 token 約減半，但各輪數據量的是成本，不是 token。有圖版本較受 judge 偏好、成本也較低，但在 Codex 端，確認的事實錯誤反而變多，見「61 PR 報告」一節。
+
 ## 講者與立場
 
 - **Stephen Chin**：Neo4j 開發者關係 VP（官方閱讀頁頭銜），演講中自稱「graph guy」。GitHub `steveonjava` 是 Tracetoon repo 的貢獻者之一。
 - **Cassandra Chin**：獨立作者、講者、兒童工作坊講師；Tracetoon 的作者。GitHub `Tingsters` 自介含「college student」。
-- **立場**：整場是在推自家兩個開源專案：Tracetoon（PR 描述工具）與 Relate（嵌入式圖資料庫，演講說當週發表）。所有效果數字都來自作者自建的 benchmark，沒有第三方重現。Relate 在 README 裡沒寫所屬公司；它相容 Neo4j 的 Bolt 協定、可與 Neo4j/Aura 同步，但是否為 Neo4j 官方專案**不確定**。**已被取代（2026-12-24）**：Relate 是 Neo4j 的專案，[repo 描述](https://github.com/relatedb/relate)寫明「By Neo4j」，[LICENSE](https://github.com/relatedb/relate/blob/main/LICENSE) 的著作權人是 Neo4j, Inc.（官方 repo 一手）。Stephen Chin 推薦的是自家公司的產品，對它的評價要按廠商說法打折。
+- **立場**：整場是在推自家兩個開源專案：Tracetoon（PR 描述工具）與 Relate（嵌入式圖資料庫，演講說當週發表）。所有效果數字都來自作者自建的 benchmark，沒有第三方重現。Relate 是 Neo4j 的專案：[repo 描述](https://github.com/relatedb/relate)寫明「By Neo4j」，[LICENSE](https://github.com/relatedb/relate/blob/main/LICENSE) 的著作權人是 Neo4j, Inc.（官方 repo 一手，2026-12-24 查）。所以 Stephen Chin 推薦的是自家公司的產品，對它的評價要按廠商說法打折。
 
 ## 演講脈絡（依時間序）
 
@@ -92,7 +97,7 @@ Cassandra 說這個專案源自她支援的一項學術研究：學生用 AI 寫
 
 ## 回查結果（2026-11-19）
 
-> **2026-11-30 更新**：[61 PR 報告](https://tracetoon.ai/evidence-graph-61.html)已換成重跑後的新版（圖流程改用新 build，舊流程草稿沿用先前那輪），下表引自該報告的 2026-11-19 讀數已對不上現行連結內容，逐列就地標。新數字仍是作者自報，沒有 held-out set、無第三方重現。
+> [61 PR 報告](https://tracetoon.ai/evidence-graph-61.html)在 2026-11-30 前已換成重跑後的新版（圖流程改用新 build，舊流程草稿沿用先前那輪）。下表用現行讀數，與 2026-11-19 舊讀數的對照見「61 PR 報告」一節。
 
 | 演講說法 | 回查 | 結論 |
 |---|---|---|
@@ -101,27 +106,50 @@ Cassandra 說這個專案源自她支援的一項學術研究：學生用 AI 寫
 | 建圖零 LLM 成本 | Tracetoon README 寫「0 tokens to build the graph and the evidence brief」，是確定性步驟；圖以 WebAssembly 形式內嵌在 CLI，每個 PR 重建 | **成立**（就建圖這一步而言） |
 | 強 writer＋便宜 reviewer；便宜 writer 不行 | README 與 5 PR 報告都寫：試過讓 Haiku 當 writer，即使有圖仍輸給 Sonnet 的無圖流程（1–16–8、2–14–9，勝–平–負）；「圖不會把小模型變成中模型」 | **成立**，且有作者自己的對照數據 |
 | 「測試通過」不能讓模型自己打 | README：Validation 段由工具從最終程式碼上的測試與 build 紀錄產生，「模型永遠不會打出 all tests pass」；另有 `tracetoon query unverified`、`stale` 查「最後一次修改後沒被任何執行看過的改動」 | **成立**，而且這是全場最可搬走的機制 |
-| 品質「74→76、82→86」 | 61 PR 報告的綜合分：Codex 72.1→76.3、Claude Code 59.4→63.0（**已被取代（2026-11-30）**：新版為 72.0→75.3、59.8→63.2）；5 PR 報告：Claude 73.7→78.9、Codex 83.2→86.6 | **對不上**。口述數字與兩份公開報告都不完全吻合，比較像是舊版或記錯的讀數（**已被取代（2026-12-18）**：第二場 [[AI-Engineer-Chin-Warning-This-Pull-Request-Contains-Graphic-Content]] 的投影片揭露另一輪 20 PR 實驗，Claude 74.2→76.2、Codex 82.4→86.8，口述數字對應的是這一輪，不是記錯） |
-| token 約減半 | 61 PR 報告的成本（不是 token）：Codex −46%、Claude Code −31%（成對幾何平均；單純平均是 −50%、−37%）；5 PR 報告：Claude −41%、Codex −35% | **部分成立**。只有 Codex 在 61 PR 版接近一半；Claude Code 約省三成。**已被取代（2026-11-30）**：[61 PR 報告](https://tracetoon.ai/evidence-graph-61.html)新版的成對成本降幅為 Codex 70%、Claude Code 43%（平均每 PR $0.447→$0.128、$0.654→$0.344；單純平均是 71%、47%），「只有 Codex 接近一半」不再成立；量的仍是成本、不是 token |
-| 品質提升、錯誤更少 | 61 PR 報告：兩位 judge 一致時偏好有圖版本，Codex 83–34、Claude Code 69–17；但專家確認的事實錯誤，Codex 從每 PR 0.22 升到 0.26，Claude Code 從 0.81 降到 0.68。作者自訂的四項採用門檻，兩邊都只過三項，沒過的都是「錯誤不得變多」那項。**已被取代（2026-11-30）**：[61 PR 報告](https://tracetoon.ai/evidence-graph-61.html)新版中 Claude Code 四項全過，Codex 過三項、沒過的仍是錯誤那項；確認的事實錯誤每份草稿 Codex 0.16→0.33、Claude Code 0.84→0.47；judge 一致偏好 79–38、60–21 | **偏好成立，「更準」只部分成立** |
+| 品質「74→76、82→86」 | 第二場 [[AI-Engineer-Chin-Warning-This-Pull-Request-Contains-Graphic-Content]] 的投影片寫明是一輪 20 PR 實驗：Claude 74.2→76.2、Codex 82.4→86.8 | **對得上 20 PR 那一輪**。本頁 2026-11-19 原判「對不上，像是舊版或記錯的讀數」，**已被取代（2026-12-18）**。公開的 5 PR 報告（Claude 73.7→78.9、Codex 83.2→86.6）與 61 PR 報告是另外兩輪，不能混用 |
+| token 約減半 | 各輪實驗給的都是成本，不是 token：20 PR 為 Claude −38%、Codex −41%；61 PR 為 Claude Code −43%、Codex −70%；5 PR 為 Claude −41%、Codex −35% | **成本下降成立，「token 減半」沒有直接數據**。本頁 2026-11-19 原判「只有 Codex 在 61 PR 版接近一半」，**已被取代（2026-11-30）** |
+| 品質提升、錯誤更少 | 61 PR 報告：兩位 judge 一致時偏好有圖版本；確認的事實錯誤在 Claude Code 端下降、在 Codex 端約為兩倍 | **偏好成立，「更準」只部分成立** |
 
-**61 PR 報告自己揭露的限制**（值得原樣記住）：
+### 61 PR 報告：現行讀數與舊讀數
+
+比較的是 Tracetoon **舊流程**與**有圖流程**，箭頭前後即這兩者。全部是作者自報，沒有 held-out set、無第三方重現。現行版錯誤數的分母於 2026-12-17 回查，確認是每份草稿，每個平台的每種流程各 183 份。
+
+| 指標 | 現行版（2026-11-30 讀） | 舊讀數（2026-11-19，已被取代） |
+|---|---|---|
+| 綜合分 | Codex 72.0→75.3、Claude Code 59.8→63.2 | Codex 72.1→76.3、Claude Code 59.4→63.0 |
+| 成本降幅（成對幾何平均） | Codex 70%、Claude Code 43% | Codex 46%、Claude Code 31% |
+| 成本降幅（單純平均） | Codex 71%（每 PR $0.447→$0.128）、Claude Code 47%（$0.654→$0.344） | Codex 50%、Claude Code 37% |
+| judge 一致時的偏好（有圖–舊流程） | Codex 79–38、Claude Code 60–21 | Codex 83–34、Claude Code 69–17 |
+| 專家確認的事實錯誤（每份草稿） | Codex 0.16→0.33（30/183→61/183）、Claude Code 0.84→0.47（154/183→86/183） | Codex 0.22→0.26、Claude Code 0.81→0.68（當時記為每 PR） |
+| 作者自訂的四項採用門檻 | Claude Code 全過；Codex 過三項，沒過的是「錯誤不得變多」 | 兩邊都只過三項，沒過的都是「錯誤不得變多」 |
+| 沒用來調整的 36 個案例，分數差 | Codex +3.4、Claude Code +4.0 | Codex +5.1、Claude Code +2.6 |
+| 兩位 judge 的一致率 | Codex 69%（κ 0.50）、Claude Code 52%（κ 0.27） | Codex 77%（κ 0.61）、Claude Code 57%（κ 0.33） |
+
+### 報告自己揭露的限制
 
 - 61 個 PR 全部來自作者自己的 12 個 repo（Tracetoon 本身 17 個、prbench 9 個）。
-- **沒有 held-out set**：同一批案例既用來調 brief 也用來評估；調整時挑的是「輸最多的 20 個＋5 個對照」。沒用來調整的 36 個案例，分數差 Codex +5.1、Claude Code +2.6。（**已被取代（2026-11-30）**：[61 PR 報告](https://tracetoon.ai/evidence-graph-61.html)新版為 +3.4、+4.0；現行 build 也是先在全部 61 例跑過一輪才選定。）
-- 比較對象是 **Tracetoon 自己的舊流程**，不是「不用 Tracetoon」。舊流程的草稿是前一輪寫好重用的。（2026-11-30 補：作者另發 [vs-native 報告](https://tracetoon.ai/vs-native.html)，直接比「同一 session 的原 agent 自己開 PR」。自報 judge 一致偏好 Opus 72–9、Sol 111–19，品質分 +15.5、+14.0；成本省 28%、73% 是以 session 已帶 500k token context 為假設，不計既有 context 時在 Opus 上 Tracetoon 反而較貴，$0.53 對 $0.27。案例同樣用於開發，錯誤數是 judge 標記的原始值，原 agent 草稿未經專家複核。）
-- judge 一致率 Codex 77%（κ 0.61）、Claude Code 57%（κ 0.33）（**已被取代（2026-11-30）**：[61 PR 報告](https://tracetoon.ai/evidence-graph-61.html)新版為 69%（κ 0.50）、52%（κ 0.27））；Codex 的 judge 之一與 writer 是同一個模型。
-- Claude Code 上有圖版本更常忽略事實表裡的不確定性（58% 對 65%）（**已被取代（2026-11-30）**：新版為 57% 對 66%），作者自稱是主要的品質缺口；每個 PR 的耗時約 1.6 倍。
+- **沒有 held-out set**：同一批案例既用來調 brief 也用來評估；調整時挑的是「輸最多的 20 個＋5 個對照」，現行 build 也是先在全部 61 例跑過一輪才選定。
+- 比較對象是 **Tracetoon 自己的舊流程**，不是「不用 Tracetoon」。舊流程的草稿是前一輪寫好重用的。
+- Codex 的 judge 之一與 writer 是同一個模型。
+- Claude Code 上有圖版本更常忽略事實表裡的不確定性（57% 對 66%，舊讀數 58% 對 65%），作者自稱是主要的品質缺口；每個 PR 的耗時約 1.6 倍。
 - 由工具產生的驗證段也會寫錯。[61 PR 報告](https://tracetoon.ai/evidence-graph-61.html)指出 Codex 端的錯誤約三分之一出在 Tracetoon 自動產生的 Validation 段，多半來自兩個 bug：改檔與測試串在同一條指令、先改後測，仍被標成測試早於最後修改；前一步重新產生過檔案，檢查卻標成跑在提交的內容上。作者說正在修，是否修好查不到。自己仿做時要處理這兩種情況，並保留乾淨 shell 重跑那一步。
 - 5 PR 報告：只有一個 repo 的 5 個 PR，held-out 還沒跑；同一版本在 Codex 重跑一次，分數差就從 +3.5 變成 +5.2。
+
+### 和「不用 Tracetoon」相比
+
+作者另發 [vs-native 報告](https://tracetoon.ai/vs-native.html)（2026-11-30 查），直接比「同一 session 的原 agent 自己開 PR」：
+
+- 自報 judge 一致偏好 Opus 72–9、Sol 111–19，品質分 +15.5、+14.0。
+- 成本省 28%、73%，但以 session 已帶 500k token context 為假設；不計既有 context 時，在 Opus 上 Tracetoon 反而較貴（$0.53 對 $0.27）。
+- 案例同樣用於開發；錯誤數是 judge 標記的原始值，原 agent 草稿未經專家複核。
 
 ## 現場版補充：二十筆 PR 的數字怎麼讀
 
 2026-12-15 上架的 [[AI-Engineer-Chin-Warning-This-Pull-Request-Contains-Graphic-Content]] 再用 Tracetoon 的第 8 號 PR，這回明確說出樣本量。[8:04](https://www.youtube.com/watch?v=8DEN90VhnRo&t=484s) 的順序問題尤其實用。測試確實跑過，測試確實通過，兩個真句合起來仍可能讓人誤以為最後提交的版本已驗證。最後一次改檔若晚於該次測試，就要把相應驗證重新列為待辦。
 
 - [19:22](https://www.youtube.com/watch?v=8DEN90VhnRo&t=1162s) 講者說用 20 筆不同的 PR，比較有圖和原始流程，反覆執行並平行評分。百分制的品質分數，Claude 增加 2 分，Codex 增加 4.4 分。這是**作者自報的分數差**，不能換算成錯誤率降幅。
-- [19:51](https://www.youtube.com/watch?v=8DEN90VhnRo&t=1191s) 報告的是產生 PR 描述的成本，Codex 降 41%。Claude 的口述中途改口，逐字稿無法可靠判定，**勿引用確切百分比**（**已被取代（2026-12-18）**：同場投影片標明每個 PR 的平均起草成本 Claude 降 38%（$0.69→$0.43）、Codex 降 41%（$0.32→$0.19），不含評審與人力時間，逐字稿最後也落在 38%）。這一場沒有解決上一場「token 減半」的證據缺口：兩者降幅都不到一半，且量的是成本不是 token。
-- 2026-12-17 回查[另一次 61 PR 實驗](https://tracetoon.ai/evidence-graph-61.html)，確認錯誤數的分母是**每份草稿**，每個平台的每種流程各 183 份。Codex 從 30/183 增到 61/183，Claude Code 從 154/183 降到 86/183。樣本和指標都不同，不能拿其中一組數字去補另一組口述。
+- [19:51](https://www.youtube.com/watch?v=8DEN90VhnRo&t=1191s) 報告的是每個 PR 的平均起草成本：Claude 降 38%（$0.69→$0.43）、Codex 降 41%（$0.32→$0.19），不含評審與人力時間。數字以同場投影片為準，Claude 的口述中途改口，最後也落在 38%。這沒有補上前一場「token 減半」的證據缺口：兩者降幅都不到一半，且量的是成本不是 token。
+- 這 20 筆和 61 PR 報告的樣本與指標都不同，不能拿其中一組數字去補另一組口述。
 
 實務上，把「描述是否好讀」和「宣稱的測試是否涵蓋這次改動」拆開評。後者要回查執行紀錄，接到 [[AI-Engineer-演講精華-從重現到合併]] 的交接表。
 
@@ -132,10 +160,10 @@ Cassandra 說這個專案源自她支援的一項學術研究：學生用 AI 寫
 | AI PR 常因描述錯誤被退 | 講者經驗，無數據 |
 | 換便宜 writer 品質變差、強 writer＋便宜 reviewer 較好 | 作者自建 benchmark 的對照，自報；有成對比較，但 judge 也是 LLM |
 | 有圖版本被 judge 偏好 | 自報，61 個自家 PR、無 held-out、未第三方重現 |
-| 成本降 31%–46%（**已被取代（2026-11-30）**：[61 PR 報告](https://tracetoon.ai/evidence-graph-61.html)新版為 43%–70%） | 自報；Codex 成本由 token 數乘公開價格估算，Claude Code 用工具自報成本 |
-| 「品質 74→76、82→86」 | **勿引用**：與公開報告對不上（**已被取代（2026-12-18）**：可引用，但須註明是 20 PR 實驗的作者自報數字，比較對象是 Tracetoon 舊流程，不是 61 PR 或 5 PR 報告） |
-| 「token 減半」 | **勿引用為通則**：只有 Codex 一邊接近（**已被取代（2026-11-30）**：成本降幅現為 Codex 70%、Claude Code 43%，見 [61 PR 報告](https://tracetoon.ai/evidence-graph-61.html)，但量的是成本而非 token 數）；引用時改用報告的分平台數字並標自報 |
-| 「事實錯誤更少」 | **勿引用為整體結論**：Codex 端錯誤其實略增（**已被取代（2026-11-30）**：[61 PR 報告](https://tracetoon.ai/evidence-graph-61.html)新版中 Codex 端約為兩倍，0.16→0.33；Claude Code 端則下降，0.84→0.47） |
+| 成本降 43%–70%（61 PR 現行版） | 自報；Codex 成本由 token 數乘公開價格估算，Claude Code 用工具自報成本 |
+| 「品質 74→76、82→86」 | 可引用，但須註明是 20 PR 實驗的作者自報數字，比較對象是 Tracetoon 舊流程，不是 61 PR 或 5 PR 報告 |
+| 「token 減半」 | **勿引用為通則**：報告量的是成本而非 token 數，降幅依平台與輪次從 35% 到 70% 不等；引用時改用報告的分平台數字並標自報 |
+| 「事實錯誤更少」 | **勿引用為整體結論**：Claude Code 端下降，Codex 端約為兩倍（數字見「61 PR 報告」一節） |
 | `bun test` 與 `bun x tsc` 必須依序跑 | 單一專案的情況，不是工具通則 |
 
 ## 搬到個人 Claude Code／Codex 工作流程
@@ -165,6 +193,8 @@ Cassandra 說這個專案源自她支援的一項學術研究：學生用 AI 寫
 - **與 Walden Yan 的「證據式交付」同向**：[[Walden-Yan-軟體工廠與給-agent-長期-job]] 也主張交付時要附可檢查的證據，本頁補上「證據由誰產生」的細節：驗證段應由工具從執行紀錄生成，不由模型打字。
 - **與 Lauren Tan 互補**：[[Lauren-Tan-把糾正寫進程式庫]] 說 review 會縮成看驗證產物；本頁處理的是那份產物本身會說謊的問題，給了一個「宣稱必須對上執行紀錄」的具體做法。
 - **與 Matt Pocock 的 PR 模板互補**：[[Matt-Pocock-的-PR-瓶頸解法]] 要求 PR 附前後證據與單向門標記；本頁的「修改前跑過不算通過」可以直接補進那類模板的驗證段。
-- **與 context 優先的判準一致**：[[Context-優先與多-agent-的適用邊界]] 認為能力主要來自 context 品質；Tracetoon 的結果也是靠整理 context（證據包）而非加 agent 數取勝，而且有圖之後研究員與獨立 drafter 兩個 agent 反而被拿掉。**已被取代（2026-12-24）**：那是 61 PR 報告當時的設計，現行[預設流程](https://github.com/Tracetoon/tracetoon/blob/main/plugin/skills/tracetoon/SKILL.md)又加回獨立 drafter：主 session 只協調與發佈，另開乾淨 context 的 drafter 讀證據包與 diff 寫稿，再由兩個便宜 reviewer 檢查；研究員只在要求最完整的 PR 時才出現。[官方理由](https://tracetoon.ai/vs-native.html)是避免每次呼叫都重讀整段對話，所以 session 越長越省，很短時反而較貴（作者自報）。
+- **與 context 優先的判準一致**：[[Context-優先與多-agent-的適用邊界]] 認為能力主要來自 context 品質；Tracetoon 的結果也是靠整理 context（證據包）而非加 agent 數取勝。
+  - 本頁原以「有圖之後研究員與獨立 drafter 兩個 agent 反而被拿掉」佐證。**已被取代（2026-12-24）**：那是 61 PR 報告當時的設計，現行[預設流程](https://github.com/Tracetoon/tracetoon/blob/main/plugin/skills/tracetoon/SKILL.md)又加回獨立 drafter。主 session 只協調與發佈，另開乾淨 context 的 drafter 讀證據包與 diff 寫稿，再由兩個便宜 reviewer 檢查；研究員只在要求最完整的 PR 時才出現。
+  - [官方理由](https://tracetoon.ai/vs-native.html)是避免每次呼叫都重讀整段對話，所以 session 越長越省，很短時反而較貴（作者自報）。
 - **reviewer 用小模型的張力**：直覺上 reviewer 該用最強模型，本頁的反例只在「證據已整理好、reviewer 只做比對」時成立。另外 benchmark 本身靠 LLM judge，且 Codex 端 judge 與 writer 同模型；[[LLM-as-judge-知識庫頁面評分]] 整理的 self-preference 與 rubric 問題同樣適用，這是這份數據最該打折的地方。
 - **和 review 瓶頸的關係**：[[AI-產碼加速下的-review-瓶頸]] 引用的研究建議工具要提供 provenance、標出不確定性；Tracetoon 正是往這個方向做的一個實作，但它目前的自報數據顯示「標出不確定性」在 Claude Code 端反而退步。

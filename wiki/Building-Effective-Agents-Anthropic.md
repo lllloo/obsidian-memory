@@ -50,9 +50,15 @@ agentic system 的基本建構塊是一個被 **retrieval、tools、memory** 增
 2. **Routing**：分類輸入並導向專門的後續任務，達成關注點分離、建更專門的 prompt。**何時用**：有明確類別、各自分開處理更好、且分類能被準確執行時。例：客服分流（一般問題／退款／技術支援）；簡單常見問題導向便宜小模型、困難罕見問題導向更強模型。**此格的極端化落地**見 [[Jev-與-System-One-模型]]：把「分類並導向」這個動作抽成不生成文字、只回型別化判斷的專用模型，代價是適用域窄到只剩高頻短 state 的決策點。
 3. **Parallelization**：LLM 同時處理任務、輸出以程式聚合，兩變體——**Sectioning**（拆成獨立子任務平行跑）、**Voting**（同任務多次跑取多元輸出）。**何時用**：子任務可平行加速，或需多視角／多次嘗試提高信心時。例（sectioning）：一個實例處理查詢、另一個篩不當內容；一次評測跑多個面向。例（voting）：多個 prompt 各查程式漏洞；不同投票門檻平衡誤報漏報。
 4. **Orchestrator-workers**：中央 LLM 動態拆解任務、委派給 worker LLM、綜合其結果。**與 parallelization 的關鍵差異**：子任務**非預先定義**，而由 orchestrator 依具體輸入決定。**何時用**：無法預測需要哪些子任務時（如 coding：要改幾個檔、各檔怎麼改視任務而定）。例：對多檔做複雜變更的 coding 產品；多來源蒐集分析的搜尋任務。
-5. **Evaluator-optimizer**：一個 LLM 生成回應、另一個在 loop 中評估並給回饋（即 generator-evaluator 迴路原型）。**何時用**：有明確評測準則、且迭代精煉帶來可衡量價值時——徵兆是「人能articulate回饋讓回應變好」且「LLM 能給這種回饋」。例：文學翻譯的細膩度；需多輪搜尋分析的複雜檢索（由 evaluator 決定是否再搜）。
+5. **Evaluator-optimizer**：一個 LLM 生成回應、另一個在 loop 中評估並給回饋（即 generator-evaluator 迴路原型）。**何時用**：有明確評測準則、且迭代精煉帶來可衡量價值時——徵兆是「人說得出回饋、回應就會變好」且「LLM 能給這種回饋」。例：文學翻譯的細膩度；需多輪搜尋分析的複雜檢索（由 evaluator 決定是否再搜）。
 
-Anthropic 後來把 routing 與 orchestrator-workers 的使用時機收得更緊：較新的模型常能在單一 agent 迴圈內自己判斷該走哪條路，所以[量得出改善才加 router](https://claude.com/blog/common-workflow-patterns-for-ai-agents-and-when-to-use-them)；2026-10 的文章更建議企業考慮[把 router、planner 與領域 subagent 併回主迴圈](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop)，改用 skill 與 tool search 按需載入。該文認為仍適合用 subagent 的情況有三種：單一迴圈因 context 膨脹而量得到退化、多項任務要平行且各自的 context 用完可丟、單一 agent 選不對工具或系統提示有互相衝突的指令。（強度：Anthropic 第一方的企業部署經驗，稱單一 agent 加 skill 的品質常勝過 subagent 設計、成本與延遲也常較低；數字只有一家客戶執行時間約快兩倍的例子，未附完整對照數據。）
+**Anthropic 後來把 routing 與 orchestrator-workers 的使用時機收得更緊**，傾向先用單一迴圈：
+
+- 較新的模型常能在單一 agent 迴圈內自己判斷該走哪條路，所以[量得出改善才加 router](https://claude.com/blog/common-workflow-patterns-for-ai-agents-and-when-to-use-them)。
+- 2026-10 的文章更建議企業考慮[把 router、planner 與領域 subagent 併回主迴圈](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop)，改用 skill 與 tool search 按需載入。
+- 該文認為仍適合用 subagent 的情況有三種：單一迴圈因 context 膨脹而量得到退化、多項任務要平行且各自的 context 用完可丟、單一 agent 選不對工具或系統提示有互相衝突的指令。
+
+（強度：Anthropic 第一方的企業部署經驗，稱單一 agent 加 skill 的品質常勝過 subagent 設計、成本與延遲也常較低；數字只有一家客戶執行時間約快兩倍的例子，未附完整對照數據。）
 
 ## Agents
 
@@ -73,7 +79,7 @@ agent 通常就是**在 loop 中依環境回饋使用工具的 LLM**：從人的
 兩個特別有價值的應用，共同點是**同時需要對話與行動、有明確成功準則、能形成回饋迴路、且有意義的人類監督**：
 
 - **客服**：對話流天生契合開放式 agent；工具拉取客戶資料／訂單／知識庫，退款／改單可程式化執行，成功可由「使用者定義的解決」明確衡量。已有公司採「僅對成功解決收費」的用量計價，顯示對成效的信心。
-- **coding agent**：程式解可由**自動測試驗證**、agent 能以測試結果為回饋迭代、問題空間結構良好、輸出品質可客觀衡量。Anthropic 自家實作已能僅憑 PR 描述解 SWE-bench Verified 的真實 GitHub issue；但自動測試驗功能之餘，**人審對「解是否合乎更廣系統需求」仍關鍵**。（強度但書：SWE-bench Verified 這條「輸出可客觀衡量」的佐證本身有雜訊——OpenAI 後來審計該 benchmark 中 o3 在 64 次執行內未能穩定解出的 138 題（500 題中約 27.6% 的子集），發現其中 59.4% 有實質缺陷、35.5% 測試過嚴（[OpenAI 官方原文](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)，一手；500 題母集合另由 [Hugging Face dataset card](https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified) 確認；未實測），見 [[AI-自主工作流的實證檢驗]]；「可客觀衡量」在原則上成立，但不宜把單一 benchmark 分數當效果鐵證。）
+- **coding agent**：程式解可由**自動測試驗證**、agent 能以測試結果為回饋迭代、問題空間結構良好、輸出品質可客觀衡量。Anthropic 自家實作已能僅憑 PR 描述解 SWE-bench Verified 的真實 GitHub issue；但自動測試驗功能之餘，**人審對「解是否合乎更廣系統需求」仍關鍵**。（強度但書：「輸出可客觀衡量」在原則上成立，但 SWE-bench Verified 本身有雜訊，OpenAI 稽核其中一批難題後發現過半有實質缺陷並已停用，不宜把單一 benchmark 分數當效果鐵證，見 [[AI-自主工作流的實證檢驗]]。）
 
 ## ACI：為工具做 prompt engineering（附錄二）
 

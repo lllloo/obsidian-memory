@@ -16,6 +16,8 @@ tags:
 
 多開幾個 agent 同時寫，交付會不會比較快？負責 Factory 核心 agent harness 的 Luke Alvoeiro 在 [[AI-Engineer-Alvoeiro-Multi-Agent-Architecture-That-Actually-Ships]]（AI Engineer Europe 2026，場次在 4 月、影片 5 月上架，約 18 分鐘）的答案是多半不會。Factory 的 Missions 讓功能一個一個做，同一時間只有一個 worker 或 validator 在跑，靠這個結構把單次任務拉長到以天計。
 
+Factory 後來已把 Missions [標為棄用中](https://docs.factory.com/missions/overview)、由 Workstreams 取代（官方文件一手、未實測），本場的角色分工與驗證契約宜當架構參考讀。
+
 ## 出發點：人的注意力
 
 他的問題設定（[1:17](https://www.youtube.com/watch?v=ow1we5PzK-o&t=77s)）：工程師手上可能有五十個待辦功能，一天只能推進幾個，因為每個任務都要人盯、每個 commit 都要人審。模型夠聰明，缺的是監督的頻寬。所以要讓人決定做什麼，系統決定怎麼做。
@@ -40,7 +42,7 @@ tags:
 - **Worker**：每個功能一個，用乾淨的 context 讀規格、改程式、經 git commit。下一個 worker 從可運作的程式庫開始，不繼承前一個的對話。
 - **Validator**：和寫實作的 agent 分開，事前沒看過那份程式碼。
 
-使用者要做的是描述目標、和 orchestrator 談範圍、核准計畫，然後去做別的事。Factory 後來已把 Missions [標為棄用中](https://docs.factory.com/missions/overview)、由 Workstreams 取代（官方文件一手、未實測），本場的角色分工與驗證契約宜當架構參考讀。
+使用者要做的是描述目標、和 orchestrator 談範圍、核准計畫，然後去做別的事。
 
 ## 驗證契約先於程式碼
 
@@ -80,7 +82,9 @@ tags:
 | 測試占程式碼行數 | 52.5% | 約 50% |
 | 測試覆蓋率 | 89.25%（statement coverage） | 約 90% |
 
-他特別指出驗證從來沒有一次就過，每個里程碑後都長出補修功能。長任務的成本靠大量使用 prompt caching 抵銷。[[Tereza-Tizkova-軟體工廠的三個原則與獨立驗證]] 那場投影片上的 16.5 小時 Mission 應是同一個，雖然那場口述說是客戶的 Mission：Factory 的[架構文](https://factory.com/news/missions-architecture)列出這個 Slack clone 的規劃、實作、驗證時數為 0.38／9.98／6.14 小時，與那張投影片完全相同。兩場的數字不能當成兩個獨立案例。
+他特別指出驗證從來沒有一次就過，每個里程碑後都長出補修功能。長任務的成本靠大量使用 prompt caching 抵銷。
+
+這組數字和另一場重複，不能當成兩個獨立案例。[[Tereza-Tizkova-軟體工廠的三個原則與獨立驗證]] 那場投影片上的 16.5 小時 Mission 應是同一個，雖然那場口述說是客戶的 Mission：Factory 的[架構文](https://factory.com/news/missions-architecture)列出這個 Slack clone 的規劃、實作、驗證時數為 0.38／9.98／6.14 小時，與那張投影片完全相同。
 
 ## 強度與限制
 

@@ -17,6 +17,8 @@ tags:
 
 用 prompt 告訴模型要什麼、重視什麼，拿到程式碼後把 prompt 丟掉。Sean Grove 說這等於 "you shred the source, and then you very carefully version control the binary"（[5:58](https://www.youtube.com/watch?v=8rABwKRsec4&t=358s)）。[[AI-Engineer-Grove-The-New-Code]] 是他在 AI Engineer World's Fair 2025（2025 年 6 月）的演講，影片 7 月 12 日上架。他當時在 OpenAI 做 alignment 研究，全場的範例是 OpenAI 自己的 Model Spec。
 
+他主張該保留、該版控的是寫明意圖的規格，程式碼只是它的有損投影；規格要配上挑戰題與 grader，才測得出行為有沒有照做。引用時要注意，全場的實例都是模型行為規格，沒有示範從功能規格產出應用程式。
+
 ## 程式碼只是工作的一小部分
 
 他請台下寫程式的人舉手，再問誰認為自己最有價值的產出是程式碼。他的估計是 "Code is sort of ten to twenty percent of the value that you bring"（[2:44](https://www.youtube.com/watch?v=8rABwKRsec4&t=164s)），其餘八到九成是 structured communication：和使用者談、理解問題、訂目標、規劃、分享、轉成程式碼、測試、確認有沒有解決原本的問題。投影片寫的是 10–20% of impact，閱讀頁註明這組百分比是他的說法。

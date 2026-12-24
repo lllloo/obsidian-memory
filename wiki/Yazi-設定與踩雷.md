@@ -15,6 +15,13 @@ tags:
 
 本頁的起點是一個具體缺口：[[Herdr-使用方法]] 是終端原生的 agent 多工器，沒有 GUI 的檔案總管與 diff 檢視，而 Orca（桌面 ADE）有。要在不換工具的前提下補上「瀏覽 repo、看 coding agent 改了哪些檔」，yazi 是其中一條路。
 
+重點：
+
+- 2026-09-21 選了 yazi 加 lazygit，不綁任何多工器。
+- zsh 使用者用 snap 裝完會 `command not found`，要自己把 `/snap/bin` 加進 PATH。
+- 在 tmux 這類多工器的背景 pane 會卡約 5 秒，正式版還沒有緩解；Herdr 是否重現未驗證。
+- Windows Terminal 上的 Herdr pane 看不到圖片預覽，調 yazi 設定沒有用。
+
 證據強度分三層，逐條就地標：**本機實測**（2026-09-21 在使用者 Ubuntu 24.04 / WSL2 / yazi 26.9.1 snap 上跑過）、**一手**（官方文件、GitHub issue 與原始碼）、**單一回報者**（論壇留言，未經獨立確認）。
 
 ## 一、補檔案檢視的三條路線
@@ -48,11 +55,17 @@ snap 一行可裝（`sudo snap install yazi --classic`），classic 模式無沙
 
 官方 Tips 另收錄 `g r` 一鍵 cd 回 repo 根目錄的綁法。指令裡 `$(git rev-parse --show-toplevel)` 外的雙引號是原文就有的，多處轉錄會剝掉，少了它含空格的 repo 路徑會失敗。
 
-外掛安裝管道是 `ya pkg`。**它在 snap 版可用**（本機實測 `ya pkg list` 正常回傳）——[issue #2903](https://github.com/sxyazi/yazi/issues/2903)「ya is not exposed from the snap build」是 25.6.11 時期的回報、已關閉，不影響 26.9.1。這條原本是研究報告列的頭號開放問題，實測後直接消解。
+外掛安裝管道是 `ya pkg`。**它在 snap 版可用**（本機實測 `ya pkg list` 正常回傳）——[issue #2903](https://github.com/sxyazi/yazi/issues/2903)「ya is not exposed from the snap build」是 25.6.11 時期的回報、已關閉，不影響 26.9.1。
 
 ## 四、踩雷
 
-**背景 pane 卡 5 秒（一手，2026-10-18 已關閉，只有緩解、沒有根治）**。[issue #4331](https://github.com/sxyazi/yazi/issues/4331)：在 tmux 之類的多工器裡，進 yazi、開檔、按 `q` 離開時各卡約 5 秒。一位使用者比對 commit 後指出是 #4271 引入的，**26.8.15 之後的版本才有**。機制是 yazi 啟動時送 DA1 探測終端能力，在多工器裡走 passthrough，pane 在背景時回應回不來，一路等到 timeout；pane 在前景則不卡。補充（2026-10-07，單一回報者附對照數據、未實測）：2026-09-22 有回報者在同一個 issue 比對，同一版 yazi 在 tmux 3.7 下**連前景 pane 的 quit 都卡約 5 秒**，在 tmux 3.6 下則幾乎無延遲——他的解釋是 tmux ≤3.6 會把查詢回應漏進 active pane、碰巧讓探測完成，3.7 修掉這個漏洞後每個 pane 都卡，所以「前景不卡」只在 tmux ≤3.6 成立。他也把問題拆成兩個症狀：quit 延遲是 26.9.1 才引入；啟動時吃掉輸入則 26.8.15 起就有。目前無官方修正，留言提到的 workaround 是降版到 26.5.6 或改用 Alacritty。**已被取代（2026-10-29）**：issue 已於 2026-10-18 以 completed 關閉。維護者 sxyazi [在 issue 留言](https://github.com/sxyazi/yazi/issues/4331#issuecomment-6246001064)判定根因在 tmux：背景 session 的 passthrough 序列會被 tmux 靜默丟棄，yazi 端無法根治，要等 tmux 改善 passthrough。yazi 端只做 best-effort 緩解，由 [PR #4432](https://github.com/sxyazi/yazi/pull/4432)（已合併）實作：探測回應的 timeout 從 5 秒降到 2 秒，並改成程式一啟動就開始計時；拿不到回應時走 fallback，部分功能的行為可能不同。截至 2026-12-24 這個緩解只在 nightly（snap 版加 `--edge` 可裝到，[官方安裝頁](https://yazi-rs.github.io/docs/installation)與 Snap Store 頻道資料一手，未實測），還沒進正式版（進版與否回查 [releases](https://github.com/sxyazi/yazi/releases)）；nightly 帶有破壞性變更，例如 `sort_by` 的 `alphabetical` 已改名 `lexical`（[CHANGELOG](https://github.com/sxyazi/yazi/blob/main/CHANGELOG.md) Unreleased 段）。留在正式版的話，降版到 26.5.6 或改用 Alacritty 的 workaround 仍適用（強度：GitHub API 讀 issue 留言與 PR 原文，一手；緩解效果未實測）。**回報全部來自 tmux，Herdr 是否重現未驗證**——Herdr 自行以 Rust 實作，對 DA1 passthrough 的處理不一定相同。
+**在多工器的 pane 裡卡約 5 秒（一手；issue 已關閉，只有緩解、沒有根治）**。[issue #4331](https://github.com/sxyazi/yazi/issues/4331)：在 tmux 之類的多工器裡，進 yazi、開檔、按 `q` 離開時各卡約 5 秒。
+
+- **現在能做的**：不想用 nightly，就降版到 26.5.6 或改用 Alacritty（issue 留言提到的繞法，未實測）。緩解只在 nightly（截至 2026-12-24；snap 版加 `--edge` 可裝到，[官方安裝頁](https://yazi-rs.github.io/docs/installation)與 Snap Store 頻道資料一手，未實測；進版與否回查 [releases](https://github.com/sxyazi/yazi/releases)），而 nightly 帶有破壞性變更，例如 `sort_by` 的 `alphabetical` 已改名 `lexical`（[CHANGELOG](https://github.com/sxyazi/yazi/blob/main/CHANGELOG.md) Unreleased 段）。
+- **機制**：yazi 啟動時送 DA1 探測終端能力，在多工器裡走 passthrough，pane 在背景時回應回不來，一路等到 timeout。一位使用者比對 commit 後指出是 #4271 引入的，26.8.15 之後的版本才有。
+- **根因在 tmux**：維護者 sxyazi [在 issue 留言](https://github.com/sxyazi/yazi/issues/4331#issuecomment-6246001064)判定，背景 session 的 passthrough 序列會被 tmux 靜默丟棄，yazi 端無法根治，要等 tmux 改善。issue 於 2026-10-18 以 completed 關閉，yazi 端只做 best-effort 緩解（[PR #4432](https://github.com/sxyazi/yazi/pull/4432)，已合併）：探測 timeout 從 5 秒降到 2 秒，並改成程式一啟動就開始計時；拿不到回應時走 fallback，部分功能的行為可能不同。緩解效果未實測。
+- **前景 pane 不一定安全**（2026-09-22 單一回報者附對照數據、未實測）：同一版 yazi 在 tmux 3.7 下連前景 pane 的 quit 都卡約 5 秒，在 tmux 3.6 下幾乎無延遲。他的解釋是 tmux ≤3.6 會把查詢回應漏進 active pane、碰巧讓探測完成，3.7 修掉漏洞後每個 pane 都卡，所以「前景不卡」只在 tmux ≤3.6 成立。他也把問題拆成兩個症狀：quit 延遲是 26.9.1 才引入，啟動時吃掉輸入則 26.8.15 起就有。
+- **回報全部來自 tmux，Herdr 是否重現未驗證**：Herdr 自行以 Rust 實作，對 DA1 passthrough 的處理不一定相同。
 
 **Windows Terminal 加 Herdr 時，pane 裡看不到圖片預覽（一手，未實測）**。Herdr 只輸出 Kitty graphics 協定，[官方文件](https://herdr.dev/docs/windows-beta/)明寫 Windows Terminal 沒有提供它要用的路徑；Windows Terminal 支援的是 Sixel，而 Herdr 把 Sixel 列為功能請求、尚未支援（[#4330](https://github.com/herdrdev/herdr/issues/4330)）。一位原生 Windows 使用者 2026-07 [留言回報](https://github.com/herdrdev/herdr/issues/1324#issuecomment-4954001028)同樣的 yazi 設定在 Herdr 外正常、在 pane 內空白，所以調 yazi 設定沒有用。要看圖就在 Herdr 外直接開 yazi，或換用支援 Kitty graphics 的外層終端；Herdr 文件稱曾以 Windows 版 WezTerm 經 WSL 跑過這條路徑。
 
@@ -66,7 +79,10 @@ snap 一行可裝（`sudo snap install yazi --classic`），classic 模式無沙
 
 1. **`for = "windows"` 在 WSL2 永遠不會命中**。`[opener]` 的平台判定是編譯期 `cfg!`（`platform.rs`：`Self::Windows => cfg!(windows)`），WSL2 跑的是 Linux build（`Triple: x86_64-unknown-linux-gnu`），原始碼無任何 WSL 特例分支。想用 Windows 程式開檔，必須在 unix/linux 分支自己填 `explorer.exe`／`wslview`。
 2. **Windows 缺 `file(1)` 那組坑不適用**。官方安裝文件要求 Windows 使用者裝 Git for Windows 並設 `YAZI_FILE_ONE`，[issue #3455](https://github.com/sxyazi/yazi/issues/3455) 的 debug 明載 `WSL: false`、`Triple: x86_64-pc-windows-msvc`，是原生 Windows。Ubuntu 預設已有 `file`，WSL2 不需設。
-3. **複製檔案到 Windows 剪貼簿：沒有內建，官方也沒給 WSL 寫法**。`yank` 只進 yazi 內部 buffer、`copy` 只複製路徑文字；官方 Tips 唯一談剪貼簿的一節標題字面就是「Linux: ...」，只給 xclip／wl-copy 的 `text/uri-list` 寫法。**本機實測**：`wl-copy` 在 WSLg 下能跑、能送字串，但 Windows 端 `Get-Clipboard -Format FileDropList` 回空、`-Format Text` 才拿到——沒有 CF_HDROP，貼到檔案總管貼不出檔案。**已被取代（2026-10-13）**：原「WSLg 剪貼簿橋接只做文字類格式」的概括不成立；[[WSL-剪貼簿貼圖到-Claude-Code]] 已記錄 Windows→WSL 的 `image/bmp` 傳輸實測。本節實測只能支持該環境下 `text/uri-list` 未轉成 Windows 的 CF_HDROP；[microsoft/wslg#467](https://github.com/microsoft/wslg/issues/467) 則是相反方向的檔案複製失敗回報（單一使用者、非官方確認），不能據此排除圖片支援。可行方向是改呼叫 PowerShell `Set-Clipboard -Path`，**未實測**。兩頁分別處理圖片格式解碼與檔案剪貼簿格式橋接的限制。
+3. **複製檔案到 Windows 剪貼簿：沒有內建，官方也沒給 WSL 寫法**。`yank` 只進 yazi 內部 buffer、`copy` 只複製路徑文字；官方 Tips 唯一談剪貼簿的一節標題字面就是「Linux: ...」，只給 xclip／wl-copy 的 `text/uri-list` 寫法。
+   - **本機實測**：`wl-copy` 在 WSLg 下能跑、能送字串，但 Windows 端 `Get-Clipboard -Format FileDropList` 回空、`-Format Text` 才拿到——沒有 CF_HDROP，貼到檔案總管貼不出檔案。
+   - **適用範圍**：這只能支持該環境下 `text/uri-list` 未轉成 Windows 的 CF_HDROP。原寫「WSLg 剪貼簿橋接只做文字類格式」，**已被取代（2026-10-13）**：[[WSL-剪貼簿貼圖到-Claude-Code]] 已記錄 Windows→WSL 的 `image/bmp` 傳輸實測。[microsoft/wslg#467](https://github.com/microsoft/wslg/issues/467) 是相反方向的檔案複製失敗回報（單一使用者、非官方確認），也不能據此排除圖片支援。
+   - **可行方向**：改呼叫 PowerShell `Set-Clipboard -Path`，**未實測**。
 
 ## 六、第一手心得（單一回報者，經 HN Algolia API 核對原句）
 
@@ -74,7 +90,7 @@ snap 一行可裝（`sudo snap install yazi --classic`），classic 模式無沙
 
 **「不能在當前目錄內過濾」已過時**。[BaculumMeumEst（2023 首發串）](https://news.ycombinator.com/item?id=37531434)用了一天就切回 nnn，理由是找不到只過濾當前目錄的方法、用 `fd` 會撈出整顆硬碟。**此問題已解**：現行預設 keymap 含 `{ on = "f", run = "filter --smart", desc = "Filter files" }`（本機核對 main 分支 `keymap-default.toml`）。同串另有使用者反映文件不足、連按 `?` 開說明都找很久，作者當場承認並邀社群寫 quick guide。
 
-**沒查到的**：用了數月的長期評價、與 ranger/lf/nnn/broot/superfile 的實際切換感受、效能問題、資料遺失風險。deep-research 五路搜尋在這面向零條主張通過驗證，**該面向視同未查到，不要用設定面的證據去填補**。
+**沒查到的**：用了數月的長期評價、與 ranger/lf/nnn/broot/superfile 的實際切換感受、效能問題、資料遺失風險。這面向沒有主張通過驗證，**視同未查到，不要用設定面的證據去填補**。
 
 ## 七、勿引用
 
@@ -87,13 +103,11 @@ snap 一行可裝（`sudo snap install yazi --classic`），classic 模式無沙
 
 ## 八、方法論教訓（2026-09-21）
 
-這輪 deep-research 跑了 100 個 agent、5.5M token、約 16 分鐘，**成本效益不佳**：16 條存活主張中，設定面的多數在事前用 `gh` 打 API 讀 repo 與官方文件時已取得。新增價值最高的三條裡，兩條（HN 原句、`ya pkg` 在 snap 可用）由主 agent 事後補查，一條（#4331 背景 pane 卡頓）**五路搜尋全數漏掉**。
+這輪 deep-research 跑了 100 個 agent、5.5M token、約 16 分鐘，**成本效益不佳**：存活的 16 條主張中，設定面的多數事前用 `gh` 讀 repo 與官方文件就已取得；價值最高的三條裡，兩條（HN 原句、`ya pkg` 在 snap 可用）靠事後補查，一條（#4331 的 pane 卡頓）五路搜尋全數漏掉。下次查同類工具：
 
-三個重複出現的失效模式，與 [[平行跑多個-coding-agent-的工具選型]]、[[長跑-Agent-的目標定義與計畫工具]] 記錄的同型：
-
-1. **verifier 過度否決**：把「已過時的抱怨」整條殺掉，而非標記為過時；論壇心得整批陣亡，導致報告自稱「該角度落空」，實際上搜尋階段有撈到，死在驗證階段。
-2. **一手 repo 該自己讀**：`gh` 打 GitHub API 讀 issue／原始碼／dotfiles，成本遠低於派搜尋 agent，命中率也高。
-3. **subagent 會在本機做實測**：這輪有 agent 直接在使用者機器上跑 `wl-copy` 與 PowerShell 讀剪貼簿。結果強度確實高於文件推論，但**動到了使用者的剪貼簿內容**，超出預期的研究範圍，派工時應明示邊界。
+1. **一手 repo 自己讀**：用 `gh` 打 GitHub API 讀 issue／原始碼／dotfiles，成本遠低於派搜尋 agent，命中率也高。
+2. **派工時明示 subagent 能不能動本機**：這輪有 agent 直接在使用者機器上跑 `wl-copy` 與 PowerShell 讀剪貼簿，結果強度確實高於文件推論，但**動到了使用者的剪貼簿內容**，超出預期的研究範圍。
+3. **被否決的主張要回查**：verifier 把「已過時的抱怨」整條否決，而非標記為過時，論壇心得因此整批消失；同型記錄見 [[長跑-Agent-的目標定義與計畫工具]]。
 
 ## 交叉引用
 
@@ -101,4 +115,4 @@ snap 一行可裝（`sudo snap install yazi --classic`），classic 模式無沙
 - 鍵位對照：[[Herdr-按鍵設定]]——要在 Herdr 綁一鍵開 yazi pane 的話設定寫在那裡，兩層鍵位可能互搶。
 - 上游選型：[[平行跑多個-coding-agent-的工具選型]]——本頁是該頁「終端層」方案在檔案檢視面的補件；該頁把 Orca 與 Herdr／Multica 並列為總表外的既有方案，詳見 [[Orca]]。
 - zsh 啟動檔規則：[[Node-版本管理-Volta-停止維護與-mise-遷移]]——第二節的 snap PATH 陷阱與該頁「非互動 shell 的 mise shims 要放 `.zshenv`」是同一套 zsh 讀檔範圍的兩個面。
-- 格式限制對照：[[WSL-剪貼簿貼圖到-Claude-Code]]——**已被取代（2026-10-13）**：原「WSLg 剪貼簿橋接只做文字類格式」說法見第五節更正。該頁是 Windows→WSL 的 BMP 解碼問題，本頁第五節是 WSL→Windows 的檔案格式橋接問題。
+- 格式限制對照：[[WSL-剪貼簿貼圖到-Claude-Code]]——該頁是 Windows→WSL 的 BMP 解碼問題，本頁第五節是 WSL→Windows 的檔案格式橋接問題。

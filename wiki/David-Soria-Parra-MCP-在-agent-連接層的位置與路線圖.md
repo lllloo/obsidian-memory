@@ -46,7 +46,9 @@ Soria Parra 的前提（[3:59](https://www.youtube.com/watch?v=v3Fr2JR47KA&t=239
 - 投影片是 Claude Code 加入這個做法前後的對照：tool schema 從每回合 56,000+ tokens 降到約 9,000 tokens。
 - 口頭只說 "a massive reduction"；閱讀頁正文也註明逐字稿沒有數字。這組數字只出現在投影片說明。
 
-**Programmatic tool calling**，也有人叫 code mode（[9:36](https://www.youtube.com/watch?v=v3Fr2JR47KA&t=576s)）。模型呼叫一個工具、讀結果、再呼叫下一個，每一步都花推論與延遲。改法是給模型一個 REPL 工具和執行環境（他舉 V8 isolate、Monty、Lua interpreter），讓模型寫一段 script 把工具串起來、過濾中間的 JSON。MCP 的 structured output 提供回傳值的型別資訊，方便組合；沒有的話，叫一個便宜模型把輸出抽成預期的型別。投影片的例子是一次 REPL 呼叫同時用 MCP 取 Linear 使用者、用 CLI 取 GWS 使用者。
+**Programmatic tool calling**，也有人叫 code mode（[9:36](https://www.youtube.com/watch?v=v3Fr2JR47KA&t=576s)）。模型呼叫一個工具、讀結果、再呼叫下一個，每一步都花推論與延遲。改法是給模型一個 REPL 工具和執行環境（他舉 V8 isolate、Monty、Lua interpreter），讓模型寫一段 script 把工具串起來、過濾中間的 JSON。
+
+MCP 的 structured output 提供回傳值的型別資訊，方便組合；沒有的話，叫一個便宜模型把輸出抽成預期的型別。投影片的例子是一次 REPL 呼叫同時用 MCP 取 Linear 使用者、用 CLI 取 GWS 使用者。
 
 ## server 作者要做的事
 
@@ -76,4 +78,11 @@ Soria Parra 的前提（[3:59](https://www.youtube.com/watch?v=v3Fr2JR47KA&t=239
 - code mode 省 token 與延遲的說法沒有數字。
 - 6 月的時程是演講當時的計畫，各項功能是否如期、哪些 client 支援，以官方規格與文件為準。
 
-跨場對照見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]，其中 [[Mahesh-Murag-MCP-工作坊的三種控制權與未解問題]] 是一年多前同公司講者留下的未解清單，[[Ruben-Casas-生成式-UI-的三個層級與-MCP-Apps]] 是同一場會議裡使用方對 MCP applications 的看法。既有頁：[[MCP-無狀態化-2026-07-28]] 記錄無狀態化後來寫進規範的版本，可接這場的 stateless transport 提案；[Claude Code Code Mode](https://code.claude.com/docs/en/code-mode) 是 programmatic tool calling 在 Claude Code 的實驗功能；[[Sarah-Simionescu-讓-agent-找得到工具並跨-app-帶資料]] 是工具平台商對同一問題的做法，同樣用搜尋回傳工具並把中間結果留在 context 外面。
+## 相關頁
+
+- [[AI-Engineer-演講精華-MCP-與-agent-平台]]：跨場對照。
+- [[Mahesh-Murag-MCP-工作坊的三種控制權與未解問題]]：一年多前同公司講者留下的未解清單。
+- [[Ruben-Casas-生成式-UI-的三個層級與-MCP-Apps]]：同一場會議裡使用方對 MCP applications 的看法。
+- [[MCP-無狀態化-2026-07-28]]：無狀態化後來寫進規範的版本，可接這場的 stateless transport 提案。
+- [[Sarah-Simionescu-讓-agent-找得到工具並跨-app-帶資料]]：工具平台商對工具過多的做法，同樣用搜尋回傳工具，並把中間結果留在 context 外面。
+- [Claude Code Code Mode](https://code.claude.com/docs/en/code-mode)：programmatic tool calling 在 Claude Code 的實驗功能。

@@ -16,9 +16,16 @@ tags:
 
 # Daksh Gupta 打造低雜訊 AI code review agent
 
-來源：AI Engineer NYC（2026 年 10 月）演講〈How to Build an AI Code Review Agent〉的官方閱讀頁與完整機器逐字稿，落地於 [[AI-Engineer-Gupta-How-To-Build-AI-Code-Review-Agent]]（YouTube ID `4UtrRVtUN_g`，片長約 18 分鐘／18:27，2026-10-26 上架）。另於 2026-12-17 回查 Greptile 官方部落格（[How to Build a Code Review Agent](https://www.greptile.com/blog/how-to-build-a-code-review-agent)、[Model Inversion](https://www.greptile.com/blog/model-inversion)、[Rise of the Overnight Agents](https://www.greptile.com/blog/rise-of-the-overnight-agents)、[How we made LLMs shut up](https://www.greptile.com/blog/make-llms-shut-up)、[Series B](https://www.greptile.com/blog/series-b)、[Introducing TREX](https://www.greptile.com/blog/trex)、[Greptile v5](https://www.greptile.com/blog/greptile-v5)、[Plus & Apex](https://www.greptile.com/blog/introducing-plus-and-apex)）、[Greptile Benchmarks](https://www.greptile.com/benchmarks)、[Pricing](https://www.greptile.com/pricing) 與 [Martian Code Review Bench](https://github.com/withmartian/code-review-benchmark)。閱讀頁為主辦方改寫版，與投影片、逐字稿及 Greptile 一手文章的出入處皆已標明。
+來源：AI Engineer NYC（2026 年 10 月）演講〈How to Build an AI Code Review Agent〉的官方閱讀頁與完整機器逐字稿，落地於 [[AI-Engineer-Gupta-How-To-Build-AI-Code-Review-Agent]]（YouTube ID `4UtrRVtUN_g`，片長約 18 分鐘／18:27，2026-10-26 上架）。另於 2026-12-17 回查 Greptile 官方部落格、基準與價格頁，以及獨立的 Martian Code Review Bench，連結見回查表。閱讀頁為主辦方改寫版，與投影片、逐字稿及 Greptile 一手文章的出入處皆已標明。
 
-**一句話**：一天就能把 coding agent 塞進沙箱接上 PR webhook 跑起來，但這種原型會同時撞上「漏致命 bug、缺跨 repo 脈絡、單次花費 3–25 美元、吹毛求疵把程式碼越改越防禦、重跑每次又冒出新問題」五道牆；要做成低雜訊且可量測的審查器，關鍵不在一直改 prompt，而在歷史事故回放集、跨模型互審、以活維基（living wiki）縮窄檢索範圍、沙箱實跑端到端流程，以及把便宜模型擺在讀檔篩選與前期探索上。
+**一句話**：一天就能把 coding agent 塞進沙箱接上 PR webhook 跑起來；要做成低雜訊且可量測的審查器，關鍵不在一直改 prompt，而在歷史事故回放集、跨模型互審、以活維基（living wiki）縮窄檢索範圍、沙箱實跑端到端流程，以及把便宜模型擺在讀檔篩選與前期探索上。
+
+**重點**：
+
+- **原型會同時撞上五道牆**：漏掉致命 bug、缺跨 repo 脈絡、單次花費 3–25 美元、吹毛求疵讓程式碼越改越防禦、每次重跑又冒出新問題。
+- **工程拆解可參考，口頭數字一律不可直接引用**：全場數據是廠商自報，且多處與 Greptile 自家報告對不上，其中 auth bypass 的方向完全說反。
+- **跨模型互審只是值得實測的候選策略**：Greptile 原報告的 recall 差距只有 2.0 與 3.2 個百分點，一項用競賽題的學術實證還測到方向不對稱。
+- **挑審查工具別看 82% 對 44% 那組抓 bug 率**：它不計誤報。該看哪些數字見下方「選工具時該看的數字」。
 
 ## 講者與立場
 
@@ -83,7 +90,7 @@ Daksh Gupta 是 Greptile 共同創辦人兼執行長，演講同月剛宣布 B �
 以下拆出個人或小團隊不買 Greptile 也能立刻落地的部分，按投入成本由低到高排列：
 
 1. **把 review prompt 改成「正表＋負表」**：不要只下「幫我 review 這個 PR」。從專案過去踩過的真實坑列一份 5–10 條的高風險清單（例如權限邊界、交易一致性、migration 可逆性），同時把「不需報告的 nitpick」寫死（純命名偏好、過度防禦式 null check、不影響行為的風格建議），避免自己或下游 coding agent 照單全改出過度防禦碼。
-2. **固定用異廠模型跑最終 review（手動版 Model Inversion）**：例如日常用 Claude Code 寫碼，開 PR 前改用 Codex（或 OpenCode／Pi 切不同模型商，見 [[pi-與-OpenCode-v2-比較]]）在**全新乾淨 context** 讀 diff 與相關檔案。注意異廠互審有方向性，不是無條件提升，應依自家語種與模型版本實測（見下節張力）。
+2. **最終 review 一律用全新乾淨 context，異廠模型列為待實測的加強（手動版 Model Inversion）**：例如日常用 Claude Code 寫碼，開 PR 前改用 Codex（或 OpenCode／Pi 切不同模型商，見 [[pi-與-OpenCode-v2-比較]]）讀 diff 與相關檔案。異廠互審有方向性，不是無條件提升，應依自家語種與模型版本實測（見下方關係一節的張力）；先換 context、再考慮換模型的依據見 [[Laurie-Voss-數據檢視-code-review-瓶頸]]。
 3. **在 repo 裡維護一份精簡的「架構與流程地圖」（輕量版 Living Wiki＋Flow Map）**：不必架爬蟲系統；在專案內維護一份短文件，記錄「核心子系統入口（如 auth middleware 在哪、誰負責驗權）」「程式碼目錄對應哪些關鍵使用者流程」「過往重大 revert／事故教訓」，並在 review 指示裡要求先讀這張地圖再查檔案，減少盲目 `grep` 讀全庫。
 4. **先用小模型或子代理篩檔案，再讓強模型做核心審查**：大型 PR 審查時，先讓輕量 subagent 只讀 diff 與地圖、列出「最多 5–8 個最可能受影響的關聯檔案與行號」，再把精簡後的檔案清單交給主力前沿模型做深度邏輯檢查，避免把整庫無關檔案塞爆主 context。
 5. **用 5–10 個過去修過的真實 bug 建本地回放集**：從 git 歷史挑出幾個曾漏網的真實 bug commit（checkout 到修復前版本），每次修改 review skill、更換模型或壓縮 prompt 時，重跑這批案例確認「降雜訊的同時沒有漏抓舊坑」。
@@ -105,16 +112,42 @@ Daksh Gupta 是 Greptile 共同創辦人兼執行長，演講同月剛宣布 B �
 | 「每 1,000 個 PR 有 1 個致命 bug，我的意思是每 1,000 行程式碼有 1 個」 | **當場改口反而不符自家數據**：Greptile《Rise of the Overnight Agents》統計 2026-04 每 **10,000 行合併程式碼**的 P0 標記僅 **0.038–0.145 次**（約每 7 萬至 26 萬行才 1 次，與 1/1,000 LOC 差約百倍）；反之每 **1,000 個合併 PR** 的 revert 數為 **1.19–3.50 次**，反而接近他改口前的「約 1/1,000 PR」 | [Rise of the Overnight Agents](https://www.greptile.com/blog/rise-of-the-overnight-agents) |
 | Prompt 優化（指定 bug 類型＋排除 nitpick）是「lowest hanging fruit」 | **與 Greptile 自己先前經驗有落差**：Gupta 於 2024-12 演講改寫文《How we made LLMs shut up》明言，早期 Greptile 留言 79% 為 nitpick、僅 19% 有效；當時實測 **prompting、few-shot 與 LLM-as-a-judge 評分全部失敗**，真正把留言採納率從 19% 拉到 55%+ 的是「依團隊過往 👍/👎 留言做 vector embedding clustering 過濾」。後來 [Greptile v5](https://www.greptile.com/blog/greptile-v5) 改採窄範圍多 agent 假設驗證，自報採納率從 52% 升至 66% | [How we made LLMs shut up](https://www.greptile.com/blog/make-llms-shut-up)、[Greptile v5](https://www.greptile.com/blog/greptile-v5) |
 | 「去年 GDP 成長有個位數百分點來自推論，等於可觀比例的 GDP 成長在跑 grep＋讀檔＋寫 cache」 | **過度誇張且混淆口徑**：聖路易聯準會、J.P. Morgan、Goldman Sachs 對 2025–2026 美國實質 GDP 成長的估算顯示，**整體 AI 資本支出與設備軟體投資**（扣減進口晶片後）淨貢獻約 **0.2–0.97 個百分點**（不到 1 個百分點，且是整體 AI capex 而非單純推論）。**已被取代（2026-12-24）**：上面的範圍把兩種口徑混在一起。聖路易聯準會算的是四類相關投資的貢獻，文中未提扣除進口，且含非 AI 的 R&D：2025 年前三季平均 0.97 個百分點，單季為 1.3、1.16、0.48。扣掉進口硬體後，J.P. Morgan 資產管理估過去一年（2026-09 發表）為 0.47 個百分點。講者的說法仍不成立，因為這些是投資金額，不是推論用量；0.2 與 Goldman Sachs 的估算找不到原文，勿引用 | [St. Louis Fed](https://www.stlouisfed.org/on-the-economy/2026/jan/tracking-ai-contribution-gdp-growth)、[J.P. Morgan](https://am.jpmorgan.com/us/en/asset-management/institutional/insights/market-insights/market-updates/on-the-minds-of-investors/how-much-of-the-ai-boom-is-adding-to-us-growth) |
-| 自建 PR 審查要 $2–$25，改用 Greptile「相較之下免費（free in comparison）」 | **修辭誇張**：Greptile 按次計費，單次 Base（$1）確實比自建便宜，但 Plus＋TREX（$6）或 Apex（$10）已落入他所說的 $2–$20 區間。**已被取代（2026-12-24）**：「Base 比自建便宜」不再必然成立：Greptile 自己的 [Validation Bench](https://validationbench.com/) 上，直接跑 Codex 的 `codex exec review`（Sol 6.2 high）平均每次 $0.57、recall 67.1%，Greptile v6 Base 是 $1、69.8%，precision 都約 84%。這個成本只算 API token，不含沙箱與維運，但小團隊值得先拿它當基準，再決定要不要付費 | [Greptile Pricing](https://www.greptile.com/pricing)、[Plus & Apex 公告](https://www.greptile.com/blog/introducing-plus-and-apex) |
+| 自建 PR 審查要 $2–$25，改用 Greptile「相較之下免費（free in comparison）」 | **修辭誇張**：Greptile 按次計費，Plus＋TREX（$6）或 Apex（$10）已落入他所說的 $2–$20 區間；最便宜的 Base（$1）也不必然比自建便宜。見下方「選工具時該看的數字」 | [Greptile Pricing](https://www.greptile.com/pricing)、[Plus & Apex 公告](https://www.greptile.com/blog/introducing-plus-and-apex) |
 | 沙箱實跑（TREX）與 Living Wiki（Knowledge Base） | **產品均存在，成效為廠商自報**：TREX 自報搭配執行層可多抓 **20%** bug（無公開評測細節） | [Introducing TREX](https://www.greptile.com/blog/trex)、[Knowledge Base](https://www.greptile.com/knowledge-base) |
-| 與競品（CodeRabbit、Cursor Bugbot 等）對比及自家 benchmark 爭議 | **自家 50-PR 評測刻意不計誤報**：[Greptile 2025-07 評測](https://www.greptile.com/benchmarks)（Sentry／Cal.com／Grafana／Keycloak／Discourse 各 10 個 bug PR）宣稱抓 bug 率 Greptile **82%**、Cursor Bugbot **58%**、GitHub Copilot **52%**、CodeRabbit **44%**、Graphite **6%**；但該頁方法論明載「**只計是否抓到原 bug，誤報、風格建議與無關留言不扣分**」。獨立開源基準 [Martian Code Review Bench](https://github.com/withmartian/code-review-benchmark)（沿用同 5 個 repo、50 PR／173 條人工黃金留言＋持續更新的線上 PR 基準）就是針對廠商「自己改考卷」而設，強調必須同時看 precision、recall 與 F-beta；社群與多篇獨立比較普遍指出 Greptile 以全庫檢索換取較高召回率，但在預設設定下較容易偏多留言，與 CodeRabbit、Cursor Bugbot 落在不同的 precision／recall 權衡點。**已被取代（2026-12-24）**：「社群普遍指出」一句沒有來源，Martian 的資料方向相反：和 CodeRabbit 比，Greptile 留言較準、漏得較多；和 Cursor 比則沒有一致的高下。線上版 2026-11-24 至 12-23，Greptile precision 86%／recall 55%，CodeRabbit 73%／66%，Cursor 82%／55%；固定 50 PR 版（測的是較舊的 Greptile v4）依序為 51%／51%、33%／60%、57%／47%。線上版以開發者事後有沒有改來判定，recall 差距會隨月份變動（10 月 Greptile 與 CodeRabbit 只差 1 個百分點） | [Greptile Benchmarks](https://www.greptile.com/benchmarks)、[Martian Code Review Bench](https://github.com/withmartian/code-review-benchmark)、[線上版排行資料](https://app.codereviewbenchmark.com/api/leaderboard?start_date=2026-11-24&end_date=2026-12-23&beta=1) |
-| Greptile 的新版本與新基準（演講後，2026-12-23 發布） | **舊的 82% 對 44% 不必再引用**：Greptile 自己也認為 50 個 PR 樣本太小，改推 Validation Bench（168 個 PR、36 個 repo，資料與評分程式公開，同時計 recall 與 precision）。同一榜上，合併多個前沿模型的 v6 recall 為 Base 69.8%、Plus 76.2%、Apex 83.3%，v5 只有 30.5%、43.3%、44.8%；v6 目前只對部分客戶上線，**評估前要先確認帳號跑的是哪一版**。限制：廠商自建自評，尚未查到第三方重現；只選有嚴重 bug 的 PR，量不出一般 PR 的誤報；官方承認 CodeRabbit、Qodo、Copilot、Devin 的結果可能受污染 | [Greptile v6](https://www.greptile.com/blog/greptile-v6)、[Validation Bench](https://github.com/greptileai/validation-bench)、[受測設定](https://github.com/greptileai/validation-bench/blob/main/REVIEWERS.md) |
+| 與競品（CodeRabbit、Cursor Bugbot 等）對比及自家 benchmark 爭議 | **自家 50-PR 評測刻意不計誤報，不可當選型依據**；獨立基準的方向也不同。見下方「選工具時該看的數字」 | [Greptile Benchmarks](https://www.greptile.com/benchmarks)、[Martian Code Review Bench](https://github.com/withmartian/code-review-benchmark)、[線上版排行資料](https://app.codereviewbenchmark.com/api/leaderboard?start_date=2026-11-24&end_date=2026-12-23&beta=1) |
+| Greptile 的新版本與新基準（演講後，2026-12-23 發布） | **舊的 82% 對 44% 不必再引用**：Greptile 自己也認為 50 個 PR 樣本太小，改推 Validation Bench。見下方「選工具時該看的數字」 | [Greptile v6](https://www.greptile.com/blog/greptile-v6)、[Validation Bench](https://github.com/greptileai/validation-bench)、[受測設定](https://github.com/greptileai/validation-bench/blob/main/REVIEWERS.md) |
 | 可用 Jev 或 Decisions API 當上下文 reranker（逐字稿 17:34） | **概念提出，未見實測**：Gupta 用字為「In theory」，演講與改寫文皆未表示 Greptile 已上線採用；且本 vault 一手查證顯示 Jev 預設受 32k／64k context 限制、對 prompt injection 敏感，且欠缺與 fine-tuned encoder 的對照。**已被取代（2026-12-24）**：文字分類已有對照，有標註資料時微調仍最準，沒有標註而標籤直白時 Jev 往往夠用；46 個測試集只有 12 個能直接取代，原方法用標註資料訓練的 38 個只取代 4 個。文件重排只測了一組（COVID 文獻，nDCG@10 82.1 對原方法 78.8），沒有測程式碼 context，Gupta 的提議仍無直接證據（單一 preprint，未同儕審查） | [[Jev-與-System-One-模型]]、[arXiv 2611.20191](https://arxiv.org/abs/2611.20191) |
+
+### 選工具時該看的數字
+
+結論：獨立基準上，下表三家沒有一家全面勝出，要同時看 precision 與 recall，最後在自己的 repo 試跑。小團隊值得先拿「直接跑 Codex」當成本基準，再決定要不要付費。
+
+**獨立基準 [Martian Code Review Bench](https://github.com/withmartian/code-review-benchmark)**：針對廠商「自己改考卷」而設，強調必須同時看 precision、recall 與 F-beta。固定版沿用 Greptile 的 5 個 repo，共 50 PR、173 條人工黃金留言；另有持續更新的線上 PR 版。
+
+| 工具 | 線上版 precision／recall（2026-11-24 至 12-23） | 固定 50 PR 版 precision／recall |
+|---|---|---|
+| Greptile | 86%／55% | 51%／51%（測的是較舊的 v4） |
+| CodeRabbit | 73%／66% | 33%／60% |
+| Cursor | 82%／55% | 57%／47% |
+
+- 和 CodeRabbit 比，Greptile 留言較準、漏得較多；和 Cursor 比則沒有一致的高下。
+- 線上版以開發者事後有沒有改來判定，recall 差距會隨月份變動（10 月 Greptile 與 CodeRabbit 只差 1 個百分點）。
+- 「社群與多篇獨立比較普遍指出 Greptile 以全庫檢索換取較高召回率，但在預設設定下較容易偏多留言」：**已被取代（2026-12-24）**，這句沒有來源，Martian 的資料方向相反。
+
+**Greptile 自建的 [Validation Bench](https://validationbench.com/)（2026-12-23 發布）**：168 個 PR、36 個 repo，資料與評分程式公開，同時計 recall 與 precision。
+
+- **版本差很多**：合併多個前沿模型的 v6 recall 為 Base 69.8%、Plus 76.2%、Apex 83.3%，v5 只有 30.5%、43.3%、44.8%。v6 目前只對部分客戶上線，**評估前要先確認帳號跑的是哪一版**。
+- **直接跑 Codex 的 recall 接近、單價更低**：`codex exec review`（Sol 6.2 high）平均每次 $0.57、recall 67.1%；Greptile v6 Base 是 $1、69.8%，precision 都約 84%。這個成本只算 API token，不含沙箱與維運。本頁原先寫的「Base（$1）確實比自建便宜」因此**已被取代（2026-12-24）**，不再必然成立。
+- **限制**：廠商自建自評，尚未查到第三方重現；只選有嚴重 bug 的 PR，量不出一般 PR 的誤報；官方承認 CodeRabbit、Qodo、Copilot、Devin 的結果可能受污染。
+
+**不要用的舊數字**：[Greptile 2025-07 評測](https://www.greptile.com/benchmarks)（Sentry／Cal.com／Grafana／Keycloak／Discourse 各 10 個 bug PR）宣稱抓 bug 率 Greptile **82%**、Cursor Bugbot **58%**、GitHub Copilot **52%**、CodeRabbit **44%**、Graphite **6%**；但該頁方法論明載「**只計是否抓到原 bug，誤報、風格建議與無關留言不扣分**」。
+
+Cursor 也自評過各家留言的採納率，方向與限制見 [[Laurie-Voss-數據檢視-code-review-瓶頸]] 的「Cursor Bugbot」一節。
 
 ## 證據強度與限制
 
 - **全場量化數據皆為廠商自報，且多處與自家一手報告對不上**：本場既是商業產品的 build-vs-buy 簡報，口頭演講又出現多起重大失真（auth bypass 方向說反、model inversion 的 ~10% 高於原報告的 +3.3%／+6.3% 相對增幅、1/1,000 行程式碼比自家 P0 數據高百倍、GDP 成長歸因過度放大）。演講裡的**工程問題拆解與架構方向**有參考價值，**口頭數字一律不可直接引用**。
-- **缺 precision／false-positive 實測對照**：演講花大量篇幅談「吹毛求疵的留言會毀掉程式碼庫」，卻沒交代五層升級各自把誤報率或開發者採納率改了多少；連 Greptile 2025 年公開的 50-PR benchmark 都把誤報排除在計分之外（2026-12-23 的 Validation Bench 才加計 precision，見回查表）。
+- **缺 precision／false-positive 實測對照**：演講花大量篇幅談「吹毛求疵的留言會毀掉程式碼庫」，卻沒交代五層升級各自把誤報率或開發者採納率改了多少；連 Greptile 2025 年公開的 50-PR benchmark 都把誤報排除在計分之外（2026-12-23 的 Validation Bench 才加計 precision，見「選工具時該看的數字」）。
 - **跨模型互審的研究樣本與設計限制**：[Model Inversion 報告](https://www.greptile.com/blog/model-inversion) 的 ground truth 是從既有留言情緒、投票與 git 紀錄拼出、再靠 LLM-as-a-judge 核對，並非雙盲人工標註；且為了讓 GPT 5.5 恢復召回率而人工加上「每 PR 挑 7–10 則」提示，可能同時抬高雜訊，結果也綁定於當時測的 Opus 4.7 與 GPT 5.5。
 - **「Living Wiki 不讀任何無關檔案」與「端到端 QA 幾乎解決」屬願景口徑**：演講未提供 living wiki 的更新頻率、過期清理與檢索精準度數據，也未公布 TREX 在真實客戶環境的覆蓋率與 flaky rate。
 

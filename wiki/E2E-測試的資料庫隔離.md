@@ -23,7 +23,7 @@ E2E 的資料庫要獨立。這裡的「獨立」指**獨立的 database**，不
 
 關鍵在於 E2E 收尾**不能靠交易回滾**。第 2 層的整合測試（[[專案測試流程-後端-Laravel]] 的 `Feature` testsuite）可以用 `RefreshDatabase` 把每條測試包在交易裡跑完就退回，因為測試碼與被測碼在同一個進程、同一條連線上。E2E 不是：瀏覽器發出的請求由另一個進程、另一條連線處理，測試端開的交易根本包不住它。
 
-**已被取代（2026-12-24）**：能不能靠交易回滾，取決於請求由哪個進程處理。Dusk（[官方文件](https://laravel.com/docs/dusk)明寫不可用 `RefreshDatabase`），以及獨立執行、打另一個 server 的 Playwright，仍然不行，以下各節都以這種情況為前提。Pest 4 起的瀏覽器測試在測試進程內處理請求，可以直接用 `RefreshDatabase` 回滾，見「工具選擇補記」；但它第一次執行會用 `migrate:fresh` 重建整個 schema，所以一樣需要獨立的 database。（強度：官方文件與[原始碼](https://github.com/laravel/framework/blob/13.x/src/Illuminate/Foundation/Testing/RefreshDatabase.php)一手，未實測。）
+**已被取代（2026-12-24）**：能不能靠交易回滾，取決於請求由哪個進程處理。Dusk（[官方文件](https://laravel.com/docs/dusk#resetting-the-database-after-each-test)明寫不可用 `RefreshDatabase`），以及獨立執行、打另一個 server 的 Playwright，仍然不行，以下各節都以這種情況為前提。Pest 4 起的瀏覽器測試在測試進程內處理請求，可以直接用 `RefreshDatabase` 回滾，見「工具選擇補記」；但它第一次執行會用 `migrate:fresh` 重建整個 schema，所以一樣需要獨立的 database。（強度：官方文件與[原始碼](https://github.com/laravel/framework/blob/13.x/src/Illuminate/Foundation/Testing/RefreshDatabase.php)一手，未實測。）
 
 所以在請求跨進程的情況下，**E2E 寫進去的資料是真的留下來的**。跟開發用的 database 共用會出現三種痛：
 
@@ -49,7 +49,7 @@ E2E 的資料庫要獨立。這裡的「獨立」指**獨立的 database**，不
 
 ## 不要用 SQLite
 
-第 2 層為了速度改用 in-memory SQLite（第 1 層本就不碰資料庫） 是可接受的取捨，E2E 不是。E2E 存在的理由就是驗證**真實堆疊**；換掉資料庫等於在最外層親手拆掉它唯一的價值。
+第 2 層為了速度改用 in-memory SQLite（第 1 層本就不碰資料庫）是可接受的取捨，E2E 不是。E2E 存在的理由就是驗證**真實堆疊**；換掉資料庫等於在最外層親手拆掉它唯一的價值。
 
 差異不是理論上的：型別轉換、外部鍵約束的實際執行、鎖的行為、分組查詢的嚴格程度（MySQL 的 `ONLY_FULL_GROUP_BY` 這類 SQL mode）在兩者之間都不一樣。用 SQLite 跑 E2E，測到的是一個不存在的系統，而且它會綠。
 
@@ -90,7 +90,7 @@ E2E 的清理動作（重建 schema、清表）具破壞性，一旦環境設定
 Laravel 官方 Dusk 文件現在寫 "For new projects, we recommend using Pest for browser testing"（[Dusk 文件](https://laravel.com/docs/dusk)，**high**）。Pest 4 起的 [browser testing](https://pestphp.com/docs/browser-testing) 底層是 Playwright，可與 Unit／Feature 測試放同一套件。資料庫隔離上，它比 Dusk 或獨立執行的 Playwright 省事：
 
 - **可以沿用 `RefreshDatabase`。** 它在測試進程內起 HTTP server，用同一個 Laravel 容器處理瀏覽器的請求，所以測試端的交易包得住；官方範例也假設已啟用這個 trait。（官方文件加 [plugin 原始碼](https://github.com/pestphp/pest-plugin-browser/blob/5.x/src/Drivers/LaravelHttpServer.php)，未實測。）
-- **平行時自動分庫。** 用 `--parallel` 執行時，Laravel 會[替每個進程建立並遷移一個測試庫](https://laravel.com/docs/testing#parallel-testing-and-databases)（如 `your_db_test_1`），不必自己寫；前提是測試用了 `RefreshDatabase` 這類資料庫 trait，且不是 in-memory 資料庫。（官方文件加[原始碼](https://github.com/laravel/framework/blob/13.x/src/Illuminate/Testing/Concerns/TestDatabases.php)，未實測。）
+- **平行時自動分庫。** 用 `--parallel` 執行時，Laravel 會[替每個進程建立並遷移一個測試庫](https://laravel.com/docs/testing#parallel-testing-and-databases)（如 `your_db_test_1`），不必自己寫；前提是測試用了 `RefreshDatabase` 這類資料庫 trait，且不是 in-memory 資料庫。（官方文件加[原始碼](https://github.com/laravel/framework/blob/13.x/src/Illuminate/Testing/Concerns/TestDatabases.php)，未實測。）這個編號只區分同一次執行內的進程；多個 git worktree 共用同一份 DB 設定時仍可能撞名（推論），做法見 [[平行-agent-同時跑測試的-CPU-超額分配]] 的「隔離共用資源」。
 - **前後端分離是例外。** Vue 另跑 dev server、API 指向另一個 Laravel 進程時，交易一樣包不住；要讓前端的 API 位址指到測試進程內的那個 server，目前得自己接。（依架構推論；讓 plugin 代為啟動前端的 [PR](https://github.com/pestphp/pest-plugin-browser/pull/335) 在 2026-12-24 仍未合併。）
 
 ## 關聯

@@ -13,7 +13,9 @@ tags:
 
 # Douwe Kiela 企業 RAG agent 上線的十條教訓
 
-RAG demo 給十個同事試用，人人說好；執行長看完決定三個月內用它取代一半客服。接下來要面對的文件量、使用者數、資安與合規，demo 一樣都沒碰過。時任 Contextual AI 執行長的 Douwe Kiela 在 [[AI-Engineer-Kiela-Specialized-RAG-Agents]] 整理了這類專案的十條教訓。這場是 AI Engineer Summit 2025 的演講（2025 年 2 月場次，影片 2025-04-11 上架）。Kiela 自述 RAG 最初是他在 Facebook AI Research 帶團隊做出來的，Contextual AI 在演講時成立約兩年。全場沒有程式碼與量測，內容是經驗談。
+RAG demo 給十個同事試用，人人說好；執行長看完決定三個月內用它取代一半客服。接下來要面對的文件量、使用者數、資安與合規，demo 一樣都沒碰過。時任 Contextual AI 執行長的 Douwe Kiela 在 [[AI-Engineer-Kiela-Specialized-RAG-Agents]] 整理了這類專案的十條教訓，主軸是看整個系統而不只看模型、第一天就為正式環境設計、接進既有工作流程，並讓剩下的錯誤可以追查。
+
+這場是 AI Engineer Summit 2025 的演講（2025 年 2 月場次，影片 2025-04-11 上架）。Kiela 自述 RAG 最初是他在 Facebook AI Research 帶團隊做出來的，Contextual AI 在演講時成立約兩年。全場沒有程式碼與量測，內容是經驗談。
 
 ## Context paradox
 
@@ -48,17 +50,15 @@ Kiela 先擺出落差：McKinsey 估計 AI 可為全球經濟增加 4.4 兆美�
 - 小心設計評估方式，留下 audit trail，受監管產業尤其需要：這個答案為什麼產生、依據是哪份文件的哪裡。
 - 檢查系統產生的主張，用後處理確認附上的出處真的支持該主張，不只是掛一個連結。
 
-## 和同主題演講的關係
-
-第 6 條把切塊策略歸為該交給平台的雜事。較早的 [[Jerry-Liu-上線-RAG-先建評估再調切塊與檢索]] 把調 chunk size 列為 table stakes，建議遇到品質問題先從這裡做起。兩位講者的公司都有平台產品。本頁判讀：差別在設定的聽眾，Liu 對著自己搭管線的工程師，Kiela 對著要向主管交代回報的 AI 負責人；哪一邊適用，要看團隊有沒有人力長期維護這些細節。
-
 ## 強度與限制
 
 - 講者當時是 RAG 平台公司的執行長。第 4 條（現成開源工具做不到）與第 6 條（交給平台）直接對應自家產品的賣點。
 - **講者已離開這家平台公司**：Kiela 現為 Google DeepMind 研究員（[個人網站](https://douwekiela.github.io/)）。Reuters 2026-05-19 引一名知情人士報導，DeepMind 同意招攬二十多名 Contextual AI 研究員並取得技術授權（[報導](https://finance.yahoo.com/sectors/technology/articles/google-deepmind-hires-staff-contextual-194051475.html)，二手）。網站與定價頁在 2026-12-24 仍可開啟，但官方 [2026 年 release notes](https://docs.contextual.ai/release-notes/2026) 停在 2 月；要採用前先確認維護與支援。
 - 十條都是經驗歸納，沒有任何一條附專案數、成功率或對照。Qualcomm 是單一客戶的單一故事，演講只提到數千名客戶工程師；[官方案例頁](https://contextual.ai/case-study/qualcomm)補了規模（數百萬頁文件、每年數萬件支援案件），成效仍只說超過正式環境的準確門檻，沒有數字。
 - 語言模型占系統 20% 是講者的概略說法，不是量測值。
-- **可能已過時**：對當時模型能力的描述（寫程式與數學強、處理情境弱）、通用助理只能帶來方便的判斷、開源 RAG 工具的規模上限，都是 2025 年初的狀態。2026-12-24 查到的現況：開源的 Onyx 在[部署文件](https://github.com/onyx-dot-app/onyx/blob/main/documentation/deployment/local/terraform.mdx)列出數百萬份文件的規格（專案自述，不是壓測，也沒說答案品質）；[ChatGPT](https://help.openai.com/en/articles/12628342-company-knowledge-in-chatgpt) 與 [Claude](https://support.claude.com/en/articles/12489464-use-enterprise-search) 這類通用助理已能接公司資料並沿用既有權限，採購專用 RAG 前可先拿來當比較基準（官方頁沒有與專用系統的對照）。
+- **可能已過時**：對當時模型能力的描述（寫程式與數學強、處理情境弱）、通用助理只能帶來方便的判斷、開源 RAG 工具的規模上限，都是 2025 年初的狀態。2026-12-24 查到的現況：
+  - 開源工具：Onyx 在[部署文件](https://github.com/onyx-dot-app/onyx/blob/main/documentation/deployment/local/terraform.mdx)列出數百萬份文件的規格（專案自述，不是壓測，也沒說答案品質）。
+  - 通用助理：[ChatGPT](https://help.openai.com/en/articles/12628342-company-knowledge-in-chatgpt) 與 [Claude](https://support.claude.com/en/articles/12489464-use-enterprise-search) 已能接公司資料並沿用既有權限，採購專用 RAG 前可先拿來當比較基準（官方頁沒有與專用系統的對照）。
 - 閱讀頁標題寫「10 Lessons」，講者口頭沒有逐條編號；上表的編號是依演講順序排的。
 
 **勿引用**：
@@ -66,4 +66,8 @@ Kiela 先擺出落差：McKinsey 估計 AI 可為全球經濟增加 4.4 兆美�
 - 「只有四分之一的企業從 AI 得到價值」。Kiela 口述出自 Forbes 的一項研究，沒有給篇名與年份，閱讀頁沒有採用。
 - 「企業可能有兩萬個使用情境」。這是講者舉例用的假設數字。
 
-第 9 條要求答案能追回出處，[[Jerry-Liu-先快速解析再挑頁做視覺檢查]] 的抽取示範是具體做法之一：每個抽取值附回到原文位置的引用。第 3 條主張不必先清資料，[[George-Fraser-讓資料團隊為-AI-提供脈絡]] 的立場相反：分析型問題應該接已經整理好業務規則的資料倉儲。兩人談的資料型態不同（雜亂文件對結構化紀錄），適用範圍要分開看。跨場對照見 [[AI-Engineer-演講精華-RAG-與文件處理的演進]]。
+## 和同主題演講的關係
+
+- **第 3 條（不必先清資料）**：[[George-Fraser-讓資料團隊為-AI-提供脈絡]] 的立場相反，主張分析型問題應該接已經整理好業務規則的資料倉儲。兩人談的資料型態不同（雜亂文件對結構化紀錄），適用範圍要分開看。
+- **第 6 條（切塊交給平台）**：[[Jerry-Liu-上線-RAG-先建評估再調切塊與檢索]] 的立場相反，把調 chunk size 列為 table stakes，建議遇到品質問題先從這類便宜的調整做起。哪一邊適用，要看團隊有沒有人力長期維護這些細節（本頁判讀），對照見 [[AI-Engineer-演講精華-RAG-與文件處理的演進]]。
+- **第 9 條（答案能追回出處）**：[[Jerry-Liu-先快速解析再挑頁做視覺檢查]] 的抽取示範是具體做法之一，每個抽取值附回到原文位置的引用。

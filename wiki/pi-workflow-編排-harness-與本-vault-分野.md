@@ -23,7 +23,10 @@ tags:
 
 stage pattern 與內建流程清單見 [README](https://github.com/AgwaB/pi-workflow)；下文會用到的是 `foreach`（扇出）、`reduce`（綜合）、`dynamic`（自適應編排）三種 pattern，以及 deep-research、deep-review（多視角 code/design 審查）、spec-review（需求可追溯）、impact-review（變更風險分析）四個內建流程。
 
-用 [[Building-Effective-Agents-Anthropic]] 的二分法定位：pi-workflow 屬 **workflow**（LLM 與工具走**預先定義的程式碼路徑**、路徑固定可預測），不是動態自主的 agent。其 stage pattern 直接對應該文五種編排模式：`foreach`＋`reduce` 是**路徑固定**的 parallelization（stage graph 形狀預先定義；扇出項目則由上游 control artifact 於執行時給出 JSON 陣列，[README](https://github.com/AgwaB/pi-workflow) 稱 dynamic fan-out，官方一手；「路徑固定」指 stage 結構而非扇出項目），而 [[多智能體研究系統-Anthropic]] 的 orchestrator-worker 關鍵在**子任務非預先定義、由主控動態委派**，較貼近 pi-workflow 的 `dynamic`（自適應編排）pattern，不是 `foreach`＋`reduce`。
+用 [[Building-Effective-Agents-Anthropic]] 的二分法定位：pi-workflow 屬 **workflow**（LLM 與工具走**預先定義的程式碼路徑**、路徑固定可預測），不是動態自主的 agent。其 stage pattern 對應該文五種編排模式：
+
+- `foreach`＋`reduce` 是**路徑固定**的 parallelization。固定的是 stage graph 的形狀，不是扇出項目：項目由上游 control artifact 於執行時給出 JSON 陣列，[README](https://github.com/AgwaB/pi-workflow) 稱 dynamic fan-out（官方一手）。
+- `dynamic`（自適應編排）較貼近 [[多智能體研究系統-Anthropic]] 的 orchestrator-worker，後者的關鍵在**子任務非預先定義、由主控動態委派**。
 
 ## 兩層分野
 
@@ -36,7 +39,10 @@ stage pattern 與內建流程清單見 [README](https://github.com/AgwaB/pi-work
 
 **知識層無可借**：本 vault 的價值在知識編譯一次後持續互聯維護（複利資產），pi-workflow 完全不處理這件事。
 
-**編排層已被覆蓋**：stage graph（扇出→驗證→綜合、loop-until、resume）在本環境已有——(1) Claude Code 內建 **Workflow 工具**本身就是 stage graph 編排器：能做 stage graph 串接、fan-out/pipeline 平行、loop-until 迴圈、對抗式 verify，run 可 resume 續跑（介面識別名隨版本可變），功能上是 pi-workflow 的對應甚至超集；(2) 具體流程也已 codify 成 skill：`deep-research`（扇出＋多票對抗查證＋綜合）≈ pi-workflow 的 deep-research，`mini-research`（一項目一 subagent、成本可控）是它沒有的省成本變體。
+**編排層已被覆蓋**：stage graph（扇出→驗證→綜合、loop-until、resume）在本環境已有兩種等價物。
+
+1. Claude Code 內建的 **Workflow 工具**本身就是 stage graph 編排器：能做 stage graph 串接、fan-out/pipeline 平行、loop-until 迴圈、對抗式 verify，run 可 resume 續跑（介面識別名隨版本可變），功能上是 pi-workflow 的對應甚至超集。
+2. 具體流程也已 codify 成 skill：`deep-research`（扇出＋多票對抗查證＋綜合）對應 pi-workflow 的 deep-research；`mini-research`（一項目一 subagent、成本可控）是它沒有的省成本變體。
 
 ## 為何不引入其命名 workflow 目錄機制
 
@@ -55,7 +61,7 @@ stage pattern 與內建流程清單見 [README](https://github.com/AgwaB/pi-work
 - [[LLM-Wiki-知識管理模式]]——本 vault 知識層的設計原型，pi-workflow 不觸及的那一層。
 - [[Agent-Harness-Engineering-框架綜述]]——harness 工程的 workflows/agents 二分綜述，本頁「編排職能已被 harness 覆蓋」的定位即座落於此主軸。
 - [[Context-優先與多-agent-的適用邊界]]——多 agent 何時才划算的判準頁（含 Cognition／MAST 反面實證），支撐本頁「先鋪一層命名 workflow 違反反過度工程紀律」的論點。
-- [[LLM-方案定價與-coding-agent-比較]]——該頁 2026-09-09 的 agy 生態盤點為本頁「編排職能被 harness 吸收、獨立編排層長不大」提供一次分布層面的旁證：跨 harness 技能庫（wshobson/agents 39.5k★）與統一調度層（天花板約 300★）的星數差了兩個量級。
+- [[LLM-方案定價與-coding-agent-比較]]——該頁 2026-09-09 的 agy 生態盤點為本頁「編排職能被 harness 吸收、獨立編排層長不大」提供一次分布層面的旁證：跨 harness 技能庫與統一調度層的 GitHub 星數差了兩個量級。
 - [[Agent-工作流-Pattern-藍本庫]]——該頁第二層把 workflow／agent 的分野定在「branches 與 stop conditions 在執行前是否靜態可知」，與本頁用來定位 pi-workflow 的「路徑預先定義」是同一判準的兩種表述；本頁把該判準套到單一工具上，該頁則給出跨來源的 pattern 挑選清單與各自失效邊界。
 - [[Multica-與-agent-看板的用法與適用邊界]]——另一個「要不要引入一整套編排機制」的工具評估：Multica Squad 的角色分工結構上是互不共享 context 的獨立 run，結論方向與本頁一致。
 - [[pi-與-OpenCode-v2-比較]]——pi 本體的定位與取捨；pi-workflow 是其「無內建 subagent」哲學下的第三方編排層。

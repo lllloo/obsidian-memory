@@ -13,7 +13,17 @@ tags:
 
 2026-09-23 回答「有沒有像 Hermes gateway 那樣、但獨立不綁在 Hermes 內的東西」的 Query 回存。授權與維護狀態為 GitHub API 當日查得（OpenAB 與 Switch 兩列為 2026-12-24 查得）；功能描述經 README 或官方文件複核，WebSearch 摘要未複核的不列。**強度**：目錄層事實「高」；未實測任何一套。
 
-**一句話**：Hermes 與 OpenClaw 的 gateway 是「gateway 內含 agent runtime」；獨立 gateway 是「gateway 外接既有 CLI agent」。多 agent 通吃的是 cc-connect（2026-12-24 補：另有 OpenAB 與 Switch，見第一層表格）；已用 tmux／herdr 跑 agent 的人零改動可接 ccgram（**「零改動」已被取代（2026-12-24）**：要先裝 hook，herdr 下還要重啟既有 agent，見「第二層」）；各家官方 channel 只綁自家。
+**一句話**：Hermes 與 OpenClaw 的 gateway 是「gateway 內含 agent runtime」；獨立 gateway 是「gateway 外接既有 CLI agent」。
+
+## 怎麼選
+
+三層的差別是「誰持有 session」：
+
+- **第一層由 gateway 起 agent**：多 agent 通吃，選 cc-connect、OpenAB 或 Switch。
+- **第二層 session 在你的多工器裡**，gateway 只是看得到、按得到：已用 tmux／herdr 跑 agent 的人可接 ccgram，但要先裝 hook，herdr 下還要重啟既有 agent。
+- **第三層 session 在 agent 自己的 process 裡**，channel 是它的 plugin：各家官方 channel 只綁自家。
+
+要「換 agent 不換 gateway」選第一或第二層；要最少元件、且只用一家 agent，第三層官方方案最省事。想用一個工具同時取代聊天入口與 agent 管理，目前沒查到明確勝過「Hermes＋Herdr」的候選，見「能不能少一個系統」。
 
 ## 三層盤點
 
@@ -33,33 +43,35 @@ tags:
 
 ### 第二層：Telegram 對終端多工器的橋，agent 不限
 
-- [ccgram](https://github.com/alexei-led/ccgram)（Python 3.14+，MIT）：一個 Telegram topic 對應一個 tmux 視窗、**herdr** session 或 agterm session；監看終端輸出並送鍵，故 Claude Code、Codex、Gemini、pi、純 shell 皆可。herdr 模式需先 `herdr integration install`。與 [[Herdr-使用方法]] 的環境直接相容。但不是零改動：裝完 integration 後，已在跑的 agent 要重啟才有 session 身分，還要設 `CCGRAM_MULTIPLEXER=herdr` 並執行 `ccgram hook --install`（[README](https://github.com/alexei-led/ccgram/blob/main/README.md)）。另外，從 Telegram 開新 session [預設是 YOLO 模式](https://github.com/alexei-led/ccgram/blob/main/docs/providers.md)，Claude Code 會帶 `--dangerously-skip-permissions`、Codex 會關掉核准與沙箱；要保留核准，單次用 `claude:safe …`，或全域設 `CCGRAM_DEFAULT_MODE=normal`（官方文件一手，未實測）。
+- [ccgram](https://github.com/alexei-led/ccgram)（Python 3.14+，MIT）：一個 Telegram topic 對應一個 tmux 視窗、**herdr** session 或 agterm session；監看終端輸出並送鍵，故 Claude Code、Codex、Gemini、pi、純 shell 皆可。herdr 模式需先 `herdr integration install`。與 [[Herdr-使用方法]] 的環境直接相容。
+  - **不是零改動**（原寫「零改動可接」，已被取代（2026-12-24））：裝完 integration 後，已在跑的 agent 要重啟才有 session 身分，還要設 `CCGRAM_MULTIPLEXER=herdr` 並執行 `ccgram hook --install`（[README](https://github.com/alexei-led/ccgram/blob/main/README.md)）。
+  - **從 Telegram 開新 session [預設是 YOLO 模式](https://github.com/alexei-led/ccgram/blob/main/docs/providers.md)**：Claude Code 會帶 `--dangerously-skip-permissions`、Codex 會關掉核准與沙箱；要保留核准，單次用 `claude:safe …`，或全域設 `CCGRAM_DEFAULT_MODE=normal`（官方文件一手，未實測）。
 - [ccbot](https://github.com/six-ddc/ccbot)（MIT）：同路線，只做 Claude Code 與 tmux。
 
 ### 第三層：綁單一 agent
 
 - **Claude Code Channels**（官方，research preview；四家裡唯一把「第三方聊天平台推進本機 session」做成官方功能的）：Telegram、Discord、iMessage 三個 plugin。Team／Enterprise 需管理員開 `channelsEnabled`。另有 Remote Control 從 claude.ai 或手機 app 接本機 session。
 - **pi**：[pi-messenger-bridge](https://github.com/tintinweb/pi-messenger-bridge)（MIT，2026-05-09 後未動；Telegram、WhatsApp、Slack、Discord、Matrix）、[pi-chat](https://github.com/earendil-works/pi-chat)（官方組織，Apache-2.0；Discord／Telegram 各頻道一個 Gondolin micro-VM）、pi-telegram、TelePi。
-- **Codex**（2026-09-23 補查）：**沒有對應 Claude Code Channels 的官方功能**。官方兩條路都不是「第三方平台推進本機 CLI session」：Codex Remote 是 ChatGPT 手機 app 掃 QR 碼配對桌機（手機端文件寫的是 ChatGPT 桌面 app、明言不能從 CLI 設定；但 CLI 另有 experimental 的 `codex remote-control`／`start`／`pair`，可在無桌面 app 的主機起 app-server daemon 並印手動配對碼，已載於[官方 CLI 命令參考](https://learn.chatgpt.com/docs/developer-commands?surface=cli)，與[手機端文件](https://learn.chatgpt.com/codex/remote-connections)彼此不一致；官方文件與 openai/codex 原始碼一手，2026-10-13 補查。純 CLI 主機可以配對但不可靠（2026-12-24 補查）——有使用者讓 [Ubuntu CLI 主機接上 iOS 版](https://github.com/openai/codex/issues/38115)，卻遇到斷線與手機端看不到後續對話；Android 端 2026-11 有[接 Linux CLI 主機配對失敗](https://github.com/openai/codex/issues/60348)的回報，但[同樣的失敗也出現在 Windows 與 macOS 主機](https://github.com/openai/codex/issues/56600)，部分人更新 app 後恢復。以上是 issue 內的個別使用者回報，官方文件仍只列 macOS 與 Windows 桌面 app 為主機）；Codex in [Slack](https://learn.chatgpt.com/docs/third-party/slack.md)／[Linear](https://learn.chatgpt.com/docs/third-party/linear.md) 都在雲端執行，不碰本機。要接 Codex 實務上仍是第一、二層的 cc-connect 或 ccgram，兩者都明列支援 Codex。只接 Codex 的社群橋規模都小：openai/codex 討論 #13144 的 OpenAB 是 [xx025/openab](https://github.com/xx025/openab)（2026-09 後未動），與第一層表格的 openabdev/openab 同名但不同專案；仍在更新的有 [InDreamer/telegram-codex-bridge](https://github.com/InDreamer/telegram-codex-bridge)（MIT；未實測）。
-
-## 判讀
-
-三層的差別是「誰持有 session」：第一層由 gateway 起 agent；第二層 session 在你的多工器裡，gateway 只是看得到、按得到；第三層 session 在 agent 自己的 process 裡，channel 是它的 plugin。要「換 agent 不換 gateway」選第一或第二層；要最少元件、且只用一家 agent，第三層官方方案最省事。
+- **Codex**：**沒有對應 Claude Code Channels 的官方功能**，要接 Codex 實務上仍是第一、二層的 cc-connect 或 ccgram，兩者都明列支援。官方兩條路（Codex Remote、Codex in Slack／Linear）都不是「第三方平台推進本機 CLI session」，細節如下：
+  - **Codex Remote**：ChatGPT 手機 app 掃 QR 碼配對桌機。官方文件彼此不一致：[手機端文件](https://learn.chatgpt.com/codex/remote-connections)寫的是 ChatGPT 桌面 app、明言不能從 CLI 設定，主機只列 macOS 與 Windows；[CLI 命令參考](https://learn.chatgpt.com/docs/developer-commands?surface=cli)卻另有 experimental 的 `codex remote-control`／`start`／`pair`，可在無桌面 app 的主機起 app-server daemon 並印手動配對碼（官方文件與 openai/codex 原始碼一手，2026-10-13 補查）。
+  - **純 CLI 主機可以配對但不可靠**（issue 內的個別使用者回報，2026-12-24 補查）：有人讓 [Ubuntu CLI 主機接上 iOS 版](https://github.com/openai/codex/issues/38115)，卻遇到斷線與手機端看不到後續對話；Android 端 2026-11 有[接 Linux CLI 主機配對失敗](https://github.com/openai/codex/issues/60348)的回報，但[同樣的失敗也出現在 Windows 與 macOS 主機](https://github.com/openai/codex/issues/56600)，部分人更新 app 後恢復。
+  - **Codex in [Slack](https://learn.chatgpt.com/docs/third-party/slack.md)／[Linear](https://learn.chatgpt.com/docs/third-party/linear.md)**：都在雲端執行，不碰本機。
+  - **只接 Codex 的社群橋規模都小**：openai/codex 討論 #13144 的 OpenAB 是 [xx025/openab](https://github.com/xx025/openab)（2026-09 後未動），與第一層表格的 openabdev/openab 同名但不同專案；仍在更新的有 [InDreamer/telegram-codex-bridge](https://github.com/InDreamer/telegram-codex-bridge)（MIT；未實測）。
 
 ## 2026-12-01 補：能不能少一個系統
 
 以「一個工具同時取代聊天入口與 coding agent 管理、沿用本機登入」為標準的 deep-research 回存。**結論：未查到明確勝過「Hermes＋Herdr」的候選**（綜合推論，中強度；全部未實測）。
 
-- [Paseo](https://github.com/getpaseo/paseo)（Apache-2.0，桌面與 iOS／Android）：管 Claude Code、Codex、agy，relay 在新安裝預設關閉；最接近取代 Herdr，但多一個 daemon，文件載明預設 Full access（3-0，廠商自述）。**「預設 Full access」已被取代（2026-12-24）**：這只適用於 [agy](https://github.com/getpaseo/paseo/blob/main/public-docs/providers/antigravity.md) 等個別 provider；[Claude Code 預設 `auto`、Codex 預設 `auto-review`](https://github.com/getpaseo/paseo/blob/main/packages/protocol/src/provider-manifest.ts)（官方原始碼一手，未實測）。
+- [Paseo](https://github.com/getpaseo/paseo)（Apache-2.0，桌面與 iOS／Android）：管 Claude Code、Codex、agy，relay 在新安裝預設關閉；最接近取代 Herdr，但多一個 daemon（廠商自述）。原寫「預設 Full access」，**已被取代（2026-12-24）**：這只適用於 [agy](https://github.com/getpaseo/paseo/blob/main/public-docs/providers/antigravity.md) 等個別 provider；[Claude Code 預設 `auto`、Codex 預設 `auto-review`](https://github.com/getpaseo/paseo/blob/main/packages/protocol/src/provider-manifest.ts)（官方原始碼一手，未實測）。
   - 加上 [Paseo Hub](https://github.com/getpaseo/paseo/blob/main/public-docs/hub/index.md)（獨立服務，Apache-2.0，可自架）後，也能覆蓋部分聊天入口與排程：在 Slack 頻道或 Discord 提及 bot，就會在自己機器上開 agent 並回覆原處，[同一討論串預設接續同一個 session](https://github.com/getpaseo/paseo/blob/main/public-docs/hub/triggers/index.md)。它是目前最貼近「一個工具取代兩者」的組合，但沒有 Telegram，[Slack 私訊也不會觸發](https://github.com/getpaseo/paseo/blob/main/public-docs/hub/triggers/slack.md)，還要多跑一個 Hub。
   - 啟用 Hub 前要自己收緊權限：儀表板的觸發對象預設是所有人，官方範例又多用 `full-access`。自架的 Slack（Socket Mode）與 Discord 不需公開網址（官方文件一手，未實測，2026-12-24）。
-- [Codync](https://github.com/leepokai/Codync)（Apache-2.0，iPhone／Android／桌面）：Claude Code 與 Codex 走 ACP adapter，不是直接跑使用者裝的 CLI（3-0，repo 靜態檢視）。
-- [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control)：手機操控本機 session；Team／Enterprise 預設關閉，須 Owner 啟用，訊息與工具活動存於 Anthropic 伺服器（3-0，官方文件）。
-- Omnara 現為 managed agent 平台，不再是同類候選（3-0，repo）。
-- Hermes 內建 [claude-code](https://github.com/NousResearch/hermes-agent/blob/main/skills/autonomous-ai-agents/claude-code/SKILL.md) 與 [codex](https://github.com/NousResearch/hermes-agent/blob/main/skills/autonomous-ai-agents/codex/SKILL.md) skill，以 `claude -p`、`codex exec` 派工，前提是 CLI 在它能執行指令的機器上；codex skill 記載從 gateway 呼叫時沙箱可能失敗，並建議改 `danger-full-access`（官方 repo 直讀，未經投票）。
+- [Codync](https://github.com/leepokai/Codync)（Apache-2.0，iPhone／Android／桌面）：Claude Code 與 Codex 走 ACP adapter，不是直接跑使用者裝的 CLI（repo 靜態檢視）。
+- [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control)：手機操控本機 session；Team／Enterprise 預設關閉，須 Owner 啟用，訊息與工具活動存於 Anthropic 伺服器（官方文件）。
+- Omnara 現為 managed agent 平台，不再是同類候選（依其 repo）。
+- Hermes 內建 [claude-code](https://github.com/NousResearch/hermes-agent/blob/main/skills/autonomous-ai-agents/claude-code/SKILL.md) 與 [codex](https://github.com/NousResearch/hermes-agent/blob/main/skills/autonomous-ai-agents/codex/SKILL.md) skill，以 `claude -p`、`codex exec` 派工，前提是 CLI 在它能執行指令的機器上；codex skill 記載從 gateway 呼叫時沙箱可能失敗，並建議改 `danger-full-access`（官方 repo 直讀，未實測）。
 - Herdr app 有手機版，但與 TUI 不共用 session，見 [[Herdr-使用方法]]。
 
-**勿引用**（整條 0-3 否決）：「Paseo README 無 Windows／排程說明，不足以取代 Hermes」「Paseo 清單未列 agy 或 Hermes、不儲存也不傳送供應商 API key」。Happy、OpenMausBot、Orca、Conductor、Vibe Kanban 這輪沒有通過查證的主張，不代表不合格。
+**勿引用**（查證否決）：「Paseo README 無 Windows／排程說明，不足以取代 Hermes」「Paseo 清單未列 agy 或 Hermes、不儲存也不傳送供應商 API key」。Happy、OpenMausBot、Orca、Conductor、Vibe Kanban 這輪沒有通過查證的主張，不代表不合格。
 
 ## 關聯
 

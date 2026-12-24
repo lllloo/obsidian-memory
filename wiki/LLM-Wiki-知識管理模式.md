@@ -26,14 +26,16 @@ LLM Wiki 相反：新來源進來時，LLM 讀它、抽取重點、**整合進�
 
 分工：使用者負責選料、探索、問對問題；LLM 負責摘要、交叉引用、歸檔、簿記等所有雜活。原文比喻——**Obsidian 是 IDE，LLM 是程式設計師，wiki 是 codebase**。
 
-編譯式 wiki 不是每種題型都勝過直接查原始文件，2026 年的對照實驗結果不一致：
+### 對照實驗：編譯式 wiki 不是每種題型都較好
 
-- **wiki 對 GraphRAG 等檢索系統**：[LLM-Wiki 論文](https://arxiv.org/abs/2605.25480)自報在多跳 QA 上勝過 HippoRAG 2、LightRAG、GraphRAG 2.0–8.1 F1 點。
-- **讓 agent 逐檔查 wiki 或查原始文件**：[Amazon 作者的實驗](https://arxiv.org/abs/2612.35420)中，150–600 份文件的單跳題，查 wiki 的答案沒有穩定涵蓋更多事實；另一組 62 題多跳題也沒有顯著差異，但查詢 token 約為查原始文件的一半。
+跨來源的綜合題適合先查 wiki，查單一事實或細節時要回讀 raw。2026 年的四個對照實驗結果不一致，要看對手與任務：
+
+- **wiki 對 GraphRAG 等檢索系統**：[LLM-Wiki 論文](https://arxiv.org/abs/2605.25480)以同一 backbone 比較，自報在多跳 QA 上勝過 HippoRAG 2、LightRAG、GraphRAG 2.0–8.1 F1 點，優勢隨 hop 數擴大。
+- **讓 agent 逐檔查 wiki 或查原始文件**：[Amazon 作者的實驗](https://arxiv.org/abs/2612.35420)（合成企業文件）中，150–600 份文件的單跳題，查 wiki 的答案沒有穩定涵蓋更多事實；另一組 62 題多跳題也沒有顯著差異（事實涵蓋率 0.798 對 0.827），但查詢 token 約為查原始文件的一半（不含建 wiki 的一次性成本）。
 - **wiki 對向量 RAG、token 預算相同**：[81 份課程文件的實驗](https://arxiv.org/abs/2612.02851)中，跨主題題 wiki 較準（9.96 對 9.49，滿分 10），單一主題題 RAG 分數略高但未達統計顯著（9.93 對 9.73）；wiki 失分的題目是因為摘要漏掉原始檔的細節。
-- **wiki 對單輪向量 RAG**：[24 篇論文、13 題的預先註冊實驗](https://arxiv.org/abs/2605.18490)中，wiki 較會串連跨論文的發現，但每題 token 約為 RAG 的 21 倍；事後分析顯示，RAG 改成先拆子問題再檢索，就補回大部分差距。
+- **wiki 對單輪向量 RAG**：[24 篇論文、13 題的預先註冊實驗](https://arxiv.org/abs/2605.18490)（單一作者）中，wiki 較會串連跨論文的發現，但每題 token 約為 RAG 的 21 倍；事後分析顯示，RAG 改成先拆子問題再檢索，就補回大部分差距。2026-10-02 的 v3 更正後，舊版所稱的引用支持優勢不成立。
 
-對使用者的影響：跨來源的綜合題適合先查 wiki，查單一事實或細節時要回讀 raw。證據強度：四篇都是未見同儕審查的 preprint，後三篇語料小、以 LLM 評分；其中兩篇的 token 結果方向相反，應是比較對象不同所致（agent 逐檔查找對單輪檢索；本頁推論）。
+證據強度：四篇都是未見同儕審查的 preprint，後三篇語料小、以 LLM 評分。其中兩篇的 token 結果方向相反，應是比較對象不同所致（agent 逐檔查找對單輪檢索；本頁推論）。編譯本身會丟多少事實，見 [[LLM-Wiki-生態實作比較]] 的 WiCER 一條。
 
 ## 三層架構
 
@@ -68,7 +70,9 @@ schema 是關鍵設定：它讓 LLM 成為**有紀律的 wiki 維護者**，而�
 
 ## 已被獨立產品化
 
-2026 年中，Nous Research 的 [[Hermes-Agent]] 有官方維護的 `llm-wiki` skill（2026-10-29 起改為[選裝](https://github.com/NousResearch/hermes-agent/commit/183b5ddd)；官方 repo 一手，未實際安裝測試），文件明言「Based on Andrej Karpathy's LLM Wiki pattern」，逐字複刻 raw／wiki／schema 三層架構——證明這套模式不是本 vault 的孤例，已被獨立的 AI agent 產品採用。其後生態進一步展開（nvk/llm-wiki、Astro-Han 等多個獨立實作，加上結果不一的受控比較，見上文「與 RAG 的核心差異」），各實作的收斂與分歧見 [[LLM-Wiki-生態實作比較]]。差別在 Hermes 的 wiki 比較像外接的圖書館，疊在自己的**有界核心記憶**（`MEMORY.md`／`USER.md`，session 級快照）之下，形成雙層結構；本 vault 現也有對應的有界核心記憶層（[[MEMORY]]，40 行上限、agent 逐回合即時寫），但份量遠小於 Hermes 的雙系統，仍以 wiki 為主要複利資產——兩者對照見 [[Hermes-Agent]] 任務管理一節。
+這套模式不是本 vault 的孤例，已被獨立的 AI agent 產品採用：Nous Research 的 [[Hermes-Agent]] 有官方維護的 `llm-wiki` skill（2026-10-29 起改為[選裝](https://github.com/NousResearch/hermes-agent/commit/183b5ddd)；官方 repo 一手，未實際安裝測試），文件明言「Based on Andrej Karpathy's LLM Wiki pattern」，逐字複刻 raw／wiki／schema 三層架構。nvk/llm-wiki、Astro-Han 等其他獨立實作的收斂與分歧見 [[LLM-Wiki-生態實作比較]]。
+
+差別在 Hermes 的 wiki 比較像外接的圖書館，疊在自己的**有界核心記憶**（`MEMORY.md`／`USER.md`，session 級快照）之下，形成雙層結構。本 vault 現也有對應的有界核心記憶層（[[MEMORY]]，40 行上限、agent 逐回合即時寫），但份量遠小於 Hermes 的雙系統，仍以 wiki 為主要複利資產；兩者對照見 [[Hermes-Agent]] 任務管理一節。
 
 ## 選配工具
 
@@ -92,6 +96,4 @@ schema 是關鍵設定：它讓 LLM 成為**有紀律的 wiki 維護者**，而�
 - 檢索範式對照：[[多智能體研究系統-Anthropic]]——該頁「動態多步搜尋 vs 靜態 RAG」與本頁「編譯一次持續維護 vs 每次查詢重檢索」是同一組張力的不同切面。
 - 交換格式邊界：[[OKF-與本-vault-的相容性]]——本模式與外部交換格式 OKF 的適用邊界：內部不遷移、保留為未來匯出 profile 的拍板在該頁。
 - 自主整理的延伸：[[AI-自主整理知識庫的機制]]——本頁 Lint 動作中「缺專屬頁的概念」「可用 web search 補的缺口」兩項，在該頁展開成具名系統的偵測與補寫做法，並附反覆改寫會失真的反面實證。
-
-Garry Tan 的 company brain 是同類做法的公司版：他說公司記憶庫是 library 加 librarian，並把保留來源、解決矛盾、修剪舊資料列為維護工作，見 [[Garry-Tan-用-skill-檔與公司記憶庫組織-agent-工作]]（講者自述，無量測；2026-12-22 補）。
-
+- 公司版的同類做法：[[Garry-Tan-用-skill-檔與公司記憶庫組織-agent-工作]]——他說公司記憶庫（company brain）是 library 加 librarian，並把保留來源、解決矛盾、修剪舊資料列為維護工作（講者自述，無量測）。

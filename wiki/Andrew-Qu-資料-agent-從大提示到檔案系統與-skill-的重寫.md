@@ -17,6 +17,8 @@ tags:
 
 Vercel 的資料團隊人少，行銷與業務每丟來一個問題，資料科學家就得放下手上的事去寫查詢、整理結果、回報。Vercel 的 Andrew Qu（閱讀頁稱他 Chief of Software）在 AI Engineer World's Fair 2026（2026-06-29 至 07-02）講了他和資料 VP 怎麼把這整段工作交給一個叫 D0 的 agent，影片 2026-09-15 上架，約 17 分鐘，原料見 [[AI-Engineer-Qu-How-We-Solved-Agent-Building]]。D0 前後重寫好幾次，最後一次是用演講兩週前發表的自家框架 Eve。模型與產品都是演講當時的狀態。
 
+改善最明顯的一步，是把為各階段量身做的工具換成 sandbox 裡的檔案系統加 bash。這個結果有兩個但書：模型同時也換了，提升不能全算在架構上；資料定義本來就要乾淨，否則只會更快得到錯的查詢。
+
 ## 五個版本
 
 | 版本 | 做法 | 結果或卡住的地方 |
@@ -76,4 +78,9 @@ Qu 說 Eve 以開源為前提設計，可以換上 Postgres、OpenAI Responses A
 - skill 由排程自動蒸餾，演講與訪談都沒有說明錯的 skill 怎麼被發現。
 - 「建議自己做」來自 Vercel 一家的經驗，閱讀頁也註明這不是跨組織的比較。
 
-跨場對照見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]。既有頁：[[Owen-Kephart-用-eve-打造公司共用的-Slack-agent]] 是同年 12 月上架的另一場 Vercel 演講，補上這場沒展開的部分：共用 agent 用誰的憑證、等核准時怎麼釋放算力、憑證為何不放進沙箱。[[Context-優先與多-agent-的適用邊界]] 主張能力來自 context、編排是另一回事，D0 從串接 agent 改回單一 agent 的經過可當一個支持的案例。[[Philipp-Schmid-刪掉九成-harness-反而更好]] 是提醒：那場的數據裡純 Bash 的 harness 反而最貴，刪工具之後要連成本一起量。
+## 相關頁
+
+- [[AI-Engineer-演講精華-MCP-與-agent-平台]]：跨場對照。
+- [[Owen-Kephart-用-eve-打造公司共用的-Slack-agent]]：同年 12 月上架的另一場 Vercel 演講，補上這場沒展開的部分：共用 agent 用誰的憑證、等核准時怎麼釋放算力、憑證為何不放進沙箱。
+- [[Context-優先與多-agent-的適用邊界]]：主張能力來自 context、編排是另一回事。D0 從串接 agent 改回單一 agent 的經過可當一個支持的案例。
+- [[Philipp-Schmid-刪掉九成-harness-反而更好]]：提醒刪工具之後要連成本一起量，那場的數據裡純 Bash 的 harness 反而最貴。

@@ -49,7 +49,9 @@ skill 到處都下載得到，裝了一堆卻拼不出一套能用的流程，Ma
 
 **Leading words**（[12:23](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=743s)）是把很多意思壓進很短的詞。他的說法是 agent 會在思考與輸出裡重複這個詞，行為跟著被帶過去。例子：agent 接到大任務會一層一層做，先做完整個資料庫層，再做 schema、API、前端，很晚才有東西能跑。與其寫一長段警告，他在 skill 裡反覆用 "vertical slice" 這個開發圈熟悉的詞。檢查方法是看 reasoning trace 有沒有出現 "thin vertical slice"；沒有的話換更具體的詞，也可以請 agent 幫忙想候選。
 
-**Legwork**（[14:54](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=894s)）指 agent 在某一步下的工夫不夠。他說試過的每一種 plan mode 都有這個問題：agent 看得到最終目標是產出計畫，問幾個問題就急著寫。他的解法是拆成兩個 skill，`/grill-with-docs` 只負責追問，跑完再由他叫 `/to-prd`；agent 一次只看得到一個階段（[15:46](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=946s)）。他提醒不必把每個 skill 都拆成單步，只用在真的需要多下工夫的階段。他現行的指引補上先後順序：先把該步的完成條件寫明確，條件實在無法更明確、又確實看到 agent 趕工，才拆。拆開後要靠交接或 subagent 換一個 context 才藏得住；在原本的 context 裡直接呼叫，後續步驟仍看得到（[`writing-for-agents`](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md)；經驗法則，沒有量測）。
+**Legwork**（[14:54](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=894s)）指 agent 在某一步下的工夫不夠。他說試過的每一種 plan mode 都有這個問題：agent 看得到最終目標是產出計畫，問幾個問題就急著寫。他的解法是拆成兩個 skill，`/grill-with-docs` 只負責追問，跑完再由他叫 `/to-prd`；agent 一次只看得到一個階段（[15:46](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=946s)）。他提醒不必把每個 skill 都拆成單步，只用在真的需要多下工夫的階段。
+
+他現行的指引補上先後順序：先把該步的完成條件寫明確，條件實在無法更明確、又確實看到 agent 趕工，才拆。拆開後要靠交接或 subagent 換一個 context 才藏得住；在原本的 context 裡直接呼叫，後續步驟仍看得到（[`writing-for-agents`](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md)；經驗法則，沒有量測）。
 
 ## Pruning：三種該刪的東西
 

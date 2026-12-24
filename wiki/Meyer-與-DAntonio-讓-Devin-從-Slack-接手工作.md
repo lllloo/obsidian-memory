@@ -20,6 +20,12 @@ Santiago 在預覽環境按不了 **Request Payment**，把問題貼進 Slack。
 
 這是 [[AI-Engineer-Meyer-DAntonio-Do-It-All-With-Devin]] 的[現場案例](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=914s)。講者來自 Cognition，前半段是 Meyer 的個人流程，後半段由 Giovanni D’Antonio 談模型與評測。把付款案例當成驗收題，是綜合兩段的讀法。
 
+**重點**：
+
+- 有回報、有調查、有回覆，不等於問題已恢復。驗收要回到原環境重試，沒重試就保留為待驗證。
+- 自動化的共用紀錄、個人記憶與 Slack 原對話是三份存取範圍不同的狀態，自動化開出的 session 不讀寫個人記憶。
+- 講者展示的生成速度差距只算 token 輸出，不能引用成完整 PR 審查快了三倍。
+
 ## 一條訊息怎麼帶起兩份 review
 
 1. **留下工作脈絡。** Meyer 把通報、待辦和前一天未解的阻礙放到團隊可見的頻道。早上十點的摘要還能回答「哪個阻礙我花半分鐘就能解除」。合併後要找回最初的回報者，請對方在原環境確認。[4:43 起](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=283s)
@@ -42,7 +48,9 @@ Santiago 在預覽環境按不了 **Request Payment**，把問題貼進 Slack。
 
 ## 評分器漏掉的最後一步
 
-[24:53 的速度比較](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=1493s)用模擬重播比較 800 個 token。每秒 200 與 60 個 token 分別約需 4 秒和 13.3 秒，前者是 SWE-2 Flash，後者是較大的 SWE-2。這段沒有把取資料、等工具和跑測試的時間算進去。**勿引用成完整 PR 審查快了三倍。** 換成快的模型也不一定保住能力：[廠商自報](https://cognition.com/blog/swe-2-flash)兩者在 FrontierCode 2.0 幾乎同分（24.0 對 24.1；演講投影片寫 24.0 對 23.8），DeepSWE 1.1 則是 60.1 對 73.0。
+[24:53 的速度比較](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=1493s)用模擬重播比較 800 個 token。每秒 200 與 60 個 token 分別約需 4 秒和 13.3 秒，前者是 SWE-2 Flash，後者是較大的 SWE-2。這段沒有把取資料、等工具和跑測試的時間算進去。**勿引用成完整 PR 審查快了三倍。**
+
+換成快的模型也不一定保住能力：[廠商自報](https://cognition.com/blog/swe-2-flash)兩者在 FrontierCode 2.0 幾乎同分（24.0 對 24.1；演講投影片寫 24.0 對 23.8），DeepSWE 1.1 則是 60.1 對 73.0。
 
 [42:27 的問答](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=2547s)轉向誰能判定任務完成。若模型產生題目又替題目寫驗證器，得分捷徑就可能被強化。D’Antonio 提到團隊仍做人工評分。他的[評測文章](https://www.giovannidantonio.com/blog/science-of-benchmarking-part-1)把每題輸出、判定、延遲、token 與成本分開存，讓人能回看分歧。
 

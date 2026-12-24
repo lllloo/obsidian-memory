@@ -18,7 +18,7 @@ Mario Zechner 在 [[AI-Engineer-Zechner-Building-pi-in-a-World-of-Slop]]（AI En
 
 ## 第一幕：context 不在自己手上
 
-他先稱讚 Claude Code 團隊開創了這個類別，再說明自己離開的理由（[0:15 起](https://www.youtube.com/watch?v=RjfbvDXpFls&t=15s)）。以下都是演講當時他對各工具的描述：
+他先稱讚 Claude Code 團隊開創了這個類別，再說明自己離開的理由（[0:15 起](https://www.youtube.com/watch?v=RjfbvDXpFls&t=15s)）。以下都是演講當時他對各工具的描述，其中 OpenCode 的兩項與 Claude Code 的擴充方式後來已有變化，見「強度與限制」：
 
 | 對象 | 他的不滿 |
 |---|---|
@@ -38,7 +38,9 @@ Mario Zechner 在 [[AI-Engineer-Zechner-Building-pi-in-a-World-of-Slop]]（AI En
 - **刻意不內建**：MCP、subagent、plan mode、背景工作。他自己用 CLI 工具加 skill、tmux、Markdown 檔取代，使用者也可以叫 pi 自己把缺的功能做出來。**已被取代（2026-12-24）**：MCP 從 2026-09-29 的 v0.99.0 起成為可停用的內建 extension，工具預設不塞進 context，由模型寫 JavaScript 在沙箱裡呼叫；團隊說明是 MCP 變了，而且 pi 本來就需要這種沙箱（[公告](https://earendil.com/posts/you-said-no-mcp/)、[文件](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/mcp.md)；官方一手、未實測）。subagent 與 plan mode 仍不內建。
 - **預設不問權限**：他不認為每次 bash 都跳確認框是好的安全模型，改由使用者依自己的需求建控制。這等於把安全責任交給使用者。
 
-擴充靠 TypeScript 模組，一個檔就能加工具、slash command、事件處理、自訂 compaction 或換掉 TUI。pi 隨附自己的文件與 extension 範例，system prompt 指示 agent 需要時去讀，所以流程是：使用者寫規格 → agent 讀文件寫 extension → hot reload 在同一個 session 生效 → 看效果再改。他舉的例子是 Claude Code 推出 `/btw` 後，他把需求寫成一段 prompt 貼出來，有人讓 agent 在五分鐘內做出功能更多的版本，不必 fork pi（[9:29](https://www.youtube.com/watch?v=RjfbvDXpFls&t=569s)）。套件經 npm 或 git 散布，他不想再做一個 marketplace。
+擴充靠 TypeScript 模組，一個檔就能加工具、slash command、事件處理、自訂 compaction 或換掉 TUI。pi 隨附自己的文件與 extension 範例，system prompt 指示 agent 需要時去讀，所以流程是使用者寫規格，agent 讀文件寫出 extension，hot reload 在同一個 session 生效，看效果再改。
+
+他舉的例子是 Claude Code 推出 `/btw` 後，他把需求寫成一段 prompt 貼出來，有人讓 agent 在五分鐘內做出功能更多的版本，不必 fork pi（[9:29](https://www.youtube.com/watch?v=RjfbvDXpFls&t=569s)）。套件經 npm 或 git 散布，他不想再做一個 marketplace。
 
 成績方面，pi 在 10 月的 Terminal-Bench 2.0 排行榜搭 Claude Opus 4.5 排第六（61 筆中），297 題過 152 題，51.2% ± 2.9%，那時 pi 還沒有 compaction（[10:24](https://www.youtube.com/watch?v=RjfbvDXpFls&t=624s)）。**已被取代（2026-12-24）**：引用成績請改用第七名、49.8% ± 2.4%，那是[他自己部落格](https://mariozechner.at/posts/2025-11-30-pi-coding-agent/)列的完整測試（每題五次，對照 2025-12-02 的排行榜）。第六名那組出自同一篇，是只在歐洲時段跑、當時還沒跑完的第二輪，297 應是測試次數而非題數。口述的「10 月」也對不上，Claude Opus 4.5 在 [2025-11-24](https://www.anthropic.com/news/claude-opus-4-5) 才發佈。
 

@@ -16,6 +16,12 @@ tags:
 
 Nous Research 開源、MIT 授權的**自我進化 AI agent**，標語 *The agent that grows with you*。定位為 coding／personal agent，與 Claude Code、OpenClaw 同類，但差異化主打**內建學習迴路**：記憶與 skill 是會複利成長的資產，而非每次從零開始。原始資料見 [[Hermes-Agent-NousResearch]]。
 
+採用前先知道三件事（皆為官方一手、未實測，依據在各節）：
+
+- agent 自建的 skill **預設免人工核准就寫入**，要審查得自己開。
+- 回合數與 subagent 步數**預設都沒有上限**，成本要自己設限。
+- 無人值守時擋合併 PR、推 `main` 的檢查，在 Docker 等容器 backend 會略過。
+
 > 這套哲學與本 vault 背後的 [[LLM-Wiki-知識管理模式]] 不只是「同源」，而是**同一套官方 skill**：Hermes 內建的 `llm-wiki` skill（2026-10-29 起改為官方選裝、不再預設載入，見下表）直接聲明採用 Karpathy 的 LLM Wiki pattern，與本 vault 的三層架構一一對應——證明這套方法論已被獨立產品化，不是本 vault 的孤例。差別在 Hermes 另外疊了一條獨立複利軸：`llm-wiki`（陳述性知識，是什麼）之外，還有自主 **skill 庫**複利程序性知識（怎麼做），兩軸互補、各自演進。
 
 ## 核心差異：學習迴路（Learning Loop）
@@ -25,22 +31,31 @@ Nous Research 開源、MIT 授權的**自我進化 AI agent**，標語 *The agen
 | 機制 | 作用 |
 |---|---|
 | 有界核心記憶（Bounded core memory） | `MEMORY.md`／`USER.md` 各有字元上限（出處 [[Hermes-Agent-NousResearch]]），session 開始一次性注入、中途絕不改變（保留 prefix cache）；寫爆時**不自動摘要精簡，直接報錯**，逼 agent 自己合併/刪除過時條目 |
-| Autonomous skill creation | 完成複雜任務（5+ 次工具呼叫）成功、解決錯誤、使用者糾正、或發現非顯而易見流程時觸發，自動把流程萃取成可重用 skill；預設免人工核准即可寫入（可改成逐筆審核，見下方「待查風險」）。**已被取代（2026-10-13）**：「5+ 次工具呼叫」為 2026-07 快照時官方 system prompt 的措辭，現已移除——官方 [`agent/prompt_builder.py`](https://github.com/NousResearch/hermes-agent/blob/main/agent/prompt_builder.py) 註解載明該句在訂閱制 OAuth 憑證下會觸發 Anthropic 伺服端內容過濾、以計費樣貌的 HTTP 400 浮現，現行 prompt 只寫「When you work out a non-trivial workflow, record it with skill_manage for future reuse」；官方 [skills.md](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/skills.md) 列的觸發情境為「值得重複的多步驟流程／遇錯後找到可行路徑／使用者糾正」，無數字門檻（一手來源已回讀，未實測；措辭切換的確切 commit／日期未能定位） |
+| Autonomous skill creation | 遇到值得重複的多步驟流程、出錯後找到可行路徑、或被使用者糾正時，自動把流程萃取成可重用 skill，沒有數字門檻（官方 [skills.md](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/skills.md)；舊說法「5+ 次工具呼叫」見表後）；預設免人工核准即可寫入（可改成逐筆審核，見下方「skill 寫入的把關」） |
 | Skill self-improvement | skill 在使用過程中自我修正 |
 | Autonomous Curator | 自主策展人：**預設只依未使用天數標記過時並封存**，LLM 合併重疊是選用；pinned 只擋刪除與自動狀態轉換，agent 仍可編輯，要完全擋改寫須用 `hermes curator lock`（官方 [curator.md](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/curator.md) 一手，未實測） |
 | `llm-wiki` skill（官方維護，2026-10-29 起改為[選裝](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/research/llm-wiki/SKILL.md)） | **逐字複刻 Karpathy 的 LLM Wiki 模式**（raw/wiki/schema 三層），文件明言「Based on Andrej Karpathy's LLM Wiki pattern」——見 [[LLM-Wiki-知識管理模式]]；另維護 append-only `log.md`（超 500 條按年輪替，與 index 並列導航骨幹），在生態中的治理定位見 [[LLM-Wiki-生態實作比較]] |
-| Session search（FTS5） | 所有 session 存進 SQLite `~/.hermes/state.db`，agent 用 `session_search` 工具以 FTS5 全文檢索過往對話做跨 session 回憶（官方 [memory.md](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/memory.md) 一手）；是否經 LLM 摘要兩份官方文件說法相左，見下方更正框 |
+| Session search（FTS5） | 所有 session 存進 SQLite `~/.hermes/state.db`，agent 用 `session_search` 工具以 FTS5 全文檢索過往對話做跨 session 回憶（官方 [memory.md](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/memory.md) 一手）；是否經 LLM 摘要兩份官方文件說法相左，見表後 |
 | 外接長期知識庫 | 可選接 memory provider 外掛（同時只能啟用一個，清單見 [memory-providers.md](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/memory-providers.md)），對應核心記憶（大腦）之外的圖書館 |
 
-> ⚠️ **更正**（2026-07-09 deep-research 對抗式驗證）：先前版本描述的「agent 靠週期性 nudge 記憶」與「FTS5 全文檢索過往對話＋LLM 摘要做跨 session 回憶」查無官方文件依據，已被驗證駁回（0–3 票），改以上表「有界核心記憶」的官方逐字描述取代。
->
-> **已被取代（2026-10-07）**：上述否決是 verifier 過度否決，兩項主張都有官方一手依據，且寫這條更正時就已存在。官方 README 在 2026-07-09 前的版本（[commit c6c1fd8](https://github.com/NousResearch/hermes-agent/blob/c6c1fd8b6b6828361bc117b532848537904ac562/README.md)）與[現行版](https://github.com/NousResearch/hermes-agent/blob/main/README.md)皆逐字寫「Agent-curated memory with periodic nudges... FTS5 session search with LLM summarization for cross-session recall」；設定另有 `memory.nudge_interval`／`skills.creation_nudge_interval` 控制 nudge 週期；官方 [memory.md](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/memory.md) 有整節講 `session_search`（SQLite `state.db` + FTS5），已補進上表。唯一出入是「LLM 摘要」：README 說有，memory.md 現行寫「Search queries return actual messages from the DB — no LLM summarization」，兩份官方文件互相矛盾，引用時以 memory.md 的「回傳原始訊息」為較具體描述、但仍屬未實測（一手來源已回讀原文）。
+**觸發門檻的舊說法**：原寫「完成複雜任務（5+ 次工具呼叫）成功」會觸發建 skill，**已被取代（2026-10-13）**。那是 2026-07 快照時官方 system prompt 的措辭，現已移除：官方 [`agent/prompt_builder.py`](https://github.com/NousResearch/hermes-agent/blob/main/agent/prompt_builder.py) 註解載明該句在訂閱制 OAuth 憑證下會觸發 Anthropic 伺服端內容過濾、以計費樣貌的 HTTP 400 浮現，現行 prompt 只寫「When you work out a non-trivial workflow, record it with skill_manage for future reuse」（一手來源已回讀，未實測；確切切換時間未能定位）。
 
-其中 **skill 相容 agentskills.io 開放標準**——與本 repo `AGENTS.md` 遵循的同一標準，理論上 skill 可跨 Hermes / Claude Code / Cursor 等工具移植；但「skill 目錄結構與本 vault `.agents/skills` 慣例高度同構」一說同樣查無依據，已被驗證駁回，勿引用。
+**週期性 nudge 與 session search 都有官方依據**（2026-07-09 曾誤判為查無依據，2026-10-07 回讀原文翻案）：官方 README 在 2026-07-09 前的版本（[commit c6c1fd8](https://github.com/NousResearch/hermes-agent/blob/c6c1fd8b6b6828361bc117b532848537904ac562/README.md)）與[現行版](https://github.com/NousResearch/hermes-agent/blob/main/README.md)皆逐字寫「Agent-curated memory with periodic nudges... FTS5 session search with LLM summarization for cross-session recall」；設定另有 `memory.nudge_interval`／`skills.creation_nudge_interval` 控制 nudge 週期。
 
-格式可移植不等於來源可信：Hermes 自 v1.1.0 起不再從 skills.sh 與 ClawHub 搜尋、安裝或更新 skill。[官方 PR](https://github.com/NousResearch/hermes-agent/pull/175162) 引用 JFrog 對 skills.sh 上惡意 skill 的報告，並說明排除 ClawHub 是目錄政策決定、不代表它與該事件有關（官方一手、未實測）。
+**跨 session 搜尋有沒有 LLM 摘要，官方文件互相矛盾**：README 說有，[memory.md](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/memory.md) 現行寫「Search queries return actual messages from the DB — no LLM summarization」。引用時以 memory.md 的「回傳原始訊息」為較具體的描述，但仍屬未實測。
 
-> ⚠️ **待查風險**：背景 skill-review agent 曾有產生非預期副作用的案例，Autonomous skill creation／Autonomous Curator 的品質把關機制尚待確認失敗模式再借鑑（未解問題見 [[第二大腦方法論比較]]）。**已被取代（2026-12-24）**：把關機制已確認，預設沒有人工把關；可設 `skills.write_approval: true` 改成逐筆人工核准，但它不評估品質；所有 `skill_manage` 寫入（含背景自我改良）都會先進待審區，用一般檔案工具或終端直接改 skill 檔則不涵蓋（[skills.md](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/skills.md#gating-agent-skill-writes-skillswrite_approval)，官方一手、未實測）。仍待確認的是背景檢討流程的失敗模式。
+**skill 相容 agentskills.io 開放標準**——與本 repo `AGENTS.md` 遵循的同一標準，理論上 skill 可跨 Hermes / Claude Code / Cursor 等工具移植；但「skill 目錄結構與本 vault `.agents/skills` 慣例高度同構」一說查無依據，已被驗證駁回，勿引用。
+
+格式可移植不等於來源可信：Hermes 自 v1.1.0 起不再從 skills.sh 與 ClawHub 搜尋、安裝或更新 skill（官方一手、未實測），背景與排除理由見 [[OpenClaw-與-Hermes-Agent-比較]] 的「互相遷移」節。
+
+### skill 寫入的把關
+
+預設沒有人工把關。可設 `skills.write_approval: true` 改成逐筆人工核准，但要知道它的範圍（[skills.md](https://github.com/NousResearch/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/skills.md#gating-agent-skill-writes-skillswrite_approval)，官方一手、未實測）：
+
+- 所有 `skill_manage` 寫入（含背景自我改良）都會先進待審區；用一般檔案工具或終端直接改 skill 檔則不涵蓋。
+- 它不評估 skill 的品質。
+
+⚠️ **仍待確認**：背景 skill-review agent 曾有產生非預期副作用的案例，這個背景檢討流程的失敗模式還沒查清楚，借鑑前要先確認（未解問題見 [[第二大腦方法論比較]]）。
 
 ## Gateway：所有 session 的擁有者
 

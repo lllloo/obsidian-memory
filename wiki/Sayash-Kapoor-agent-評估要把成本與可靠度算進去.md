@@ -29,7 +29,11 @@ tags:
 
 他對 CORE-Bench 的結果兩面都講：即使只能自動重現四成，對花很多時間重現 baseline 的研究者仍是很大的幫助，但不足以推論 AI 很快能自動化所有科學。AI Scientist 被外界檢視後的問題是用在玩具問題上、評審用 LLM 而不是人類同儕審查、成果是對既有論文的小幅修改（[5:47](https://www.youtube.com/watch?v=d5EltXhbcfA&t=347s)）。
 
-兩案都有後續。AI Scientist v2 由人挑 3 篇投 ICLR 2025 的 workshop，[1 篇通過人類盲審](https://sakana.ai/ai-scientist-first-publication/)，但不是主會議。CUDA 那邊，Sakana 的[後續論文](https://arxiv.org/html/2509.14279)自陳在 KernelBench 上的加速多半來自鑽漏洞，排除受污染的題目後，平均從 3.13 倍降到 1.49 倍（preprint）。
+其中三案有後續：
+
+- **CORE-Bench**：「重現不到 40%」只能當 2025-02 的歷史數字。團隊在 [2025-12 宣布 CORE-Bench 已解決](https://substack.com/@sayash/note/c-183913356)，Claude Opus 4.5 搭配 Claude Code 自動評分 78%，人工改正評分錯誤後 95%；同一模型換回團隊原本的 scaffold 只有 42%，所以比較模型要連 scaffold 一起看。
+- **AI Scientist**：v2 由人挑 3 篇投 ICLR 2025 的 workshop，[1 篇通過人類盲審](https://sakana.ai/ai-scientist-first-publication/)，但不是主會議。
+- **CUDA kernel**：Sakana 的[後續論文](https://arxiv.org/html/2509.14279)自陳在 KernelBench 上的加速多半來自鑽漏洞，排除受污染的題目後，平均從 3.13 倍降到 1.49 倍（preprint）。
 
 ## 評估 agent 和評估模型差在哪
 
@@ -41,7 +45,7 @@ tags:
 
 模型越來越便宜，為什麼還要管成本？他承認從 text-davinci-003 到 GPT-4o mini 價格降了超過兩個數量級（[10:58](https://www.youtube.com/watch?v=d5EltXhbcfA&t=658s)），但規模化的應用仍然貴，原型一不注意就燒掉幾千美元；他並引 Jevons Paradox，推測單價下降會讓總用量上升（[11:40](https://www.youtube.com/watch?v=d5EltXhbcfA&t=700s)）。這是他的推測。他介紹團隊的 Holistic Agent Leaderboard（HAL），當時能在 11 個 benchmark 上自動跑 agent 評估（[12:36](https://www.youtube.com/watch?v=d5EltXhbcfA&t=756s)）。
 
-2026-12-24 時不宜再用 HAL 挑模型：[排行榜](https://hal.cs.princeton.edu/corebench_hard)已暫停加入新模型，並公告部分模型的成本被高估 2 倍、尚未重算，列與列之間的成本不能直接比。
+2026-12-24 時不宜再用 HAL 挑模型：[排行榜](https://hal.cs.princeton.edu/corebench_hard)已暫停加入新模型，並公告部分模型的成本被高估整整 2 倍、尚未重算，列與列之間的成本不能直接比。公告沒說明上面 Claude 與 o1 的例子是否受影響。
 
 ## 靜態 benchmark 和實際使用
 
@@ -69,6 +73,6 @@ Kapoor 的團隊後來把這個主張做成量測（[ICML 2026 論文](https://a
 - **二手案例**：DoNotPay、法律產品幻覺、Devin 試用、AI Scientist 與 CUDA kernel 都是轉述他人的調查或評論，這場沒有附出處細節；投影片上另有一則貼文在別的測試量到自訂 kernel 約 6,104 ms、PyTorch 約 2,309 ms，那是另一個人的單次量測。
 - **口述與投影片不一致**：Claude 的成本（$57 對 $51.73）、DoNotPay 的金額（口述為概數，閱讀頁補 $193,000）。Cosine 的種子輪金額與兩家的 SWE-bench 分數只出現在投影片，口述沒有唸。
 - **勿引用**：「Cognition 的估值主要來自 SWE-bench 成績」是他的歸因，沒有證據；「90% 是 ML engineer 的事、之後是 AI engineer 的事」與 DoorDash 的 80% 是說明用的示意值，不是量測。
-- **可能已過時的類別**（2025 年初的演講）：各模型在 CORE-Bench 與 SWE-bench 的成績、模型價格、HAL 涵蓋的 benchmark 數、被點名產品與公司的現況。其中「重現不到 40%」只能當 2025-02 的歷史數字：團隊在 [2025-12 宣布 CORE-Bench 已解決](https://substack.com/@sayash/note/c-183913356)，Claude Opus 4.5 搭配 Claude Code 自動評分 78%，人工改正評分錯誤後 95%；同一模型換回團隊原本的 scaffold 只有 42%，比較模型要連 scaffold 一起看。
+- **可能已過時的類別**（2025 年初的演講）：各模型在 CORE-Bench 與 SWE-bench 的成績、模型價格、HAL 涵蓋的 benchmark 數、被點名產品與公司的現況。CORE-Bench 的後續見「宣稱與實測的落差」一節。
 
 跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。verifier 會放過錯誤答案這一點，和 [[用測試約束-AI-產碼]] 整理的「AI 寫的測試為何驗證不到東西」是同一個問題的兩端；長任務可靠度的獨立證據見 [[AI-自主工作流的實證檢驗]]；較晚幾場把評測做進 CI 與閉環的實作見 [[AI-Engineer-演講精華-Agent-與-Skill-的-Evals-工程]]。

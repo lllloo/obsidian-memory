@@ -14,7 +14,12 @@ tags:
 
 **一句話**：dot 是 ChatGPT 內的**常駐（always-on）agent**，2026-09-29 於 OpenAI DevDay 發表。每個 dot 有自己的雲端電腦與瀏覽器，連接你授權的 app 承接持續性工作，在對話之間（裝置關機時也行）繼續推進，有結果或需要你決策時主動回報。
 
-本頁由 deep-research 多來源對抗查證彙整（2026-10-15）。當時 openai.com 與 help.openai.com 會擋直連，官方頁面是透過代理讀取的；到 2026-12-24，兩站的 dots 相關頁面已可直接讀到全文。**官方文件在推出後兩週內就改過好幾處**，方案、地區、額度、平台與新功能都還在變，這些一律回查[官方 Dots 頁](https://learn.chatgpt.com/docs/dots)與 [release notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes)，本頁不記。
+**重點**：
+
+- 記憶與隱私是最大的缺口：dot 與 ChatGPT Memory 雙向共享，個別記憶不能檢視、刪除或修改，刪掉 dot 也不等於清乾淨。
+- 評價證據不足：兩篇第一手心得的結論都是「方向對，但現在不可靠」，另有一位作者的兩天實測給了正面評分，沒有長期、多人、獨立的評測。
+
+2026-10-15 由多來源對抗查證彙整，之後的補查另標日期；官方頁面當時是透過代理讀取，2026-12-24 已可直接讀到全文。**官方文件在推出後兩週內就改過好幾處**，方案、地區、額度、平台與新功能都還在變，這些一律回查[官方 Dots 頁](https://learn.chatgpt.com/docs/dots)與 [release notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes)，本頁不記。
 
 ## 容易誤解的地方
 
@@ -35,7 +40,8 @@ tags:
 
 - dot 與 ChatGPT Memory **雙向共享**：dot 會收到 ChatGPT 的記憶與近期對話脈絡，你和 dot 的對話也會回寫到 ChatGPT Memory。dot 也會從已連接的 app 自己建立記憶。
 - 關掉 ChatGPT Memory **只會停止之後的共享**，dot 已經收到的資訊不會刪除。
-- **推出期**：無法逐條檢視、刪除或修改 dot 的個別記憶，要清除只能整個 dot 重置。重置後，dot 產生的檔案與對話仍會保留。這不只是推出期的限制：[官方 FAQ](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs)到 2026-12-24 仍寫明使用者不能檢視、刪除或直接修改個別記憶。Enterprise 的管理端則可以透過 Compliance API [取得個人 dot 的記憶摘要](https://learn.chatgpt.com/docs/enterprise/dots-security)，在公司帳號使用時要知道這一點（官方文件一手）。
+- **個別記憶無法逐條檢視、刪除或修改**，要清除只能整個 dot 重置；重置後，dot 產生的檔案與對話仍會保留。這不只是推出期的限制，[官方 FAQ](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs)到 2026-12-24 仍如此寫明。
+- **公司帳號的管理端看得到摘要**：Enterprise 可以透過 Compliance API [取得個人 dot 的記憶摘要](https://learn.chatgpt.com/docs/enterprise/dots-security)（官方文件一手）。
 - **刪掉 dot 不等於清乾淨**：[Help Center](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot) 寫明 Delete 的後果。dot 自己的記憶會開始刪除，主對話封存、不能再接續；它建立的檔案、Codex thread 與 ChatGPT 對話都會保留，已寫進 ChatGPT Memory 的內容要另外到 ChatGPT 的記憶設定處理，獨立的排程任務要自己逐一停掉（官方文件一手，與隱私 FAQ 一致）。
 - **簡訊管道不是端對端加密**：簡訊由第三方 Linq 收發，[即使用 iMessage 或 RCS 也一樣](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot)，敏感內容不宜走這條；Linq 送達後不留內容，但可能保留送達時間等紀錄。
 - **會議記錄功能不會通知與會者**（限 Business 與 Enterprise workspace 的 macOS 桌面 app；Business 預設開啟，Enterprise 預覽期預設關閉）：dot 不會出現在與會者名單，每次都要自己先取得全員同意；離開通話不一定會停止錄音，要手動按 Stop。音訊預設處理後刪除，**逐字稿預設無限期保留**，只有管理員能改保留期（[Meetings 頁](https://learn.chatgpt.com/docs/dots/meetings)、[管理員指南](https://learn.chatgpt.com/docs/enterprise/dots-admin-guide)，未實測）。
@@ -44,13 +50,21 @@ tags:
 
 ## 評價：證據不足
 
-查證後沒有留下任何關於實測品質、錯誤率或使用者口碑的主張。**已被取代（2026-12-10）**：已找到兩篇第一手使用心得，見下方「使用者負評」。**已被取代（2026-12-24）**：另有正面實測與廠商安全測試數據，見下方「實測評分與廠商自測」；仍缺長期、多人、獨立的評測。媒體報導多半只是轉述官方規格，DataCamp 明說推出時沒有獨立第三方評測。官方自己也警告 dot 會犯錯，包括在遵循你設定的規則時，重要工作要自行審閱。來源清單裡有 DevDay 現場出包、實務者存疑之類的報導，但相關主張都沒有通過查證，本頁不引用。
+目前有兩篇第一手使用心得（見「使用者負評」），以及少數正面實測與廠商安全測試（見「實測評分與廠商自測」），**仍缺長期、多人、獨立的評測**。原寫「查證後沒有留下任何關於實測品質、錯誤率或使用者口碑的主張」，**已被取代（2026-12-24）**。
+
+- 媒體報導多半只是轉述官方規格，DataCamp 明說推出時沒有獨立第三方評測。
+- 官方自己也警告 dot 會犯錯，包括在遵循你設定的規則時，重要工作要自行審閱。
+- 來源清單裡有 DevDay 現場出包、實務者存疑之類的報導，但相關主張都沒有通過查證，本頁不引用。
 
 ### 使用者負評（2026-12-10 補）
 
-2026-12-10 Query 補：做了一般網路搜尋並回讀原頁。下面兩篇是**實際用過的單一使用者心得，不是系統性評測**。兩篇的結論都是「方向對，但現在不可靠」，並不是說它完全不能用。
+下面兩篇是**實際用過的單一使用者心得，不是系統性評測**。兩篇的結論都是「方向對，但現在不可靠」，並不是說它完全不能用。
 
-- [Mete Polat〈ChatGPT Dot Review: Your Chief of Staff is Still an Intern〉](https://metedata.substack.com/p/chatgpt-dot-review-your-chief-of)（2026-10-15，作者推出後每天試用）：結論是「Not quite」，說 dot 是「basically a light wrapper on top of Codex」，目前「you're babysitting」。他列的問題有：語音通話粗糙；工作入口太多（chat、Codex thread、dot 三選一）；Codex 瀏覽器開著的頁面 dot 看不到；在 chat 給過的審批不會帶到其他 thread；本機只能配對一台；任務被派進錯的 thread，定期任務無聲停掉；看不出 dot 有沒有在做事。不過他也認為這「is just the right next shape for agentic AI」。
+- [Mete Polat〈ChatGPT Dot Review: Your Chief of Staff is Still an Intern〉](https://metedata.substack.com/p/chatgpt-dot-review-your-chief-of)（2026-10-15，作者推出後每天試用）：結論是「Not quite」，說 dot 是「basically a light wrapper on top of Codex」，目前「you're babysitting」，不過也認為這「is just the right next shape for agentic AI」。他列的問題：
+  - 語音通話粗糙；工作入口太多（chat、Codex thread、dot 三選一）。
+  - Codex 瀏覽器開著的頁面 dot 看不到；本機只能配對一台。
+  - 在 chat 給過的審批不會帶到其他 thread；任務被派進錯的 thread，定期任務無聲停掉。
+  - 看不出 dot 有沒有在做事。
 - [OpenAI Developer Community 使用者回饋](https://community.openai.com/t/feedback-on-dots-core-reliability-workflow-design-computer-control-and-user-experience/1415064)（2026-11-11，自述用了數週）：核心抱怨是 dot「frequently fails to retrieve or incorporate information from previous conversations」，連為了彌補記憶而寫的筆記也常忘了讀。其他問題：看不出工作狀態；安全限制會中斷瀏覽器 session；部分網站在雲端電腦上回 404；UI 像「Codex with a simple animated avatar attached」。
 
 兩篇列的問題有三項官方已改版處理：[看不出在做什麼](https://learn.chatgpt.com/docs/dots/controls)、[不能自訂工作方式](https://learn.chatgpt.com/docs/dots/controls)、[本機只能配對一台](https://learn.chatgpt.com/docs/dots/computers-and-apps)（官方文件一手；改善幅度沒有獨立實測）。
@@ -67,8 +81,8 @@ tags:
 
 ## 查證翻案紀錄（2026-10-15）
 
-- **「可語音通話、可接 Slack 與 Teams、簡訊即將推出」**：自動查證以 1 比 2 的票數否決，但回讀[官方公告](https://openai.com/index/introducing-dots/)原文後確認逐字存在（「message or call dots in ChatGPT on desktop, web, and mobile」「message your dot in Slack and Teams, with texting coming soon」），**已翻案、可引用**。
-- **「只能在桌面建立、行動裝置不行」**：同樣以 1 比 2 被否決。這句是推出當天的官方說法，現行 [Help Center](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot) 已改成行動 app 也能建立，兩份都是官方文件，差別在修訂時間。`chatgpt.com/dots` 這個入口確實出現在 Help Center 的疑難排解段落。
+- **「可語音通話、可接 Slack 與 Teams、簡訊即將推出」**：自動查證曾否決，但回讀[官方公告](https://openai.com/index/introducing-dots/)原文後確認逐字存在（「message or call dots in ChatGPT on desktop, web, and mobile」「message your dot in Slack and Teams, with texting coming soon」），**已翻案、可引用為推出時的公告內容**。Teams 的後續官方記載不一致，見「容易誤解的地方」。
+- **「只能在桌面建立、行動裝置不行」**：這句是推出當天的官方說法，現行 [Help Center](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot) 已改成行動 app 也能建立，兩份都是官方文件，差別在修訂時間。`chatgpt.com/dots` 這個入口確實出現在 Help Center 的疑難排解段落。
 
 ## 開放問題
 
@@ -78,5 +92,5 @@ tags:
 
 - [[LLM-方案定價與-coding-agent-比較]] — dot 推出時只有 Pro 與 Business Premium 才有，後來擴大，[官方](https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/)稱 Plus、Pro、Business 全球可用，選方案時不必為了 dot 升級到 Pro；但[官方 Dots 頁](https://learn.chatgpt.com/docs/dots)仍寫 Plus 漸進推出，合格帳號可能還沒看到（2026-12-24）。dot 在 Codex 啟動的任務會吃同一份 Codex 額度。
 - [[長跑-Agent-的目標定義與計畫工具]] — dot 的「給目標＋設定自主規則＋持續推進」是該頁目標檔機制的產品化形態。但官方沒有公開停止條件或驗收判準怎麼定，該頁對 reward hacking 與走偏的警告同樣適用。
-- [[ChatGPT-dot-與-Grok-Bot-的互通管道]] — 延伸：dot 沒有公開 API 或 webhook 入口，要跟 Grok Bot 這類外部 agent 傳話只能借 Slack、email 或共用 app。**已被取代（2026-12-24）**：直接呼叫 dot 的公開 API 仍查無，但有事件入口。官方 [MCP Events](https://developers.openai.com/plugins/build/mcp-events) 支援 dots：自建一個支援事件的 MCP server 並做成 plugin，請 dot 訂閱後，server 就能用 webhook 送事件給它，dot 依你事先給的指示處理。要自己維護 server 與訂閱狀態，ChatGPT 依的又是 MCP Events 的早期草案（[Events 擴充規格](https://modelcontextprotocol.io/extensions/events/overview)本身已定案、仍標 Beta），日後可能要跟著改；另外受 workspace 的 plugin 管控（官方文件一手，未實測，也沒查到有人用來串 Grok Bot）。
+- [[ChatGPT-dot-與-Grok-Bot-的互通管道]] — 延伸：dot 沒有可直接呼叫的公開 API，跟 Grok Bot 這類外部 agent 傳話要借 Slack、email、共用 app，或自建 MCP server 用 MCP Events 送事件叫醒 dot（官方文件一手，未實測）。原寫「沒有 webhook 入口、只能借前三種」，**已被取代（2026-12-24）**；做法、代價與草案版本的限制見該頁第 5 類。
 - [[Mem0]] — 同屬「agent 自行累積記憶」的設計；dot 至今（2026-12-24）仍無法逐條刪除記憶，與該頁的記憶污染問題屬於同類風險。

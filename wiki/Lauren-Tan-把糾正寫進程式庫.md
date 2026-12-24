@@ -84,13 +84,21 @@ Code review 逐漸縮成看驗證產物：影片、截圖、圖、形式化驗�
 
 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 是她放在 `cursor/plugins` 的 skill 套件，也能裝進 Claude Code（安裝與完整清單見 [README](https://github.com/cursor/plugins/blob/main/pstack/README.md)）。和演講直接對應的有：`/correct`（核心原則本身）、`/create-verification-skill` 與 `/maintain-verification-skill`（執行期驗證與 feature map）、`/create-formal-verification-skill` 與 `/statechart`（形式化驗證）、`/no-comments`（禁註解），以及 `/no-prose`（縮減散文層）。`/correct` 從重複犯的錯著手，`/no-prose` 用來清理已經堆積的規範檔（未實測，沒有公開的成效量測）。
 
-**`/correct` 的重點**（2026-11-16 讀 [SKILL.md](https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md) 原文）：只能手動觸發，全文是一段短 prompt，沒有附腳本。它的設計前提是：把每個貢獻者都當成「只看得到自己打開的檔、照抄最近的範例、走最短能編譯的路」的 agent，所以 repo 要設計成「從單一檔案看起來對的改動，對整個 repo 也是對的」。同一類錯誤發生過兩次才算數，用最高能生效的層級修（架構 → 型別與 lint／CI 檢查 → 測試 → 文件與規則），每個新檢查都要證明它在**一個真實發生過的錯誤**上會失敗。最後維護一張「規則 ↔ 由什麼強制執行」的表：規則早就在、卻沒有東西強制執行的，算重犯，要在同一個改動裡升到最高能生效的層級；錯誤已經不可能發生的規則就刪掉。
+**`/correct` 的重點**（2026-11-16 讀 [SKILL.md](https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md) 原文）：只能手動觸發，全文是一段短 prompt，沒有附腳本。
 
-注意 README 說它會「mines history」，但 SKILL.md 列的來源都是 repo 內的痕跡，沒有對話紀錄；只在對話中口頭糾正、沒有留在 commit 或 review 裡的錯，它第一輪看不到，要靠之後維護規則表的持續循環補上。
+- **設計前提**：把每個貢獻者都當成「只看得到自己打開的檔、照抄最近的範例、走最短能編譯的路」的 agent，所以 repo 要設計成「從單一檔案看起來對的改動，對整個 repo 也是對的」。
+- **何時修、修在哪**：同一類錯誤發生過兩次才算數，用最高能生效的層級修（架構 → 型別與 lint／CI 檢查 → 測試 → 文件與規則）。每個新檢查都要證明它在**一個真實發生過的錯誤**上會失敗。
+- **維護一張「規則 ↔ 由什麼強制執行」的表**：規則早就在、卻沒有東西強制執行的，算重犯，要在同一個改動裡升到最高能生效的層級；錯誤已經不可能發生的規則就刪掉。
+- **看不到口頭糾正**：README 說它會「mines history」，但 SKILL.md 列的來源都是 repo 內的痕跡，沒有對話紀錄；只在對話中口頭糾正、沒有留在 commit 或 review 裡的錯，它第一輪看不到，要靠之後維護規則表的持續循環補上。
 
 主入口是 `/poteto-mode`，依任務分派到各個 playbook。它刻意不附 planning skill（「the best spec is code」）。
 
-**在 Claude Code 用的限制**：Cursor 專屬步驟會跳過；`/deslop`、`control-ui` 等被引用的 skill 在另一個 `cursor-team-kit` plugin 裡，沒有一起附上。**觸發方式**（2026-11-16 讀本機安裝的上游版）：官方版沒有附 hook。除了 `setup-pstack`，所有 skill 都設了 `disable-model-invocation: true`，Claude 不會自己啟動，`poteto-mode` 也一樣。playbook 不是 skill，只有在 `poteto-mode` 裡依任務描述挑選。所以要先手動進 `poteto-mode`，選哪個 playbook 才由任務描述決定，例如提到 ship、autopilot 就會被導到會 merge 的流程。注意 pstack 本身是 prompt，屬於倒金字塔的散文層；`/correct` 才是把糾正往確定性層推的那一個。
+**在 Claude Code 用的限制**：
+
+- **缺件**：Cursor 專屬步驟會跳過；`/deslop`、`control-ui` 等被引用的 skill 在另一個 `cursor-team-kit` plugin 裡，沒有一起附上。
+- **要手動觸發**（2026-11-16 讀本機安裝的上游版）：官方版沒有附 hook。除了 `setup-pstack`，所有 skill 都設了 `disable-model-invocation: true`，Claude 不會自己啟動，`poteto-mode` 也一樣。
+- **進了 `poteto-mode` 之後，playbook 由任務描述決定**：playbook 不是 skill，只有在 `poteto-mode` 裡依任務描述挑選，例如提到 ship、autopilot 就會被導到會 merge 的流程。
+- **pstack 本身是 prompt**，屬於倒金字塔的散文層；`/correct` 才是把糾正往確定性層推的那一個。
 
 ### 從問題到送 PR（2026-11-19 讀本機安裝的上游版）
 
@@ -112,7 +120,30 @@ Code review 逐漸縮成看驗證產物：影片、截圖、圖、形式化驗�
 | 合併 | `shipping` | 每個 PR 由一個沒寫過該程式碼的 cloud agent 像使用者一樣實際操作，給出 `PASS`／`FAIL` 判定。原文說綠燈 CI 和 bot 核准都不算判定。從最底下開始，只合併連續通過的那一段，用 `gh pr merge --squash` 一次合一個 |
 | 整批全自動 | `autopilot-full`／`autopilot-stack` | 每個 PR 配一個 owner，從實作、開 PR、babysit 一路做到合併；root 用沒寫過程式碼的 swarm 驗證，通過才能合併。`autopilot-stack` 做到驗證通過就停，交給人合併 |
 
-**和「issue 自動變 PR」的差別**。pstack 可以做到開 PR、顧綠燈、合併全自動，但每個階段都要人用任務描述明確觸發，起點也是人描述的任務，不是 tracker 裡的 issue。例外是另附、預設不啟用的 [Benny automation pack](https://github.com/cursor/plugins/blob/main/pstack/automations/benny/FOR_AGENTS.md)：Slack 頻道出現新回報就自動分類、去重、開票，再重現 bug 並嘗試一次修復，最多開到 draft PR，不合併也不部署。它只能在 Cursor Automations 上跑，Claude Code 安裝的版本不含這包檔案（官方文件一手，未實測）。pstack 的 playbook 把人工 review 換成「由沒寫過該程式碼的 agent 實際操作驗證」，沒有把驗證拿掉。`Always pause` 列表中的不可逆動作（force-push 共用分支、部署、刪資料、發訊息給客戶）仍要人點頭。
+**和「issue 自動變 PR」的差別**：pstack 可以做到開 PR、顧綠燈、合併全自動，但每個階段都要人用任務描述明確觸發，起點也是人描述的任務，不是 tracker 裡的 issue。它把人工 review 換成「由沒寫過該程式碼的 agent 實際操作驗證」，沒有把驗證拿掉。
+
+「起點是人描述的任務」有一個例外，是另附、預設不啟用的 [Benny automation pack](https://github.com/cursor/plugins/blob/main/pstack/automations/benny/FOR_AGENTS.md)：Slack 頻道出現新回報就自動分類、去重、開票，再重現 bug 並嘗試一次修復，最多開到 draft PR，不合併也不部署。它只能在 Cursor Automations 上跑，Claude Code 安裝的版本不含這包檔案（官方文件一手，未實測）。
+
+### 哪些流程會對外動作
+
+現行上游明寫自己會合併落地的只見 `autopilot-full` 與 `shipping`（2026-11-30 對[現行各檔](https://github.com/cursor/plugins/tree/main/pstack/skills/poteto-mode/playbooks)以關鍵字搜尋，未逐檔全讀），但其他 playbook 也會 push、force-push 或開正式 PR。下表依據是 2026-11-16 逐檔讀本機安裝的上游 `skills/poteto-mode/playbooks/`：
+
+| playbook | 會做的動作 |
+|---|---|
+| `autopilot-full` | push、force-push 自己的分支、merge |
+| `shipping` | `gh pr merge --squash`、retarget 後 force-push 上層 PR |
+| `autopilot-stack` | 做到 verified 為止、不 merge，但 rebase 之後一樣會 force-push |
+| `babysit` | push 修正，但明文禁止 rebase、force-push 和 merge |
+| `opening-a-pr` 與引用它的 `refactoring`、`multi-phase-plan` | 開正式 PR，不是 draft（`multi-phase-plan` 現行版見下） |
+| `worktree-cleanup` | `git worktree remove --force`，還會刪 simulator 和快取；有未 commit 修改的 worktree 會先停下來問 |
+
+同一次還讀到三項舊行為，都已被上游 2026-11-16 的 [#1249](https://github.com/cursor/plugins/commit/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7) 改掉。第三方 marketplace 預設不自動更新，**沒更新過的安裝仍是舊行為**：
+
+- `orchestrate` 每個 PR 的 owner 自己 push 和 merge，會落地到 trunk。**已被取代（2026-11-30）**：這個檔已刪除。
+- `reflect` 不等核准就在 tracker 開 backlog issue。**已被取代（2026-11-30）**：[現行版](https://github.com/cursor/plugins/blob/main/pstack/skills/reflect/SKILL.md)只呈現三份清單、改任何 skill 前等核准，並明文「Never open a PR or push」。
+- `opening-a-pr` 與引用它的 playbook，同一 branch 上多個 Task 之間會 `git reset --hard origin/<branch>`。**已被取代（2026-12-24）**：現行 [`opening-a-pr`](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/opening-a-pr.md) 已沒有 `git reset --hard`，但仍直接開正式 PR；現行 [`multi-phase-plan`](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/multi-phase-plan.md) 交出計畫檔就停，使用者明說開始才執行。
+
+**哪些動作會先問人**：`poteto-mode` 的 Autonomy 段把開 PR、更新 ticket 歸為可直接做的外部動作，只對 force-push 到共用分支、部署、刪資料、發訊息給客戶設「Always pause」，仍要人點頭。使用者說「run until done」這類話時就「keep going」，但它是否也蓋過「Always pause」，原文沒寫清楚。
 
 ### 社群怎麼用（2026-11-16 查）
 
@@ -120,8 +151,9 @@ Code review 逐漸縮成看驗證產物：影片、截圖、圖、形式化驗�
 
 - **移植版是主流用法**：[michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) 在安裝前就把 Cursor 名稱轉成 Claude Code、Codex、Copilot、Pi 等 harness 的名稱（官方 Claude Code 版是讓 agent 在執行時自己轉換，多花 token），並加了 `SessionStart` 路由 hook，大任務時 `poteto-mode` 會自己啟動。[backnotprop/pstack](https://github.com/backnotprop/pstack) 是同步上游的鏡像，安裝時**可以只勾選要的 skill**。
 - **Flavio Copes 的使用建議**（[A deep dive into pstack](https://flaviocopes.com/pstack/)，屬於個人看法）：只把 pstack 用在「看起來合理的 diff 還不夠」的工作上，例如要重現的 webhook 重複寄信、大型遷移、難搞的效能問題、可以早上驗收的 overnight run；改一個設定值或一句文字就不用整套。多個 agent 都用 frontier 模型，token 很快就燒完，所以例行工作用便宜模型，用 `/setup-pstack` 分配角色。prompt 的形狀是「現象＋完成條件（agent 能跑或檢查的東西）＋不能改變的行為」。
-- **Hermes 版的行為揭露**（[Hermes Marketplace 的 pstack 頁](https://hermes-agent.nousresearch.com/docs/plugins/pstack)）：autopilot、shipping、babysit 會 push 並 force-push agent 自己的分支、squash-merge PR；`reflect` 會不逐項詢問就在 tracker 開 backlog issue。上游 playbook 原文核對：shipping 與 autopilot-full 一致——shipping 用 `gh pr merge <pr> --squash`，autopilot-full 用 `--force-with-lease` force-push 自己的分支；但 Hermes 說 babysit 會 force-push，上游原文明文禁止，兩者不符（見下條）。2026-11-30 回查：Hermes 頁仍這樣描述 `reflect`，但已與現行上游不符（見下條）。原因是 Hermes 裝的是另一個 fork，[固定在 2026-10-23 的 commit](https://github.com/Cloeille/pstack/tree/d9454cc1ecba5f28b136deacdfe2df959cf7cdec)：裡面仍有 `orchestrate`，`reflect` 也仍會自動把 backlog 寫進 tracker。所以下條標為已取代的這兩項舊行為，對 Hermes 使用者仍然有效（2026-12-24 讀該 commit 原文）。
-- **會對外動作的 playbook 不只 autopilot／shipping**（2026-11-16 逐檔讀本機安裝的上游 `skills/poteto-mode/playbooks/`）：`autopilot-full`（push、force-push 自己的分支、merge）、`shipping`（`gh pr merge --squash`、retarget 後 force-push 上層 PR）、`orchestrate`（每個 PR 的 owner 自己 push 和 merge）會落地到 trunk（**已被取代（2026-11-30）**：`orchestrate` 已於 2026-11-16 的 [#1249](https://github.com/cursor/plugins/commit/2f87c854fe3e2fcda44ca86b46ede35aad3c46b7) 刪除，[現行 playbooks](https://github.com/cursor/plugins/tree/main/pstack/skills/poteto-mode/playbooks) 沒有此檔；對現行各檔以關鍵字搜尋，明寫自己會合併落地的只見 `autopilot-full` 與 `shipping`，未逐檔全讀）；`autopilot-stack` 做到 verified 為止、不 merge，但 rebase 之後一樣會 force-push。`babysit` 會 push 修正，但明文禁止 rebase、force-push 和 merge；`opening-a-pr` 與引用它的 `refactoring`、`multi-phase-plan` 會開正式 PR（不是 draft），同一 branch 上多個 Task 之間還會 `git reset --hard origin/<branch>`（**已被取代（2026-12-24）**：同一個 #1249 也改寫了這兩個檔。現行 [`multi-phase-plan`](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/multi-phase-plan.md) 交出計畫檔就停，使用者明說開始才執行；[`opening-a-pr`](https://github.com/cursor/plugins/blob/main/pstack/skills/poteto-mode/playbooks/opening-a-pr.md) 已沒有 `git reset --hard`，但仍直接開正式 PR。第三方 marketplace 預設不自動更新，沒更新過的安裝仍是舊行為）。`worktree-cleanup` 會 `git worktree remove --force`，還會刪 simulator 和快取，不過有未 commit 修改的 worktree 會先停下來問。`reflect` 不等核准就在 tracker 開 backlog issue（**已被取代（2026-11-30）**：同一個 #1249 改寫了 [`reflect`](https://github.com/cursor/plugins/blob/main/pstack/skills/reflect/SKILL.md)，現在只呈現三份清單、改任何 skill 前等核准，並明文「Never open a PR or push」）。`poteto-mode` 的 Autonomy 段把開 PR、更新 ticket 歸為可直接做的外部動作，只對 force-push 到共用分支、部署、刪資料、發訊息給客戶設「Always pause」；使用者說「run until done」這類話時就「keep going」，但它是否也蓋過「Always pause」，原文沒寫清楚。
+- **Hermes 版固定在舊 commit，上一節的 `orchestrate` 與 `reflect` 舊行為對它仍然有效**：Hermes 裝的是另一個 fork，[固定在 2026-10-23 的 commit](https://github.com/Cloeille/pstack/tree/d9454cc1ecba5f28b136deacdfe2df959cf7cdec)，裡面仍有 `orchestrate`，`reflect` 也仍會自動把 backlog 寫進 tracker（2026-12-24 讀該 commit 原文）。
+  - [Hermes Marketplace 的 pstack 頁](https://hermes-agent.nousresearch.com/docs/plugins/pstack)自己揭露：autopilot、shipping、babysit 會 push 並 force-push agent 自己的分支、squash-merge PR；`reflect` 會不逐項詢問就在 tracker 開 backlog issue（2026-11-30 回查時仍這樣寫，與現行上游不符）。
+  - 和上游 playbook 原文核對：shipping（`gh pr merge <pr> --squash`）與 autopilot-full（`--force-with-lease` force-push 自己的分支）一致；但 Hermes 說 babysit 會 force-push，上游原文明文禁止，兩者不符。
 - **移植版會改觸發政策**：Denyer 版的 `/correct` 正文與上游一字不差，但拿掉了 `disable-model-invocation: true`。依 [Claude Code skills 文件](https://code.claude.com/docs/en/skills)，有這個旗標時 description 不進 context、只能手動觸發；拿掉後 description 會常駐 context，Claude 也能自己決定呼叫。只想手動用的話，應從上游或 backnotprop 鏡像取。
 
 ## 與既有頁的關係

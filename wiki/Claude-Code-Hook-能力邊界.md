@@ -13,7 +13,7 @@ tags:
   - context-engineering
 ---
 
-Hook 是 Claude Code 在特定事件點回呼外部邏輯的機制。討論「能不能讓 hook 幫我做 X」時，真正的限制幾乎不在事件夠不夠多，而在**該 type 的輸出契約允許回傳什麼**——這一點是本頁的核心。拿 `PreToolUse`／`PostToolUse` 當領域規則檢查點的用法，見 [[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]]。
+Hook 是 Claude Code 在特定事件點回呼外部邏輯的機制。討論「能不能讓 hook 幫我做 X」時，真正的限制幾乎不在事件夠不夠多，而在**該 type 的輸出契約允許回傳什麼**——這一點是本頁的核心：要的是**放行與否的決策**就用 hook，要的是**加工後的內容**就放到資料落地端做。拿 `PreToolUse`／`PostToolUse` 當領域規則檢查點的用法，見 [[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]]。
 
 ## 五種 type
 
@@ -36,15 +36,26 @@ Hook 是 Claude Code 在特定事件點回呼外部邏輯的機制。討論「�
 
 - **session 開場要做的事實際上只能靠 `command`**，想在 session 開場用 LLM 判斷點什麼，這條路直接不通：啟動時（含 `--continue`／`--resume`）MCP server 尚未接上，`mcp_tool` hook 會被跳過（[hooks 文件](https://code.claude.com/docs/en/hooks) 2026-10-29 回查，官方文件一手、未實測）。
 - **只有 `command` 能 `async`**。其餘 type 一律阻塞當下流程；`Stop` 上掛一個同步的 LLM hook，等於每輪回覆結束都要等它跑完。
-- **`Stop` 上的 `ok: false` 不是「擋下來」而是「繼續」**——reason 會被當成 Claude 的下一個指令、回合繼續。想用它把資料回傳給自己，結果是拿那段文字去戳模型繼續講話（連續 8 次 block 後 Claude Code 會 override 強制結束回合）。〔**已被取代（2026-12-24）**：上限仍是連續 8 次，但 [Claude 每呼叫一次工具，計數就歸零](https://code.claude.com/docs/en/hooks#stop-input)，所以只擋得住「一直被擋、中間都沒動工具」的情況。永遠不會通過的檢查，只要 Claude 每輪都動工具就可能一直跑、持續耗用額度，不能把 8 次當成硬性保險。`command` hook 要自己檢查輸入的 `stop_hook_active`，為 `true` 就放行，或自行計數後放行。官方文件一手、未實測〕
+- **`Stop` 上的 `ok: false` 不是「擋下來」而是「繼續」**——reason 會被當成 Claude 的下一個指令、回合繼續。想用它把資料回傳給自己，結果是拿那段文字去戳模型繼續講話。
+- **`Stop` 的「連續 8 次 block 就強制結束」不是硬性保險**。[Claude 每呼叫一次工具，計數就歸零](https://code.claude.com/docs/en/hooks#stop-input)，所以只擋得住「一直被擋、中間都沒動工具」的情況；永遠不會通過的檢查，只要 Claude 每輪都動工具就可能一直跑、持續耗用額度。`command` hook 要自己檢查輸入的 `stop_hook_active`，為 `true` 就放行，或自行計數後放行（官方文件一手、未實測）。
 - **hook 自己壞掉時，動作預設照常執行**。腳本路徑錯、當掉、逾時，或退出碼不是 0 也不是 2，在多數事件上都算非阻擋錯誤，守門用的 hook 等於無聲失效（實驗功能 Code Mode 例外：`command`／`http` hook 逾時預設拒絕，見[官方對照表](https://code.claude.com/docs/en/code-mode#tool-call-ran-after-a-hook-failed)）。要改成失敗就擋下，在 `command`、`http` 或 `mcp_tool` hook 設 [`"onFailure": "block"`](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)。這個欄位對 `Stop`、`SubagentStop`、`TaskCompleted`、`TeammateIdle` 與背景執行的 hook 無效；Windows 沒裝 Git Bash 時，部分 hook 的預設行為本來就是擋下。官方文件與 changelog 一手，未實測。
-- **`claude -p` 會遞迴**。在 command hook 裡 shell out 呼叫 Claude，那個 session 一樣會載入你的全域 hook，於是它結束時又觸發同一個 hook。要靠環境變數旗標自己擋。**已被取代（2026-10-13）**：官方有內建擋法，且在本頁建立前就存在（依官方 CHANGELOG；原句是漏查而非當時正確）。在 hook 內改呼叫 `claude --bare -p`，會跳過 hooks／skills／plugins／MCP／auto memory／CLAUDE.md 的自動載入，自然不會再觸發同一個 hook；代價是 bare 模式不讀 OAuth 登入與 keychain，需 `ANTHROPIC_API_KEY` 或 `--settings` 內的 `apiKeyHelper`。另一條路是傳 `--settings '{"disableAllHooks": true}'`，優先於 project／local 設定，但關不掉 managed settings 層設定的 hook。用訂閱登入、不想切 API key 的情境，仍可自寫環境變數旗標擋；但 `disableAllHooks` 那條路本來就不影響登入，另外也可用 [`--safe-mode`](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration)，它停用 hooks、CLAUDE.md、skills、plugins、MCP 與 auto memory，登入、模型選擇、內建工具與權限照常，同樣關不掉 managed settings 的 hook（官方定位是除錯用途，拿來防遞迴是本頁推論）。要保留 CLAUDE.md 就選 `disableAllHooks`。官方已註明 `--bare` 將成為 `-p` 的預設，確切切換版本回查 [headless 文件](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode) 與 [hooks 文件的 disable-or-remove-hooks 節](https://code.claude.com/docs/en/hooks#disable-or-remove-hooks)。（證據強度：官方 headless／hooks／cli-reference 文件與 GitHub CHANGELOG 一手互證，未實測遞迴是否真的中止。）
+- **在 command hook 裡呼叫 `claude -p` 會遞迴**。那個 session 一樣會載入你的全域 hook，於是它結束時又觸發同一個 hook。原句「要靠環境變數旗標自己擋」**已被取代（2026-10-13）**，官方有內建擋法，依需求選（官方 headless／hooks／cli-reference 文件與 CHANGELOG 一手互證，未實測遞迴是否真的中止）：
+
+| 擋法 | 登入 | 停掉什麼 | 適合 |
+|---|---|---|---|
+| 傳 `--settings '{"disableAllHooks": true}'` | 不受影響 | 只停 hooks，優先於 project／local 設定 | 用訂閱登入、要保留 CLAUDE.md |
+| [`--safe-mode`](https://code.claude.com/docs/en/debug-your-config#test-against-a-clean-configuration) | 不受影響 | hooks、CLAUDE.md、skills、plugins、MCP、auto memory；模型選擇、內建工具與權限照常 | 用訂閱登入、想要乾淨環境（官方定位是除錯，拿來防遞迴是本頁推論） |
+| [`claude --bare -p`](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode) | 不讀 OAuth 登入與 keychain，需 `ANTHROPIC_API_KEY` 或 `--settings` 內的 `apiKeyHelper` | hooks、skills、plugins、MCP、auto memory、CLAUDE.md 的自動載入 | 用 API key |
+
+自寫環境變數旗標仍然可行，只是不再是唯一辦法。前兩種都[關不掉 managed settings 層設定的 hook](https://code.claude.com/docs/en/hooks#disable-or-remove-hooks)。官方已註明 `--bare` 將成為 `-p` 的預設，切換版本回查 headless 文件。
 
 ## 推論出的設計原則
 
 **要對資料流做 LLM 加工，把它放在資料落地端，不要放在 agent harness 端。**
 
-harness 端（hook）受制於上述輸出契約：能回什麼、能不能非同步、會不會遞迴，全都不是你能決定的〔**已被取代（2026-12-24）**：這句只對設定檔裡的五種 hook 成立。用 Mods 可以在 harness 端呼叫模型、拿回文字、跑背景工作（[官方 Mods API](https://code.claude.com/docs/en/plugins/mods/api)，一手、未實測），所以「放在資料落地端」從唯一解變成取捨：只在 Claude Code 內用、加工量小，可以考慮 mod；要跨工具共用同一條加工路徑，或不想讓程式碼以自己的權限在本機跑，仍放落地端。取捨的分法是本頁判讀，非官方說法〕。而資料落地之後——Firestore trigger、資料庫 CDC、佇列消費者——沒有任何一條限制成立：非同步是預設、不會遞迴、想寫回哪個欄位都行，而且**同一份資料無論由哪個工具寫入都會經過同一條加工路徑**，跨 harness 的重複實作自然消失。
+設定檔裡的五種 hook 受制於上述輸出契約：能回什麼、能不能非同步、會不會遞迴，全都不是你能決定的。資料落地之後（Firestore trigger、資料庫 CDC、佇列消費者）沒有任何一條限制成立：非同步是預設、不會遞迴、想寫回哪個欄位都行，而且**同一份資料無論由哪個工具寫入都會經過同一條加工路徑**，跨 harness 的重複實作自然消失。
+
+**例外是 Mods**：它可以在 harness 端呼叫模型、拿回文字、跑背景工作（[官方 Mods API](https://code.claude.com/docs/en/plugins/mods/api)，一手、未實測），所以「放在資料落地端」是取捨，不是唯一解。只在 Claude Code 內用、加工量小，可以考慮 mod；要跨工具共用同一條加工路徑，或不想讓程式碼以自己的權限在本機跑，仍放落地端。這個分法是本頁判讀，非官方說法。
 
 這個判準也適用於反方向：純粹的**放行判斷**（測試過了沒、這個指令危不危險）本來就該留在 hook，因為它需要的正是 hook 獨有的能力——在動作發生前介入。兩者的分工線是「你要的是決策還是內容」。
 

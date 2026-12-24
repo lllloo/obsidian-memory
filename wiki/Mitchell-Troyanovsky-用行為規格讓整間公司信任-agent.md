@@ -16,6 +16,8 @@ tags:
 
 用 Cowork、Codex 或 Claude Code 的人覺得自己快了很多，一般公司的生產力卻沒有漲十倍、百倍。Basis 共同創辦人 Mitchell Troyanovsky 在 [[AI-Engineer-Troyanovsky-100x-Faster-but-Not-Your-Company]] 從會計事務所講起（[0:43](https://www.youtube.com/watch?v=JGtkTjn4120&t=43s)）：所長不知道最基層的人今天在做什麼，仍然信任每月的結帳，靠的是公司定下的流程。Basis 做的是給會計事務所用的 agent，這場講他們怎麼把同一種信任搬到 agent 身上。
 
+他的答案是由公司替 agent 定下做法，把最重要的幾條寫成 behavior spec，逐次檢查有沒有照做；沒照做時用 fork 或模擬找出做壞決定的那一步，再改真正起作用的 context。演講沒有給成效數據。
+
 ## 人人發一個 agent 會開出兩個缺口
 
 [3:34](https://www.youtube.com/watch?v=JGtkTjn4120&t=214s) 起：

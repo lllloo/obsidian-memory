@@ -98,7 +98,7 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 - **寬鬆**：主旨對就算對，缺一個細節也算。**嚴格**：每個條件與細節都齊全才算。
 - 例子是 `grilling` 第 28 行，答案鍵是「決策歸使用者：逐一交給他們，**並等待**」。模型答「使用者做決定，助理為每題提建議，但由使用者決定」，寬鬆判對，但沒有「等待」，嚴格判錯。少了「等待」這個行為契約就會失敗，即使評審認得出大原則。
 - 不載入 skill 時的已知比例：Haiku 5.5 從 45%（寬鬆）掉到 18%（嚴格）；Opus 5.5 從 70% 掉到 22%（投影片註腳：Opus 數字出自「Dokimi paper」，Haiku 數字出自 mattpocock 研究）。contract 類原子裡，對兩個模型都是新知的比例從 50% 升到 77%。
-- 他的解讀：較大的模型通常懂概念，但確切的 key、值、條件與步驟仍然要靠 skill 提供。**除這張投影片外，其餘數字都是寬鬆評分**。
+- 他的解讀：較大的模型通常懂概念，但確切的 key、值、條件與步驟仍然要靠 skill 提供。**除這張投影片外，其餘數字都是寬鬆評分**（第 7 節的有害條目計數不在此列，投影片標的是嚴格評分）。
 
 ### 10. 不同 repo 與模型差很多（投影片 12）
 
@@ -124,7 +124,7 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 
 ## 回查結果
 
-> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：只從投影片截圖讀出的數字（TDD skill 96%、367 個 proposition、有害條目 1/398 與 0/478、5,360 次呼叫與模型分工、信賴區間、contract 類 77%、三個 repo 的比例表、60 個 skill 與 1,537 個原子、「30 行就要 30 輪」）；可由 issue #1384 佐證的只有 661、245、50%、Haiku 45% 與 Sonnet 53%。**已被取代（2026-12-24）**：講者對 [anthropics/skills](https://github.com/anthropics/skills/issues/2139) 與 [obra/superpowers](https://github.com/obra/superpowers/issues/2665) 也發了同款報告，三份都附逐條資料，上列數字除「5,360 次呼叫」外都查得到或算得出，且與投影片相符（作者自報，Sonnet 自評）。
+> **投影片數字的來源（2026-12-24 查）**：前面有一批數字只從投影片截圖讀出，包括 TDD skill 96%、367 個 proposition、有害條目計數、模型分工、信賴區間、contract 類 77%、三個 repo 的比例表、60 個 skill 與 1,537 個原子。講者對 mattpocock（[issue #1384](https://github.com/mattpocock/skills/issues/1384)）、[anthropics/skills](https://github.com/anthropics/skills/issues/2139) 與 [obra/superpowers](https://github.com/obra/superpowers/issues/2665) 各發了一份附逐條資料的報告，這些數字都查得到或算得出，且與投影片相符（作者自報，Sonnet 自評）。唯一例外是「5,360 次呼叫」，查不到來源，引用前須回查。
 
 | 演講說法 | 查證結果 | 依據 |
 |---|---|---|
@@ -195,7 +195,10 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 
 ## 勿引用
 
-- **「SKILL.md 有 70% 是模型已知的」當通則**：70% 是 Dokimi 研究中 `claude-opus-5`、寬鬆評分、Intel 自家 33 個 skill 的結果。三個熱門 repo 在寬鬆評分下是 45–71%；嚴格評分只查到 mattpocock 的 Haiku 18%，Intel 自家 skill 集上 `claude-opus-5` 為 22%。引用時要附模型、評分方式與 skill 集合。**已被取代（2026-12-24）**：另外兩個 repo 的嚴格評分也有資料，Haiku／Sonnet 分別為 [mattpocock](https://github.com/napetrov/mattpocock-skills/tree/3540d32280a8081e0be1ed98707817b15c216f4b) 18%／28%、[anthropics](https://github.com/napetrov/anthropics-skills/tree/d92ab8f12092944c2f081396b3810911575a8e16) 約 25%／41%、[obra](https://github.com/napetrov/obra-superpowers/tree/586f82373fa984f941bbaaee4d3118f7c8a30f14) 33%／44%（由作者公開的逐條資料合併計算，非報告直接寫出；Sonnet 為自評）。
+- **「SKILL.md 有 70% 是模型已知的」當通則**：70% 是 Dokimi 研究中 `claude-opus-5`、寬鬆評分、Intel 自家 33 個 skill 的結果。引用時要附模型、評分方式與 skill 集合，換一個組合數字就差很多：
+  - 三個熱門 repo、寬鬆評分：45–71%。
+  - 三個熱門 repo、嚴格評分（Haiku／Sonnet）：[mattpocock](https://github.com/napetrov/mattpocock-skills/tree/3540d32280a8081e0be1ed98707817b15c216f4b) 18%／28%、[anthropics](https://github.com/napetrov/anthropics-skills/tree/d92ab8f12092944c2f081396b3810911575a8e16) 約 25%／41%、[obra](https://github.com/napetrov/obra-superpowers/tree/586f82373fa984f941bbaaee4d3118f7c8a30f14) 33%／44%。除 mattpocock 的 Haiku 18% 外，都是由作者公開的逐條資料合併計算，非報告直接寫出；Sonnet 為自評。
+  - Intel 自家 skill 集、嚴格評分：`claude-opus-5` 為 22%。
 - **「Opus 5.5 已知 70% → 22%」**：投影片標 Opus 5.5，但它引用的 Dokimi 文件寫的是 `claude-opus-5`，沒找到 Opus 5.5 的同組數字。要引用請寫 `claude-opus-5`（0.700 → 0.216），並註明來源是 Dokimi 文件。
 - **「已知內容可以刪」**：Dokimi 四種結果表的「delete it」字樣與 README、演講本身都矛盾，以「刪前要跑 eval」為準。
 
@@ -206,4 +209,4 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 - **與 [[Roey-Ben-Chaim-讀-skill-看不出它會做什麼]] 互補**：兩人都說光讀 `SKILL.md` 判斷不了效果。Ben Chaim 談安全，要在沙箱實跑看行程與網路；Petrov 談有效性，要有無 skill 對照加任務 eval。Dokimi v0.3.0 也有 [`repo security`](https://github.com/intel/dokimi/blob/v0.3.0/dokimi/docs/behavioural-security.md)，會看 agent 實際跑的命令與讀寫路徑；但逐主機的網路管制還沒做，執行時容器可連任何主機（2026-12-24 查官方文件，未實測）。
 - **[[Superpowers]] 的實測**：obra 的 skill 是三個 repo 中已知比例最高的（Sonnet 71%），其中 `test-driven-development` 達 96%。這符合它以流程型 skill 為主的定位，不代表可以精簡。有人拿這份報告當線索把該 skill 縮短 27%，只刪流程圖與三個範例、保留所有規則：Sonnet 5.5 在 7 個任務各跑 3 次，新舊版同為 18/21，總 token 少 9%；作者說這只是篩選、不證明等效，也沒採用（[紀錄](https://github.com/guisam/agent-profiles-superpowers/blob/main/FOR-MAINTAINERS.md)，單一作者、小樣本）。也就是說，已知 96% 的 skill 在這次嘗試裡也只省下約一成 token。
 - **[[Matt-Pocock-的-PR-瓶頸解法]] 的 skill 被量過**：mattpocock/skills 已知比例最低（Haiku 45%），報告建議保留 122 個兩個模型都不知道的 contract，並附一組 `grilling` 的行為 eval 範例；該 issue 截至 2026-11-19 仍開著、沒有回覆。2026-11-25 已以 not planned 關閉，[留言](https://github.com/mattpocock/skills/issues/1384)（自標為 AI 分流產生）只說這份報告沒有發現行為 bug、建議改發 Discussions，沒有評論各項建議本身。
-- 這場演講在 [[AI-Engineer-演講精華-AI-工作流程]] 的「skill 設計」主題中被摘要過；本頁是完整版，並修正了該處「任務評測只有 5 題」的說法：5 題是示意例，正式量測是原子問答。
+- 這場演講在 [[AI-Engineer-演講精華-AI-工作流程]] 的「skill 設計」主題中被摘要過；本頁是完整版。注意 5 題任務評測只是示意例，正式量測是原子問答。

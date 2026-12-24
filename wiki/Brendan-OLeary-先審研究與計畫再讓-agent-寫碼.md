@@ -17,6 +17,8 @@ tags:
 
 「AI 讓我寫得比較快」回答不了三個問題：你交出去什麼、自己留什麼、怎麼決定。Brendan O'Leary 在 [[AI-Engineer-OLeary-Agentic-Engineering-Working-With-AI]] 從這裡開場。這是 AI Engineer Europe 2026（2026 年 4 月）的演講，影片 4 月 8 日上架。他在 Kilo Code 任職，後半場用 Kilo 的功能示範，他說其中不少做法不限哪一個 agent。
 
+他的回答是把 agent 當成博學但常自信犯錯的新人：人的時間花在審研究與計畫，實作交給開新 session 的 agent，每個 session 只做一件事。全場是做法整理與個人經驗，沒有成效數據。
+
 ## 把 agent 當成哪一種同事
 
 交付單位在幾年內變了三次：2020 年代初的 autocomplete 是交出半行程式、拿回建議的接續；2022 年的 copilot 是交出函式描述、拿回可能的實作；2025 年起的 agent 是交出一件任務，拿回檔案變更、測試結果，可能還有 PR。
@@ -28,7 +30,7 @@ tags:
 ## Context 的三個問題與四種處理
 
 - **貴**：對話歷史每次請求都會重送成輸入 token。投影片的示例值是 10K tokens 約 $0.03，600K 是 $1.50 以上。
-- **多了會變笨**：他說用量過了大約 50%，品質可能下降（[5:26](https://www.youtube.com/watch?v=BEKc4P87XKo&t=326s)）。常駐開啟的 MCP server 是常見的來源。2026-12-24 的 [Claude Code 官方建議](https://code.claude.com/docs/en/best-practices.md#what-you-can-stop-doing)已把「積極管理 context」列為可以放下的舊習慣，因為多數現行模型有 1M 視窗又會自動壓縮；但換任務仍值得 `/clear`，答案較好也較便宜。所以「一個 session 一件事」照做，不必死守 50%（廠商建議，未附量測）。
+- **多了會變笨**：他說用量過了大約 50%，品質可能下降（[5:26](https://www.youtube.com/watch?v=BEKc4P87XKo&t=326s)）。常駐開啟的 MCP server 是常見的來源。現在「一個 session 一件事」照做，不必死守 50%：[Claude Code 官方建議](https://code.claude.com/docs/en/best-practices.md#what-you-can-stop-doing)已把「積極管理 context」列為可以放下的舊習慣，因為多數現行模型有 1M 視窗又會自動壓縮；但換任務仍值得 `/clear`，答案較好也較便宜（2026-12-24 查，廠商建議，未附量測）。各家門檻的對照見 [[AI-Engineer-演講精華-規格-規劃與軟體基本功]]。
 - **壞 context 會汙染後面全部**：混在一起的任務、過時的註解、agent 自己先前走錯的路，都會被當成事實繼續用。糾正它並不會把那段歷史移除。
 
 四種處理（[7:11](https://www.youtube.com/watch?v=BEKc4P87XKo&t=431s)）：
@@ -54,7 +56,7 @@ tags:
 
 他對三階段的分工有一句明確的排序：人的時間花在研究與規劃階段槓桿最高，困難的決定要在動手實作之前就寫明（閱讀頁原句 "The highest-leverage human work happens during research and planning."，講者口述見 [16:55](https://www.youtube.com/watch?v=BEKc4P87XKo&t=1015s)）。
 
-照做時別把時間花在逐行審長計畫。Horthy 在 2026 年 3 月的[演講](https://www.youtube.com/watch?v=YwZR6tc7qYg&t=529s)已修正自己的說法："don't read the plans. Please, read the code."，因為一千行計畫大約對應一千行程式碼，實作還會偏離計畫。他改成先審約 200 行的設計討論與只列簽名、型別的大綱，長計畫抽查即可，深入審查留給程式碼；11 月他又補充，模型變強後可能不再讀大部分程式碼，人改審計畫、設計或成果，但[目前仍依風險挑一部分審](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=1100s)（都是個人經驗，依機器字幕，沒有對照數據）。
+照做時別把時間花在逐行審長計畫。Horthy 自己在 2026 年 3 月已改成先審較短的設計討論與大綱、長計畫抽查，深入審查留給程式碼（個人經驗，沒有對照數據）；理由與 11 月的再次修正見 [[Dex-Horthy-用刻意壓縮-context-在既有程式庫解難題]]的「這套流程後來怎麼改」。
 
 實作階段他把本機的 Git 檢視當成第一輪 PR review，之後才送真正的 PR 給同事（[16:21](https://www.youtube.com/watch?v=BEKc4P87XKo&t=981s)）。
 

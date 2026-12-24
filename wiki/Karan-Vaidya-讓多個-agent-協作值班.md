@@ -36,12 +36,16 @@ Composio 的做法是保留熟悉單一來源的 agent，再交給另一個 agen
 
 ## 調查、通知與改動系統的權限
 
-[10:39 起](https://www.youtube.com/watch?v=UexsaUJzmjg&t=639s)談到監看者會接觸外部作者寫的文字。講者描述兩道檢查，先檢視傳入模型的工具結果，再檢視即將發出的動作。回查 [Composio Firewall](https://composio.dev/firewall) 可確認廠商描述了工具層的管控方式，無法從產品頁推得團隊內部的攔截成效。公開版也不能當成唯一防線（2026-12-24 查閱，未實測）：[官方文件](https://docs.composio.dev/docs/firewall.md)把自訂條件與 prompt injection 偵測都標為 experimental，injection 偵測在工具執行後才掃結果、撤不回已執行的動作，檔案內容也還不檢查；產品頁仍把「依任務脈絡檢查每次呼叫」標為 Coming soon。
+**比檢查工具內容更直接的限制，是把正式環境的權限停在讀取**，讓 agent 另有通知管道，是否回滾交給人。這裡的「能建議回滾」與 [[單向門與雙向門-用可逆性決定驗證強度]] 的「已經測過回滾」需要兩份不同證據。
 
-更直接的限制是把正式環境的權限停在讀取，讓 agent 另有通知管道，是否回滾交給人。這裡的「能建議回滾」與 [[單向門與雙向門-用可逆性決定驗證強度]] 的「已經測過回滾」需要兩份不同證據。
+[10:39 起](https://www.youtube.com/watch?v=UexsaUJzmjg&t=639s)談到監看者會接觸外部作者寫的文字。講者描述兩道檢查，先檢視傳入模型的工具結果，再檢視即將發出的動作。回查 [Composio Firewall](https://composio.dev/firewall) 可確認廠商描述了工具層的管控方式，無法從產品頁推得團隊內部的攔截成效。
+
+公開版也不能當成唯一防線（2026-12-24 查閱，未實測）：[官方文件](https://docs.composio.dev/docs/firewall.md)把自訂條件與 prompt injection 偵測都標為 experimental，injection 偵測在工具執行後才掃結果、撤不回已執行的動作，檔案內容也還不檢查；產品頁仍把「依任務脈絡檢查每次呼叫」標為 Coming soon。
 
 ## 人的回覆何時變成共用規則
 
 [17:28 的編輯案例](https://www.youtube.com/watch?v=UexsaUJzmjg&t=1048s)補上告警以外的工作。人可以在原討論串糾正這次的稿子，反覆出現的要求再由人判斷是否放進共享 skill。講者只概略確認有人把關，沒有交代正式審核程序。
 
-[21:00 的成本問答](https://www.youtube.com/watch?v=UexsaUJzmjg&t=1260s)講的是研究工作流從約十個 agent 起步，每天多三、四個。近似線性的是數量隨時間增加，未回答每件任務的 token 費用如何成長。以上為共同創辦人自述，缺少獨立對照。可接著看 [[Luke-Alvoeiro-從-Missions-到-Workstreams-逐步放權]] 如何衡量交付後的代價，以及 [[AI-Engineer-演講精華-從審查到放權]] 的跨場對照。
+[21:00 的成本問答](https://www.youtube.com/watch?v=UexsaUJzmjg&t=1260s)講的是研究工作流從約十個 agent 起步，每天多三、四個。近似線性的是數量隨時間增加，未回答每件任務的 token 費用如何成長。
+
+以上為共同創辦人自述，缺少獨立對照。可接著看 [[Luke-Alvoeiro-從-Missions-到-Workstreams-逐步放權]] 如何衡量交付後的代價，以及 [[AI-Engineer-演講精華-從審查到放權]] 的跨場對照。

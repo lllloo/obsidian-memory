@@ -18,14 +18,6 @@ tags:
 
 **一句話**：coding agent 把產碼量推高後，LLM judge 屬機率判斷、測試只覆蓋抽樣輸入、人工 review 跟不上速度；Pant 主張把高風險核心改走**「人守規格、機器管實作與證明」**，並依工程侵入度給出四條落地路線——純 Lean 實作（`lean-zip`）、Lean 模型配 Rust 差異隨機測試（Cedar）、對 Rust 直接做演繹驗證（Verus／Aeneas），以及跨語言統一核心（AWS Strata）。整場最關鍵的但書是：**證明只保證程式符合規格，規格本身是否寫對仍是人的責任**。
 
-**閱讀頁與逐字稿的出入**：
-
-- **機器逐字稿有多處關鍵詞辨識誤差**（閱讀頁正文均已校正）：`spec-driven development` 誤辨為 `back driven development`（[0:51]–[1:15]，部分外部二手摘要站誤將此當成講者造詞）；`LLM as a judge` 誤辨為 `LM as a judge`（[0:01]）；`arena.lean-lang.org` 誤辨為 `Arena Lang`（[4:14]）；開源 repo `lean-zip` 口述處誤辨為 `open source Andreo`（[4:41]）；`forbid trumps permit` 誤辨為 `forbid Trump's permit`（[6:22]）；`Aeneas` 誤辨為 `Eneus`（[8:02]）；結尾金句 `not probably correct, but provably correct` 誤辨為 `not probably correct, but probably correct`（[9:19]–[9:45]）。
-- **閱讀頁主動補入逐字稿未講的細節與重要煞車**：
-  1. `lean-zip` 的定理數（`1,100 theorems`）見於投影片圖說，逐字稿只口述 `32,000 lines of proof`；閱讀頁另加註 Leo de Moura 2026-05-06 NFM 簡報中的實際定理帶有輸入大小前提 `data.size < 1024 * 1024 * 1024`（嚴格小於 1 GiB），並非無條件涵蓋所有輸入（這個固定前提後來已移除，見「勿引用」）。
-  2. Cedar 段落：閱讀頁特別指出 differential random testing 只能確立「在測過的輸入上 Rust 與 Lean 一致」，**不構成** Rust 實作對所有輸入皆符合模型的演繹證明。
-  3. Strata 段落：逐字稿口頭將 Strata Core 派送至 Lean proof、SMT solvers、model checkers 並陳；閱讀頁主動對照 `strata-org/Strata` 的 `README.md` 與 `docs/Architecture.md`，明辨目前僅實作驗證條件生成＋SMT 介面，完整 Lean 證明與 model checker 整合、任意語言支援皆屬尚未完成的架構目標（Strata 之後的進展見回查表）。
-
 ## 講者與立場
 
 Varun Pant 是 AWS 的工程與產品主管，在 Automated Reasoning Group 帶領形式化驗證相關團隊，並擔任華盛頓大學 2026 Lean Hackathon 評審（[官方講者頁](https://ai.engineer/speakers/varun-pant)）。他也是 NeurIPS 2026 workshop **VeriCodeGen** 競賽的共同主席（[workshop 官網](https://vericodegen.github.io/)）。（Carnegie Mellon University 背景、現居西雅圖與「軟體開發經理」職稱查不到公開出處，勿引用。）
@@ -68,7 +60,7 @@ Varun Pant 是 AWS 的工程與產品主管，在 Automated Reasoning Group 帶�
 
 - 不必為了驗證重寫既有系統語言。AWS 開源授權政策語言 **Cedar**（用於 Amazon Verified Permissions 與 AWS Verified Access）把**可執行功能規格／模型寫在 Lean**，**生產碼維持 Rust**。
 - 在 Lean 模型上證明關鍵安全性質，例如 **forbid trumps permit**（只要任一條 forbid 政策被滿足，請求必遭拒絕）。
-- 兩者之間靠 **differential random testing（差異隨機測試）** 銜接：把同一批隨機產生的輸入同時餵給 Rust 生產碼與 Lean 模型比對輸出。Pant 稱**每晚跑約 1 億次差異隨機測試**，未達標不發版。
+- 兩者之間靠 **differential random testing（差異隨機測試）** 銜接：把同一批隨機產生的輸入同時餵給 Rust 生產碼與 Lean 模型比對輸出。Pant 稱**每晚跑約 1 億次差異隨機測試**，未達標不發版（這個數字的出處與口徑見「每晚 1 億次的出處與前提」）。
 
 ### 6. 路線三：直接對 Rust 做演繹驗證——Verus 與 Aeneas（6:59–8:26）
 
@@ -89,7 +81,7 @@ Varun Pant 是 AWS 的工程與產品主管，在 Automated Reasoning Group 帶�
 
 1. **先把「關鍵不變量」獨立寫成純規格，再讓 agent 動手**：只挑全專案出錯代價最高、邏輯封閉的小核心（權限判斷、計費／金額結算、狀態機轉移、序列化／編解碼），用白話＋反例先定死不變量（例如「任何 deny 規則命中時必回拒絕」「解碼(編碼(x)) == x」），先人工確認規格本身沒有漏洞或隱藏前提，再進實作。
 2. **用「參考模型＋差異隨機測試」借用 Cedar 模式（不一定要會 Lean）**：把高複雜度、為效能優化的正式實作（例如帶快取、批次、索引的版本），配一個極簡、容易一眼看懂的**純函式參考實作**（同一語言即可），再用 Hypothesis／fast-check 隨機生幾萬組輸入對跑比對輸出。這拿到了 Cedar 路線最划算的「外部 oracle」，且零新語言學習成本。
-3. **真的要試 Lean 4 時，把範圍鎖在單一演算法／狀態機模型，不直接驗證整個應用**：比照 Kiro 2026-11 自驗 harness 的做法（見回查表），讓 Claude Code／Codex 只把 1–3 個最容易出邊界條件的函式抽成精簡 Lean 4 模型，請它嘗試證明關鍵性質或產出反例（counterexample），再用單元測試把反例回打正式碼；不要一上來就試圖把整個 TypeScript／Python 服務搬進 Lean。
+3. **真的要試 Lean 4 時，把範圍鎖在單一演算法／狀態機模型，不直接驗證整個應用**：比照 Kiro 2026-11 自驗 harness 的做法（見「Kiro 用 Lean 驗自家 harness」），讓 Claude Code／Codex 只把 1–3 個最容易出邊界條件的函式抽成精簡 Lean 4 模型，請它嘗試證明關鍵性質或產出反例（counterexample），再用單元測試把反例回打正式碼；不要一上來就試圖把整個 TypeScript／Python 服務搬進 Lean。
 4. **若主語言是 Rust 且有核心資料結構，優先評估 Verus／Kani 而非 Aeneas**：Verus 的 `requires`／`ensures` 貼近既有 Rust 碼、靠 Z3 自動放電，比經 Charon→Aeneas 翻譯後手寫 Lean 歸納證明門檻低得多；但仍要有約數倍於實作行數的標註心理準備（見回查表）。
 5. **把 Lean 的 `sorry` 檢查接進 CI 閘門**：只要 repo 裡有 Lean 證明檔，就把編譯檢查＋禁 `sorry`（或加獨立 checker）設成 CI 必過項，防止 agent 偷偷塞 `sorry` 或改弱定理敘述來「讓編譯變綠」。
 
@@ -98,19 +90,48 @@ Varun Pant 是 AWS 的工程與產品主管，在 Automated Reasoning Group 帶�
 - **全專案用 Lean 4 重寫（`lean-zip` 模式）**：壓縮演算法是少數規格極度乾淨（單一 RFC＋單一往返等式）、無外部 I/O 的純計算題，仍需 32,000 行證明；一般商業應用充滿 DB、網路、第三方 API 與變動需求，規格本身就會頻繁改寫，維護數萬行證明會拖垮開發節奏。
 - **把 Strata 當成現成的跨語言驗證器**：Strata 仍在早期研發階段，多語言 dialect 與完整 Lean 證明／model checker 後端尚未完備，目前只適合追蹤或研究，不適合導入生產。
 - **期望 Aeneas 驗證含並行或 `unsafe` 的 Rust 系統碼**：Aeneas 目前不直接支援執行期別名檢查與共享狀態並行（如 `RefCell`、`Mutex`、`Arc`）及複雜迭代器組合子，且緊耦合 Rust 內部 MIR，超出純安全、結構化所有權子集就會撞牆。
-- **每晚跑 1 億次差異隨機測試**：Cedar 能做到，靠的是每晚 6 小時的算力，加上 AWS 團隊自建了能產出合法複雜政策的客製 generator，不是非 Lean 不可（這個數字發表時參考模型還是用 Dafny 寫的，見回查表）；個人專案照抄「純隨機輸入」只會大量撞在語法解析錯誤，根本進不到核心邏輯。
+- **每晚跑 1 億次差異隨機測試**：Cedar 能做到，靠的是每晚 6 小時的算力，加上 AWS 團隊自建了能產出合法複雜政策的客製 generator，不是非 Lean 不可（這個數字發表時參考模型還是用 Dafny 寫的，見「每晚 1 億次的出處與前提」）；個人專案照抄「純隨機輸入」只會大量撞在語法解析錯誤，根本進不到核心邏輯。
 
 ## 回查結果（2026-12-17）
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
 | Lean 4 有 C++、Rust、Lean 等獨立核心，可上 Arena 比對 | **對得上**：參考核心為 C++，另有 Rust 的 `nanoda`（`nanoda_lib`）、Lean 寫的 `lean4lean`（以及後續形式驗證版 `con-leche`／`con-ron`），由 Lean Kernel Arena（`arena.lean-lang.org`）並列驗證（**已被取代（2026-12-24）**：Lean 4.38（目前為候選版）起核心的歸納型別旗標與匯出格式改版，Arena 進行中的回合[只留支援新格式的 checker](https://github.com/leanprover/lean-kernel-arena/commit/38d34391)，`nanoda` 與 `lean4lean` 目前不在列，只見於 [2026-12](https://arena.lean-lang.org/round/2026-12/) 與更早的回合；要在 4.38 以後的專案用這兩者，先確認是否已支援） | Lean Kernel Arena（`arena.lean-lang.org`）、`lean4lean` 與 `nanoda` 公開專案 |
-| `lean-zip` 由 AI 花約一週將 C `zlib` 轉成 Lean，含 1,100 定理、約 32,000 行證明 | **數字與零 `sorry` 成立，但有兩項關鍵脈絡被簡化**：專案為 Lean FRO 的 Kim Morrison（`@kim-em`）維護的 [`kim-em/lean-zip`](https://github.com/kim-em/lean-zip)，確為鬆散監督下的 AI coding agent（含 Claude）在 git worktree 自主寫成，實作純 Lean DEFLATE／zlib（符 RFC 1951），`Zip/Spec/` 逾 1,100 定理、約 32k 行證明且 **CI 驗證零 `sorry`**、Silesia 基準效能亦具競爭力。但兩處需校準：① 它是依 RFC 實作並對標 zlib，非把 C 源碼機械直譯；② Leo de Moura NFM 2026 簡報顯示往返定理帶有 **`data.size < 1024 * 1024 * 1024`（嚴格小於 1 GiB）** 前提（**已被取代（2026-12-24）**：現行定理改以可調的解壓上限為前提，見「勿引用」）；③ 「約一週」為口述估計，README 只稱短開發窗口，未見精確工時與 token 帳單 | [`kim-em/lean-zip`](https://github.com/kim-em/lean-zip) README；[Leo de Moura NFM 2026 簡報](https://leodemoura.github.io/static/nfm2026/) |
-| Cedar 規格寫在 Lean、生產碼在 Rust，每晚跑約 1 億次差異隨機測試（DRT）才發版 | **高度吻合，並補上前提與成本**：[`cedar-policy/cedar-spec`](https://github.com/cedar-policy/cedar-spec) 的 `cedar-lean`（約為 Rust 碼 1/10 規模）承載形式模型與安全證明，經 `cedar-drt` 與 Rust 生產碼對跑。Amazon Science 一手文章記載團隊每晚跑 **6 小時 DRT、量級約 1 億次測試**（演講未提但關鍵：為避開純隨機測不到核心邏輯，團隊專門打造了合法政策／資料／請求生成器）；此外早期 Cedar 模型曾先用 Dafny，後改以 Lean 4 為主力。**1 億次這個數字出自 2023-05，當時的模型是 Dafny**；改用 Lean 後的一手說法是「每晚數百萬筆」（[AWS 2024-04](https://aws.amazon.com/blogs/opensource/lean-into-verified-software-development/)）與「每個 fuzz target 跑 6 小時、多數產生數百萬筆」（下述論文），Lean 時期的 1 億次只有講者口述。各數字的計算口徑可能不同，不能據此說次數變少。〈How We Built Cedar〉論文（[arXiv:2407.01688](https://arxiv.org/abs/2407.01688)）稱此法為 Verification-Guided Development（VGD） | [Amazon Science: How we built Cedar](https://www.amazon.science/blog/how-we-built-cedar-with-automated-reasoning-and-differential-testing)、[`cedar-policy/cedar-spec`](https://github.com/cedar-policy/cedar-spec)、[arXiv:2407.01688](https://arxiv.org/abs/2407.01688) |
+| `lean-zip` 由 AI 花約一週將 C `zlib` 轉成 Lean，含 1,100 定理、約 32,000 行證明 | **數字與零 `sorry` 成立，但三項脈絡被簡化**：專案為 Lean FRO 的 Kim Morrison（`@kim-em`）維護，確為鬆散監督下的 AI coding agent（含 Claude）自主寫成，`Zip/Spec/` 逾 1,100 定理、約 32k 行證明且 **CI 驗證零 `sorry`**，Silesia 基準效能亦具競爭力。需校準的三點：① 它是依 RFC 1951 實作並對標 zlib，非把 C 源碼機械直譯；② 往返定理帶有輸入大小前提，早期為嚴格小於 1 GiB，現行版改為可調的解壓上限，見「勿引用」；③ 「約一週」為口述估計，README 只稱短開發窗口，未見精確工時與 token 帳單 | [`kim-em/lean-zip`](https://github.com/kim-em/lean-zip) README；[Leo de Moura NFM 2026 簡報](https://leodemoura.github.io/static/nfm2026/) |
+| Cedar 規格寫在 Lean、生產碼在 Rust，每晚跑約 1 億次差異隨機測試（DRT）才發版 | **架構成立，但 1 億次出自模型還是 Dafny 的時期**：[`cedar-policy/cedar-spec`](https://github.com/cedar-policy/cedar-spec) 的 `cedar-lean`（約為 Rust 碼 1/10 規模）承載形式模型與安全證明，經 `cedar-drt` 與 Rust 生產碼對跑；論文稱此法為 Verification-Guided Development（VGD）。次數與前提見表後說明 | [Amazon Science: How we built Cedar](https://www.amazon.science/blog/how-we-built-cedar-with-automated-reasoning-and-differential-testing)、[`cedar-policy/cedar-spec`](https://github.com/cedar-policy/cedar-spec)、[arXiv:2407.01688](https://arxiv.org/abs/2407.01688) |
 | Verus 用 Z3 靜態檢查 Rust 的 `requires`／`ensures` 並於執行期抹除 | **對得上，但演講略去證明負擔**：Verus 由 Microsoft Research、CMU、VMware Research 等共同開發。其 SOSP '24 主論文評估五類系統案例（分散式系統、OS page table、NUMA 並行資料結構複製、crash-safe 儲存、並行記憶體配置器，合計 6.1K 行實作配 31K 行證明），**proof-to-code 比例約 5:1**（雖低於傳統 Coq／Isabelle 的 10:1–20:1，但仍為實作碼的五倍工作量） | Verus SOSP '24 論文摘要（[*Verus: A Practical Foundation for Systems Verification*](https://www.microsoft.com/en-us/research/publication/verus-a-practical-foundation-for-systems-verification/)） |
 | Aeneas 經 Rust MIR 翻成 Lean 再用定理證明器證明 | **機制對得上，但適用子集窄**：Charon 從 Rust MIR 抽取 LLBC，Aeneas 再以狀態傳遞翻成純函式 Lean／Coq／F*。一手研究與專案文件指出其限制：不支援執行期別名／共享並行（`RefCell`、`Mutex`、`Arc`）、複雜迭代器組合子難翻譯、且高度耦合 Rust 編譯器 MIR 變動 | Charon／Aeneas 論文（ICFP 等）與公開專案文件 |
-| AWS Strata 可把任意語言降階到 Lean 寫的 Strata Core，再派送至 Lean／SMT／model checker | **目前僅 SMT 路徑落地，其餘為願景**：[`strata-org/Strata`](https://github.com/strata-org/Strata) 確以 Lean 4 實作，含 DDM、Laurel、Strata Core 等 IR 設計；但如閱讀頁所引 `docs/Architecture.md` 與 README 所載，**已實作的分析是驗證條件生成＋cvc5／Z3 SMT 介面**，完整 Lean 定理證明整合、model checker 與任意語言前端仍是進行中的架構目標。**已被取代（2026-12-24）**：SMT 仍是主要路徑，但另外兩條已有可試用的實作。model checker 有 CBMC 後端，[測試會核對 CBMC 的實際判定](https://github.com/strata-org/Strata/blob/main/StrataTest/Backends/CBMC/README.md)，但合約路線仍會被 CBMC 6.11 中止；Lean 方面，`strata verify --lean-directory` 可把求解器未決的條件[匯出成帶 `sorry` 的 Lean 定理檔](https://github.com/strata-org/Strata/blob/main/docs/LeanExport.md)，由人或其他工具補證，字串、實數與遞迴函式不支援。另有 Java、Rust、Python、Solidity 的獨立前端 repo，其中 [Java](https://github.com/strata-org/jverify) 版明說還不能用於生產、[Rust](https://github.com/strata-org/Strata-Rust) 版自稱實驗性（官方文件一手、未實測） | [`strata-org/Strata`](https://github.com/strata-org/Strata) README 與 `docs/Architecture.md`（後者尚未反映上述進展） |
-| Kiro 與 AWS Automated Reasoning 在 agent 實務的實際落地 | **後續有自家實證案（非本場內容，作邊界補充）**：演講後不久，Kiro 團隊於 2026-11-02 發表〈Kiro proves properties of its own harness in Lean〉，用 Kiro CLI（Claude Opus）為自家 TS／Rust／Python harness 的 **26 個關鍵函式**建 Lean 模型並檢驗 **96 項候選性質**：證成 70 項、有界檢查 2 項、部分觀察 6 項、**推翻 18 項並在正式碼重現真實邊界 bug**（如中文字串位元組截斷超限、排程取消競態）。仍屬廠商自報，但清楚展示現實做法是「挑 26 個關鍵函式建模抓 bug」，不是全庫證明。AWS 作者 2026-12-21 的預印本 [KiroLean](https://arxiv.org/abs/2612.33911) 再把流程用在開源的 KiroCrew，回報 6 項發現，其中兩個案例的修正已合併；但證明只涵蓋模型、不涵蓋整個 patch，排程取消案例的 6 個模型反例也只重現 3 個，所以反例一定要回打正式碼（未經同儕審查、評估自家產品、沒有對等的測試基準） | [Kiro 官方部落格](https://kiro.dev/blog/harness-properties-in-lean/)（2026-11-02）、[arXiv:2612.33911](https://arxiv.org/abs/2612.33911) |
+| AWS Strata 可把任意語言降階到 Lean 寫的 Strata Core，再派送至 Lean／SMT／model checker | **SMT 是主要路徑，另外兩條可試用但涵蓋有限**：[`strata-org/Strata`](https://github.com/strata-org/Strata) 確以 Lean 4 實作，含 DDM、Laurel、Strata Core 等 IR 設計，專案仍標示開發中。各後端與前端的狀況見表後說明 | [`strata-org/Strata`](https://github.com/strata-org/Strata) README 與 `docs/Architecture.md`（後者尚未反映最新進展） |
+
+### 每晚 1 億次的出處與前提
+
+- **1 億次這個數字出自 2023-05**：Amazon Science 一手文章記載團隊每晚跑 **6 小時 DRT、量級約 1 億次測試**，當時的模型是 Dafny，後來才改以 Lean 4 為主力。
+- **改用 Lean 後的一手說法較低**：「每晚數百萬筆」（[AWS 2024-04](https://aws.amazon.com/blogs/opensource/lean-into-verified-software-development/)）與「每個 fuzz target 跑 6 小時、多數產生數百萬筆」（〈How We Built Cedar〉論文，[arXiv:2407.01688](https://arxiv.org/abs/2407.01688)）。Lean 時期的 1 億次只有講者口述。各數字的計算口徑可能不同，不能據此說次數變少。
+- **演講沒提的關鍵前提**：純隨機輸入測不到核心邏輯，團隊專門打造了合法政策／資料／請求生成器。
+
+### Strata 的現況
+
+- **已落地**：驗證條件生成＋cvc5／Z3 SMT 介面。
+- **CBMC 後端（model checker）**：已有可試用的實作，[測試會核對 CBMC 的實際判定](https://github.com/strata-org/Strata/blob/main/StrataTest/Backends/CBMC/README.md)，但合約路線仍會被 CBMC 6.11 中止。
+- **Lean 證明**：`strata verify --lean-directory` 可把求解器未決的條件[匯出成帶 `sorry` 的 Lean 定理檔](https://github.com/strata-org/Strata/blob/main/docs/LeanExport.md)，由人或其他工具補證；字串、實數與遞迴函式不支援。
+- **語言前端**：有 Java、Rust、Python、Solidity 的獨立 repo，其中 [Java](https://github.com/strata-org/jverify) 版明說還不能用於生產、[Rust](https://github.com/strata-org/Strata-Rust) 版自稱實驗性。
+
+以上為官方文件一手、未實測。原判斷「目前僅 SMT 路徑落地，其餘為願景」**已被取代（2026-12-24）**。
+
+### Kiro 用 Lean 驗自家 harness（演講後的補充）
+
+這是「挑關鍵函式建模抓 bug」的具體案例，不是全庫證明：
+
+- **2026-11-02 官方部落格**：Kiro 團隊用 Kiro CLI（Claude Opus）為自家 TS／Rust／Python harness 的 **26 個關鍵函式**建 Lean 模型並檢驗 **96 項候選性質**：證成 70 項、有界檢查 2 項、部分觀察 6 項、**推翻 18 項並在正式碼重現真實邊界 bug**（如中文字串位元組截斷超限、排程取消競態）。屬廠商自報（[Kiro 官方部落格](https://kiro.dev/blog/harness-properties-in-lean/)）。
+- **2026-12-21 預印本 [KiroLean](https://arxiv.org/abs/2612.33911)**：AWS 作者把流程用在開源的 KiroCrew，回報 6 項發現，其中兩個案例的修正已合併。證明只涵蓋模型、不涵蓋整個 patch，排程取消案例的 6 個模型反例也只重現 3 個，所以反例一定要回打正式碼（未經同儕審查、評估自家產品、沒有對等的測試基準）。
+
+### 閱讀頁與逐字稿的出入
+
+- **機器逐字稿有多處關鍵詞辨識誤差**（閱讀頁正文均已校正）：`spec-driven development` 誤辨為 `back driven development`（[0:51]–[1:15]，部分外部二手摘要站誤將此當成講者造詞）；`LLM as a judge` 誤辨為 `LM as a judge`（[0:01]）；`arena.lean-lang.org` 誤辨為 `Arena Lang`（[4:14]）；開源 repo `lean-zip` 口述處誤辨為 `open source Andreo`（[4:41]）；`forbid trumps permit` 誤辨為 `forbid Trump's permit`（[6:22]）；`Aeneas` 誤辨為 `Eneus`（[8:02]）；結尾金句 `not probably correct, but provably correct` 誤辨為 `not probably correct, but probably correct`（[9:19]–[9:45]）。
+- **閱讀頁主動補入逐字稿未講的細節與重要煞車**：
+  1. `lean-zip` 的定理數（`1,100 theorems`）見於投影片圖說，逐字稿只口述 `32,000 lines of proof`；閱讀頁另加註 Leo de Moura 2026-05-06 NFM 簡報中的實際定理帶有輸入大小前提 `data.size < 1024 * 1024 * 1024`（嚴格小於 1 GiB），並非無條件涵蓋所有輸入（這個固定前提後來已移除，見「勿引用」）。
+  2. Cedar 段落：閱讀頁特別指出 differential random testing 只能確立「在測過的輸入上 Rust 與 Lean 一致」，**不構成** Rust 實作對所有輸入皆符合模型的演繹證明。
+  3. Strata 段落：逐字稿口頭將 Strata Core 派送至 Lean proof、SMT solvers、model checkers 並陳；閱讀頁主動對照 `strata-org/Strata` 的 `README.md` 與 `docs/Architecture.md`，明辨目前僅實作驗證條件生成＋SMT 介面，完整 Lean 證明與 model checker 整合、任意語言支援皆屬尚未完成的架構目標（之後的進展見上方「Strata 的現況」）。
 
 ## 證據強度與限制
 
@@ -132,6 +153,6 @@ Varun Pant 是 AWS 的工程與產品主管，在 Automated Reasoning Group 帶�
 
 - **「Varun Pant 提出一種叫 Back-Driven Development 的方法論」**：這是機器逐字稿把 `spec-driven development` 誤辨為 `back driven development` 的 ASR 錯誤，演講與閱讀頁談的都是 spec-driven development，勿沿用外部二手摘要的錯詞。
 - **「`lean-zip` 證明了壓縮解壓縮對所有任意大小的資料無條件成立」**：實際 Lean 定理帶有輸入大小前提 `data.size < 1024 * 1024 * 1024`（嚴格小於 1 GiB）；且它是 AI 依 RFC 1951 實作純 Lean DEFLATE／zlib 並對標測試，非無條件將整份 C `zlib` 源碼逐行機械轉譯。**已被取代（2026-12-24）**：固定的 1 GiB 前提已於 2026-06 [移除](https://github.com/kim-em/lean-zip/commit/751c9d60)，[現行定理](https://github.com/kim-em/lean-zip/blob/master/Zip/Spec/ZlibCorrect.lean)只要求 `data.size ≤ maxOutputSize`；這個解壓上限由呼叫端設定（預設 1 GiB），設得夠大就能涵蓋任意大小的輸入。引用時仍要帶上兩個條件：輸入不得超過所設上限；[README](https://github.com/kim-em/lean-zip) 列明四個 C 小原語與 Lean runtime 是未經證明、直接信任的部分（依定理原始碼與 README，未自行編譯）。
-- **「Cedar 的 Rust 生產程式碼已由 Lean 4 數學證明完全正確」**：Lean 4 證明的是 Cedar 的**形式模型**的性質；Rust 生產碼與 Lean 模型之間靠的是每晚的**差異隨機測試（DRT）**（講者口述約 1 億次，數字出處見回查表），屬於高密度抽樣比對，不是 Rust 碼的演繹證明。
-- **「AWS Strata 已經能把任意程式語言轉進 Lean 做定理證明與 model checking」**：依 `strata-org/Strata` 官方架構文件，目前已實作的是驗證條件生成與 SMT solver（cvc5／Z3）介面；多語言全面支援、Lean 定理證明與 model checker 後端皆屬開發中的架構目標，不可講成已上線能力。**已被取代（2026-12-24）**：CBMC 後端與 Lean 定理匯出已可試用（見回查表），但各有不支援的範圍，專案也仍標示開發中，「任意語言」與「完整支援」依然不可引用。
+- **「Cedar 的 Rust 生產程式碼已由 Lean 4 數學證明完全正確」**：Lean 4 證明的是 Cedar 的**形式模型**的性質；Rust 生產碼與 Lean 模型之間靠的是每晚的**差異隨機測試（DRT）**（講者口述約 1 億次，出處見「每晚 1 億次的出處與前提」），屬於高密度抽樣比對，不是 Rust 碼的演繹證明。
+- **「AWS Strata 已經能把任意程式語言轉進 Lean 做定理證明與 model checking」**：主要路徑仍是驗證條件生成與 SMT solver（cvc5／Z3）介面。CBMC 後端與 Lean 定理匯出已可試用，但各有不支援的範圍，專案也仍標示開發中，所以「任意語言」與「完整支援」都不可引用（見「Strata 的現況」）。
 - **「導入 Lean 4 形式化驗證已被證實比測試更具成本效益」**：本場演講與相關官方部落格均無對照實驗或總成本比較；Verus SOSP '24 仍有約 5:1 的證明對程式碼行數比，`lean-zip` 亦需 32,000 行證明，僅在極高關鍵度、規格封閉的核心上具合理性。

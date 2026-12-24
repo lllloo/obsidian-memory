@@ -13,9 +13,11 @@ tags:
 
 2026-12-01 deep-research 回存，另以官方文件與 clone 下來的 repo 補查。**強度**：未另註者為官方文件或 repo 一手直讀；全部未安裝、未登入實測，安全與隔離均為廠商自述。「未見」只限讀過的頁面。
 
-**一句話**：OpenDots 已停止維護、併入 OpenBot 成為外觀 skin，所以實際只剩兩個產品；兩者都不會直接接管本機的 Claude Code／Codex session，要靠 API、AG-UI 或 webhook 銜接。Grok Bot harness 工程師對 coordinator 與 worker 架構、subscriptions 與 shim 的說明見 [[Jediah-Katz-模型吃掉寫碼技巧後-harness-還剩什麼]]。
+**一句話**：OpenDots 已停止維護、併入 OpenBot 成為外觀 skin，所以實際只剩兩個產品；兩者都不會直接接管本機的 Claude Code／Codex session，要靠 API、AG-UI 或 webhook 銜接。想在本機同時管多個 Claude Code／Codex session、沿用訂閱登入，較接近的是同名的另一個專案，見「同名的 openbot-hub/openbot」。
 
-同名專案很多：本頁 OpenBot 指 [CopilotKit/OpenBot](https://github.com/CopilotKit/OpenBot)，不是 openbot-hub/openbot（原名 nightly-labs/openbot，兩者差異見下節「同名的 openbot-hub/openbot」）；OpenDots 指 [CopilotKit/OpenDots](https://github.com/CopilotKit/OpenDots)。
+Grok Bot harness 工程師對 coordinator 與 worker 架構、subscriptions 與 shim 的說明見 [[Jediah-Katz-模型吃掉寫碼技巧後-harness-還剩什麼]]。
+
+同名專案很多：本頁 OpenBot 指 [CopilotKit/OpenBot](https://github.com/CopilotKit/OpenBot)，不是 openbot-hub/openbot（原名 nightly-labs/openbot）；OpenDots 指 [CopilotKit/OpenDots](https://github.com/CopilotKit/OpenDots)。
 
 ## 用法
 
@@ -64,7 +66,13 @@ Grok Bot 與 OpenBot **沒有查到官方的即時整合**，但可以單向搬�
 | 協作 | agent 間訊息、檔案傳遞、共享頻道、FIFO 佇列；可選帳號與團隊共享 | 公司登入、角色、多前端（web、行動、Slack、Teams 部分為 early access） |
 | 授權 | PolyForm Noncommercial 1.0.0，README 自稱非自由軟體 | 模板 MIT；必要的 CopilotKit Intelligence 另行授權 |
 
-選擇判準：要在本機同時管多個 Claude Code／Codex session、沿用訂閱登入，openbot-hub 版較接近；要團隊治理、審批與自架基礎設施，才是 CopilotKit 版。openbot-hub 版直接呼叫官方 CLI，所以訂閱條款問題比 CopilotKit 版走 OAuth token 的路徑小；這是推論，未逐家核對條款。風險較小不等於已放行：Claude [法務頁](https://code.claude.com/docs/en/legal-and-compliance)不禁止使用者以自己的訂閱登入未修改的 Claude Code，但該專案[自評](https://github.com/openbot-hub/openbot/blob/main/docs/provider-terms.md) Claude 訂閱在自己電腦上自用是「不明確」，讓團隊成員用你主機上的 Claude agent 是「高」，並說 Anthropic 沒有向它確認過允許（專案自述，非法律意見），所以團隊共用時改用 API key。
+**選擇判準**：要在本機同時管多個 Claude Code／Codex session、沿用訂閱登入，openbot-hub 版較接近；要團隊治理、審批與自架基礎設施，才是 CopilotKit 版。
+
+**openbot-hub 版的訂閱條款風險較小，但不等於已放行**：
+
+- 它直接呼叫官方 CLI，所以條款問題比 CopilotKit 版走 OAuth token 的路徑小；這是推論，未逐家核對條款。
+- Claude [法務頁](https://code.claude.com/docs/en/legal-and-compliance)不禁止使用者以自己的訂閱登入未修改的 Claude Code。但該專案[自評](https://github.com/openbot-hub/openbot/blob/main/docs/provider-terms.md) Claude 訂閱在自己電腦上自用是「不明確」，讓團隊成員用你主機上的 Claude agent 是「高」，並說 Anthropic 沒有向它確認過允許（專案自述，非法律意見）。
+- 所以團隊共用時改用 API key。
 
 要讓 Claude Code／Codex 反過來派工給常駐 agent，openbot-hub 版內建預設關閉的 [MCP server](https://github.com/openbot-hub/openbot/blob/main/docs/openbot-mcp.md)，外部 client 可用限定範圍的 key 指派工作、讀結果、管理 routine。範圍內的呼叫會立即執行、不逐次確認，官方建議給 client 專用且設為 Workspace only 的 agent。文件沒有點名支援哪些 client，用 Claude Code／Codex 接是推論，未實測。
 

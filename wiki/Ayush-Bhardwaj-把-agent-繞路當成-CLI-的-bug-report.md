@@ -154,7 +154,11 @@ Sanity 的 MCP server 上線以來有兩萬多個 agent、約三百萬次工具�
 前提：這場演講是寫給**工具作者**的。你不寫 CLI，能直接搬的是第 1、2、4 步；你有自己的腳本、CLI、skill 或 MCP server，才用得到第 3、5、6 步。
 
 1. **先把對話紀錄留住**。Claude Code 預設 30 天清掉不活躍的紀錄，而且不提示。要做這種分析，先在 `~/.claude/settings.json` 把 `cleanupPeriodDays` 調大，或定期把 `~/.claude/projects/` 備份出去。
-2. **挖出重複的 pipe**。Claude Code 的紀錄是 `~/.claude/projects/<專案>/<session>.jsonl`，每行一個 JSON；`type` 為 `assistant` 的那行，`message.content[]` 裡 `type: "tool_use"`、`name: "Bash"` 的項目，`input.command` 就是 agent 下的指令（2026-11-19 在本機紀錄上用 Python 試跑過，結構相符）。做法：抽出所有指令 → 用 regex 找 `| (head|tail|grep|sed|wc|python|jq)` → 依「pipe 前的指令＋子指令」與「接的過濾工具」分組計數 → 看出現 10 次以上的組合。注意 `cd 路徑; …` 開頭的指令要先剝掉前綴才分得準。本機粗跑時，大量 pipe 其實是 `grep`／`sed` 讀檔再接 `head`，這類是 agent 在讀檔，不是某個 CLI 缺旗標，不在本演講的射程內。兩個限制：subagent 的指令另存在同一 session 資料夾的 `subagents/` 底下（[目錄說明](https://code.claude.com/docs/en/claude-directory)），只掃主檔會漏算；官方說 JSONL 的條目格式是內部格式、會隨版本改變（[官方文件](https://code.claude.com/docs/en/sessions#where-transcripts-are-stored)），腳本可能在更新後壞掉，每次用之前先核對結構。
+2. **挖出重複的 pipe**。
+   - **資料在哪**：Claude Code 的紀錄是 `~/.claude/projects/<專案>/<session>.jsonl`，每行一個 JSON。`type` 為 `assistant` 的那行，`message.content[]` 裡 `type: "tool_use"`、`name: "Bash"` 的項目，`input.command` 就是 agent 下的指令（2026-11-19 在本機紀錄上用 Python 試跑過，結構相符）。
+   - **做法**：抽出所有指令，用 regex 找 `| (head|tail|grep|sed|wc|python|jq)`，依「pipe 前的指令＋子指令」與「接的過濾工具」分組計數，看出現 10 次以上的組合。`cd 路徑; …` 開頭的指令要先剝掉前綴才分得準。
+   - **本機粗跑的發現**：大量 pipe 其實是 `grep`／`sed` 讀檔再接 `head`。這類是 agent 在讀檔，不是某個 CLI 缺旗標，不在本演講的射程內。
+   - **兩個限制**：subagent 的指令另存在同一 session 資料夾的 `subagents/` 底下（[目錄說明](https://code.claude.com/docs/en/claude-directory)），只掃主檔會漏算；官方說 JSONL 的條目格式是內部格式、會隨版本改變（[官方文件](https://code.claude.com/docs/en/sessions#where-transcripts-are-stored)），腳本可能在更新後壞掉，每次用之前先核對結構。
 3. **自己的 CLI 或腳本，依序補這幾樣**（他說先做最便宜的）：
    1. 範圍與上限旗標（`--limit`、`--offset`、`--tail N`、`--around`）。
    2. 大輸出預設只印一部分，結尾寫「顯示 20／300 筆，加 `--offset 20` 看下一頁」。
@@ -162,7 +166,10 @@ Sanity 的 MCP server 上線以來有兩萬多個 agent、約三百萬次工具�
    4. 接受多個 ID 的批次查詢，取代 for 迴圈。
    5. 失敗時最後幾行固定是錯誤摘要＋完整 log 路徑，並保留非零退出碼。
    6. 要做 agent mode 的話，偵測 `CLAUDECODE` 等環境變數＋stdout 不是終端機，並保留強制開關（照 DuckDB 的做法）。
-4. **自己跑測試與腳本時不讓 pipe 吃掉失敗**。hook 與腳本開頭加 `set -o pipefail`；要 agent 跑長輸出的測試時，在 `CLAUDE.md`／`AGENTS.md` 寫「輸出先寫進檔案，再讀檔尾與錯誤段」，不要只寫「跑測試」。第三方 CLI 已有精簡旗標的（如 `cargo test -q`），把旗標直接寫進指示檔，因為他的數據顯示 agent 不會自己去找。先寫檔在 Claude Code 特別必要：成功的長輸出會自動存檔並附路徑，失敗的輸出超過約 10,000 字元卻只留頭尾摘錄、不給路徑，而且本機 session 的摘錄預設只取自前 30,000 字元（[輸出上限](https://code.claude.com/docs/en/tools-reference#output-limits)，官方文件、未實測）。
+4. **自己跑測試與腳本時不讓 pipe 吃掉失敗**。
+   - hook 與腳本開頭加 `set -o pipefail`。
+   - 要 agent 跑長輸出的測試時，在 `CLAUDE.md`／`AGENTS.md` 寫「輸出先寫進檔案，再讀檔尾與錯誤段」，不要只寫「跑測試」。這在 Claude Code 特別必要：成功的長輸出會自動存檔並附路徑，失敗的輸出超過約 10,000 字元卻只留頭尾摘錄、不給路徑，而且本機 session 的摘錄預設只取自前 30,000 字元（[輸出上限](https://code.claude.com/docs/en/tools-reference#output-limits)，官方文件、未實測）。
+   - 第三方 CLI 已有精簡旗標的（如 `cargo test -q`），把旗標直接寫進指示檔，因為他的數據顯示 agent 不會自己去找。
 5. **改旗標就同時改 skill**。刪除或停用旗標的同一個 commit 裡，`grep` 所有 `SKILL.md`、`AGENTS.md`、help 文字，把提到舊旗標的地方一起改掉。他的實驗顯示只要 skill 還在叫 agent 用，agent 就會一直用。
 6. **改完用舊紀錄重播驗收**。從步驟 2 抽出的真實指令挑一批當測試，舊版、新版各跑一次，依第 7 節的四條規則比對，並留一部分不看來打分。量 turn 數與答對率，不只量輸出大小。
 
@@ -186,11 +193,3 @@ Sanity 的 MCP server 上線以來有兩萬多個 agent、約三百萬次工具�
 - **省 token 不是改 CLI 的理由，答錯才是**。DuckDB 的案例清楚顯示：agent 本來就答對時，輸出少 59% 也幾乎省不到錢（系統提示與對話歷史才是大頭）。值得投資的是 Infracost 那種「agent 拿不到答案、在 JSON 上自己寫解析器」的情況。
 - **他主張的「人設計、agent 檢查」與他引用的 Anthropic 文章不完全一致**：Anthropic 那篇讓 Claude 從評測結果直接改寫工具，而且在 held-out 測試上勝過人寫版本。Bhardwaj 的保留在於「從零設計」這一步，不是「改進」這一步。
 - **用 agent 下一步行動當答案有偏差**：agent 接下來用的結果不一定是對的結果。他自己也說這是粗略答案，所以要留 held-out 案例。
-
-## 交叉引用
-
-- [[Lauren-Tan-把糾正寫進程式庫]]
-- [[Claude-5-世代的指示精簡原則]]
-- [[Claude-Code-放手運行的安全與驗證]]
-- [[AI-Engineer-演講精華-AI-工作流程]]
-- [[Agent-Harness-Engineering-框架綜述]]

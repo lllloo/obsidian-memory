@@ -14,7 +14,9 @@ tags:
 
 # Geoffrey Litt 通過測驗才把 agent 的程式碼送審
 
-agent 寫程式的速度超過人讀的速度之後，人還要懂程式碼嗎？Notion 的 design engineer Geoffrey Litt 在 [[AI-Engineer-Litt-Understanding-Is-the-New-Bottleneck]] 說要，理由卻不是抓錯。影片 2026 年 7 月上架，是 AI Engineer World's Fair 的 Design Engineering 場次。主辦方單場頁與 raw 檔頭把場次標成 World's Fair 2025，這是標錯：講者自己的[文字版](https://www.geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck)寫明是 2026 年 7 月的演講，[2026 年活動頁](https://ai.engineer/worldsfair/2026)也把他列在 Design Engineering 軌。
+agent 寫程式的速度超過人讀的速度之後，人還要懂程式碼嗎？Notion 的 design engineer Geoffrey Litt 在 [[AI-Engineer-Litt-Understanding-Is-the-New-Bottleneck]] 說要，理由卻不是抓錯，而是懂了才有辦法參與下一輪設計。他的做法是請 agent 把變更寫成解說文件並附測驗，自己答得過才送審。
+
+影片 2026 年 7 月上架，是 AI Engineer World's Fair 2026 的 Design Engineering 場次（raw 檔頭標成 2025 是錯的，依據見「強度與限制」）。
 
 ## 理解是為了參與下一輪
 
@@ -66,6 +68,6 @@ Litt 的規則（[11:03](https://www.youtube.com/watch?v=WkBPX-oDMnA&t=663s)）�
 - **利益關係**：講者任職 Notion，互動圖、討論串與計畫留言都用 Notion 示範。HTML block 他說是「當天早上」上線，把 Claude 與 Cursor 帶進 Notion 是「上週」；這些是演講當時的說法，功能現況以 Notion 官方文件為準。skill 本身有 HTML 與 Notion 兩個版本，做法不綁 Notion。
 - **數據性質**：全場是個人做法，沒有成效量測。「測驗一再抓到漏洞」是講者自述；現場舉手多數同意「人要懂程式碼」，他自己說有 selection bias。
 - **勿引用**：討論串示範畫面裡的 71% 與 18%（客服對話中兩類意見的比例）是示範內容，不是研究數據。
-- **場次標示**：raw 檔頭的 2025 是錯的，引用時用 2026 年，依據見開頭。
+- **場次標示**：引用時用 2026 年。主辦方單場頁與 raw 檔頭把場次標成 World's Fair 2025，這是標錯：講者自己的[文字版](https://www.geoffreylitt.com/2026/07/02/understanding-is-the-new-bottleneck)寫明是 2026 年 7 月的演講，[2026 年活動頁](https://ai.engineer/worldsfair/2026)也把他列在 Design Engineering 軌。
 
 跨場對照見 [[AI-Engineer-演講精華-生產力數據與工程師角色]]。同批的 [[Addy-Osmani-講不清楚就不出貨]] 從責任的角度要求出貨前講得出變更，這場提供了檢查自己講不講得出的工具。[[Uncle-Bob-的不讀碼約束閘門]] 是相反的路線，主張不讀 agent 產碼、改用測試與度量包圍它；Litt 同意驗收可以交出去，但認為理解另有用途。[[不讀碼時該看哪些圖]] 處理同一個問題的另一種材料：不逐行讀時改看哪些圖。

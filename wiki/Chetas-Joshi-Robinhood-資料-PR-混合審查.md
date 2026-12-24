@@ -16,7 +16,7 @@ tags:
 
 # Chetas Joshi Robinhood 資料 PR 混合審查
 
-來源：AI Engineer 演講〈60% of Our Data PRs Now Merge With No Human Review〉的官方閱讀頁與整場機器逐字稿（約 28 分鐘），落地於 [[AI-Engineer-Joshi-Data-PRs-Merge-No-Human-Review]]；YouTube `MQiojLnK-E0`，2026-11-10 上傳。閱讀頁缺第 05 段（回饋迴圈與加密欄位例）（**已被取代（2026-12-18）**：現行官方閱讀頁有此節，是 raw 落地時漏抓；2026-12-24 補：該節與 30 組 Slide chapters 圖說已補存於 [[AI-Engineer-Joshi-Data-PRs-Merge-No-Human-Review-Supplement]]），本頁該段依逐字稿整理。逐字稿把 ingestion 辨識成 injection、linter 辨識成 linder，引用時要自行還原。另於 2026-11-19 回查 Robinhood 官方工程部落格、Apache Iceberg 規格、OpenLineage 文件與 GitHub 文件，結果見「回查」一節。
+來源：AI Engineer 演講〈60% of Our Data PRs Now Merge With No Human Review〉的官方閱讀頁與整場機器逐字稿（約 28 分鐘），落地於 [[AI-Engineer-Joshi-Data-PRs-Merge-No-Human-Review]]；YouTube `MQiojLnK-E0`，2026-11-10 上傳。閱讀頁第 05 節（回饋迴圈與加密欄位例）與 30 組 Slide chapters 圖說在 raw 落地時漏抓，另存於 [[AI-Engineer-Joshi-Data-PRs-Merge-No-Human-Review-Supplement]]；本頁該段主要依逐字稿整理。逐字稿把 ingestion 辨識成 injection、linter 辨識成 linder，引用時要自行還原。另於 2026-11-19 回查 Robinhood 官方工程部落格、Apache Iceberg 規格、OpenLineage 文件與 GitHub 文件，結果見「回查」一節。
 
 **一句話**：PR 已經能用機器速度開出來，但「這個改動進 production 安不安全」仍要靠少數知道誰在讀這張表的人來判斷。Robinhood 的解法是把審查拆成三種答案、交給三種審查者：能對照權威來源回答是非的事實交給腳本，需要讀程式碼推理的風險交給 agent，少數保護性決策永遠交給人。
 
@@ -99,13 +99,13 @@ agent 產出的形狀跟好的人類 reviewer 一樣：
 2. **看起來改變意圖的 migration**：改的是資料「代表什麼」，而不只是怎麼搬、怎麼存。
 3. **agent 自己沒信心的判決**：沒有找到具體問題，不代表可以「四捨五入成核准」。
 
-### 9. 回饋迴圈與加密欄位例（17:39–20:11；本 vault 的 raw 缺此段，現行官方閱讀頁第 05 節（17:50）有，2026-12-18 更正）
+### 9. 回饋迴圈與加密欄位例（17:39–20:11）
 
 - 流程：agent 的判決與理由寫在 review comment；人回覆同意或不同意，**並說明原因**。講者強調原因才讓回饋有用，否則只是投票。回覆每天收集；每週由 on-call 讀回饋、**手動**更新 review 規則。
 - 講者明說這是手動的：沒有東西自動重訓，也沒有規則自動改。有個想法是讓事故調查 agent 協助每週這一輪，但**尚未實作**。沒有回饋，每次改規則都只是猜。
 - **加密欄位例**（另一個 PR）：某欄在來源資料庫標為個資，但 ingestion pipeline 在寫入資料湖前已經加密，所以 PR 提議在湖裡標為非敏感。agent 依上游標籤判斷這不對而標記；作者反駁，請 agent 參考其他表上類似欄位怎麼分類，而不只看上游標籤；人同意作者。這種糾正可以讓下次類似欄位不再被不必要地升級。
 - 講者的限定：這只因為**該 pipeline 在寫入前加密**才成立，不是「加密就一律非敏感」。
-- 官方閱讀頁第 05 節（補存於 [[AI-Engineer-Joshi-Data-PRs-Merge-No-Human-Review-Supplement]]）把這次糾正寫成下次可用的檢查：日後遇到上下游標籤不一致，可以先查 pipeline 在哪裡加密、團隊怎麼分類類似的輸出，再決定要不要升級。
+- 官方閱讀頁第 05 節把這次糾正寫成下次可用的檢查：日後遇到上下游標籤不一致，可以先查 pipeline 在哪裡加密、團隊怎麼分類類似的輸出，再決定要不要升級。
 
 ### 10. 怎麼衡量：二乘二矩陣（20:11–22:34）
 
@@ -160,9 +160,9 @@ agent 產出的形狀跟好的人類 reviewer 一樣：
 **不能直接搬的部分**：
 
 - **60% 自動合併**依賴 Layer 1 的權威資料源與一整個團隊的回饋迴圈；沒有這些前提，讓 agent 核准合併等於只剩 Layer 2，缺少它刻意倚賴的確定性底線。
-- **讓 bot 核准滿足 GitHub 必要審查**：GitHub 有「Allow GitHub Actions to create and approve pull requests」設定，個人帳號 repo 預設不允許；文件沒有說明這類核准是否計入 branch protection 的必要核准數（2026-11-19 查 [GitHub Docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)）。不確定，要用之前自己實測。**已被取代（2026-12-24）**：要看 bot 用什麼身分核准。
+- **讓 bot 核准滿足 GitHub 必要審查**：算不算數，要看 bot 用什麼身分核准（2026-12-24 查）。
   - **Claude 的 GitHub App 可以算數**：Claude Approvals 的[官方文件](https://code.claude.com/docs/en/approvals-github-rules.md)寫明，GitHub 可以把 Claude 的核准算成一個必要核准（未實測）。反過來看，只要求一個核准的分支規則，可能在沒有人審的情況下就被滿足。
-  - **workflow 用 `GITHUB_TOKEN` 送出的核准仍不確定**：GitHub [2022 年的 changelog](https://github.blog/changelog/2022-01-14-github-actions-prevent-github-actions-from-approving-pull-requests/) 說開著設定就會計入，但 2025-12 有[使用者回報](https://github.com/orgs/community/discussions/181487)開了仍不計入，GitHub 官方沒有回覆。這一種才需要自己實測。
+  - **workflow 用 `GITHUB_TOKEN` 送出的核准仍不確定**：要先開「Allow GitHub Actions to create and approve pull requests」設定，個人帳號 repo 預設不允許；[GitHub Docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository) 沒有說明這類核准是否計入必要核准數（2026-11-19 查）。GitHub [2022 年的 changelog](https://github.blog/changelog/2022-01-14-github-actions-prevent-github-actions-from-approving-pull-requests/) 說開著設定就會計入，但 2025-12 有[使用者回報](https://github.com/orgs/community/discussions/181487)開了仍不計入，GitHub 官方沒有回覆。這一種才需要自己實測。
 - **lineage 檢查**：個人專案多半沒有 lineage 工具，第 3 步的 repo 搜尋是唯一可用的替代，而且同樣看不到 repo 外的讀者。
 
 ## 回查（2026-11-19）

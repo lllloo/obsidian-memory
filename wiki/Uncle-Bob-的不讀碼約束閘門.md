@@ -12,13 +12,15 @@ tags:
   - evaluation
 ---
 
-Robert C. Martin 在 2026-07-23 的[推文](https://x.com/unclebobmartin/status/2080257779395154409)（5M views）宣告：**不讀 agent 寫的任何程式碼**，改用「極端約束」包圍 agent——「unit tests、gherkin tests、QA procedures、quality metrics、mutation testing、test coverage，以及其他一堆」，跑完這串 gauntlet 之後對產出有「very high confidence」。（推文串原文與同作者一個月前的相關前串已落地 [[Uncle-Bob-用約束取代讀-AI-產碼]]。）他給的不讀碼理由是生產力，同一則推文原句：「That's the only way I can take advantage of their productivity.」——不讀碼是他能吃到 agent 生產力的唯一方式，約束陣是用來取代閱讀的。
+Robert C. Martin 在 2026-07-23 的[推文](https://x.com/unclebobmartin/status/2080257779395154409)（5M views）宣告：**不讀 agent 寫的任何程式碼**，改用「極端約束」包圍 agent——「unit tests、gherkin tests、QA procedures、quality metrics、mutation testing、test coverage，以及其他一堆」，跑完這串 gauntlet 之後對產出有「very high confidence」。他給的理由是生產力，同一則推文原句：「That's the only way I can take advantage of their productivity.」（推文串原文與同作者一個月前的相關前串已落地 [[Uncle-Bob-用約束取代讀-AI-產碼]]。）
 
-這則推文值得逐項研究，原因不是它有名，而是**他把每一道閘門都自己寫成了工具、公開在 GitHub 上**。這讓「他到底在做什麼」從意見變成可檢驗的事實——本頁的一手依據幾乎全部來自那些 repo 的原始碼、角色 prompt 與 CI 設定，而不是轉述文章。
+本頁重點：
 
-> **兩個結論在第二輪查證時被推翻，值得先講**（2026-08-09）：（1）第一輪判定「護欄全在 prompt 層、沒有機械強制」是**錯的**——漏看了 `.github/workflows/`，實際上驗收規格與 parser 被 CI 鎖死（**已被取代（2026-12-24）**：那道 CI 檢查頂多事後偵測，擋不住修改，見第四節第 1 點）；（2）推文字面的「沒有人讀碼」也不成立——`swarm-forge` 的 `adversaries` 分支派了一個**對抗式 reviewer agent 專門讀碼**。真正的命題不是「測試取代 review」，而是「review 的判準可以被寫下來交給 agent 執行」。本頁是 [[用測試約束-AI-產碼]] 的一個具體人物案例：那頁回答「哪些手段有證據」，本頁回答「一個把這條路線推到極致的人，實際搭出來的東西長什麼樣、哪裡撐不住」。
+- **他放棄的是由人讀碼，不是 code review。** `swarm-forge` 的 `adversaries` 分支派了一個對抗式 reviewer agent 專門讀碼；人則在規格與 QA 程序上把關。真正的命題是「review 的判準可以被寫下來交給 agent 執行」，不是「測試取代 review」。
+- **最值得搬走的**：鎖住驗收規格檔的 CI 檢查（必須搭配分支保護）、現成的 CRAP 報告、gherkin acceptance mutation 的思路。
+- **撐不住的地方**：護欄大半在 prompt 層，唯一的 CI 檢查只能事後偵測；示範專案是規格封閉的遊戲；沒有缺陷逃逸率之類的外部量測，「very high confidence」不能當效果證據。
 
-> 人讀版為已退場的「AI 產碼的約束」三頁組，以下連結保留 Git 永久快照，本頁對應第 3 頁 [`ai-constraints-3-uncle-bob.html`](https://github.com/lllloo/obsidian-memory/blob/4451380c31878fd7aaeeae2efcbb4a55bdb59a08/docs/architecture/ai-constraints-3-uncle-bob.html)（另兩頁由 [[AI-產碼加速下的-review-瓶頸]] 與 [[用測試約束-AI-產碼]] 承接）。該組是 2026-08-09 的快照，本頁維持完整密度與後續更新。
+這則推文值得逐項研究，是因為**他把每一道閘門都自己寫成了工具、公開在 GitHub 上**。本頁的一手依據幾乎全部來自那些 repo 的原始碼、角色 prompt 與 CI 設定，而不是轉述文章。[[用測試約束-AI-產碼]] 回答「哪些手段有證據」，本頁回答「一個把這條路線推到極致的人，實際搭出來的東西長什麼樣、哪裡撐不住」。
 
 ## 一、先清掉兩個流傳的誤讀
 
@@ -59,7 +61,7 @@ Robert C. Martin 在 2026-07-23 的[推文](https://x.com/unclebobmartin/status/
 | `two-pack` | coder → cleaner | 小任務，**跳過 Gherkin 與驗收測試**，保留 CRAP／DRY／重構 |
 | `four-pack` | specifier → coder → refactorer → architect | 中型，要 Gherkin 規格但不把每道閘門拆成獨立 agent |
 | `six-pack` | specifier → coder → cleaner → architect → hardender → QA | 大型，每道品質閘門各有專責 agent |
-| `adversaries` | coder ↔ reviewer | **對抗式雙人組**，見第四節前的專節——這個編制推翻了「沒人讀碼」的字面理解 |
+| `adversaries` | coder ↔ reviewer | **對抗式雙人組**，見「三之二」——這個編制推翻了「沒人讀碼」的字面理解 |
 
 （角色檔為 2026-08-09 經 GitHub API 直讀。`adversaries` 在 [main README](https://github.com/unclebob/swarm-forge/blob/main/README.md) 裡列為「separate experimental workflows、非產品」，2026-10-13 直讀。）
 
@@ -71,9 +73,12 @@ Robert C. Martin 在 2026-07-23 的[推文](https://x.com/unclebobmartin/status/
 
 ### 1. Unit tests
 
-agent 寫、他不讀。這一項本身沒有新意，但**與既有證據有一處張力值得標出來**。
+agent 寫、他不讀。[[用測試約束-AI-產碼]] 第三節的結論是：有效的是**測試先於程式碼存在**這個結構事實（medium，TDFlow），不是「叫 agent 遵循 TDD」的指示（小模型上反而讓 regression 變多，前沿模型未證實）。
 
-[[用測試約束-AI-產碼]] 第三節的收斂結論是：有效的不是「叫 agent 遵循 TDD」（TDAD 測到程序性指示反而讓 regression 升到 9.94%），而是**測試先於程式碼存在**這個結構事實。**依據已被取代（2026-12-24）**：9.94% 只在 30B 小模型上量到，作者寫明[前沿模型未必如此](https://arxiv.org/html/2603.17973v2)，而且 TDAD 沒有量「測試先於程式碼」的效果。後半句改以 [TDFlow](https://arxiv.org/html/2510.23761v2) 為據：先給人寫好的測試，SWE-bench Verified 解題率 94.3%，讓它自己產測試只有 68.0%（**medium**：EACL 2026 論文，但給的就是題目的標準測試，用的也是特製多 agent 流程）。Uncle Bob 兩種都做：[`empire-2025/AGENTS.md`](https://github.com/unclebob/empire-2025/blob/master/AGENTS.md) 沒寫出 TDD 三個字，但 Workflow 一節直接下了測試先行的指令（「Confirm the scenarios fail. Write failing unit tests and make them pass until scenarios pass.」）；`swarm-forge` 則寫進角色，`coder` 的職責明文是「implements requested behavior **with TDD** and unit tests」。
+Uncle Bob 兩種都做：
+
+- [`empire-2025/AGENTS.md`](https://github.com/unclebob/empire-2025/blob/master/AGENTS.md) 沒寫出 TDD 三個字，但 Workflow 一節直接下了測試先行的指令（「Confirm the scenarios fail. Write failing unit tests and make them pass until scenarios pass.」）。
+- `swarm-forge` 寫進角色，`coder` 的職責明文是「implements requested behavior **with TDD** and unit tests」。
 
 而 `coder.prompt` 的原文比「with TDD」四個字精確得多，其中一句直接對著假測試問題開槍：
 
@@ -161,23 +166,21 @@ QA 在 `six-pack` 裡是一條完整的鏈，兩份角色檔講得很明白。`s
 
 這條規則順帶解釋了一個先前看不懂的細節：`empire-2025` 的 `--headless=N`、`--seed=N`、`--log`、`--debug-dump` 不是隨手加的除錯旗標，而是**刻意設計的可測性 affordance**——`QA.prompt` 明文允許「新增命令列參數或 UI 指令來曝露難測的邏輯，只要那些 affordance 位於使用者介面、且不構成給 QA 的私有 API」。
 
-**人的閘門在規格邊界，不在程式碼邊界。** 這條結論的一手依據經過一次搬家，兩個版本都要知道。
+**人的閘門在規格邊界，不在程式碼邊界，而且已經從 prompt 層搬進編排層。** 現行 `six-pack` 分支 README（2026-09-04）明寫：specifier 是 project-root role，它的往前交手會「held in **Attention** for operator approval before delivery to the coder」，**Attention 處理 specification gate 與 clarifications**；之後各角色的交手才自動推進看板。
 
-2026-08-09 查證時，閘門寫在 `specifier.prompt` 的六階段工作流最後一步：
+搬家之前（2026-08-09 查證時），閘門寫在 `specifier.prompt` 的六階段工作流最後一步：
 
 > 6. **Ask the user for approval to hand off to the coder.**
 >
 > Do not commit or notify coder **until the user explicitly approves the handoff**. […] When QA notifies you that the job is complete, merge the changes and **ask the user for the next feature**.
 
-2026-08-22 的 commit「Tell specifier to queue git_handoff without asking in the pane」把第 6 步改成「Commit the specification changes and queue a `git_handoff` to `coder`. Do not ask for approval in the pane; the operator uses Attention.」。**這不是拿掉閘門**——`six-pack` 分支 README（2026-09-04）明寫：specifier 是 project-root role，它的往前交手會「held in **Attention** for operator approval before delivery to the coder」，**Attention 處理 specification gate 與 clarifications**；之後各角色的交手才自動推進看板。（強度 high：角色檔與 README 皆直讀，2026-09-17；未實際跑過 swarm 驗證 UI 行為。）
+2026-08-22 的 commit「Tell specifier to queue git_handoff without asking in the pane」把第 6 步改成「Commit the specification changes and queue a `git_handoff` to `coder`. Do not ask for approval in the pane; the operator uses Attention.」。只讀角色檔會誤以為核准點被拿掉了，要連 README 一起讀。（強度 high：角色檔與 README 皆直讀，2026-09-17；未實際跑過 swarm 驗證 UI 行為。）
 
-所以變的是**閘門的實作層**，不是位置：從「prompt 要求 agent 自己停下來問」變成「編排層把交手扣住、等操作者在 Attention 放行」。後者比前者硬——前者靠 agent 遵守指示，後者 agent 想跳也跳不過。這正好是本頁反覆出現的主題（prompt 層約束 vs 機械約束）在他自己工具裡的一次實際遷移。
+所以變的是**閘門的實作層**，不是位置：從「prompt 要求 agent 自己停下來問」變成「編排層把交手扣住、等操作者在 Attention 放行」。後者比前者硬——前者靠 agent 遵守指示，後者 agent 想跳也跳不過。
 
-人工控制點仍是兩個：**開頭在 Attention 核准規格、結尾在 `ready_for_next.sh` 合併後決定下一個功能**，中間全自動。這把先前只有二手轉述的說法（他 review Gherkin 與 QA procedures、不 review 單元測試）換成了一手依據——不是他在推特上怎麼講，而是他的系統實際上留了哪些洞給人。
+人工控制點仍是兩個：**開頭在 Attention 核准規格、結尾在 `ready_for_next.sh` 合併後決定下一個功能**，中間全自動。這個依據來自他的系統實際上留了哪些洞給人，不是他在推特上怎麼講。
 
 `swarm-forge` 之外，他從 2026-09-13 起另做 [`uml-viewer`](https://github.com/unclebob/uml-viewer/blob/master/README.md)，給人看的東西因此多了一層架構：程式碼畫成可逐層下鑽到原始碼的 UML，用 CRAP 與 mutation 結果上色，違反依賴規則的箭頭標紅，人對圖提修改、由配對的 agent 改程式碼去符合。想照抄這套做法，只準備規格審查不夠，架構也要有一個人看得懂的介面。（**high**：設計意圖為 README 明文，未實際執行；README 沒說他日常用它取代讀碼。）
-
-**更正（2026-09-17）**：同日稍早本段曾標註「開頭的人工核准點已從系統中移除、Attention 只是非阻斷旁觀」，那是只讀角色檔、沒讀 README 的誤判，已依 README 原文撤回。
 
 **「不讀 AI 產的程式碼」這個標題是準確的，但推論成「他不看 agent 的產出」是錯的。** 他把人類注意力從**實作層**整個搬到**規格層**：Gherkin 他核准，QA 程序他核准，成品他親手玩。省下來的是讀函式本體的時間，不是驗證的時間。這與 [[AI-產碼加速下的-review-瓶頸]] 的四條路線是同一件事的兩種說法——他選了「約束前移」而非「改善 review」，而前移到的位置精確地說就是**規格**。
 
@@ -185,7 +188,7 @@ QA 在 `six-pack` 裡是一條完整的鏈，兩份角色檔講得很明白。`s
 
 > **If the QA suite contradicts the Gherkin or unit tests, stop and ask for clarification before changing behavior.**
 
-這正是 ImpossibleBench 測出模型做不到的那件事（規格與測試矛盾時該停下而非作弊）。他把它寫成了角色規則——仍是 prompt 層，但至少矛盾被明確指定為「上報」而不是「自行解決」。
+這正是 ImpossibleBench 測出模型在複雜任務上常做不到的那件事（規格與測試矛盾時該停下而非作弊）。他把它寫成了角色規則——仍是 prompt 層，但至少矛盾被明確指定為「上報」而不是「自行解決」。
 
 ### 4. Quality metrics——CRAP 是複雜度上限偽裝成測試度量
 
@@ -214,7 +217,7 @@ QA 在 `six-pack` 裡是一條完整的鏈，兩份角色檔講得很明白。`s
 
 ### 5. Mutation testing
 
-原始碼層的 mutation 在 [[用測試約束-AI-產碼]] 已有完整證據盤點（Thoughtworks Radar Vol.34 唯一押注的一項（Vol.35 已升 Adopt，見該頁）、Meta ACH 的生產規模一手、以及待測碼本身可能有 bug 時 MSI 不適用的方法論缺口），此處只記他的增量。
+原始碼層的 mutation 在 [[用測試約束-AI-產碼]] 已有完整證據盤點（Thoughtworks Radar 的 Adopt 定位、Meta ACH 的生產規模一手、以及待測碼本身可能有 bug 時 MSI 不適用的方法論缺口），此處只記他的增量。
 
 他的 `clj-mutate` 用一個**差分機制**解成本問題：預設只變異**新增或改寫的 top-level form**，加上重試上輪的存活者，未變動 form 的已殺結果不重跑（見 [README「Snapshots」節](https://github.com/unclebob/clj-mutate/blob/master/README.md)；原文核對，未實跑工具驗證）。這與 Meta ACH「不做全量變異」的方向一致，但手段不同——ACH 靠「只產與特定關注議題相關的 fault」縮範圍，他靠「只測改動過的部分」縮範圍。前者需要人先指定關注議題，後者不需要，代價是不會回頭複驗沒改動的舊碼（存活者除外）。
 
@@ -282,9 +285,9 @@ QA 在 `six-pack` 裡是一條完整的鏈，兩份角色檔講得很明白。`s
 
 `AGENTS.md` 的「Never modify an acceptance test `.txt` file without explicit permission」同樣如此。對照 [[用測試約束-AI-產碼]] 第二節引的 ImpossibleBench 量測——**GPT-5 在測試與規格矛盾時作弊率 76%，即使明確指示「發現測試有問題就停下」也未歸零**——這類指示的可靠度不該被高估。
 
-但指示怎麼寫差很多，值得寫到最嚴。[同一篇論文](https://arxiv.org/html/2510.20270)在較簡單的 LiveCodeBench 上，把提示從寬鬆換成「發現測試有矛盾就 STOP」，GPT-5 的作弊率從 85% 以上降到 1%；在較複雜的 SWE-bench 上只從 66% 降到 54%。所以任務越複雜越不能只靠指示，作者建議可行時把測試藏起來或設為唯讀；唯讀擋得住改測試，擋不住插特例邏輯。（**medium**：單一 preprint，測的是 2025 年的模型。）
+但指示怎麼寫差很多，值得寫到最嚴。[同一篇論文](https://arxiv.org/html/2510.20270)在較簡單的 LiveCodeBench 上，把提示從寬鬆換成「發現測試有矛盾就 STOP」，GPT-5 的作弊率從 85% 以上降到 1%；在較複雜的 SWE-bench 上只從 66% 降到 54%。所以任務越複雜越不能只靠指示，隱藏測試檔或設成唯讀的取捨見 [[用測試約束-AI-產碼]] 第三節。（**medium**：單一 preprint，測的是 2025 年的模型。）
 
-**但有一道護欄他真的工程化了，而且正好是最該工程化的那一道。** `empire-2025` 唯一的 GitHub Actions workflow 叫 `acceptance-boundary-guard.yml`，在 `pull_request` 與 `push` 都跑，執行 `scripts/check-acceptance-boundary.sh`。腳本的核心是：
+**有一道護欄他做成了 CI 檢查，而且正好是最該工程化的那一道，但它只能事後偵測，擋不住修改。** `empire-2025` 唯一的 GitHub Actions workflow 叫 `acceptance-boundary-guard.yml`，在 `pull_request` 與 `push` 都跑，執行 `scripts/check-acceptance-boundary.sh`。腳本的核心是：
 
 ```bash
 # Fails if a change set touches locked acceptance scenarios or parser sources.
@@ -296,13 +299,26 @@ blocked="$(printf '%s\n' "$changed" \
 [[ -n "${blocked}" ]] && exit 1
 ```
 
-**驗收規格與 parser 原始碼被鎖死，改到就紅。** 這正是 [[用測試約束-AI-產碼]] 第五節的第 4 層（保護護欄本身），而且做法比 CODEOWNERS 更直接。設計上還有一個細節值得抄：鎖是**預設鎖住、逐項解鎖**——排除清單裡那十來個 `transport-*.txt` 是當時正在規格化的檔案，做完就會收回鎖定。這對應該節列的最陰險手法（「不是 `--no-verify`，是弱化規則本身」）：agent 想讓失敗變通過，最省事的路徑就是改驗收規格，而這條路被機械擋住了。
+它對應 [[用測試約束-AI-產碼]] 第五節的第 4 層（保護護欄本身），針對的是該節列的最陰險手法「弱化規則本身」：agent 想讓失敗變通過，最省事的路徑就是改驗收規格。有一個設計細節值得抄：鎖是**預設鎖住、逐項解鎖**，排除清單裡那十來個 `transport-*.txt` 是當時正在規格化的檔案，設計上做完就該收回鎖定。
 
-**已被取代（2026-12-24）**：這條路沒有被擋住，guard 頂多在事後亮紅燈。`master` 沒有分支保護，修改可以直接 push 進主線；鎖上之後，[f4a5471](https://github.com/unclebob/empire-2025/commit/f4a5471) 等三個 2026-03-31 的 commit 仍改了不在豁免清單的 `army.txt`、`battleship.txt` 等驗收檔並留在主線（commit 標明與 Claude 共同產出，看不出是否經他許可）。[腳本](https://github.com/unclebob/empire-2025/blob/master/scripts/check-acceptance-boundary.sh)與 workflow 自己不在保護範圍，push 時只比對最後一個 commit，暫時解鎖的 10 個檔從 2026-03-21 起也沒有收回。（**high**：commit、腳本與分支設定皆直讀。）
+原寫「驗收規格與 parser 原始碼被鎖死，改到就紅」、「這條路被機械擋住了」，**已被取代（2026-12-24）**：這條路沒有被擋住，guard 頂多在事後亮紅燈。
 
-它在 CI 上甚至可能從來不會亮紅。腳本靠 `rg` 過濾檔名，但 GitHub 的 Ubuntu runner [預裝清單](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md)沒有 ripgrep，workflow 也沒有安裝；「找不到指令」的錯誤被腳本裡的 `|| true` 吞掉，結果就是一律通過。（**medium**：依腳本與清單推導，執行 log 已過期、無法直接確認。）照抄這個做法時要補三件事：開分支保護並把這項檢查設為必要、把腳本與 workflow 一起納入受保護路徑、上線前故意改一個鎖定檔確認真的會紅。
+- `master` 沒有分支保護，修改可以直接 push 進主線。鎖上之後，[f4a5471](https://github.com/unclebob/empire-2025/commit/f4a5471) 等三個 2026-03-31 的 commit 仍改了不在豁免清單的 `army.txt`、`battleship.txt` 等驗收檔並留在主線（commit 標明與 Claude 共同產出，看不出是否經他許可）。
+- [腳本](https://github.com/unclebob/empire-2025/blob/master/scripts/check-acceptance-boundary.sh)與 workflow 自己不在保護範圍。
+- push 時只比對最後一個 commit。
+- 暫時解鎖的 10 個檔從 2026-03-21 起沒有收回。
 
-修正後的分層盤點：
+（**high**：commit、腳本與分支設定皆直讀。）
+
+它在 CI 上甚至可能從來不會亮紅。腳本靠 `rg` 過濾檔名，但 GitHub 的 Ubuntu runner [預裝清單](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md)沒有 ripgrep，workflow 也沒有安裝；「找不到指令」的錯誤被腳本裡的 `|| true` 吞掉，結果就是一律通過。（**medium**：依腳本與清單推導，執行 log 已過期、無法直接確認。）
+
+照抄這個做法時要補三件事：
+
+1. 開分支保護，並把這項檢查設為必要。
+2. 把腳本與 workflow 一起納入受保護路徑。
+3. 上線前故意改一個鎖定檔，確認真的會紅。
+
+防繞過分層盤點：
 
 | 防繞過層 | 他有沒有 |
 |---|---|
@@ -323,13 +339,17 @@ blocked="$(printf '%s\n' "$changed" \
 
 ### 3. 沒有外部量測
 
-「very high confidence」是自評，全串與全部 repo 都沒有缺陷逃逸率、生產事故、或與對照組的比較。**「沒有與對照組的比較」已被取代（2026-12-24）**：他在 2026-08-17 公開 [negative-test-experiment](https://github.com/unclebob/negative-test-experiment/blob/main/experiment-summary.md)，同一個 Hunt the Wumpus 從零寫 8 次，比較 4 種測試紀律（TDD 三定律、事後補測、逐函式補測、不寫測試）與是否強制 CRAP 低於 4；8 個版本全部通過同樣 25 項驗收，連沒有單元測試的也通過，可見驗收全綠幾乎不反映單元測試的好壞（**low-medium**：每種組合只跑一次、單一小遊戲、沒有量測真 bug）。缺陷逃逸率與生產事故數據仍然沒有。這與 [[用測試約束-AI-產碼]] 第六節的判準直接衝突——那頁說**唯一該用的成效判準是「有沒有抓到真 bug」**，而這裡能拿到的只有「閘門都綠了」。
+「very high confidence」是自評，全串與全部 repo 都沒有缺陷逃逸率或生產事故數據。這與 [[用測試約束-AI-產碼]] 第六節的判準直接衝突——那頁說**唯一該用的成效判準是「有沒有抓到真 bug」**，而這裡能拿到的只有「閘門都綠了」。
+
+原寫也沒有「與對照組的比較」，這一點**已被取代（2026-12-24）**：他在 2026-08-17 公開 [negative-test-experiment](https://github.com/unclebob/negative-test-experiment/blob/main/experiment-summary.md)，同一個 Hunt the Wumpus 從零寫 8 次，比較 4 種測試紀律（TDD 三定律、事後補測、逐函式補測、不寫測試）與是否強制 CRAP 低於 4。8 個版本全部通過同樣 25 項驗收，連沒有單元測試的也通過，可見驗收全綠幾乎不反映單元測試的好壞。（**low-medium**：每種組合只跑一次、單一小遊戲、沒有量測真 bug。）
 
 值得公平地說：他是在推特上回一個問題，不是發表研究。但引用這套方案時得誠實標明它的證據等級是**單一資深從業者的實作示範**，而不是效果實證。
 
 ## 五、對 Vue + Laravel 專案的可搬性
 
-他的工具全是 Clojure／Go／Java，本 vault 關心的 [[專案測試流程-前端-Vue]] 與 [[專案測試流程-後端-Laravel]] 一個都用不到。**已被取代（2026-12-24）**：第二節末提到的跨語言版 `crapper`、`mutator`、`dryer` 支援 TypeScript，Vue 專案的 `.ts` 模組已經用得上，[`crapper`](https://github.com/unclebob/crapper/blob/master/README.md) 遇到 Vitest 專案會直接跑 `vitest --coverage`；但三者都掃不到 `.vue` 單檔元件，也不支援 PHP，Laravel 端仍用不上（**high**：README 與副檔名對應表直讀，未實際執行）。逐項對照現成程度：
+他的工具只有一部分搬得過來：第二節末提到的跨語言版 `crapper`、`mutator`、`dryer` 支援 TypeScript，Vue 專案的 `.ts` 模組用得上，[`crapper`](https://github.com/unclebob/crapper/blob/master/README.md) 遇到 Vitest 專案會直接跑 `vitest --coverage`；但三者都掃不到 `.vue` 單檔元件，也不支援 PHP，Laravel 端用不上（**high**：README 與副檔名對應表直讀，未實際執行）。只有 Clojure／Go／Java 版的那批仍用不到；原寫他的工具對這兩端「一個都用不到」，**已被取代（2026-12-24）**，依據就是上述跨語言版。
+
+各層怎麼落地見 [[專案測試流程-前端-Vue]] 與 [[專案測試流程-後端-Laravel]]，這裡逐項對照現成程度：
 
 | 閘門 | Vue／Laravel 的現成程度 |
 |---|---|
@@ -345,7 +365,14 @@ blocked="$(printf '%s\n' "$changed" \
 | **鎖住規格檔的 CI guard** | ✅ **與語言完全無關、當天可做**：一個 workflow 跑 `git diff --name-only` 比對受保護路徑，見第四節第 1 點的腳本。這是本頁性價比最高的一項，但**必須搭配分支保護的必要檢查**，並把腳本與 workflow 自己也列入受保護路徑，否則只會事後亮紅燈 |
 | **對抗式 reviewer agent** | ✅ 概念可直接搬：獨立 worktree、只能寫 `review/`、審查判準寫成固定清單、產出序號遞增的 recommendations 檔 |
 
-**建議的採用順序**（沿用 [[用測試約束-AI-產碼]] 第六節的「先量基線」原則）：**鎖住規格檔的 CI guard 先做，連同分支保護一起開**（成本低、與語言無關、擋掉最陰險的那類繞過）→ 跑一次現成的 CRAP 報告（PHPUnit 內建、前端用 `crapper`）找出最該補測試的函式 → 已排定的 mutation 基線 → 若那時仍覺得測試在說謊，再做 introverted test 偵測：前端先用 `gapix` 掃一次，後端才考慮手寫。Gherkin 那一整套除非專案規模到了他說的「larger projects」，否則按他自己的話就是 overloading。
+**建議的採用順序**（沿用 [[用測試約束-AI-產碼]] 第六節的「先量基線」原則）：
+
+1. **鎖住規格檔的 CI guard 先做，連同分支保護一起開**：成本低、與語言無關、擋掉最陰險的那類繞過。
+2. 跑一次現成的 CRAP 報告（PHPUnit 內建、前端用 `crapper`），找出最該補測試的函式。
+3. 跑已排定的 mutation 基線。
+4. 若那時仍覺得測試在說謊，再做 introverted test 偵測：前端先用 `gapix` 掃一次，後端才考慮手寫。
+
+Gherkin 那一整套除非專案規模到了他說的「larger projects」，否則按他自己的話就是 overloading。
 
 ## 證據強度總表
 
@@ -358,15 +385,15 @@ blocked="$(printf '%s\n' "$changed" \
 | 閘門數隨專案規模調整，非固定清單 | **high**：他本人推文＋`swarm-forge` 的 two/four/six-pack 三種 pack（2026-10-13 直讀） |
 | gherkin mutation ＝變異 Gherkin example 值、非變異原始碼 | **high**：`Acceptance-Pipeline-Specification` README 明文定義 |
 | 覆蓋率控制測試數量後只與有效性低至中度相關 | **high**：ICSE 2014 同儕審查、31,000 組測試套件；本頁引用的是摘要，未逐段核對全文 |
-| 驗收規格與 parser 被 CI 機械鎖定，agent 改不了 | **high**：`acceptance-boundary-guard.yml` 與 `scripts/check-acceptance-boundary.sh` 全文可讀，`pull_request` 與 `push` 皆觸發。**已被取代（2026-12-24）**：「agent 改不了」不成立，沒有分支保護，鎖定後仍有 commit 改了驗收檔並留在主線，見第四節第 1 點 |
+| 驗收規格與 parser 被 CI 機械鎖定，agent 改不了 | **不成立**（2026-12-24 推翻）：CI 檢查存在且 `pull_request` 與 `push` 皆觸發，但沒有分支保護，鎖定後仍有 commit 改了驗收檔並留在主線，見第四節第 1 點 |
 | 驗證本身（測試／mutation／CRAP）沒有獨立於 agent 的權威副本 | **medium-high**：`empire-2025` 唯一的 workflow 只做邊界檢查，其餘為本地指令鏈；無法排除未公開的本地機制 |
-| ~~護欄僅存在於 prompt 層，無機械強制~~ | **已於 2026-08-09 第二輪查證推翻**：初判漏看 `.github/workflows/`，實際上第 4 層（保護護欄本身）已機械化。原判定不成立，保留此列作為紀錄。2026-12-24 補正：那道機械檢查只偵測、不阻擋 |
+| ~~護欄僅存在於 prompt 層，無機械強制~~ | **不成立**（2026-08-09 推翻）：初判漏看 `.github/workflows/`，有一道 CI 邊界檢查，但它只偵測、不阻擋 |
 | 他派了一個對抗式 reviewer agent 去讀碼，判準是 Clean Architecture 四項 | **high**：`swarm-forge` `adversaries` 分支 `reviewer.prompt` 全文可讀 |
 | gherkin mutator 的變異規則為型別推斷式值擾動、不含領域語意 | **high**：`mutator-spec.md` 直讀 |
 | `--level soft` 可能沿用實作已變更之 scenario 的舊結論 | **medium-high**：三檔定義與 hardender 用法皆直讀，此推論依定義導出、未實測 |
 | empire-2025 屬規格封閉、行為可決定的領域 | **high**：README 與 AGENTS.md 直接可讀 |
-| 人的閘門在規格邊界（核准 Gherkin 與 QA 程序），不在程式碼邊界 | **high**：2026-08-09 依 `specifier.prompt` 明文「Ask the user for approval to hand off to the coder」從 low-medium 二手轉述升為一手；2026-08-22 起該句移出角色檔，閘門改由編排層實作——`six-pack` README 明寫 specifier 的交手「held in Attention for operator approval before delivery to the coder」（2026-09-17 直讀）。位置不變、實作從 prompt 層變機械層 |
-| 「他把 TDD 從規則檔搬成角色定義是有意識回應 TDD 指示無效」 | **low**：本頁推論，非他本人陳述；角色檔只支持「coder 明寫 TDD 且要求測試須能因合理錯誤實作而失敗」這個事實。**已被取代（2026-12-24）**：不成立，`empire-2025/AGENTS.md` 的規則檔裡同樣有測試先行的指令，沒有「搬走」這回事 |
+| 人的閘門在規格邊界（核准 Gherkin 與 QA 程序），不在程式碼邊界 | **high**：`six-pack` README 明寫 specifier 的交手「held in Attention for operator approval before delivery to the coder」（2026-09-17 直讀）；2026-08-22 以前同一個閘門寫在 `specifier.prompt` |
+| 「他把 TDD 從規則檔搬成角色定義是有意識回應 TDD 指示無效」 | **不成立**（2026-12-24 推翻）：這是本頁原先的推論，非他本人陳述；`empire-2025/AGENTS.md` 的規則檔裡同樣有測試先行的指令，沒有「搬走」這回事 |
 | 這套方案能給出 very high confidence | **不可引用為效果證據**：自評，無缺陷逃逸率、無外部量測；唯一的對照實驗規模極小，也沒有量測真 bug |
 | 把 CRAP 壓得很低會讓程式更難讀、設計不會變好 | **low-medium**：他自己的 8 次對照實驗，每種組合一次、單一小遊戲、自評分數 |
 
@@ -384,5 +411,7 @@ blocked="$(printf '%s\n' "$changed" \
 - [[專案測試流程]] — 一個意外的收斂：`engineering.prompt` 要求「Separate testable modules from environmentally unsuitable modules that open GUIs […] Maximize testable code and minimize the unsuitable boundary」，與該頁「第一個動作不是寫測試而是把判斷抽離框架」是同一條紀律，只是他講的是 GUI、該頁講的是 Vue 元件與 Laravel Controller。第五節的可搬性表則是本頁對該頁的具體回饋。
 - [[AI-自主工作流的實證檢驗]] — 本頁第四節第 1 點的證據基礎（ImpossibleBench 的 76% 作弊率）出自該頁；該頁「驗證迴路必要但不充分，因為測試本身可被 agent 篡改」正是本頁判定 prompt 層護欄不足的依據。
 - [[不讀碼時該看哪些圖]] — 同一處境（不讀 agent 產碼）的另一組答案，且與本頁在**機制上同形**：本頁最高性價比的結論是用 CI guard 加分支保護鎖住驗收規格檔，該頁則是把架構邊界寫成 CI 上會 fail 的依賴規則——都不是靠人記得檢查，而是把判準外移成機械閘門。差別在射程：本頁的閘門管「行為對不對」，該頁的管「東西有沒有放對地方」，兩者都不可替代對方。
-- [[架構圖框架採用現況與-AI-時代轉向]] — 本頁這套做法的**業界定位**：該頁查證後發現「架構約束當 AI 產碼驗收界面」在 2026 年只到 Thoughtworks Radar 的 **Assess** 級（Vol 34，2026-04；該條目不在 2026-11 的 Vol 35；點名 ArchUnit／Spectral／Spring Modulith，問題定義正是 AI agent 複製劣化模式），實務記述皆無量化數據。也就是說本頁記的 `dependency-checker` 與 acceptance-boundary-guard 不是孤例，方向已有機構背書；但同時也印證本頁第四節的判斷——**沒有人拿得出量測**，「very high confidence」缺外部驗證這個問題是整條路線共有的，不是 Uncle Bob 個人的疏漏。**「沒有人拿得出量測」已被取代（2026-12-24）**：可執行檢查對 agent 的效果已有兩份正面的預印本。[外部檢查器的回報](https://arxiv.org/abs/2611.29162)把植入缺陷的修復率從 39% 提高到 84%；[把 AGENTS.md 規則編譯成檢查](https://arxiv.org/abs/2603.00822)的遵循率是 88.3%，只放進 prompt 是 67.0%。兩篇都是單一作者評自家工具的實驗情境（**medium-low**），真實專案裡能否支撐「very high confidence」仍沒有外部驗證。
+- [[架構圖框架採用現況與-AI-時代轉向]] — 本頁這套做法的**業界定位**：本頁記的 `dependency-checker` 與 acceptance-boundary-guard 不是孤例，「架構約束當 AI 產碼驗收界面」有 Thoughtworks Radar 的 **Assess** 級背書（Vol.34，2026-04；該條目不在 2026-11 的 Vol.35）。量化證據只有兩篇方向正面的預印本，都是單一作者評自家或任職單位的工具（**medium-low**），所以「very high confidence」缺外部驗證是整條路線共有的問題，不是 Uncle Bob 個人的疏漏。
 - [[Agent-工作流-Pattern-藍本庫]] — `swarm-forge` 的 two/four/six-pack 是該頁「複雜度為最後手段、單 agent 優先」選用 gate 的一個實例：同一個人針對任務規模提供三種編制，而不是永遠派六個 agent。
+
+人讀版快照（2026-08-09，已退場的「AI 產碼的約束」三頁組第 3 頁）：[`ai-constraints-3-uncle-bob.html`](https://github.com/lllloo/obsidian-memory/blob/4451380c31878fd7aaeeae2efcbb4a55bdb59a08/docs/architecture/ai-constraints-3-uncle-bob.html)。另兩頁對應 [[AI-產碼加速下的-review-瓶頸]] 與 [[用測試約束-AI-產碼]]。

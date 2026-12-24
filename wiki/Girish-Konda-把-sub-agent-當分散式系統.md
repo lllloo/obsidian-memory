@@ -16,6 +16,8 @@ tags:
 # Girish Konda 把 sub-agent 當分散式系統
 
 > **一句話主張**：orchestrator 把工作分給多個 sub-agent，就是在蓋一個分散式系統（併發 worker、共享可變狀態、對外有副作用、結果合併）。分散式系統的老問題（部分失敗、逾時無法判讀、dirty read、無界 fan-out、重試造成重複寫入）全都會出現，只是介面被包成「傳入字串、回傳字串」而看不見。解法是把交接當網路呼叫，回傳**具名狀態**而非純文字，並由**程式碼**而非 prompt 強制檢查。
+>
+> **適用範圍**：只有 sub-agent 會碰外部狀態（開 PR、push、改 issue、寫共享檔）時才值得做全套；只起草、人讀過才動的工作，大部分機制是負擔。個人最該先做的是要求 sub-agent 回報具名狀態，做法見「搬到個人 Claude Code／Codex 工作流程」。
 
 原始資料：[[AI-Engineer-Konda-Sub-Agents-Are-a-Distributed-System]]（官方閱讀頁＋完整機器逐字稿，YouTube `DxP5aW4VknQ`，約 23 分鐘）。
 
@@ -160,7 +162,9 @@ Claude Code sub-agent 回到主對話的是最後一則**文字**報告，官方
  "side_effects": [{"action": "...", "target": "...", "confirmed_by": "read back 的指令與結果，沒有就寫 null"}]}
 ```
 
-主 agent 收到後先看 `status` 和 `not_done`，不要只讀摘要文字。若你用腳本或 SDK 編排，能用 schema 驗證輸出就用，讓「格式不符」成為硬失敗。Claude Code 的 [dynamic workflows](https://code.claude.com/docs/en/workflows) 已內建這個做法（`agent()` 帶 `schema`），但遇到無法復原的 API 錯誤或被手動停止時回傳的是 `null`（以上為官方文件，未實測）。官方範例用 `.filter(Boolean)` 直接濾掉 `null`；照 Konda 的原則，腳本應先把它記成 `unknown` 再決定怎麼處理。schema 也只保證格式，證據與數字仍要另外檢查。
+主 agent 收到後先看 `status` 和 `not_done`，不要只讀摘要文字。
+
+若你用腳本或 SDK 編排，能用 schema 驗證輸出就用，讓「格式不符」成為硬失敗；schema 只保證格式，證據與數字仍要另外檢查。Claude Code 的 [dynamic workflows](https://code.claude.com/docs/en/workflows) 已內建這個做法（`agent()` 帶 `schema`），但遇到無法復原的 API 錯誤或被手動停止時回傳的是 `null`（以上為官方文件，未實測）。官方範例用 `.filter(Boolean)` 直接濾掉 `null`；照 Konda 的原則，腳本應先把它記成 `unknown` 再決定怎麼處理。
 
 **2. 區分觀察與推論（S 的輕量版）**
 
@@ -222,7 +226,7 @@ Pacemaker 是仍在維護的個人專案，**沒有外部採用證據**（2026-1
 - **Pacemaker 事件**：單一作者、單一專案的自報經驗，CHANGELOG 有紀錄但無外部重現；且 Pacemaker 是 MCP bridge，不是 sub-agent 系統，演講是把 bridge 的教訓**類比**到 sub-agent。
 - **SAFE 模型**：講者自提、自用，沒有評估、沒有對照、沒有與其他做法比較成效。他自己說不是通用模型。
 - **經典理論的套用**：FLP、quorum、RPC 語意等在原領域是嚴格結果，套到 LLM agent 是類比。例如「sub-agent 讀共享 context＝dirty read」在結構上成立，但 agent 沒有 commit／rollback 語意，類比只到「未經確認的內容可被讀取」這層。
-- **沒有數字主張需要標「勿引用」**：演講幾乎不給量化成效，Pacemaker 的設定值都與 repo 文件一致。唯一需注意：逐字稿說 FLP 針對「a synchronous system」，是語音辨識錯誤，原論文是非同步系統（FLP 原論文的事實，閱讀頁沒有提到同步或非同步）。
+- **沒有數字主張需要標「勿引用」**：演講幾乎不給量化成效，Pacemaker 的設定值都與 repo 文件一致。唯一需注意的是逐字稿把 FLP 的非同步系統辨識成「a synchronous system」（見第 3 節），別照抄。
 
 ## 與 vault 既有頁的張力與互補
 

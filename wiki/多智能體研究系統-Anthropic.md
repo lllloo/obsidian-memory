@@ -17,7 +17,11 @@ tags:
 
 Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原型走到生產。核心是一套 **orchestrator-worker（協調者—工作者）多 agent 架構**：一個 lead agent 規劃並拆解任務，spawn 多個 subagent 平行搜尋，最後由 CitationAgent 補上引用。是第一方（vendor 自陳）的方法論來源，原文落地於 [[Anthropic-Multi-Agent-Research-System]]。
 
-> 使用者問的「CitationAgent 關於搜尋的方法」其實橫跨兩件事：**搜尋由 subagent 執行**（見〈搜尋方法〉），**CitationAgent 不搜尋、只做引用歸屬**（見〈CitationAgent〉）。本頁兩者都收。
+重點：
+
+- **搜尋由 subagent 執行，CitationAgent 不搜尋、只做引用歸屬**（見〈搜尋方法〉與〈CitationAgent〉）。
+- **可以搬到別處用的是搜尋 heuristic 與委派寫法**：先廣後窄、依查詢複雜度調配努力、每個 subagent 都給目標與邊界。
+- **成效數字都是第一方**：比單一 agent 高 90.2% 未經獨立複現；較新模型上，小型團隊的主要好處是省時間；另一份官方文章估，同等任務下多 agent 通常比單 agent 多用 3–10 倍 token（見〈關鍵數據與強度標註〉）。
 
 ## 架構：orchestrator-worker
 
@@ -85,10 +89,22 @@ Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原
 
 ## 關鍵數據與強度標註
 
+### 表現與速度
+
 - 多 agent（Opus 4 lead + Sonnet 4 subagents）比單一 Opus 4 在內部研究評測**高 90.2%**，優勢集中於可平行的廣度型查詢。（強度：**第一方內部評測、未經獨立複現**，勿當通用結論引用。）
-- **較新模型上，小型 agent 團隊的主要好處是省時間**：Opus 5 在 BrowseComp 上，10-agent 團隊得 93.6%，只比最佳單 agent 高 3.1 個百分點，但比單 agent 基準快 5.9 倍，成本隨 agent 數上升（[Opus 5 system card](https://www.anthropic.com/claude-opus-5-system-card) 多 agent 一節）。Opus 5.5 在深度研究測試 DRACO（單題 13–71 分鐘）上，沒有時間壓力時多 agent 團隊反而比單 agent 慢；把時間預算設為單 agent 耗時的一半，五 agent 團隊的分數不輸單 agent，且約快 2.8 倍（[Opus 5.5 system card](https://www.anthropic.com/claude-opus-5-5-system-card) 8.12.2 節）。所以單題一小時上下的研究任務要不要拆，先看趕不趕時間。（強度：第一方評測、未經獨立複現；題組與 90.2% 那項不同，不能直接相減；Opus 5 的數字來自預發布配置，速度是推算的延遲、非實測時鐘時間；數十個 agent 以上的大型團隊是另一回事，不適用此結論。）
-- **token 經濟性**：agent 約耗 chat 4 倍 token，多 agent 系統約 **15 倍**；只在「任務價值夠高」時划算。多數 coding 任務可平行性低，未必適合。原文（[[Anthropic-Multi-Agent-Research-System]]）另指出不適合的領域：所有 agent 必須共享同一份 context，或 agent 之間有大量相依的任務；並稱 LLM agent 還不擅長即時協調與委派其他 agent。適合的是高價值、可大量平行、資訊量超過單一 context window、要介接許多複雜工具的任務。（強度：Anthropic 生產遙測、屬自陳成本承認，被多方轉引無爭議。）
-- **改用多 agent 的成本要跟單 agent 比**：同等任務下，多 agent 通常多用 3–10 倍 token；上一條的 15 倍是跟一般聊天比，不能拿來估「從單 agent 改成多 agent」的增幅。提出這組數字的官方文章也說，平行的主要好處是查得更徹底而非更快，整體常比單 agent 更久；它建議從最簡單的做法開始，只在 context 互相汙染、子任務可平行、需要專門化工具或 prompt 時才拆（[Anthropic，2026-01](https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them)）。（強度：第一方內部測試自陳，未公開測法；上面 system card 的加速數字用的是固定團隊或非同步 subagent，條件不同。）
+- **較新模型上，小型 agent 團隊的主要好處是省時間**，所以單題一小時上下的研究任務要不要拆，先看趕不趕時間：
+  - Opus 5 在 BrowseComp 上，10-agent 團隊得 93.6%，只比最佳單 agent 高 3.1 個百分點，但比單 agent 基準快 5.9 倍，成本隨 agent 數上升（[Opus 5 system card](https://www.anthropic.com/claude-opus-5-system-card) 多 agent 一節）。
+  - Opus 5.5 在深度研究測試 DRACO（單題 13–71 分鐘）上，沒有時間壓力時多 agent 團隊反而比單 agent 慢；把時間預算設為單 agent 耗時的一半，五 agent 團隊的分數不輸單 agent，且約快 2.8 倍（[Opus 5.5 system card](https://www.anthropic.com/claude-opus-5-5-system-card) 8.12.2 節）。
+  - 強度：第一方評測、未經獨立複現；題組與 90.2% 那項不同，不能直接相減；Opus 5 的數字來自預發布配置，速度是推算的延遲、非實測時鐘時間；數十個 agent 以上的大型團隊是另一回事，不適用此結論。
+
+### token 成本與適用任務
+
+- **跟一般聊天比**：agent 約耗 4 倍 token，多 agent 系統約 **15 倍**，只在「任務價值夠高」時划算。（強度：Anthropic 生產遙測、屬自陳成本承認，被多方轉引無爭議。）
+- **跟單 agent 比**：同等任務下，多 agent 通常多用 3–10 倍 token。估「從單 agent 改成多 agent」的增幅要用這組，不能用 15 倍。提出這組數字的官方文章也說，平行的主要好處是查得更徹底而非更快，整體常比單 agent 更久；它建議從最簡單的做法開始，只在 context 互相汙染、子任務可平行、需要專門化工具或 prompt 時才拆（[Anthropic，2026-01](https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them)）。（強度：第一方內部測試自陳，未公開測法；上面 system card 的加速數字用的是固定團隊或非同步 subagent，條件不同。）
+- **適合與不適合的任務**（[[Anthropic-Multi-Agent-Research-System]]）：適合高價值、可大量平行、資訊量超過單一 context window、要介接許多複雜工具的任務。不適合所有 agent 必須共享同一份 context，或 agent 之間有大量相依的任務；多數 coding 任務可平行性低，未必適合。原文並稱 LLM agent 還不擅長即時協調與委派其他 agent。
+
+### 表現由什麼決定
+
 - BrowseComp 分析中三因素解釋 95% 表現變異，**單是 token 用量就解釋 80%**，其餘為工具呼叫數與模型選擇。（強度：第一方分析，佐證「多 agent 靠分散 context 擴充平行推理容量」的架構主張。）
 - 新一代模型是 token 使用效率的倍增器：升級到 Claude Sonnet 4 帶來的表現提升，大於在 Claude Sonnet 3.7 上把 token 預算加倍（見 [[Anthropic-Multi-Agent-Research-System]]）。（強度：第一方分析；兩個模型版本是原文 2025-06 當時的快照，重點在「換代勝過加倍預算」這個方向，不在具體版本。）
 

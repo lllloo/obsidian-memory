@@ -10,6 +10,12 @@ tags:
   - wsl
 ---
 
+**現況（2026-12-24）**：
+
+- 本機已不再共用。曾用 `CODEX_HOME` 指向 Windows 的 `.codex`，當時實測可列出對話，2026-12-14 撤回，因為 Orca 的 hook 寫在 WSL 的 `~/.codex`。
+- 現在想共用，先試 Windows App 內建的 `WSL: <發行版>` 連線，它讀寫的就是 WSL CLI 的預設位置（由社群回報推論，未實測）。
+- 遇到 SQLite migration 錯誤，先把 App 與 WSL CLI 都升到 0.174.0 以上，仍失敗再改用獨立資料庫。
+
 ## 問題與原理
 
 Windows App 預設使用 `%USERPROFILE%\.codex`，WSL CLI 預設使用 Linux 的 `~/.codex`，所以登入同一帳號也不會自動共用本地對話。`codex resume --all` 解除工作目錄篩選，不能自行跨到另一份 Codex home。官方提供以 `CODEX_HOME` 指向 Windows 資料夾的共用方法，見 [Windows 官方說明](https://learn.chatgpt.com/docs/windows/windows-app#share-config-auth-and-sessions-with-wsl)。**證據：官方文件；行為仍須依目前安裝版本驗證。**
@@ -20,9 +26,14 @@ Windows App 原本可把 agent 切到 WSL 執行，對話仍存在 Windows 的 `
 
 遷移可能不會帶走舊對話：專案顯示「No chats」，但 Windows 端的原始檔還在；12 月版 App 加入的自動復原步驟也有人回報失敗（[#62735](https://github.com/openai/codex/issues/62735)）。遷移前先備份兩邊的 `.codex`，看到空清單時不要刪資料。**證據：多份獨立的社群 issue，沒有 OpenAI 說明；[官方 Windows 文件](https://learn.chatgpt.com/docs/windows/windows-app#windows-subsystem-for-linux-wsl)在 2026-12-24 仍只寫舊的切換方式。**
 
-## 本機設定（2026-10-13）
+## 本機設定（2026-10-13 啟用，2026-12-14 撤回一半）
 
-WSL 的 `~/.zshrc`、`~/.bashrc`、`~/.profile` 已加入下方兩行。**已被取代（2026-12-24）**：`CODEX_HOME` 那行已在 2026-12-14 移除，只留 `CODEX_SQLITE_HOME`。WSL CLI 改回預設的 `~/.codex`，因為 Orca（本機用來管理 worktree 與 agent 終端機的工具）的 hook 寫在那裡；它不再與 Windows App 共用設定、登入資料與新對話。舊索引仍留有 Windows 端的對話，清單上看得到不代表還在共用（依本機 shell 設定檔與其註解、WSL 索引內容）。以下是當時的設定：
+WSL 的 `~/.zshrc`、`~/.bashrc`、`~/.profile` 當時加入下方兩行。**已被取代（2026-12-24）**：`CODEX_HOME` 那行已在 2026-12-14 移除，只留 `CODEX_SQLITE_HOME`（依本機 shell 設定檔與其註解、WSL 索引內容）。
+
+- 撤回理由：Orca（本機用來管理 worktree 與 agent 終端機的工具）的 hook 寫在 WSL 預設的 `~/.codex`，所以 WSL CLI 改回那裡。
+- 後果：WSL CLI 不再與 Windows App 共用設定、登入資料與新對話。舊索引仍留有 Windows 端的對話，清單上看得到不代表還在共用。
+
+以下是當時的設定：
 
 ```bash
 export CODEX_HOME="/mnt/c/Users/Joe/.codex"
@@ -30,6 +41,8 @@ export CODEX_SQLITE_HOME="/home/barney/.local/state/codex-wsl-shared"
 ```
 
 第一行讓 Windows App 與 WSL CLI 共用 Windows 的設定、登入資料與對話檔；第二行讓 WSL 使用獨立資料庫。專案與 CLI 程式執行仍可留在 WSL。上述帳號與路徑是本機值，換機須替換。
+
+### 為什麼要獨立的 SQLite 資料庫
 
 直接共用 Windows 資料庫時，WSL app-server 回報 `failed to initialize sqlite state runtime`。唯讀比較確認 Windows 與 Linux 資料庫的 migration checksum 不同，與 [社群 issue #23251](https://github.com/openai/codex/issues/23251) 的問題吻合；**本次未追查底層完整錯誤，因此不能把 checksum 差異當成已證明的唯一根因**。改用獨立 `CODEX_SQLITE_HOME` 後 app-server 正常啟動並可列出對話。**證據：單一本機實測；不是所有版本通用保證。**
 

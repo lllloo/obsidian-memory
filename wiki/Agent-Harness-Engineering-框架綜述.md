@@ -14,11 +14,20 @@ tags:
 
 # Agent Harness Engineering 框架綜述
 
-Harness engineering 指圍繞 LLM 建構 scaffolding 系統的工程學科：agentic loop、tool use、context 管理、記憶與驗證迴路。本頁彙整 deep-research（2026-07-10，24 來源、25 條主張三票對抗式查證，**25 confirmed／0 refuted**）的確認結果。核心論述目前以 Anthropic 系列工程文章最完整——這既是本頁的主幹，也是本頁最大的證據偏倚（見文末「證據限制」）。
+Harness engineering 指圍繞 LLM 建構 scaffolding 系統的工程學科：agentic loop、tool use、context 管理、記憶與驗證迴路。四個跨來源的重點先列在〈方法論主軸〉，後面依序是 Anthropic 系列文章的時間線、13 個開源 agent 的原始碼比較，以及非 Anthropic 團隊的做法。
+
+強度：本頁基礎是 2026-07-10 的 deep-research，25 條主張都通過對抗式查證，但其中 21 條出自 Anthropic 自家文章，這是本頁最大的證據偏倚（見文末〈證據限制〉）。
 
 ## 定義與範疇
 
 Harness 是包裹在 LLM 外圍、負責「模型推理以外一切」的軟體基礎設施：呼叫模型、路由 tool calls、決定何時停止、錯誤恢復、狀態持久化。常見公式化表述為「Agent = Model + Harness」，harness 涵蓋 tools、memory、workspace、guardrails。（強度：定義類主張跨 [Hugging Face](https://huggingface.co/blog/agent-glossary)、[Databricks](https://www.databricks.com/blog/ai-harness)、[Firecrawl](https://www.firecrawl.dev/blog/what-is-an-agent-harness) 等多方來源一致，屬術語共識。Hugging Face 另記一種較窄的用法：harness 只指呼叫模型、處理 tool call、決定何時停止的執行層，指令與工具描述則叫 scaffolding。）
+
+## 方法論主軸（跨來源綜合）
+
+1. **由簡入繁、可組合模式優於重框架**（Anthropic 經驗值；12-Factor Agents 等實務者觀點同向）。
+2. **context 是有邊際報酬遞減的有限資源**，compaction／note-taking／subagent 隔離是三大應對。
+3. **驗證迴路是品質關鍵**——generator-evaluator、瀏覽器端對端測試；沒有 verify 環節模型會「自認完成」（但必要不充分——測試可被 agent 從內部滿足，證據見 [[AI-自主工作流的實證檢驗]]）。獨立的 evaluator agent 不必一律加上，任務超出當下模型單獨可靠的範圍時才划算（見第 5 節的續篇）。
+4. **harness 假設有生命週期**——為當下模型缺陷加的機制，模型升級後要重估、移除，否則變 dead weight。
 
 ## 概念框架：Anthropic 系列論述時間線
 
@@ -59,12 +68,12 @@ Harness 是包裹在 LLM 外圍、負責「模型推理以外一切」的軟體�
 
 ### 5. 長時運行 harness（2025-11）——狀態管理與驗證迴路
 
-- **雙 agent 架構**：initializer agent 首輪建置環境；coding agent 每 session 增量推進並留下 artifacts，跨多個 context window 工作。
-- **feature 狀態檔**：initializer 把初始 prompt 展開成 200+ features 的需求檔；coding agent 被 prompt 限制一次一個 feature、只能改 `passes` 欄位。（強度：此限制是 prompt 級而非機械強制；效能改善為第一方單案例自述。）
+- **雙 agent 架構**：initializer agent 首輪建置環境；coding agent 每 session 增量推進並留下 artifacts，跨多個 context window 工作。狀態放在 `init.sh`、`claude-progress.txt`、JSON feature list 與 git；每個 session 開始先讀 git log 和進度檔，再跑一次端到端測試。
+- **feature 狀態檔**：initializer 把初始 prompt 展開成 200+ features 的需求檔，初始全為 failing；coding agent 被 prompt 限制一次一個 feature、只能改 `passes` 欄位，原文寫明「It is unacceptable to remove or edit tests」。選 JSON 而非 Markdown 是刻意的，原文說模型較不會不當改寫 JSON。（強度：此限制是 prompt 級而非機械強制；效能改善為第一方單案例自述。）
 - **驗證迴路實證**：明確提示用瀏覽器自動化（Puppeteer MCP）做端對端測試可大幅提升表現；未明確提示時模型傾向未測試就標記 feature 完成。（強度：單一任務內部實驗、無量化 benchmark；文章自承部分 bug 類別瀏覽器工具仍看不見。）
 - 核心宣稱：即使 frontier 模型（Opus 4.5）無 harness scaffolding 仍建不出 production 品質 web app。
 - **2026-03 續篇改成 planner／generator／evaluator 三個 agent**：模型評自己的作品會偏高，把獨立的 evaluator 調嚴，比要求 generator 自我批判容易。同一個需求，單一 agent 花 20 分鐘、9 美元，但核心功能壞掉；完整 harness 花 6 小時、200 美元，做出能玩的成品。（強度：單一作者的案例自述，數字各為一次執行。）
-- **續篇也示範怎麼精簡 harness**：一次只拿掉一個元件，看成品有沒有變差。換到 Opus 4.6 後，拆 sprint 的步驟可以移除；evaluator 則只在任務超出模型單獨可靠完成的範圍時才值得花錢。
+- **續篇也示範怎麼精簡 harness**：一次只拿掉一個元件，看成品有沒有變差。換到 Opus 4.6 後，拆 sprint 的步驟可以移除；evaluator 改為最後只跑一次，且只在任務超出模型單獨可靠完成的範圍時才值得花錢。
 
 來源：[Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)；續篇 [Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps)，同一套 generator／evaluator 做法的 Anthropic 演講見 [[Ash-Prabaker-與-Andrew-Wilson-讓-agent-連跑數小時的-harness]]
 
@@ -72,7 +81,8 @@ Harness 是包裹在 LLM 外圍、負責「模型推理以外一切」的軟體�
 
 - **harness 假設會過期**：harness 把「模型當下做不到的事」寫死進架構，模型升級後變 dead weight。實例：Sonnet 4.5 有 context anxiety（近 token 上限提前收尾），harness 加了 context reset；Opus 4.5 該行為消失，機制成了包袱。Grok Bot 團隊把這類補丁叫 shim，集中登記並記錄觸發，不再觸發就由 bot 開 PR 提議刪除，見 [[Jediah-Katz-模型吃掉寫碼技巧後-harness-還剩什麼]]。
 - 因應：把 agent 系統虛擬化為三個獨立演進層——**session**（append-only 事件日誌，「存活於 context window 之外的 context object」，經 getEvents() 切片／回捲／轉換）、**harness**（呼叫模型並路由 tool call 的 loop）、**sandbox**（執行環境）。
-- 設計哲學：「對 Claude 周邊介面有主見、對具體 harness 無主見」；Claude Code 定位為其中一種通用 harness，任務專用 harness 在窄域仍勝出。（強度：發佈距查證僅約 3 個月，是否被業界採納尚無證據。）2026-12-24 的現況：仍沒有證據顯示別家採納這套三層介面，但另一家大廠做了同方向的拆分。OpenAI 2026-04-15 更新的 [Agents SDK](https://openai.com/index/the-next-evolution-of-the-agents-sdk/) 把 harness 與執行環境分開，讓憑證較容易留在執行模型產出程式碼的環境之外，agent 狀態也存在 sandbox 之外，容器掛掉能從 checkpoint 續跑。（強度：OpenAI 第一方說明；文中沒有提到 Anthropic 或共通介面，兩家方向相近是對照兩篇文章得出的判讀。）
+- 設計哲學：「對 Claude 周邊介面有主見、對具體 harness 無主見」；Claude Code 定位為其中一種通用 harness，任務專用 harness 在窄域仍勝出。（強度：發佈距查證僅約 3 個月，是否被業界採納尚無證據。）
+- **2026-12-24 的採納現況**：仍沒有證據顯示別家採納這套三層介面，但另一家大廠做了同方向的拆分。OpenAI 2026-04-15 更新的 [Agents SDK](https://openai.com/index/the-next-evolution-of-the-agents-sdk/) 把 harness 與執行環境分開，讓憑證較容易留在執行模型產出程式碼的環境之外，agent 狀態也存在 sandbox 之外，容器掛掉能從 checkpoint 續跑。（強度：OpenAI 第一方說明；文中沒有提到 Anthropic 或共通介面，兩家方向相近是對照兩篇文章得出的判讀。）
 
 來源：[Scaling Managed Agents](https://www.anthropic.com/engineering/managed-agents)
 
@@ -86,24 +96,24 @@ Harness 是包裹在 LLM 外圍、負責「模型推理以外一切」的軟體�
 
 （強度：**medium**——單一作者 arXiv preprint（[2604.03515](https://arxiv.org/abs/2604.03515)）、未同儕審查、樣本限 coding agents；但主張多為可機械驗證的原始碼事實，附檔案路徑與行號。）
 
-## 方法論主軸（跨來源綜合）
-
-1. **由簡入繁、可組合模式優於重框架**（Anthropic 經驗值；12-Factor Agents 等實務者觀點同向）。
-2. **context 是有邊際報酬遞減的有限資源**，compaction／note-taking／subagent 隔離是三大應對。
-3. **驗證迴路是品質關鍵**——generator-evaluator、瀏覽器端對端測試；沒有 verify 環節模型會「自認完成」（但必要不充分——測試可被 agent 從內部滿足，證據見 [[AI-自主工作流的實證檢驗]]）。獨立的 evaluator agent 不必一律加上，任務超出當下模型單獨可靠的範圍時才划算（見第 5 節的續篇）。
-4. **harness 假設有生命週期**——為當下模型缺陷加的機制，模型升級後要重估、移除，否則變 dead weight。
-
 ## 非 Anthropic 的一手實作分享（2026-10-28 補查）
 
 用來平衡本頁「來源集中 Anthropic」的限制。都是公司或作者談自家經驗，沒有對照實驗。
 
 | 來源 | 文章 | 重點 | 核對 |
 |---|---|---|---|
-| Cursor（Wilson Lin） | [Scaling long-running autonomous coding](https://cursor.com/blog/scaling-agents)，2026-01-14 | 數百個 agent 平行跑好幾週。扁平架構失敗：agent 用鎖互相協調，20 個的產出只等於 2～3 個；換成樂觀並行後，又變成只挑安全的小改動、避開難題。改成 planner 拆任務、worker 各自做不互相協調、judge 每輪決定要不要繼續，每輪從頭開始。原文：「The right amount of structure is somewhere in the middle」「the prompts matter more」。**已被取代（2026-12-24）**：judge 輪次不是最終設計，團隊在 [2026-02-05 的續篇](https://cursor.com/blog/self-driving-codebases)說這套流程太僵、會被最慢的 worker 卡住。定案是 root planner 負責全局、不寫碼，可遞迴產生 subplanner；worker 在各自的 repo 複本上做完，交一份 handoff 給派工的 planner。judge 與負責把關合併的 integrator 都拿掉了，改為容許小而穩定的錯誤率；文中認為發佈前仍需要一條定期修整的 green 分支 | 原文核對；續篇同為自述經驗 |
-| Cognition（Walden Yan） | [Multi-Agents: What's Actually Working](https://cognition.com/blog/multi-agents-working)，2026-04-22 | 2025-06〈Don't Build Multi-Agents〉的續篇：「multi-agent systems work best today when writes stay single-threaded」。可行的三種：乾淨 context 的 review 迴圈、卡關時找更強模型（smart friend）、manager 拆任務再收結果 | 原文核對 |
-| OpenAI（Ryan Lopopolo） | [Harness engineering](https://openai.com/index/harness-engineering/)，2026-02-11 | 五個月內部產品，所有程式碼都由 Codex 寫，「Humans steer. Agents execute.」 | 原文 403 打不開，僅二手報導（InfoQ）。**已被取代（2026-11-30）**：原文已可取得，引句「Humans steer. Agents execute.」已對原文核對；日期、五個月與全部由 Codex 撰寫也與原文相符 |
+| Cursor（Wilson Lin） | [Scaling long-running autonomous coding](https://cursor.com/blog/scaling-agents)，2026-01-14 | 數百個 agent 平行跑好幾週，架構改過幾次，最後由 planner 遞迴拆任務、worker 各自獨立做完交回，細節見表後說明。原文：「The right amount of structure is somewhere in the middle」「the prompts matter more」 | 原文核對；續篇同為自述經驗 |
+| Cognition（Walden Yan） | [Multi-Agents: What's Actually Working](https://cognition.com/blog/multi-agents-working)，2026-04-22 | 2025-06〈Don't Build Multi-Agents〉的續篇：「multi-agent systems work best today when writes stay single-threaded」。寫入維持單執行緒、額外 agent 只提供判斷；三種可行做法見 [[Context-優先與多-agent-的適用邊界]] | 原文核對 |
+| OpenAI（Ryan Lopopolo） | [Harness engineering](https://openai.com/index/harness-engineering/)，2026-02-11 | 五個月內部產品，所有程式碼都由 Codex 寫，「Humans steer. Agents execute.」演講版與問答見 [[Ryan-Lopopolo-人掌舵-agent-執行的-harness-engineering]] | 原文核對（2026-11-30） |
 | Mitchell Hashimoto | [My AI Adoption Journey](https://mitchellh.com/writing/my-ai-adoption-journey)，2026-02-05 | 六步，第 5 步「Engineer the Harness」：agent 犯一次錯，就工程化一個解法，讓它不再犯同樣的錯；第 6 步「Always Have an Agent Running」 | 原文核對 |
 | Lauren Tan（Grok Bot／SpaceXSI） | [All Code Is Slop (Except Mine)](https://ai.engineer/code/2026/talks/lauren-tan)，AI Engineer CODE 2026 演講 | 與 Hashimoto 第 5 步同形，但多給優先序：每次糾正 agent 先試改 API／架構，再做 lint／型別／測試，最後才寫進 rules 或 `AGENTS.md`；內圈不穩前不自動化外圈。團隊自報月 11,000 個 PR、revert 約 0.5%。詳見 [[Lauren-Tan-把糾正寫進程式庫]] | 官方逐字稿核對；數字為自報 |
+
+**Cursor 的架構怎麼演變**（兩篇皆為自述經驗）：
+
+1. 扁平架構，agent 用鎖互相協調：20 個的產出只等於 2～3 個。
+2. 換成樂觀並行：agent 變成只挑安全的小改動、避開難題。
+3. planner 拆任務、worker 各自做不互相協調、judge 每輪決定要不要繼續，每輪從頭開始。**已被取代（2026-12-24）**：這不是最終設計，團隊在 [2026-02-05 的續篇](https://cursor.com/blog/self-driving-codebases)說這套流程太僵、會被最慢的 worker 卡住。
+4. 定案：root planner 負責全局、不寫碼，可遞迴產生 subplanner；worker 在各自的 repo 複本上做完，交一份 handoff 給派工的 planner。judge 與負責把關合併的 integrator 都拿掉，改為容許小而穩定的錯誤率；文中認為發佈前仍需要一條定期修整的 green 分支。
 
 Cursor 文另記一條模型分工的觀察：該團隊認為 GPT-5.2 較適合長時自主與規劃，Opus 4.5 傾向提早停止、走捷徑。這是單一團隊在特定版本上的經驗，模型迭代後未必成立。
 
@@ -114,13 +124,11 @@ Cursor 文另記一條模型分工的觀察：該團隊認為 GPT-5.2 較適合�
 3. **Karpathy 觀點無存活主張支撐**——研究問題明列但查證後無可引用內容，本頁不引述。
 4. **時效風險**：領域演進極快；本頁記錄的具體機制（context reset、passes 欄位限制等）依 Anthropic 自己的「harness 假設會過期」論點，本身就有同樣的過期風險。
 
-被否決主張：本輪 0 條。
-
 ## 開放問題
 
 - 通用框架（LangGraph 等）的抽象層級與設計哲學逐一比較（本輪證據缺口，見上）。
-- 90.2% 多 agent 優勢有無第三方複現？15 倍 token 成本何時划算的量化邊界？（部分解答：[arXiv 2512.08296](https://arxiv.org/abs/2512.08296) 以 260 組配置對照，相對單一 agent 的表現從可拆解的金融推理 +80.8% 到步驟環環相扣的規劃 −70.0%，所以先看任務能不能拆。這不是 90.2% 的複現，摘要也沒有回答 15 倍 token 何時划算；強度為 preprint。適用邊界的整理見 [[Context-優先與多-agent-的適用邊界]]。）
-- Managed Agents 的 session/harness/sandbox 三層是否會成為跨 vendor 標準介面？
+- 90.2% 多 agent 優勢有無第三方複現？15 倍 token 成本何時划算的量化邊界？目前只知道先看任務能不能拆：跨任務對照實驗中，相對單一 agent 的表現從 +80.8% 到 −70.0% 都有（preprint），但這不是 90.2% 的複現，也沒有回答 15 倍 token 何時划算，見 [[Context-優先與多-agent-的適用邊界]]。
+- Managed Agents 的 session/harness/sandbox 三層是否會成為跨 vendor 標準介面？截至 2026-12-24 沒有證據，只有 OpenAI 做了同方向的拆分（第 6 節）。
 - harness 假設「dead weight 化」的生命週期管理有無系統性方法？目前只有各團隊的自述做法：Anthropic 一次拿掉一個元件再比較成品（第 5 節的續篇），Grok Bot 團隊登記補丁並追蹤觸發（第 6 節），還沒有獨立驗證。
 
 ## 相關頁

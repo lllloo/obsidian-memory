@@ -17,6 +17,8 @@ tags:
 
 Jason Liu 在 [[AI-Engineer-Liu-Pydantic-Is-All-You-Need]] 一開場就說，實際上線的應用多半是請模型輸出 JSON，再用正規表達式去解析，這個體驗很糟（[0:39](https://www.youtube.com/watch?v=yj-wSRJwrrc&t=39s)）。這場是 2023 年 10 月的 AI Engineer Summit，同年 11 月上架，是本批最早的一場；文中的 OpenAI function calling、Instructor 與 Marvin 都是演講當時的樣子，現行 API 以官方文件為準。
 
+他的做法是用一個 Pydantic 模型同時當 prompt、資料與行為的定義，驗證不過就帶著錯誤重問，並替「找不到」留一個結構化出口。現在主要供應商都能直接約束輸出格式，只想拿到型別物件不一定要裝 Instructor；拒答、輸出不完整與 schema 表達不了的業務規則仍要自己處理，見「現在還要不要裝 Instructor」一節。
+
 他的出發點是模型要向後相容既有軟體：應用要接的是別人定好的 API 與 schema，不是聊天視窗。
 
 ## 問題：prompt、schema、輸出全是字串
@@ -65,6 +67,12 @@ Pydantic 用 type hint 定義資料模型、做欄位與模型層級的驗證，
 
 他的收尾是模型越強，工作越往 domain modeling 移動，而不是 prompt engineering（[16:13](https://www.youtube.com/watch?v=yj-wSRJwrrc&t=973s)）。結構化評估與多模態（從圖片抽 bounding box 再生成介面）在這場只是他說想做的方向。
 
+## 現在還要不要裝 Instructor
+
+只想拿到型別物件時，可以直接用供應商的 SDK，不一定要多裝套件。[OpenAI](https://developers.openai.com/api/docs/guides/structured-outputs)、[Claude](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) 與 [Gemini](https://aistudio.google.com/docs/structured-output) 都能依 JSON Schema 約束輸出，Python SDK 也接受 Pydantic 模型（2026-12-24 查閱官方文件，未實測）。
+
+以 OpenAI 為例，輸出完整且沒有拒答時就會符合 schema，演講裡缺 key、拼錯欄位的問題改由 API 擋下。文件同時明列仍要自己處理拒答、輸出不完整、API 錯誤，以及 schema 表達不了的業務規則；最後一項正是他講的 validator 在做的事。
+
 ## 強度與限制
 
 - **利益關係**：講者是 Instructor 的作者，這場同時是套件介紹；他也提到例子來自自己的顧問客戶。
@@ -75,6 +83,10 @@ Pydantic 用 type hint 定義資料模型、做欄位與模型層級的驗證，
   - 知識圖譜範例「約 40 行程式」：口述，閱讀頁只寫 compact。
 - **型別正確不等於內容正確**：`response_model` 保證的是拿回來的物件型別；他自己也說 function calling 的內容仍要檢查，所以才需要 validator。
 - **可能已過時的類別**（2023 年的演講，距今最久）：OpenAI function calling 的介面與保證程度、Instructor 的用法與支援的模型供應商、Marvin 的定位、哪些模型原生支援結構化輸出，以及把 chain of thought 做成輸出欄位的必要性。Instructor 的現況見「做法」一節；chain of thought 欄位對現在的推理模型是否還有必要，查不到官方的明確結論。
-- **原生結構化輸出的現況（2026-12-24 查閱官方文件，未實測）**：[OpenAI](https://developers.openai.com/api/docs/guides/structured-outputs)、[Claude](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) 與 [Gemini](https://aistudio.google.com/docs/structured-output) 都能依 JSON Schema 約束輸出，Python SDK 也接受 Pydantic 模型。只想拿到型別物件時，可以直接用供應商的 SDK，不一定要多裝套件。以 OpenAI 為例，輸出完整且沒有拒答時就會符合 schema，演講裡缺 key、拼錯欄位的問題改由 API 擋下；文件同時明列仍要自己處理拒答、輸出不完整、API 錯誤，以及 schema 表達不了的業務規則；最後一項正是他講的 validator 在做的事。
 
-同一位講者三年後的 [[Jason-Liu-執行免費後的企圖心與責任]] 是他加入 OpenAI 之後的場次，談所有權與品味，不再是套件教學；該頁記有 Instructor 與 OpenAI Structured Outputs 的淵源。跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。「形狀保證不等於判斷正確」的量化旁證見 [[Jev-與-System-One-模型]] 第五節；一年多後 [[Dex-Horthy-12-Factor-Agents-把-agent-當一般軟體來寫]] 的因子 1 與因子 9 延續了同一組做法（結構化輸出、把錯誤送回去重試並設上限）。
+## 相關頁面
+
+- [[Jason-Liu-執行免費後的企圖心與責任]] 是同一位講者三年後、加入 OpenAI 之後的場次，談所有權與品味，不再是套件教學；該頁記有 Instructor 與 OpenAI Structured Outputs 的淵源。
+- [[Dex-Horthy-12-Factor-Agents-把-agent-當一般軟體來寫]] 在一年多後的因子 1 與因子 9 延續了同一組做法（結構化輸出、把錯誤送回去重試並設上限）。
+- 「形狀保證不等於判斷正確」的量化旁證見 [[Jev-與-System-One-模型]] 第五節。
+- 跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。

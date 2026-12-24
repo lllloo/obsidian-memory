@@ -75,7 +75,9 @@ Reock 把 Zapier 的例子稱為 "a throughput story"，不是用 AI 取代人�
 
 ## 強度與限制
 
-- **利益關係**：DX 的產品就是收集這些資料的量測平台，框架與儀表板都出自自家。資料來自 DX 的客戶，不是隨機樣本；raw 沒有交代各指標的抽樣方式與回覆率。只有 7.76% 這項查得到[選樣條件](https://getdx.com/blog/ai-productivity-gains-more-modest-than-expected/)：AI 工具月活躍超過 75%、工程師超過 100 人，並排除有併購、上市等重大變動的公司，不能直接套到小團隊或剛導入 AI 的組織。同一研究的[公告](https://getdx.com/news/new-data-ais-impact-on-engineering-velocity-is-more-modest-than-expected/)寫第 90 百分位約增 44%，拿口述的 70% 當目標偏高。
+- **利益關係**：DX 的產品就是收集這些資料的量測平台，框架與儀表板都出自自家。資料來自 DX 的客戶，不是隨機樣本；raw 沒有交代各指標的抽樣方式與回覆率。
+- **7.76% 的適用範圍**：各指標中只有這項查得到[選樣條件](https://getdx.com/blog/ai-productivity-gains-more-modest-than-expected/)：AI 工具月活躍超過 75%、工程師超過 100 人，並排除有併購、上市等重大變動的公司，不能直接套到小團隊或剛導入 AI 的組織。
+- **70% 不宜當目標**：同一研究的[公告](https://getdx.com/news/new-data-ais-impact-on-engineering-velocity-is-more-modest-than-expected/)寫第 90 百分位約增 44%，拿口述的 70% 當目標偏高。
 - **數據性質**：感受類指標（自覺交付速度、可維護性、變更信心、小步交付）是問卷自評；PR 與部署是系統資料。全部是時間趨勢或 cohort 比較，沒有對照組，同期還有其他因素在變。
 - **案例都是轉述**各公司自報的數字，閱讀頁註明沒有共同的評估方法，不能互相比較。
 - **勿引用**：

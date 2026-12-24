@@ -16,6 +16,8 @@ tags:
 
 Syntax 共同主持人 Scott Tolinski 從腦震盪復原時，模型剛好好到可以信任它寫的程式碼。他開始大量 prompt，接著失眠和肌肉抽動這兩個舊症狀又回來了（[1:13](https://www.youtube.com/watch?v=6zJIyE-Wy_8&t=73s)）。他想知道有多少人和他一樣，於是做了一份問卷。[[AI-Engineer-Tolinski-More-Productive-But-Never-Felt-So-Tired]] 報告問卷結果、受訪者留言，以及他自己還沒解決的部分。
 
+結果是超過一半的人常常或每天超過預定收工時間還在 prompt，同時跑四個以上 agent 的人比例更高。他把停不下來歸給三件事：差一點就對的結果、省下的時間變成新的期限、多個 agent 同時來問。問卷是自願填答的自評，只能看出相關。
+
 ## 問卷結果
 
 投影片的分母是 3,593 人；Tolinski 說演講當下回覆已遠超過 4,000（[3:42](https://www.youtube.com/watch?v=6zJIyE-Wy_8&t=222s)），閱讀頁補充有一千多人填了留言欄。

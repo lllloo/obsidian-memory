@@ -183,4 +183,7 @@ Duolingo 的基礎設施（Temporal、S3 狀態、Datadog、自建 agent 平台�
 - **與 [[Lauren-Tan-把糾正寫進程式庫]] 方向一致**：`UserClient` 改 protocol 加 lint rule、刪掉低訊號 lint rule、把禁止事項做成確定性 CI 檢查，都是「把糾正放進程式庫與確定性檢查，而不是多寫一句 prompt」；閱讀頁也總結「沒有任何一條散文指示承擔整個安全邊界」。本地驗證先跑兩批再上排程，也對應她的先內圈後外圈。
 - **與 [[Matt-Pocock-的-PR-瓶頸解法]] 互補**：同樣是「自動檢查 → AI review → 人」三層，Duolingo 多了 PR 生命週期的狀態機（何時放棄、何時冷卻、何時改派），這是 Matt Pocock 那頁沒談的佇列管理面。
 - **與 [[Uncle-Bob-的不讀碼約束閘門]] 立場相反**：Uncle Bob 主張不讀 agent 產碼、用測試與度量包圍它；Duolingo 雖然閘門很多，仍堅持每個 PR 由人核准後才 merge。
-- **思想實驗碰到 [[Jev-與-System-One-模型]] 已記錄的限制**：該頁記錄 Jev 官方文件承認「state 被當資料、預設不視為惡意」，可被注入內容改變判斷，且沒人拿它對比 fine-tuned encoder。**已被取代（2026-12-24）**：後半句已有人測過，在文字分類上，標籤意思直白時 Jev 不經訓練常已夠用，有自家標註資料時微調仍最準（[arXiv 2611.20191](https://arxiv.org/abs/2611.20191)；單一 preprint、未同儕審查，沒測 PR 狀態決策）。注入風險那半句仍成立（[官方文件](https://docs.typesafe.ai/model-jaggedness)）。PR 狀態裡含 PR 描述、CI log、review 留言等 agent 或外人寫的文字，拿 Jev 取代決策樹前這條要先解；而現行手寫決策樹本來就是確定性的，換掉的收益（毫秒級）在每幾小時跑一次的批次流程裡也不明顯。
+- **拿 Jev 取代決策樹的思想實驗，要先解注入風險，而且收益不明顯**（Jev 的限制見 [[Jev-與-System-One-模型]]）：
+  - **注入風險**：Jev 官方文件承認「state 被當資料、預設不視為惡意」，可被注入內容改變判斷（[官方文件](https://docs.typesafe.ai/model-jaggedness)）。PR 狀態裡正好含 PR 描述、CI log、review 留言等 agent 或外人寫的文字。
+  - **收益**：現行手寫決策樹本來就是確定性的，毫秒級的速度在每幾小時跑一次的批次流程裡也不明顯。
+  - **準確率**：在文字分類上，標籤意思直白時 Jev 不經訓練常已夠用，有自家標註資料時微調仍最準（[arXiv 2611.20191](https://arxiv.org/abs/2611.20191)；單一 preprint、未同儕審查），但沒測 PR 狀態決策。

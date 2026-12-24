@@ -106,6 +106,7 @@ tags:
    2. 推理量調到最低的可用檔（Codex 的 light／low，Claude Code 的 `low`）。
    3. 一次只提一個小改動，看完再提下一個；不確定想要什麼時，靠一輪一輪的結果收斂。
    4. 方向定了、要進入實作或修 bug 時，再把推理量調回 medium 或 high。
+
    如果 build 或測試本身就要幾十秒，這個迴圈的好處會消失，此時與其提高速度，不如先縮短驗證時間。
 3. **換新模型時，推理量降一級做對照**：原本用最高檔的任務，換模型後先降一級跑同類任務，比較結果再決定。這與 [[Claude-5-世代的指示精簡原則]] 的「較強模型配較低 effort」經驗法則方向一致；但該頁也提醒，降 effort 會減少驗證，重要工作要保留明確的完成條件。
 4. **模型分工寫成設定，而不是每次手選**：
@@ -115,17 +116,21 @@ tags:
    - Codex 也能用設定檔固定分工，不必只靠 skill 文字（[subagents 文件](https://learn.chatgpt.com/docs/agent-configuration/subagents)，官方文件一手、未實測）。
    - Claude Code：用 `.claude/agents/*.md` 的 `model` 與 `effort` frontmatter 定義「便宜模型做探勘」「強模型當顧問」兩種 subagent（[sub-agents 文件](https://code.claude.com/docs/en/sub-agents)）。
    - 兩邊都要記得講者自己的提醒：委派會多花時間和 token，模型分派判斷不一定對。是否值得，看 [[Context-優先與多-agent-的適用邊界]] 的判準：是知識問題還是編排問題。
-5. **遠端 dev box 不必裝桌面 app**：在主機上登入後執行 `codex remote-control start`，就能從手機操作，這已在原始碼確認（見回查）。手機第一次連這台主機要先用 `codex remote-control pair` 配對（[CLI 指令文件](https://learn.chatgpt.com/docs/developer-commands?surface=cli)）。但官方 [Remote connections 頁](https://learn.chatgpt.com/docs/remote-connections)仍寫手機設定要從桌面 app 開始、不能從 CLI 設定，兩份官方文件說法不一，純 CLI 主機能不能只靠配對碼連上手機沒有確認；2026-12-17 仍有使用者回報在 iOS 輸入配對碼會當機，改掃自製 QR code 才成功（[issue #56971](https://github.com/openai/codex/issues/56971)，未重測）。
+5. **遠端 dev box 不必裝桌面 app，但純 CLI 主機能不能只靠配對碼連上手機還沒確認**：
+   - 在主機上登入後執行 `codex remote-control start`，就會啟動遠端操作，這已在原始碼確認（見回查）。手機第一次連這台主機要先用 `codex remote-control pair` 配對（[CLI 指令文件](https://learn.chatgpt.com/docs/developer-commands?surface=cli)）。
+   - 官方文件互相矛盾：[Remote connections 頁](https://learn.chatgpt.com/docs/remote-connections)仍寫手機設定要從桌面 app 開始、不能從 CLI 設定，和上一項的 CLI 指令文件說法不一。
+   - 2026-12-17 仍有使用者回報在 iOS 輸入配對碼會當機，改掃自製 QR code 才成功（[issue #56971](https://github.com/openai/codex/issues/56971)，未重測）。
 6. **新模型時清掉舊鷹架**：定期把指示檔裡為舊模型加的規則拿掉重測，再把仍需要的加回來。
 
 不適用或要先確認的：
 
 - **Appshots、Computer History**：都只在 ChatGPT 桌面 app 上有，Computer History 更只有 macOS 版；在 WSL 的 CLI 裡用不到。
 - **Ultrafast**：官方 pricing 頁標示只有部分 Pro、Enterprise、Edu 方案有，並另外消耗額度。一般方案無法照抄演講的 Ultrafast 迴圈，只能用一般或 Fast 速度加低推理量來近似。
-- **Sites、Space、Dots、plugin 共用連線**：都綁 ChatGPT 帳號生態，Claude Code 沒有對應功能。**已被取代（2026-12-24）**：「沒有對應功能」不成立，Claude Code 有部分對應，例如 claude.ai 的 connector 與可分享的 artifact 網頁；但需要後端的內部工具，官方建議自己部署，不像 Sites 附資料庫（[MCP 文件](https://code.claude.com/docs/en/mcp)、[artifacts 文件](https://code.claude.com/docs/en/artifacts)；官方文件一手、未實測）。把計畫移出 repo 改用共享文件，和本 vault「規範與計畫都在 repo 內」的做法不同，要用就是另一套工作流程。
+- **Sites、Space、Dots、plugin 共用連線**：都綁 ChatGPT 帳號生態，Claude Code 沒有對應功能。**已被取代（2026-12-24）**：「沒有對應功能」不成立，Claude Code 有部分對應，例如 claude.ai 的 connector 與可分享的 artifact 網頁；但需要後端的內部工具，官方建議自己部署，不像 Sites 附資料庫（[MCP 文件](https://code.claude.com/docs/en/mcp)、[artifacts 文件](https://code.claude.com/docs/en/artifacts)；官方文件一手、未實測）。
+- **把計畫移出 repo、改用共享文件（Space 的做法）**：和本 vault「規範與計畫都在 repo 內」的做法不同，要用就是另一套工作流程。
 - **讓 agent 代你在 Slack 回同事**（文件站上線的例子）：演講當成好處，但這等於讓 agent 用你的身分對外發言，需要事先限定範圍。可參考 [[ChatGPT-Dots]] 記載的權限與記憶共享問題。
 
-## 回查結果（2026-11-19）
+## 回查結果（2026-11-19，部分項目 2026-12-24 補查）
 
 | 演講說法 | 回查來源 | 結果 |
 |---|---|---|
@@ -147,12 +152,12 @@ tags:
 
 ### 勿引用
 
-- 「Ultrafast 一律快 8 倍、6 倍成本」：8 倍只適用特定型號且是「最高」，較新型號的倍率不同；6 倍只有 workshop 頁的單一說法（2026-11-19 核對）。**已被取代（2026-12-24）**：仍勿引用，但理由改為 6 倍是有條件的官方數字，會隨型號與計費方式變動（用方案內額度跑 GPT-6 Astra 是 8 倍），見上方回查表。
+- 「Ultrafast 一律快 8 倍、6 倍成本」：8 倍只適用特定型號且是「最高」，較新型號的倍率不同；6 倍是有條件的官方數字，會隨型號與計費方式變動（用方案內額度跑 GPT-6 Astra 是 8 倍），見上方回查表（2026-12-24 核對）。
 
 ## 與既有頁的張力與互補
 
 - **「模糊下指令」和 context 紀律的張力**：Kundel 說大家正從 context engineering 轉向 vague prompting，但前提是 agent 連得到 Slack、Drive 等 context 來源。[[Context-優先與多-agent-的適用邊界]] 的核心是「能力來自 context 注入」；兩者其實一致，只是演講把注入的方式從「人寫進 prompt」改成「agent 自己透過 plugin 去拿」。差別在於可審查性：寫在 repo 的 context 可以 review，agent 自己抓的不行。
 - **和 Lauren Tan 互補**：兩場都說 repo 規範要落在 lint 和檢查上。[[Lauren-Tan-把糾正寫進程式庫]] 的重點是糾正與驗證，這場的重點是 repo 外的 context 與委派管道，兩場可以合起來讀。
 - **和 Claude 5 精簡原則同方向**：最後一條 tip「新模型出來就丟掉舊做法再加回來」與 [[Claude-5-世代的指示精簡原則]] 一致，而且兩邊都來自廠商的建議。
-- **Dots 的記載和既有頁不一致**：[[ChatGPT-Dots]] 依推出期資料寫 dot 可以接 Slack 與 Teams；本次讀到的官方 Dots 頁沒有 Teams。但該頁已回讀官方推出公告確認原句存在，兩者是公告與開發者文件的記載差異；要用 Teams 管道前，以當下產品設定為準。
+- **Dots 能不能用 Teams，官方記載不一致**：[[ChatGPT-Dots]] 依推出公告寫可以，開發者文件沒列（見上方回查表）；要用 Teams 管道前，以當下產品設定為準。
 - **Codex 功能面的補充**：[[四套-coding-agent-能力差異對照]] 比的是 CLI 層的機制。這場顯示 Codex 的差異越來越多在 CLI 以外：桌面 app、雲端環境、ChatGPT 帳號生態。只比 CLI 會低估兩者的差距。

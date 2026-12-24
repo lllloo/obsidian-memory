@@ -14,7 +14,9 @@ tags:
 
 # Thariq Shihipar 用 Bash 檔案與驗證迴圈設計 agent
 
-做一個處理試算表或信件的 agent，為什麼要給它 Bash 和檔案系統？Anthropic 的 Thariq Shihipar 在 [[AI-Engineer-Shihipar-Claude-Agent-SDK-Workshop]] 用近兩小時回答這題。這是 AI Engineer Code 2025（2025-11-19 至 22）的工作坊，影片 2026-01-06 上架；前半講設計原則、中段帶聽眾設計試算表 agent、後段現場用 PokéAPI 做原型。SDK 的功能與示範用的模型都是當時的狀態。
+做一個處理試算表或信件的 agent，為什麼要給它 Bash 和檔案系統？Anthropic 的 Thariq Shihipar 在 [[AI-Engineer-Shihipar-Claude-Agent-SDK-Workshop]] 用近兩小時回答這題。他的答案是：Bash 讓 agent 把中間結果存成檔案、組合既有軟體，還能回頭核對；而一件事能不能驗證，決定它適不適合做成 agent。這些是設計原則與示範，沒有成功率或成本數據。
+
+這是 AI Engineer Code 2025（2025-11-19 至 22）的工作坊，影片 2026-01-06 上架；前半講設計原則、中段帶聽眾設計試算表 agent、後段現場用 PokéAPI 做原型。SDK 的功能與示範用的模型都是當時的狀態。
 
 ## SDK 是包好的 Claude Code harness
 
@@ -41,7 +43,7 @@ Anthropic 內部做 agent 時一再重蓋同一批元件：工具迴圈、prompt
 [22:25](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=1345s)。三步是 gather context、take action、verify work。他最常重複的建議是反覆讀 transcript，看 agent 為什麼走那條路（[21:50](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=1310s)）。
 
 - **能不能驗證，決定適不適合做成 agent**。程式碼可以 lint、編譯、執行；deep research 難驗證得多。
-- **先用規則，再用模型**（[1:07:51](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=4071s)）。Claude Code 的例子是沒讀過檔案就要寫入時直接擋下，回一句「先讀這個檔」（[1:08:31](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=4111s)）。**已被取代（2026-12-24）**：這道規則不再對所有模型強制（[工具文件](https://code.claude.com/docs/en/tools-reference.md#write-tool-behavior)；官方文件一手、未實測），想保證先讀再寫，要自己用 hook 擋。需要第二個 agent 審查時，開新的 context 做對抗式檢查，不要 fork 原本的對話（[1:09:15](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=4155s)）。
+- **先用規則，再用模型**（[1:07:51](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=4071s)）。Claude Code 的例子是沒讀過檔案就要寫入時直接擋下，回一句「先讀這個檔」（[1:08:31](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=4111s)）。**已被取代（2026-12-24）**：這道規則不再對所有模型強制，只有部分較舊的模型一律強制，其他模型在某些情況可直接覆寫（[工具文件](https://code.claude.com/docs/en/tools-reference.md#write-tool-behavior)；官方文件一手、未實測）。想保證先讀再寫，要自己用 hook 擋。需要第二個 agent 審查時，開新的 context 做對抗式檢查，不要 fork 原本的對話（[1:09:15](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=4155s)）。
 - **驗證放在每一步**（[1:21:21](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=4881s)）。工具收到過大的請求就丟錯誤並告訴模型拆小，模型會讀錯誤訊息再試。這是便宜的規則檢查，不宜做成每次工具呼叫都請另一個模型審查：Anthropic 2026-12-08 的測試裡，那樣做讓每張客服工單成本多約 89%，正確率沒有提升，建議改在完成時檢查（[文章](https://claude.dev/blog/unhobbling-agent-harnesses/)；廠商自測，數字不可外推）。
 - **Hook 補確定性**（[1:47:05](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=6425s)）。每次操作後驗證試算表；把使用者在 agent 工作期間做的修改插回 context；agent 沒寫腳本、沒讀資料就想憑記憶回答時，用 hook 退回去（[1:49:57](https://www.youtube.com/watch?v=TqC1qOfiVcQ&t=6597s)）。
 
@@ -81,6 +83,6 @@ context 的處理：不要整張表塞進去，先給一小塊，讓 agent 搜�
 
 - 同一位講者後來的 [[Thariq-Shihipar-用-Fable-前先鬆綁模型並找出未知]] 是模型換代後的續篇，談舊 prompt 與範例反而綁住模型。
 - 跨場對照見 [[AI-Engineer-演講精華-skill-與-Claude-Code-的設計]]。
-- [[Philipp-Schmid-刪掉九成-harness-反而更好]]：反例與修正。Schmid 一年後的投影片數據顯示純 Bash 是四套 harness 裡最貴、cache hit 最低的一套，「Bash is all you need」要連成本一起量。
+- [[Philipp-Schmid-刪掉九成-harness-反而更好]]：反例與修正。Schmid 一年後的投影片數據顯示純 Bash 是四套 harness 裡最貴、cache hit 最低的一套，「Bash is all you need」要連成本一起量；該頁也收了結果相反的 preprint，所以「純 Bash 最貴」同樣不是通則。
 - [Claude Code Code Mode](https://code.claude.com/docs/en/code-mode)：延伸。Shihipar 把 Bash 稱為第一個 code mode；這是 Claude Code 後來的實驗功能，讓模型寫 JavaScript 一次串多個工具呼叫。
 - [[Claude-Code-Hook-能力邊界]]：補充。這場把 hook 當成確定性驗證與插入 context 的位置，該頁說明各種 hook type 實際能回傳什麼。

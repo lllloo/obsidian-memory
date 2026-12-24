@@ -13,7 +13,12 @@ tags:
 
 # Node 版本管理：Volta 停止維護與 mise 遷移
 
-Volta 曾是 Node 工具鏈管理的代表作，但**已停止維護**。本頁整理三件事：Volta 現況與它的設計代價、替代方案怎麼選、實際從 Volta 遷到 mise 會碰到什麼。
+Volta 曾是 Node 工具鏈管理的代表作，但**已停止維護**，維護者建議改用 mise。重點：
+
+- **本機已遷到 mise**（2026-09-24，Ubuntu 24.04／WSL2 與原生 Windows），理由是 activate 模式下 `which` 指真實路徑，Volta 的痛點正是轉接層不透明。
+- **不想改各 repo 的 `volta` 欄位**：proto 最接近無痛延續，先關 telemetry。
+- **與 Volta 最大的行為差異**：mise 的全域 CLI 預設用當下目錄的 Node 執行，不是安裝時的版本；要釘住得另外設定（第四節第 2 點）。
+- **刪 Volta 前先搜寫死的路徑**：systemd user service 與工具自動產生的 launcher 最容易漏（第五節）。
 
 證據強度逐條就地標：**一手**（官方文件、原始碼、維護者本人發言）、**本機實測**（2026-09-24 在 Ubuntu 24.04／WSL2 上完整遷移一次）、**單一作者意見**（部落格或留言，未經獨立確認）。
 
@@ -43,7 +48,9 @@ Volta 好用的地方與它難除錯的地方是同一件事（一手＋本機�
 | **fnm** | 只管 Node | ⚠️ `fnm env` 替每個 shell 建一個指向所選版本的 symlink 並放進 PATH，所以看到的是 symlink 路徑，不含版本號（一手：[原始碼](https://github.com/Schniz/fnm/blob/master/src/commands/env.rs)，未實測） | ❌ | 讀 `.nvmrc`／`.node-version`，`--use-on-cd` 自動切換，支援 Windows（一手：README）；`--resolve-engines` 可改讀 `engines.node`，官方標為[實驗性](https://github.com/Schniz/fnm/blob/master/docs/configuration.md) |
 | **nvm** | 只管 Node | ✅ 直接改 PATH | ❌ | 自動切換要自貼 shell hook；fish 官方不支援；Windows 只能靠 WSL／Git Bash（一手：README）；每個 Node 版本各一份全域套件 |
 | **Corepack** | 只管 package manager | — | — | 不能釘 Node 版本，只能搭配其他工具 |
-| **Vite+ `vp env`**（VoidZero） | Node 與 npm／pnpm／Yarn／Bun | ❌ 走 shim，用 `vp env which` 查真實路徑（一手：[官方文件](https://viteplus.dev/guide/env)） | ❌ 不讀，但 `vp migrate` 會把 `volta.node` 轉成 `.node-version`（一手：[官方文件](https://viteplus.dev/guide/migrate-rules)） | 評測時為 alpha。作者試不出自動切換，進每個 repo 後都要手動 `vp env use <版本>`；`vp env pin latest` 給的是 LTS 版本而非真正的最新版。作者不視為 Volta 替代品（單一作者評測 [[Comparing-Node-Version-Management-Tools]]，依來源落地時的說法，未重測）。**已被取代（2026-12-24）**：[1.0 穩定版](https://github.com/voidzero-dev/vite-plus/releases/tag/v1.0.0)已於 2026-09 推出，shim 會依目前目錄自動切換版本、缺的版本自動安裝，`latest` 也是真正的最新穩定版（[官方文件](https://viteplus.dev/guide/env)一手，未實測） |
+| **Vite+ `vp env`**（VoidZero） | Node 與 npm／pnpm／Yarn／Bun | ❌ 走 shim，用 `vp env which` 查真實路徑（一手：[官方文件](https://viteplus.dev/guide/env)） | ❌ 不讀，但 `vp migrate` 會把 `volta.node` 轉成 `.node-version`（一手：[官方文件](https://viteplus.dev/guide/migrate-rules)） | 1.0 起會自動切換版本，見表後 |
+
+Vite+ 的評價已經翻過一次：alpha 時期的單一作者評測（[[Comparing-Node-Version-Management-Tools]]）試不出自動切換，進每個 repo 後都要手動 `vp env use <版本>`，`vp env pin latest` 給的是 LTS 而非真正的最新版，因此不視為 Volta 替代品。**已被取代（2026-12-24）**：[1.0 穩定版](https://github.com/voidzero-dev/vite-plus/releases/tag/v1.0.0)已於 2026-09 推出，shim 會依目前目錄自動切換版本、缺的版本自動安裝，`latest` 也是真正的最新穩定版（[官方文件](https://viteplus.dev/guide/env)一手，未實測）。
 
 選型判準：
 
@@ -51,14 +58,20 @@ Volta 好用的地方與它難除錯的地方是同一件事（一手＋本機�
   - 為何把「釘選 npm 版本」列為不可妥協的條件（單一作者意見）：Node 版本不對只會在自己本機出 runtime 問題，npm 版本不對則會產生 `package-lock` 問題，影響專案裡的所有人；npm 還會提示使用者在本機全域升級，讓團隊成員版本不一致更常發生。
   - proto 設定時的兩個坑（單一作者的步驟，依來源落地時的說法，未重測）：裝好後必須先跑一次 `proto install node && proto install npm` 建立初始 shim，否則 auto-install 不會生效（作者引 moonrepo/proto issue #818）；`npm i -g` 裝的套件不在預設的 shims 與 bin 兩個目錄，得另外把 `~/.proto/tools/node/globals/bin` 加進 PATH（改用 `proto activate` 時不必手動加，見[官方文件](https://moonrepo.dev/docs/proto/workflows)，未實測）。
 - **也想要 shim 自動切換，但不需要沿用 `volta` 欄位**：Vite+ 1.0 之後也可列入。它能釘套件管理器版本；全域 CLI 用 `vp install -g` 安裝時不看專案宣告的 Node，可用 `--node 22` 指定，接近 Volta 的全域工具行為（[官方文件](https://viteplus.dev/guide/package-management/global-packages)一手，未實測）。
-- **要「路徑看得見、裝了什麼一目了然」**：mise 的 activate 模式。這是本頁實際採用的路線，理由是 Volta 的痛點正是轉接層不透明。proto 也有 activate 模式，所以這一點不足以排除 proto；但它預設不啟用全域 `~/.proto/.prototools` 釘的版本（要加 `--config-mode all`，見[官方文件](https://moonrepo.dev/docs/proto/commands/activate)），而 `auto-install` 只在 shims 模式有效（見[設定文件](https://moonrepo.dev/docs/proto/config)）。
+- **要「路徑看得見、裝了什麼一目了然」**：mise 的 activate 模式。這是本頁實際採用的路線，理由是 Volta 的痛點正是轉接層不透明。
+  - proto 也有 activate 模式，所以這一點不足以排除 proto；但它預設不啟用全域 `~/.proto/.prototools` 釘的版本（要加 `--config-mode all`，見[官方文件](https://moonrepo.dev/docs/proto/commands/activate)），而 `auto-install` 只在 shims 模式有效（見[設定文件](https://moonrepo.dev/docs/proto/config)）。
 - **只碰 Node、想最少概念**：fnm 或 nvm。代價是全域 CLI 綁在各 Node 版本上、切版本就「消失」。
 
-關於 mise 的社群爭議（**單一留言者意見，勿當事實引用**）：issue #2080 有留言批評 mise 開發大量依賴 LLM、PR 缺乏 review、採 CalVer 導致回歸多、GitHub Issues 被關閉。其中「Issues 被關閉」一點，2026-09-24 查 GitHub API 為 `has_issues: true`，**至少現況不成立**；其餘屬觀感，無從核實。Rico Sta. Cruz 2024 年的 [mise vs Volta 比較](https://ricostacruz.com/posts/mise-vs-volta)（[[Can-Mise-Replace-Volta]]）結論是「大致可以取代」，但文中「mise 不支援 Windows」**已過時**——#2080 有使用者回報現已在 Windows 上使用 mise。
+### mise 的爭議與過時說法
 
-Windows 支援的時間點（Volta fork 維護者 chawyehsu 在 [[Volta-Unmaintained-Issue-2080]] 的說法，依來源落地時的說法，未重測）：mise 在 Windows 上的原生 shim（類似 `volta-shim` 的機制）是 2026-02 才有良好支援（jdx/mise PR #8045），他認為在那之前很難說 mise 的 Windows 支援夠強。
+**開發方式的批評（單一留言者意見，勿當事實引用）**：issue #2080 有留言批評 mise 開發大量依賴 LLM、PR 缺乏 review、採 CalVer 導致回歸多、GitHub Issues 被關閉。其中「Issues 被關閉」一點，2026-09-24 查 GitHub API 為 `has_issues: true`，**至少現況不成立**；其餘屬觀感，無從核實。
 
-mise 的 trust 機制也有爭議（同一 issue）：mise 要求對每個 repo 的設定明確給予 trust，有使用者視為遷移的 deal breaker。Volta 維護者 chriskrycho 的回應是這個安全姿態是好的——應明確而非隱含地信任環境設定，而且只有設定會做潛在危險的事時才需要付這個成本，除非自行開啟更嚴格的 paranoid 模式（**維護者個人意見**）。現在多數情況已不必手動 trust，現況與免除做法見第四節第 3 點。
+**2024 年比較文的兩個「不該換」條件都已過時**：Rico Sta. Cruz 的 [mise vs Volta 比較](https://ricostacruz.com/posts/mise-vs-volta)（[[Can-Mise-Replace-Volta]]，單一作者）結論是「大致可以取代」，但專案依賴舊版 npm、或需要（非 WSL 的）Windows 支援時不該換。
+
+- Windows：本機已在原生 Windows 10 上跑通（第四節第 6 點）。Volta fork 維護者 chawyehsu 在 [[Volta-Unmaintained-Issue-2080]] 說，mise 在 Windows 上的原生 shim 是 2026-02 才有良好支援（jdx/mise PR #8045），在那之前很難說夠強（依來源落地時的說法，未重測）。
+- 舊版 npm：mise 現在可以直接釘 npm（第四節第 3 點）。
+
+**trust 機制**（同一 issue）：mise 要求對每個 repo 的設定明確給予 trust，有使用者視為遷移的 deal breaker。Volta 維護者 chriskrycho 的回應是這個安全姿態是好的——應明確而非隱含地信任環境設定，而且只有設定會做潛在危險的事時才需要付這個成本，除非自行開啟更嚴格的 paranoid 模式（**維護者個人意見**）。現在多數情況已不必手動 trust，現況與免除做法見第四節第 3 點。
 
 proto 自 v0.63 起也有 trust 機制，所以 trust 不再是捨 mise 選 proto 的理由：專案的 `.prototools` 若含 `[env]`、`[shell]`、`[plugins]` 或多數 `[settings]`，要先 `proto trust` 才會套用，只釘 Node 這類內建工具的版本則不用（[官方文件](https://moonrepo.dev/docs/proto/config)一手，未實測）。
 
@@ -84,20 +97,23 @@ proto 自 v0.63 起也有 trust 機制，所以 trust 不再是捨 mise 選 prot
 - mise **不讀** `package.json` 的 `volta` 欄位。
 - 版本指定方式也不同（Rico Sta. Cruz 2024 年的比較 [[Can-Mise-Replace-Volta]]，依來源落地時的說法，未重測）：mise 可以用版本範圍（`mise use node@20` 會用任一 20.x），Volta 則一律把範圍解析成確切版本（`volta pin node@20` 會釘成具體的 patch 版號）。
 - `.nvmrc`、`.node-version`、`devEngines` 這類「慣用版本檔」**預設停用**，要先 `mise settings add idiomatic_version_file_enable_tools node`。啟用後 mise 讀的是 `package.json` 的 `devEngines.runtime`（`name` 為 `node` 時），不讀 `engines.node`；官方文件的理由是 `engines.node` 描述相容的版本範圍，不是開發時要用的版本（依 2026-09-24 落地的 [[mise-Docs-Node]]）。
-- 套件管理器：Rico Sta. Cruz 2024 年的比較（[[Can-Mise-Replace-Volta]]）建議在 mise 上用 Node.js 內建的 Corepack 管 pnpm 與 Yarn，不用 asdf-yarn、asdf-pnpm 這類 plugin，並認為 mise 唯一的缺口是 npm：Corepack 在 mise 上管不了 npm，舊專案沒辦法釘選舊版 npm。所以他的結論「大致可以取代」附兩個不該換的條件：專案依賴舊版 npm，或需要 Windows 支援（後者本頁另有說明：該文的 Windows 說法已過時）。**強度**：單一作者 2024 年的經驗，未重測。**已被取代（2026-12-24）**：Node.js 25 起不再內建 Corepack（24 以前仍有），在 Node 26 上照做會找不到指令；mise 官方現在的做法是不用 Corepack，直接在 `[tools]` 宣告 npm、pnpm、Yarn，或從 `package.json` 讀版本（[mise 文件](https://mise.jdx.dev/mise-cookbook/nodejs.html)、[Node.js 文件](https://nodejs.org/docs/latest-v24.x/api/corepack.html)，皆一手）。npm 的缺口也已補上，見下方。
-  - **上述「mise 釘不了舊版 npm」已被取代（2026-12-24）**（一手：[官方文件](https://mise.jdx.dev/lang/node.html)與 [[mise-Docs-Node]]，未實測）：mise 可以在 `mise.toml` 的 `[tools]` 把 npm 與 Node 並列釘選（例如 `node = "26"`、`npm = "11"`）。因此「專案依賴舊版 npm」不再是不該換 mise 的理由。
-- 不想動團隊共用的 repo 時，可放不進版控的 `mise.local.toml`。2026-10 起（v2026.10.15）有官方寫法：在 `[tools]` 寫 `node = "{{ read_json(path='package.json')['volta']['node'] }}"`，就能沿用團隊既有的 `volta` 版本而不必改 repo；含模板的設定檔要先被 trust，欄位不存在會報錯，可加 `| default(value="...")`（[官方文件](https://mise.jdx.dev/templates.html)一手，未實測）。
+- 套件管理器：直接在 `mise.toml` 的 `[tools]` 把 npm、pnpm、Yarn 與 Node 並列釘選（例如 `node = "26"`、`npm = "11"`），或從 `package.json` 讀版本（[Node 文件](https://mise.jdx.dev/lang/node.html)、[cookbook](https://mise.jdx.dev/mise-cookbook/nodejs.html)與 [[mise-Docs-Node]]，一手，未實測）。
+  - 舊建議：Rico Sta. Cruz 2024 年的比較（[[Can-Mise-Replace-Volta]]，單一作者）建議在 mise 上用 Node.js 內建的 Corepack 管 pnpm 與 Yarn，不用 asdf-yarn、asdf-pnpm 這類 plugin，並認為 mise 唯一的缺口是 npm：Corepack 管不了 npm，舊專案沒辦法釘選舊版 npm。
+  - **已被取代（2026-12-24）**：Node.js 25 起不再內建 Corepack（24 以前仍有，見 [Node.js 文件](https://nodejs.org/docs/latest-v24.x/api/corepack.html)），在 Node 26 上照做會找不到指令；npm 的缺口也已由上面的寫法補上，不再是不換 mise 的理由。
+- 不想動團隊共用的 repo 時，可放不進版控的 `mise.local.toml`。
+  - 2026-10 起（v2026.10.15）有官方寫法：在 `[tools]` 寫 `node = "{{ read_json(path='package.json')['volta']['node'] }}"`，就能沿用團隊既有的 `volta` 版本而不必改 repo；含模板的設定檔要先被 trust，欄位不存在會報錯，可加 `| default(value="...")`（[官方文件](https://mise.jdx.dev/templates.html)一手，未實測）。
 - 版本放外部檔這件事，Volta 維護者 chriskrycho 自己事後認為才是對的取捨（[[Volta-Unmaintained-Issue-2080]]，**個人意見，不代表團隊**）：寫進 `package.json` 迫使使用者把設定加進幾乎一定進版控的檔案；mise、nvm 用外部檔，保留多數好處又能不 commit（例如用 `.git/info/exclude`）。他表示若能重來，Volta 也會預設用外部檔。
-- 免除逐 repo 的 `mise trust`（單一作者做法 [[Comparing-Node-Version-Management-Tools]]，依來源落地時的說法，未重測）：mise 要求每位使用者在每個 repo 各跑一次 `mise trust`。作者的做法是在放 repo 的上層目錄（例如 `~/GitHub/mise.toml`）的 `[settings]` 設 `trusted_config_paths` 指向該目錄，之後新 clone 的 repo 就不必再跑。**已被取代（2026-12-24）**，以下依官方[安全文件](https://mise.jdx.dev/security.html)與[設定文件](https://mise.jdx.dev/configuration/settings.html)（一手，未實測）：
-  - 不必每個 repo 手動跑：只釘工具版本、不含模板與工具選項的 `mise.toml` 不需 trust 就會載入；`mise install`、`mise run`、`mise exec` 會直接信任；v2026.11.15 起，在終端機親手輸入 mise 指令也會自動信任該專案並印出提示（[PR #16096](https://github.com/jdx/mise/pull/16096)）。設定含 `[env]`、`[hooks]`、`[settings]` 等內容、又還沒被信任時，activate 會略過該設定，shim 與沒有終端機的腳本、編輯器則會報錯。
+- 逐 repo 的 `mise trust` 多數情況已不必手動跑，以下依官方[安全文件](https://mise.jdx.dev/security.html)與[設定文件](https://mise.jdx.dev/configuration/settings.html)（一手，未實測）：
+  - 免 trust 的情況：只釘工具版本、不含模板與工具選項的 `mise.toml` 不需 trust 就會載入；`mise install`、`mise run`、`mise exec` 會直接信任；v2026.11.15 起，在終端機親手輸入 mise 指令也會自動信任該專案並印出提示（[PR #16096](https://github.com/jdx/mise/pull/16096)）。
+  - 仍需 trust 的情況：設定含 `[env]`、`[hooks]`、`[settings]` 等內容、又還沒被信任時，activate 會略過該設定，shim 與沒有終端機的腳本、編輯器則會報錯。
   - 代價是在剛 clone 的陌生 repo 裡打一個 mise 指令就等於信任它。想恢復逐一確認，要在全域設定開 `paranoid = ["config"]`。
-  - `trusted_config_paths` 仍可一次信任整個目錄，但只能寫在全域設定（`~/.config/mise/config.toml`）或環境變數 `MISE_TRUSTED_CONFIG_PATHS`，寫在 `~/GitHub/mise.toml` 這種專案層設定會被忽略並警告；路徑要用絕對路徑或 `~/` 開頭。
+  - `trusted_config_paths` 仍可一次信任整個目錄，但只能寫在全域設定（`~/.config/mise/config.toml`）或環境變數 `MISE_TRUSTED_CONFIG_PATHS`，路徑要用絕對路徑或 `~/` 開頭。單一作者評測 [[Comparing-Node-Version-Management-Tools]] 教的做法是寫在 `~/GitHub/mise.toml` 這種上層目錄的設定裡，**已被取代（2026-12-24）**：專案層設定裡的這個欄位會被忽略並警告。
 
 **4. pnpm 走內建 registry 較穩（本機實測）**
 
 pnpm 新版改以原生 binary 發佈，安裝時靠 postinstall 換掉占位檔。用 `"npm:pnpm"` 安裝時這步沒有跑，執行即 `SyntaxError`。改用 mise 內建的 `pnpm`（aqua backend，直接下載獨立 binary）即正常，而且不依賴當下的 Node 版本。
 
-上段現象的成因與 mise 維護者的說明相符：pnpm 12 的 npm 套件先放一個文字占位檔，要由套件自己的安裝腳本換成原生執行檔，而 mise 預設不跑這些腳本。堅持用 `npm:` 安裝時要寫 `"npm:pnpm" = { version = "latest", allow_builds = ["pnpm"] }`；2026-08 時即使放行仍會報同樣的錯，那是內嵌 aube 的 bug，已修正，舊版 mise 要先升級（[官方討論區採用答案](https://github.com/jdx/mise/discussions/12559)一手，放行後的結果未實測）。其他以原生執行檔發佈的 npm CLI 報同樣錯誤時，也可先試 `allow_builds`。
+成因與 mise 維護者的說明相符：pnpm 12 的 npm 套件先放一個文字占位檔，要由套件自己的安裝腳本換成原生執行檔，而 mise 預設不跑這些腳本。堅持用 `npm:` 安裝時要寫 `"npm:pnpm" = { version = "latest", allow_builds = ["pnpm"] }`；2026-08 時即使放行仍會報同樣的錯，那是內嵌 aube 的 bug，已修正，舊版 mise 要先升級（[官方討論區採用答案](https://github.com/jdx/mise/discussions/12559)一手，放行後的結果未實測）。其他以原生執行檔發佈的 npm CLI 報同樣錯誤時，也可先試 `allow_builds`。
 
 **5. 全域 CLI 的升級：`latest` 不會自己動，新版還有 24 小時延遲**
 
@@ -123,7 +139,14 @@ shell 設定檔之外，還有地方會把 `~/.volta` 寫死，刪 Volta 前要�
 - **工具自動產生的 launcher 腳本**：例如 IDE 的遠端 relay 腳本把 node 路徑預設為 `~/.volta/bin/node`。這類腳本常以「依序找 Volta → asdf → fnm → mise」偵測 node，Volta 還在時會優先選它。
 - 搜法：`grep -rIl "\.volta" ~/.config ~/.local/bin <其他工具目錄>`，並用 `ps` 確認沒有程序正跑在 Volta 的 node 上。
 
-**WSL 特有：Windows PATH 會墊底接手。** WSL 預設把 Windows PATH 接在後面，Linux 端找不到的指令會悄悄執行 Windows 版。換掉 Volta 後，常用指令都由 Linux 端的 mise 提供，這個風險大減但沒消失。要徹底切斷可在 `/etc/wsl.conf` 設 `[interop] appendWindowsPath=false`，再手動加回真正需要的 Windows 目錄。要注意有些工具**靠 Windows 端的 `powershell.exe`、`curl.exe` 運作**，例如 [[WSL-剪貼簿貼圖到-Claude-Code]] 的貼圖橋接走 PowerShell，某些 IDE 的 agent hook 在 WSL 連不到 Windows localhost 時會退回用 `curl.exe`。這幾個目錄必須加回。遇到指令行為怪異，先 `which -a <指令>` 看是否落到 `/mnt/c`。
+**WSL 特有：Windows PATH 會墊底接手。** WSL 預設把 Windows PATH 接在後面，Linux 端找不到的指令會悄悄執行 Windows 版。換掉 Volta 後，常用指令都由 Linux 端的 mise 提供，這個風險大減但沒消失。要徹底切斷可在 `/etc/wsl.conf` 設 `[interop] appendWindowsPath=false`，再手動加回真正需要的 Windows 目錄。
+
+要注意有些工具**靠 Windows 端的 `powershell.exe`、`curl.exe` 運作**，這幾個目錄必須加回：
+
+- [[WSL-剪貼簿貼圖到-Claude-Code]] 的貼圖橋接走 PowerShell。該 daemon 已於 2026-11-30 停用，但新版 Claude Code 在兩種 Linux 剪貼簿工具都讀不到圖時，仍會改走 PowerShell 取圖。
+- 某些 IDE 的 agent hook 在 WSL 連不到 Windows localhost 時，會退回用 `curl.exe`。
+
+遇到指令行為怪異，先 `which -a <指令>` 看是否落到 `/mnt/c`。
 
 **mise 的 shim 也會悄悄退回別的執行檔**（一手：[[mise-Docs-Shims]]，依來源落地時的說法，未重測）：shim 解析不到 mise 管理的工具時（例如 `mise.toml` 釘的版本還沒安裝，且 `not_found_auto_install` 已關閉），不會報錯，而是退回 PATH 上第一個同名執行檔，可能無聲跑到 OS 自帶的另一個 binary（如 Debian/Ubuntu 的 `python3`）。要它直接失敗，需把 `not_found_system_fallback` 設為 `false`，並同時設 `not_found_auto_install = false`。
 
@@ -137,4 +160,4 @@ shell 設定檔之外，還有地方會把 `~/.volta` 寫死，刪 Volta 前要�
 ## 交叉引用
 
 - zsh 讀檔範圍：[[Yazi-設定與踩雷]]——snap 的 `/snap/bin` 只寫在 bash login 讀的檔，與本頁「非互動 shell 要放 `.zshenv`」是同一套 zsh 啟動檔規則的兩個面。
-- Windows 端依賴：[[WSL-剪貼簿貼圖到-Claude-Code]]——其 PowerShell 橋接是關閉 `appendWindowsPath` 時必須保留 Windows 路徑的實例。
+- Windows 端依賴：[[WSL-剪貼簿貼圖到-Claude-Code]]——它的 PowerShell 橋接（已停用）與新版的 PowerShell 取圖分支，是關閉 `appendWindowsPath` 時必須保留 Windows 路徑的實例。

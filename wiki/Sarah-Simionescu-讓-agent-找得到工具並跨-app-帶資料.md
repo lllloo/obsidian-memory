@@ -15,7 +15,7 @@ tags:
 
 # Sarah Simionescu 讓 agent 找得到工具並跨 app 帶資料
 
-同事請 Sarah Simionescu 看一個 Datadog 告警。Simionescu 每天用 Datadog、連續用了六個月，打開 dashboard 卻不知道東西在哪，原話是「I'd been using it every day without ever looking at it」：服務天天在用，畫面從沒開過。Simionescu 在 Composio 的團隊正好負責 Composio 的 dashboard。[[AI-Engineer-Simionescu-Dashboards-Are-Dead]] 這場約十分鐘的演講從這件事出發，談工作搬進 agent 之後，光接上 MCP 還缺什麼。
+同事請 Sarah Simionescu 看一個 Datadog 告警。Simionescu 每天用 Datadog、連續用了六個月，打開 dashboard 卻不知道東西在哪，原話是「I'd been using it every day without ever looking at it」：服務天天在用，畫面從沒開過。Simionescu 在 Composio 的團隊正好負責 Composio 的 dashboard。[[AI-Engineer-Simionescu-Dashboards-Are-Dead]] 這場約十分鐘的演講從這件事出發，談工作搬進 agent 之後，光接上 MCP 還缺什麼。Simionescu 的答案是兩件事：搜尋工具時連使用順序一起回傳，跨 app 的中間結果留在模型 context 之外。
 
 ## 從五個視窗到 MCP
 
@@ -61,11 +61,13 @@ Simionescu 的比喻：MCP 給了 agent 進每個 app 的門，卻讓它站在�
 
 講者在 Composio 任職，全場示範自家的 Search 與 Remote Workbench；功能細節以官方文件為準。除錯流程是 mock-up，分析流程是現場敘述的示範，兩者都沒有成功率、重複次數或失敗案例。regex 怎麼組、比對語意為何，錄影沒有說明，閱讀頁因此指出無法推論它適用任意 ID 格式；ID 很多時 SQL 長度與效能會怎樣也沒有提。690.6k 的 context 占用是投影片示例，不是量測。
 
-演講沒提到授權集中的風險。Composio [自己公布](https://composio.dev/blog/composio-may-2026-security-incident)，2026 年 5 月有攻擊者進入內部系統並取得客戶憑證，外洩連線約占有效連線的 0.3%，含 5,001 個 GitHub 連線。之後 API 不再回傳連線 token，但預設雲端部署仍由 Composio 保管並使用憑證，預設的專案 key 也仍是完整權限；要接的話，先建限縮權限的 key，並限制 session 可用的工具。
+**要不要接 Composio，先看各 app 原生 server 的工具夠不夠用。** Composio 在 2026-09 [公布的比較](https://composio.dev/bench/research/agent-harness-benchmark)中，自家在 11 組的平均成功率是 99%，各 app 自家的 server、CLI 或 connector 是 86%。差距多半來自工具涵蓋：Slack 原生 server 只做得了 50 題中的 18 題，但那 18 題全對；排除 Slack 與 Datadog 後是 99% 對 95%，GitHub 走原生還更快、更省 token（廠商自測自報，未見第三方重現）。
+
+**演講沒提到授權集中的風險。** Composio [自己公布](https://composio.dev/blog/composio-may-2026-security-incident)，2026 年 5 月有攻擊者進入內部系統並取得客戶憑證，外洩連線約占有效連線的 0.3%，含 5,001 個 GitHub 連線。之後 API 不再回傳連線 token，但預設雲端部署仍由 Composio 保管並使用憑證，預設的專案 key 也仍是完整權限；要接的話，先建限縮權限的 key，並限制 session 可用的工具。
 
 **勿引用**：
 
-- 「Composio 比各 app 原生 MCP 明顯更好」。Simionescu 展示的是「early unreleased」的比較，只說同任務、同模型、差異明顯，沒有數字也沒有評測方法（[6:27](https://www.youtube.com/watch?v=YiFqcu9YA38&t=387s)）。Composio 後來在 2026-09 [公布了比較](https://composio.dev/bench/research/agent-harness-benchmark)：11 組平均成功率 99%，各 app 自家的 server、CLI 或 connector 是 86%。差距多半來自工具涵蓋：Slack 原生 server 只做得了 50 題中的 18 題，但那 18 題全對；排除 Slack 與 Datadog 後是 99% 對 95%，GitHub 走原生還更快、更省 token。所以先看原生 server 的工具夠不夠用（廠商自測自報，未見第三方重現）。
+- 「Composio 比各 app 原生 MCP 明顯更好」。Simionescu 展示的是「early unreleased」的比較，只說同任務、同模型、差異明顯，沒有數字也沒有評測方法（[6:27](https://www.youtube.com/watch?v=YiFqcu9YA38&t=387s)）。後來公布的數字與條件見上。
 - 「不到五分鐘開出修復 PR」「幾分鐘內得到跨來源結果」。前者出自 mock-up，後者是口頭描述，都不是量測值。
 - 「問題需要超過兩個 join，sparkle button 就寫不對」。這是玩笑話，閱讀頁註明不是實證的技術上限。
 

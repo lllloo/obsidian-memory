@@ -14,7 +14,9 @@ tags:
 
 # Jared Zoneraich 從外部拆解 Claude Code 的迴圈與工具
 
-coding agent 從「跑不完一個任務」變成「值得為它改組工程團隊」，中間變了什麼？PromptLayer 共同創辦人兼執行長 Jared Zoneraich 在 [[AI-Engineer-Zoneraich-How-Claude-Code-Works]] 用約一小時講他的研究。這是 AI Engineer Code 2025（2025-11-19 至 22）的工作坊，影片 2025-12-27 上架。**這場是第三方的拆解，不是 Anthropic 的官方說法**：主持人開場就說未經 Anthropic 背書（[0:47](https://www.youtube.com/watch?v=RFKCzGlAU6Q&t=47s)），Zoneraich 也說自己和 Anthropic 沒有關係，全場多次強調是個人看法。
+coding agent 從「跑不完一個任務」變成「值得為它改組工程團隊」，中間變了什麼？PromptLayer 共同創辦人兼執行長 Jared Zoneraich 在 [[AI-Engineer-Zoneraich-How-Claude-Code-Works]] 用約一小時講他的研究。他的答案是架構變簡單、模型變好。他據此建議主迴圈保持彈性，必須固定順序或格式的部分才收進可以單獨測試的工具。
+
+這是 AI Engineer Code 2025（2025-11-19 至 22）的工作坊，影片 2025-12-27 上架。**這場是第三方的拆解，不是 Anthropic 的官方說法**：主持人開場就說未經 Anthropic 背書（[0:47](https://www.youtube.com/watch?v=RFKCzGlAU6Q&t=47s)），Zoneraich 也說自己和 Anthropic 沒有關係，全場多次強調是個人看法。
 
 ## 哪些說法來自哪裡
 
