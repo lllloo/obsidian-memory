@@ -3,6 +3,7 @@ title: Agent 工作流 Pattern 藍本庫
 description: 設計 agent skill 時的 pattern 挑選清單：每項附定義、適用、失效條件、出處與強度，並收錄選用決策樹與被查證否決的組合宣稱
 created: 2026-07-17
 updated: 2026-10-13
+verified: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent

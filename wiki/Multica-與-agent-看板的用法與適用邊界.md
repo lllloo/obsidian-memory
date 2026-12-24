@@ -2,7 +2,8 @@
 title: Multica 與 agent 看板的用法與適用邊界
 description: Multica 看板的執行模型、動作語意與 Squad 注入範圍，對照多 agent 分工與跨模型互審的實證，給出續用判準
 created: 2026-09-15
-updated: 2026-11-30
+updated: 2026-12-24
+verified: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -38,12 +39,12 @@ multica-cli 的 `SKILL.md` 原文：「Status changes are not cosmetic」「Ment
 | @squad | 排入 squad leader 的 run |
 | @member（人） | 只通知 |
 | `issue status`／`assign`／`update` | 預設可能排入新 run，例如 `backlog`→`todo` 會喚醒被指派者；只想記錄要加 `--no-start` |
-| 移到 `backlog` | 暫停已指派給 agent 的 issue（parks） |
+| 移到 `backlog` | 暫停已指派給 agent 的 issue（parks）。**已被取代（2026-12-24）**：`backlog` 是否暫停不再寫死，改由每個狀態的 **Auto-start** 開關決定（Settings → Workflows → Status library）。新 workspace 的 `backlog` 預設開啟 auto-start，指派後就會起 run；既有 workspace 沿用原設定；admin 可對 `backlog` 與非終態的自訂狀態切換，`todo` 一律 auto-start，`done`／`closed` 類永不自動起 run。上一列與本表提到的「`backlog`」暫停語意，現在都要讀成「parked status」（[assigning-issues.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/assigning-issues.mdx)、[PR #12992](https://github.com/multica-ai/multica/pull/12992)，2026-12-17 合併；強度：官方文件與 PR 說明一手核對，未實測；multica-cli 的 `SKILL.md` 仍寫「`backlog` parks an agent-assigned issue」，兩處文件尚未一致） |
 | 在回覆裡重複 @agent | 可能再觸發一個 run，形成迴圈並多花錢 |
 
 agent 另外沒有 inbox，也收不到 `@all`；對 agent 的 @mention 是執行觸發，不是通知。
 
-**狀態模型**：內建 7 個狀態 `backlog | todo | in_progress | in_review | done | blocked | cancelled`，見 `SKILL.md` 與 `server/migrations/001_init.up.sql` 的 CHECK 約束。後來改成每個 workspace 可自訂狀態：每個自訂狀態對應 7 個 canonical category 之一，看板依 category 分欄，狀態目錄也會注入 agent brief（release notes #7065、#7306）。**已被取代（2026-10-13）**：#7065 的 7-category 模型已由 [PR #8261](https://github.com/multica-ai/multica/pull/8261)（2026-09-14 合併）收斂為 4 個 lifecycle category `unstarted | started | done | closed`，7 個內建狀態仍保留；看板、清單、swimlane、篩選、排序一律依**個別 status** 分欄（`Code Review` 與 `QA` 同屬 started 仍各自一欄），category 只是內部生命週期分類；API wire 層為相容既有 client 仍保留 7 值 category enum。狀態目錄注入 agent brief（#7306）未被推翻。自訂狀態**不繼承**內建 In Review 的 autopilot 完成行為（現行 issues.mdx 明列不繼承 Backlog parking、In Review autopilot completion、Blocked failure、In Progress recovery）。（強度：一手 PR #8261／#8438 與官方 issues.mdx 原句；看板實際 UX 仍未親眼看過）
+**狀態模型**：內建 7 個狀態 `backlog | todo | in_progress | in_review | done | blocked | cancelled`，見 `SKILL.md` 與 `server/migrations/001_init.up.sql` 的 CHECK 約束。後來改成每個 workspace 可自訂狀態：每個自訂狀態對應 7 個 canonical category 之一，看板依 category 分欄，狀態目錄也會注入 agent brief（release notes #7065、#7306）。**已被取代（2026-10-13）**：#7065 的 7-category 模型已由 [PR #8261](https://github.com/multica-ai/multica/pull/8261)（2026-09-14 合併）收斂為 4 個 lifecycle category `unstarted | started | done | closed`，7 個內建狀態仍保留；看板、清單、swimlane、篩選、排序一律依**個別 status** 分欄（`Code Review` 與 `QA` 同屬 started 仍各自一欄），category 只是內部生命週期分類；API wire 層為相容既有 client 仍保留 7 值 category enum。狀態目錄注入 agent brief（#7306）未被推翻。自訂狀態**不繼承**內建 In Review 的 autopilot 完成行為（現行 issues.mdx 明列不繼承 Backlog parking、In Review autopilot completion、Blocked failure、In Progress recovery）。（強度：一手 PR #8261／#8438 與官方 issues.mdx 原句；看板實際 UX 仍未親眼看過）**已被取代（2026-12-24）**：issues.mdx 已不再逐項列舉，現行原句只說自訂狀態不會自動取得內建狀態的特殊行為（"does not automatically gain the special behavior of a built-in status"），並補上例外：admin 可把任何非終態自訂狀態的 Auto-start 關掉，使它成為 parked status。所以「不繼承 Backlog parking」已不成立（可手動設定）；In Review autopilot completion 等其餘三項不繼承的說法，現行文件只剩概括句、未逐項寫明（[issues.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/issues.mdx)，官方文件一手核對，未實測）。
 
 **人類把關點在 `in_review`**：agent 交付時自己把 issue 移到 `in_review`，不會移到 `done`。README 原句：「nothing ships without a human saying so」。這是預設行為；專案設了 workflow 時，agent 改依該 workflow 的步驟與交接指示，移入帶 handoff 的步驟可能換 assignee 並啟動下一個 agent（[issues.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/issues.mdx)，2026-11-30 讀），`in_review` 這個把關點就不一定存在。（強度：一手官方文件）
 

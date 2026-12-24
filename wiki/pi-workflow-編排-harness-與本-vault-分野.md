@@ -3,6 +3,7 @@ title: pi-workflow 編排 harness 與本 vault 的分野
 description: 把命名工作流 CLI 定位為編排層，對照知識組織層的職責，評估既有工具覆蓋、可借鑑處與不引入理由
 created: 2026-07-15
 updated: 2026-10-07
+verified: 2026-12-24
 source: "https://github.com/AgwaB/pi-workflow"
 published: ""
 parent: "[[wiki/01.index]]"

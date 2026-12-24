@@ -2,7 +2,8 @@
 title: OpenSpec
 description: 說明 Fission-AI 輕量規格工具的安裝、目錄、delta spec 與五步工作流，並標示流程可信但效果未實證
 created: 2026-07-16
-updated: 2026-11-30
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://github.com/Fission-AI/OpenSpec
 published: ""
 parent: "[[wiki/01.index]]"
@@ -28,7 +29,7 @@ npm `@fission-ai/openspec` 最新為 **1.6.0**（2026-07-10 發佈）。~~**已�
 
 ## 安裝與初始化（high）
 
-~~前置需求：**Node.js 20.19.0+**（行為關鍵門檻，故保留版本號；其餘版本以官方 changelog 為準）。~~ **已被取代（2026-10-29）**：1.15 起官方提供**免 Node.js 的單檔 binary 安裝**（macOS／Linux 跑官方 `install.sh`、Windows 跑 `install.ps1`），每個 release 附 macOS、Linux（glibc／musl）、Windows 的 x64／arm64 binary 與 `SHA256SUMS`（見官方 [CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md)）。**Node.js 20.19.0+ 現在只是 npm／pnpm／yarn／bun 路徑的門檻**（npm `engines` 仍為 `node >=20.19.0`；行為關鍵門檻，故保留版本號），不再是整個工具的前置需求。**已被取代（2026-11-30）**：npm 路徑門檻在 1.16 升到 22.12.0、2.1 再升到 **22.20.0**（[package.json](https://github.com/Fission-AI/OpenSpec/blob/main/package.json)、[CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md)），Node 20 不能用；單檔 binary 仍不需 Node。另自 2.1 起，安裝或更新 skill 需要 Git 並連得到 GitHub。
+~~前置需求：**Node.js 20.19.0+**（行為關鍵門檻，故保留版本號；其餘版本以官方 changelog 為準）。~~ **已被取代（2026-10-29）**：1.15 起官方提供**免 Node.js 的單檔 binary 安裝**（macOS／Linux 跑官方 `install.sh`、Windows 跑 `install.ps1`），每個 release 附 macOS、Linux（glibc／musl）、Windows 的 x64／arm64 binary 與 `SHA256SUMS`（見官方 [CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md)）。**Node.js 20.19.0+ 現在只是 npm／pnpm／yarn／bun 路徑的門檻**（npm `engines` 仍為 `node >=20.19.0`；行為關鍵門檻，故保留版本號），不再是整個工具的前置需求。**已被取代（2026-11-30）**：npm 路徑門檻在 1.16 升到 22.12.0、2.1 再升到 **22.20.0**（[package.json](https://github.com/Fission-AI/OpenSpec/blob/main/package.json)、[CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md)），Node 20 不能用；單檔 binary 仍不需 Node。另自 2.1 起，安裝或更新 skill 需要 Git 並連得到 GitHub。**已被取代（2026-12-24）**：這個需求只存在於 2.1.0；其後的修補版起 `openspec init` 與 `openspec update` 改從 npm 套件本身安裝 skills，可離線、不需 Git，且內容固定對應已安裝的 CLI 版本（[CHANGELOG](https://github.com/Fission-AI/OpenSpec/blob/main/CHANGELOG.md) 2.1.1 條目原句：*"install skills from the npm package, so they work offline, need no Git, and always match the installed version"*；官方 changelog 一手核對，未實測）。
 
 ```bash
 # 單檔 binary，免 Node.js（1.15 起）
@@ -44,7 +45,8 @@ yarn global add @fission-ai/openspec@latest
 bun add -g @fission-ai/openspec@latest
 
 # 免安裝
-npx openspec@latest --version
+# npx openspec@latest --version   ← 已被取代（2026-12-24）：勿用，說明見程式碼區塊下方
+npx @fission-ai/openspec@latest --version
 nix run github:Fission-AI/OpenSpec -- init   # NixOS
 
 # 在專案內初始化：建立 openspec/ 目錄並自動為所選 AI 工具寫整合檔
@@ -57,6 +59,8 @@ openspec update --dry-run  # 1.15 新增：先預覽會改哪些整合檔
 ```
 
 來源：官方 [README](https://github.com/Fission-AI/OpenSpec)、[installation.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/installation.md)、[getting-started.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md)、[openspec.dev](https://openspec.dev/)、npm registry — 六個來源逐字一致（2026-07 查證，指 npm 等套件管理器路徑）；binary 安裝與 `update --dry-run` 依 2026-10-29 回讀官方 CHANGELOG 補入，未實測。
+
+**已被取代（2026-12-24）**：上方原列的免安裝寫法 `npx openspec@latest --version` 不成立。npm 上不帶 scope 的 [`openspec`](https://registry.npmjs.org/openspec) 是另一個組織（repository 指向 `openspecio/openspec`）在 2019 年發的 0.0.0 套件，沒有 `bin`，與 Fission-AI 無關，執行它跑不到 OpenSpec CLI；官方文件用的是帶 scope 的 `npx @fission-ai/openspec@latest`（[cli.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md) 的更新方式表）。證據強度：npm registry 與官方 cli.md 一手核對，兩種寫法皆未實測。
 
 ## 目錄結構（high）
 

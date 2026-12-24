@@ -2,7 +2,8 @@
 title: 長跑 Agent 的目標定義與計畫工具
 description: 讓自主迭代 agent 持續推進而不走偏的目標檔機制（分層、驗收判準、停止條件、防漂移措辭）與 SDD 工具生態的採用度實據
 created: 2026-07-30
-updated: 2026-11-30
+updated: 2026-12-24
+verified: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -215,8 +216,8 @@ GitHub star 數，2026-07-30 以 `gh api`／`gh search` 直查核實（**star �
 
 | 主張 | 票數 | 裁決 |
 |---|---|---|
-| planning-with-files 的「context window = RAM、filesystem = disk」類比、「三檔案 gitignored、不放其他 runtime state」 | 0-3 | **可引用為廠商自述**：2026-10-07 一手複核，兩項皆為 [README 原文](https://github.com/OthmanAdi/planning-with-files/blob/b04ffd9c8f9f93919649d197e5d4ec1bfc06fa14/README.md)逐字所寫（研究當時版本），[現行 README](https://github.com/OthmanAdi/planning-with-files/blob/master/README.md) 仍保留；原 0-3 否決屬 verifier 誤殺 |
-| 「lifecycle hook 數量為 Claude Code 5／Codex 7／Pi 8」、「goal drift 歸因於 50+ tool calls 後目標被擠出 attention window」 | 0-3 | **可引用為廠商自述**：2026-10-07 一手複核，兩項皆為研究當時 README 逐字原文（goal drift 一項現行 README 仍在），原否決屬 verifier 誤殺；但 goal drift 的**因果歸因是廠商自述、無實證支撐**，不可當成已證實的機制引用 |
+| planning-with-files 的「context window = RAM、filesystem = disk」類比、「三檔案 gitignored、不放其他 runtime state」 | 0-3 | **可引用為廠商自述**：2026-10-07 一手複核，兩項皆為 [README 原文](https://github.com/OthmanAdi/planning-with-files/blob/b04ffd9c8f9f93919649d197e5d4ec1bfc06fa14/README.md)逐字所寫（研究當時版本），[現行 README](https://github.com/OthmanAdi/planning-with-files/blob/master/README.md) 仍保留（**已被取代（2026-12-24）**：現行 README 只剩 RAM／disk 類比；「gitignored by default, no runtime state anywhere else」一句已移出 README，原句改見官方 [`docs/agent-forgets-plan-after-clear.md`](https://github.com/OthmanAdi/planning-with-files/blob/master/docs/agent-forgets-plan-after-clear.md)，README 現只寫「Keep private plans out of version control」。「可引用為廠商自述」的裁決不變，但出處要指向研究當時版本或該 docs 頁；官方 repo 原始檔一手核對，未實測）；原 0-3 否決屬 verifier 誤殺 |
+| 「lifecycle hook 數量為 Claude Code 5／Codex 7／Pi 8」、「goal drift 歸因於 50+ tool calls 後目標被擠出 attention window」 | 0-3 | **可引用為廠商自述**：2026-10-07 一手複核，兩項皆為研究當時 README 逐字原文（goal drift 一項現行 README 仍在；**已被取代（2026-12-24）**：現行 README 已無「50+ tool calls」一句，同一說法改見官方 [`docs/long-running-agent-tasks.md`](https://github.com/OthmanAdi/planning-with-files/blob/master/docs/long-running-agent-tasks.md)，官方 repo 原始檔一手核對），原否決屬 verifier 誤殺；但 goal drift 的**因果歸因是廠商自述、無實證支撐**，不可當成已證實的機制引用 |
 | spec-kit「單一階段只准動自己那層檔案」屬 diff 範圍限制 | 0-3 | **勿引用** |
 | 「同一份規格同時生成實作與測試」 | 1-2 | **勿引用** |
 | 「三道可勾 phase gate：Simplicity ≤3 projects／Anti-Abstraction／Integration-First」 | 1-2 | **勿引用**——本輪查明原因：**該內容已從現行 `plan-template.md` 移出** |

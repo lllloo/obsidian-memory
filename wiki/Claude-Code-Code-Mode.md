@@ -2,7 +2,8 @@
 title: Claude Code Code Mode
 description: Claude Code 的實驗功能：模型改寫 JavaScript 一次串多個工具呼叫，說明運作、開關、權限與 hook 行為、適用限制
 created: 2026-11-17
-updated: 2026-11-30
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://code.claude.com/docs/en/code-mode
 parent: "[[wiki/01.index]]"
 tags:
@@ -50,7 +51,7 @@ await edit(target, "maxAttempts: 3", "maxAttempts: 5");
 - CHANGELOG 記載於 v2.1.323 加入；更舊版本不會啟用。與 agent teams 並用另需較新版本（文件標 v2.1.326）。
 - 只走 Anthropic 直連的訂閱或 Console 帳號：gateway、Bedrock、Vertex 類雲端、Foundry、自訂 `ANTHROPIC_BASE_URL`、`apiKeyHelper` 都不行；HIPAA 與 ZDR 組織不行。**已被取代（2026-11-30）**：v2.1.331 起終端 session 也支援 Amazon Bedrock、Google Cloud Agent Platform、Microsoft Foundry、Claude Platform on AWS（[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)）；gateway／proxy、Claude for Government、直連 Anthropic 時的 API key helper 仍不行，HIPAA 與 ZDR 限制不變。若以 Enterprise Admin Console 登入連雲端供應商，只限 Agent Platform 或不走 Mantle endpoint 的 Bedrock（[requirements](https://code.claude.com/docs/en/code-mode#requirements)；官方文件一手、未實測）。
 - 只支援官方文件列出的較新模型；只在終端互動式 `claude` 能用，`-p`、Agent SDK、VS Code 面板、Desktop app、雲端 session 都不行；需 native build。
-- 開 OpenTelemetry export 或 `DISABLE_TELEMETRY`（關掉 feature flag 抓取）時無法啟動。**已被取代（2026-11-30）**：v2.1.329 起，關 telemetry、關 feature flag 抓取，或開 OpenTelemetry events／metrics 都能啟動；只有 OpenTelemetry **tracing** 在任何版本都必須關著（[requirements](https://code.claude.com/docs/en/code-mode#requirements)、[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)）。啟動失敗時 session 頂端與 `/status` 會寫原因，官方文件有原因對照表。
+- 開 OpenTelemetry export 或 `DISABLE_TELEMETRY`（關掉 feature flag 抓取）時無法啟動。**已被取代（2026-11-30）**：v2.1.329 起，關 telemetry、關 feature flag 抓取，或開 OpenTelemetry events／metrics 都能啟動；只有 OpenTelemetry **tracing** 在任何版本都必須關著（[requirements](https://code.claude.com/docs/en/code-mode#requirements)、[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)）。**已被取代（2026-12-24）**：tracing 的限制也已解除——v2.1.333 起開著 OpenTelemetry tracing 也能啟動，程式發出的每個工具呼叫各有自己的 span；更舊版本才需要關 tracing（[requirements](https://code.claude.com/docs/en/code-mode#requirements) 的 Telemetry settings 條、[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)；官方文件與 CHANGELOG 一手核對、未實測）。啟動失敗時 session 頂端與 `/status` 會寫原因，官方文件有原因對照表。
 
 ## 權限與 hook：檢查單位改變了
 
