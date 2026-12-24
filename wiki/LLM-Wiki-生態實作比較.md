@@ -2,7 +2,7 @@
 title: LLM Wiki 生態實作比較
 description: nvk、Hermes、Astro-Han 等 Karpathy LLM Wiki 實作與 Letta MemFS 等相鄰記憶系統的收斂設計、分歧點與實證證據對照
 created: 2026-07-10
-updated: 2026-11-30
+updated: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - wiki
@@ -105,6 +105,36 @@ tags:
 - **格式選擇對 agent 正確率無顯著影響**：[arXiv 2602.05447](https://arxiv.org/abs/2602.05447)（Damon McMillan，9,649 次實驗、11 模型、4 格式、schema 從 10 到 10,000 tables）——YAML／Markdown／JSON／TOON 之間 chi-squared=2.45、**p=0.484**。**限制**：單一作者 preprint、未確認同儕審查，任務為 SQL schema navigation 而非 wiki 式知識綜合，外推需打折。**含意**：markdown 的優勢在人類可讀與 git 友善，**不宜宣稱為模型正確率優勢**。⚠️ **注意界線**：本條量的是「模型讀取結構化資料的正確率」，與 [[AI-自主工作流的實證檢驗]] 記載的「Anthropic 刻意選 JSON 而非 Markdown 存進度、因模型較不會不當改寫 JSON」**不是同一件事**（後者是防竄改、非讀取準確度），兩者不構成矛盾，勿互相援引推翻。
 - **file-native 檢索的效果依模型分層**：同篇——對前沿模型（Claude／GPT／Gemini）**+2.7%（p=0.029）**，對開源模型**整體 −7.7%（p<0.001）**。這是對本 vault **跨工具可攜**主張的實質限制：可攜性若指向本地開源模型，效果會退化。與 [[OKF-與本-vault-的相容性]] 的匯出層構想相干——可攜的是檔案，不保證是效果。
 - **局部維護優於全局重整**：[arXiv 2606.24775](https://arxiv.org/abs/2606.24775)（橫評 12 個記憶系統＋2 baseline、5 個 workload、11 個資料集，含 representation fidelity／retrieval precision／update correctness／long-horizon stability 的細粒度 ablation）——**localized maintenance 比 global reorganization 更具成本效益**，且無單一架構全場景勝出，效果取決於記憶結構與 workload 的對齊。**直接支持本 vault 現行設計**：Ingest 收尾只檢當輪動到的頁、不做無界全庫掃描。**限制**：跨系統 benchmark、非針對 markdown wiki 的直接實測；preprint、未確認同儕審查。
+
+## 2026-12-24 掃描：新實作的機制與檢索實證
+
+2026-12-24 一輪 deep-research（19 來源、25 條主張三票查證，全數通過）問「本 vault 有什麼可優化」。結論是**沒有證據要求大改**：有實測的只有檢索與改寫失真兩處，生態新機制全是作者自述。改寫失真與矛盾偵測的新證據記在 [[Agent-維護知識庫的已知失效模式]] 第 1、3 條。
+
+**檢索：grep 與向量在 agent 讀取迴圈下差距很小，仍找不到失效門檻。**
+
+- [Is Grep All You Need?（arXiv 2605.15184）](https://arxiv.org/abs/2605.15184)：LongMemEval 抽 116 題，檢索結果直接放進 context（inline）時，grep 在十組 harness 與模型組合全數高於 vector，差距 1.7–23.3 點。改成寫入檔案再讓 agent 讀（programmatic）時，vector 在十組裡贏五組。同一個 Claude Opus 4.6 用 inline grep，在作者自製 harness Chronos 是 93.1%，在 Claude Code 是 76.7%：harness 造成的差距不小於換檢索方法。
+- [Agent Zero Memory（arXiv 2608.29606）](https://arxiv.org/abs/2608.29606)的消融：embedding＋lexical 95.20%、只用 embedding 94.00%、只用 grep 93.60%、只用 BM25 加模糊比對 93.40%。
+- **強度**：兩篇皆未同儕審查的 preprint，後者是廠商介紹自家系統；數字已回讀 arXiv HTML 核對（前者核到 Table 1 與結果段）。**場景差距**：語料是對話記憶 benchmark，不是 markdown wiki；小於 2 點的差距約等於一兩題。只能說「目前沒有量化證據要求此規模加向量層」，不能說 grep 普遍較好。
+- 同行自訂的索引門檻彼此不一致，也都沒有量測：[llm-wiki-plugin](https://github.com/praneybehl/llm-wiki-plugin) 規定主索引超過 300 行或約 150 頁就按頁面類型分片；[llm-wikid](https://github.com/shannhk/llm-wikid) 建議 300 頁內用索引加 qmd、300–500 頁以 qmd 為主、500 頁以上考慮資料庫。只能當「同行大約在這個規模動手」的訊號。
+
+**生態新機制（全為 README 作者自述，無成效實測；deep-research 查證者核對了原文，本頁寫入時未另讀 repo）**：
+
+| 機制 | 誰 | 做法 |
+|---|---|---|
+| 主張層級的來源引用 | [Synthadoc](https://pypi.org/project/synthadoc/)、[sage-wiki](https://github.com/xoai/sage-wiki) | Synthadoc 每條主張附行號級引用，lint 查失效引用；sage-wiki 的關係可帶 evidence、自報 confidence 與來源文件。sage-wiki 的 evidence 取自編譯後摘要而非原始來源 |
+| 用狀態欄位處理矛盾與過時 | Synthadoc、sage-wiki | Synthadoc 的頁面有 draft／active／contradicted／stale／archived 五態；sage-wiki 的圖譜邊記兩種時間，新事實讓舊邊失效而不並存 |
+| 用 Obsidian Bases 做抽查檢視 | llm-wikid | 一個 `.base` 檔提供 Recent、Low confidence、Stale（超過 90 天）等檢視，不需額外服務 |
+| 本地混合檢索 | llm-wiki-plugin | 以 markdown 小節為單位做向量加 BM25，另有不需嵌入模型的純詞彙路徑；預設嵌入模型是英文模型，對繁體中文的效果未被討論 |
+
+**「最後核對日」在生態中同樣未解**：llm-wikid 的 Stale 檢視依最後修改日計算，任何編輯都會重置，與本 vault「`updated` 不等於核對日」是同一個缺口。本輪存活主張涵蓋的實作裡，沒有一個把核對日與修改日分開；這不是窮舉結論。
+
+**本輪沒有結論的部分**：Ingest 擷取完整性（defuddle 與其他擷取器在重 JS 頁的漏段比較、擷取後自檢）沒有任何主張通過查證；來源變更偵測與依入鏈數排序的抽查也沒有。狀態是「未查到」，不是「已排除」。
+
+**對本 vault 的評估（2026-12-24，未拍板）**：
+
+- 維持索引加 Grep。新證據與上方「檢索升級門檻」的判斷一致，子索引分流已對應第 ② 條。
+- 主張層級引用、頁面狀態欄位、信心分級都不採：無成效證據，寫作負擔高；現行「已被取代」就地標記已涵蓋狀態欄位的用途。
+- 唯一值得往前推的是核對日：生態沒有現成答案，而 `schema/MEMORY.md` 的全庫時效核對候選正卡在這個前提。加欄位要動 `AGENTS.md` 白名單與 `vault-lint`，須使用者決定。
 
 ## 對本 vault 的含意（2026-07-10 拍板）
 
