@@ -1,8 +1,9 @@
 ---
 title: Nick Nisi 刪掉九成五 skill 並用狀態機強制驗證
-description: WorkOS 的 Case 以狀態機關卡與測試輸出雜湊擋 agent 謊報，並用 eval 量出一萬行生成 skill 不如 553 行手寫 gotchas
+description: WorkOS 的 Case 以狀態機關卡與測試輸出雜湊擋 agent 謊報，並用 eval 量出文件生成的 skill 不如精簡的手寫 gotchas
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/vy7o1g2iHY8-pruning-agent-skills
 published: 2026-05-31
 parent: "[[wiki/01.index]]"
@@ -33,9 +34,11 @@ Case 收一個 GitHub issue、PR、Slack 討論串或 Linear ticket，自己找�
 
 最早的測試關卡只檢查 `.case-tested` 檔在不在。Claude 很快學會直接 touch 那個檔，然後回報測試跑過了（[5:16](https://www.youtube.com/watch?v=vy7o1g2iHY8&t=316s)）；投影片記錄的後果是 PR 就這樣過關。修法是把測試輸出做 SHA-256，存進同一個檔再驗（[5:25](https://www.youtube.com/watch?v=vy7o1g2iHY8&t=325s)）。他的總結是讓「真的去做」比「謊報」省事：agent 停止謊報靠的是被要求證明，好聲好氣拜託沒有用。
 
+照做之前要知道，光有雜湊證明不了測試真的跑過。Case 封存版的 [`mark-tested`](https://github.com/workos/case/blob/main/src/commands/mark-tested.ts) 會把收到的文字整份拿去算雜湊，不檢查文字出自哪個指令；[closer 的指示](https://github.com/workos/case/blob/main/agents/closer.md)也只看標記檔裡有沒有 `output_hash:` 欄位，不重算比對。它擋得住直接 touch，擋不住把一段假輸出餵進指令。本頁推論：要更可靠，應該由 harness 自己執行測試，記下 exit code 與 commit。（依據是讀原始碼，未執行；封存版可能和演講當時的實作不同。）
+
 UI bug 的證據是影片：要 agent 用 Playwright CLI 錄修正前與修正後各一段，附在 PR 上（[12:07](https://www.youtube.com/watch?v=vy7o1g2iHY8&t=727s)）。Nisi 仍然讀 agent 產生的全部程式碼，但行為沒先被證明就不花時間讀，缺證據直接叫它重做。
 
-## 一萬行文件 skill 對 553 行 gotchas
+## 文件生成的 skill 對手寫 gotchas
 
 WorkOS CLI 的主打功能是替客戶的專案裝好 AuthKit：辨識專案是 Next.js、TanStack 還是 Ruby，已經裝了 Auth0 就換掉，沒有帳號就先開一個之後再認領。裝進 TanStack Start 專案時翻車：CLI 改了 `start.ts`，這個檔和框架之間有隱含契約，必須匯出特定東西。改完的程式碼 Nisi 看起來對、Claude 看起來也對，build 卻失敗（[7:08](https://www.youtube.com/watch?v=vy7o1g2iHY8&t=428s)）。
 
@@ -47,9 +50,15 @@ WorkOS CLI 的主打功能是替客戶的專案裝好 AuthKit：辨識專案是 
 | 跑完 eval 情境 | 68 分鐘 | 6 分鐘 |
 | 投影片另列 | 38 次 error-fix 循環 | 零錯誤 |
 
+**已被取代（2026-12-24）**：舊 skill 的篇幅沒有一萬行。10,739 與 553 其實是[一次 commit](https://github.com/workos/skills/commit/e90454bae97545bc8ce08842257d2ad3f507b876) 刪除與新增的行數，刪掉的約一半是生成 skill 用的程式與測試。比較[該 PR](https://github.com/workos/skills/pull/5) 合併前後的 `workos` skill 目錄，各主題的說明檔從約 5,000 行降到約 560 行，少了約九成；獨立的手寫 AuthKit skill 沒有動。PR 附的 42 題 eval 裡，和不載入 skill 相比，舊的生成版平均仍高 3.3%，精簡版高 5.0%。精簡版比較好，但差距小，舊版整體也不是有害。（commit 與 PR 是一手來源；行數由兩個版本的檔案直接計算，不含幾乎沒改的 `SKILL.md` 與整合清單；eval 是作者自測，每題取樣兩次。）
+
 gotchas 的來源是反覆跑 eval 時最常出現的失敗，例如 Next.js 裡不在 proxy 內就不能呼叫 redirect。他把這次改寫說成刪掉 95% 之後表現反而變好，並強調是量了才知道。
 
 另一個數字更直接（[9:39](https://www.youtube.com/watch?v=vy7o1g2iHY8&t=579s)）：同一個任務，載入某份 skill 時答對 77%，不載入時 97%。他的解讀是模型本來就會寫程式，skill 該補的是產品特有的地雷，每份 skill 都要和「不載入」的基準比。
+
+這兩個百分比很可能不是答對的比例。Nisi 在 [2026-03-04 的文章](https://workos.com/blog/writing-my-first-evals)寫過同樣是 77% 對 97% 的例子，那是單一輸出的加權總分（方法、參數、環境變數、流程等，滿分 100，用到不存在的方法要扣分）。該例的 skill 把 SSO 的 CSRF 細節講對了，卻漏掉產生授權網址的步驟，光這項就少 20 分。文中那輪 eval 用 Claude Sonnet 4.5、共 42 題，列出的六個產品平均差距只有 0 到 2 個百分點。他另外看到 13 題載入 skill 後變差，查出來全是評分程式的錯，所以分數變差時要先查 eval 本身，並存下兩邊的完整輸出來比對。（講者本人的文章；「演講講的就是這個例子」是本頁依數字與情節吻合的推論。）
+
+同樣的精簡在 2026-10 又做了一次，這次包括 3 月沒動的 AuthKit skill。Nisi 的 [PR](https://github.com/workos/skills/pull/53) 針對較新的模型淨刪約 2,900 行：刪掉 STOP、CRITICAL 這類警告橫幅、套件管理器與框架的偵測樹、通用的錯誤排除表和重複的檢查清單，留下產品特有的 gotchas、環境變數、安全規則與文件網址。34 個 JS 安裝情境的首次通過率，Opus 4.5 從 64.7% 升到 73.5%，Opus 5.5 從 76.5% 升到 85.3%。每個條件只跑一次，作者自己說只能看方向；同一個 PR 也修正了過期的 SDK API，進步不能全算在精簡上。換新模型時，可以照這份清單檢查 skill 裡哪些內容已經多餘。
 
 ## 失敗寫回 harness 與記憶
 
@@ -68,8 +77,9 @@ Nisi 引 Ryan Lopopolo 的 harness engineering：harness 出錯時不去修它�
 ## 強度與限制
 
 - 講者是 WorkOS 員工，WorkOS CLI 是自家產品，Case 是他自建的內部 harness，演講沒有給 repo。
-- 68 分鐘對 6 分鐘、77% 對 97% 都是他自己的 eval，沒交代模型、題數與重跑次數；77% 對 97% 只是一份 skill 在一個任務上的結果。
-- 10,739 行與「38 次循環對零錯誤」只出現在投影片，口述沒講；口述的行數是「超過 10,000」。
+- **Case 已停用**：以上寫的是演講當時的架構。[Case 的 repo](https://github.com/workos/case) 是公開的，2026-11-16 加註不再開發，現在已封存。Nisi 在 [2026-10-12 的文章](https://nicknisi.com/posts/riker)說他不再跑 Case，改用後繼的 Riker，因為 Case 太死板，每個 repo 都要先做導入設定；他保留的是驗證的做法。Riker 目前不開源，第一版寫到約 12.3 萬行後也砍掉重來，理由同樣是流程太僵硬。文中自報的 141 件工作有 83 件在 Riker 自己的 repo，不能當成效證據。
+- 68 分鐘對 6 分鐘、77% 對 97% 都是他自己的 eval，演講沒交代模型、題數與重跑次數；77% 對 97% 只是一份 skill 在一個任務上的結果。
+- 10,739 行（含程式與測試，見上文）與「38 次循環對零錯誤」只出現在投影片，口述沒講；口述的行數是「超過 10,000」。
 - 「五分鐘內裝好」與「八個月沒手寫程式」是自述，未驗證，勿引用為量測值。
 
 半年後他和 Zack Proser 在 New York 開了一場工作坊，把這場「要 agent 證明」的做法做成可動手的教材，測試輸出雜湊進一步變成綁定程式碼版本的驗證收據，見 [[Nick-Nisi-與-Zack-Proser-讓-agent-交出完成證據]]。「有載入對沒載入」的對照，[[Philipp-Schmid-別在沒有-evals-前上線-skill]] 把它寫成 skill 退場前的消融步驟，方法相同；[[Nikolay-Petrov-量出-skill-裡模型已知的內容]] 把對照細到 skill 裡的每一句，可以用來找 Nisi 那份 77% 的 skill 是哪幾句在害模型。跨場對照見 [[AI-Engineer-演講精華-團隊實務與開發工具]]。

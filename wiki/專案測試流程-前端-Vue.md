@@ -2,7 +2,8 @@
 title: 專案測試流程 前端 Vue
 description: Vue 端測試落地：判斷從 script setup 抽到 utils 與 composable、需不需掛載的分界、元件測試該測互動而非樣板
 created: 2026-08-08
-updated: 2026-10-07
+updated: 2026-12-24
+verified: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - testing
@@ -78,7 +79,14 @@ describe('calcTotal', () => {
 | 類型 | 特徵 | 屬於 |
 |---|---|---|
 | **純計算型** | 只用 `ref`／`computed` 做資料轉換，不碰生命週期、不發請求 | **第 1 層**，直接呼叫就能測 |
-| **有生命週期／副作用型** | 用了 `onMounted`、`watch` 副作用、`fetch`、路由、`provide/inject` | 第 2 層，需要掛載環境 |
+| **有生命週期／副作用型** | 用了 `onMounted`、`watch` 副作用、`fetch`、路由、`provide/inject`（`watch`、`fetch` 兩項已被取代，見表下） | 第 2 層，需要掛載環境 |
+
+**已被取代（2026-12-24）**：需要掛載的只有生命週期 hook 與 `provide/inject` 這兩類，`watch` 和 `fetch` 本身不需要。[Vue 官方測試指南](https://vuejs.org/guide/scaling-up/testing.html#testing-composables)的分界是「有沒有依賴宿主元件實例」，只用響應式 API 的 composable 直接呼叫就能測。（強度：分界為官方文件一手；下列前三項的歸類是依官方 API 文件與原始碼推得，未實測。）
+
+- `watch` 屬於[響應式 API](https://vuejs.org/api/reactivity-core.html#watch)，單獨使用時歸第 1 層，不必為它包一個元件。它的回呼預設會[批次延後執行](https://vuejs.org/guide/essentials/watchers.html#callback-flush-timing)，改完資料要先 `await nextTick()` 再斷言。
+- `fetch` 需要的是把網路 mock 掉，不是掛載。
+- 路由的 `useRoute()`／`useRouter()` 內部就是 [`inject()`](https://github.com/vuejs/router/blob/main/packages/router/src/useApi.ts)，所以仍需要宿主。
+- 真的需要宿主時，不必另寫一個 `.vue` 檔：同一份指南給了 `withSetup()` helper，用 `createApp` 包一層、在 `setup` 裡呼叫 composable，回傳結果與 app，測完可用 `app.unmount()` 觸發卸載 hook。這種測試歸第 2 層。
 
 純計算型直接當函式呼叫即可，不必掛載任何東西：
 
@@ -119,7 +127,7 @@ it('items 變動時 total 跟著重算', () => {
 - `utils/` 的格式化、計算、驗證函式——金額、日期、字串處理
 - 純計算型 composable
 - 表單驗證規則
-- Pinia store 裡的 getter 與純粹的 action（不發請求那些）
+- Pinia store 裡的 getter 與純粹的 action（不發請求那些）。不必掛載元件，但每條測試前要先 `setActivePinia(createPinia())`，讓 store 有一個全新的 pinia 可用（[Pinia 官方測試指南](https://pinia.vuejs.org/cookbook/testing.html)，一手）
 
 不測的：
 
@@ -155,22 +163,24 @@ src/
 
 **訊號**：測試檔裡出現 `mount()` 或 `shallowMount()`，它就不屬於第一層。這是個好用的 grep 判準——`grep -rli "mount(" src/utils src/composables` 應該永遠是空的。`-i` 不可省，否則 `shallowMount(` 這一半漏掉；加了也不會誤傷 `onMounted(`（它後面接的是 `ed(` 而非 `(`）。
 
+**只找 `mount(` 會漏掉用 `render()` 掛載的測試**：`@testing-library/vue`（[Vue 官方指南的 Vitest 安裝範例](https://vuejs.org/guide/scaling-up/testing.html#adding-vitest-to-a-project)就用它）與 `vitest-browser-vue` 都不出現 `mount` 字樣，掃出空結果不代表第一層是乾淨的。專案若用了其中之一，改掃套件名稱：`grep -rliE "mount\(|@testing-library/vue|vitest-browser-vue" src/utils src/composables`；自己包的掛載 helper（例如上面的 `withSetup`）也要把名稱加進去。（強度：套件寫法為官方文件一手；指令是據此推導，未在專案實跑。）
+
 ### 這一層完成的樣子
 
 1. 業務規則已從 `script setup` 抽成不 import Vue 元件 API 的函式
 2. 每個純計算型 composable 至少有一條測試，且沒有用到 `mount()`
 3. `npm run test:unit` 一個指令跑完、全綠，並寫進 `README.md`
-4. `src/utils` 與 `src/composables` 底下的測試以 `grep -i` 找不到 `mount(`
+4. `src/utils` 與 `src/composables` 底下的測試以 `grep -i` 找不到 `mount(`，也沒有匯入用 `render()` 掛載的測試套件
 
 ### 什麼時候該停
 
-停止條件見 [[專案測試流程]] 的「不追覆蓋率數字」。Vue 端有一個特有的過度工程紅線：**不要為了提高覆蓋率而去測元件的樣板輸出**（斷言某個 `div` 的 class、某段文字有沒有出現）。那類測試在改版面時會整批壞掉，但它們壞掉不代表功能壞了——這是最典型的「測試變成阻力」。
+停止條件見 [[專案測試流程]] 的「不追覆蓋率數字」。Vue 端有一個特有的過度工程紅線：**不要為了提高覆蓋率而去測元件的樣板輸出**（斷言某個 `div` 的 class、某段文字有沒有出現）。那類測試在改版面時會整批壞掉，但它們壞掉不代表功能壞了——這是最典型的「測試變成阻力」。這裡指的是固定的樣板文字；由資料決定的文字該測，界線見第二層的紅線一節。
 
 ## 第二層：元件測試
 
 **尚未實作，以下為做法設計**（2026-08-28 談定，未在本專案驗證）。
 
-對外叫 **component test**。第二層絕大多數是元件測試，但不全是——Pinia store 的 action 串接、用了 `onMounted`／`watch` 的 composable 也在這層，它們說 integration test 更精確。判準始終是**「啟動框架、但沒跨 HTTP」**，不是「有沒有元件」。
+對外叫 **component test**。第二層絕大多數是元件測試，但不全是——Pinia store 的 action 串接、用了 `onMounted`／`watch` 的 composable 也在這層，它們說 integration test 更精確。判準始終是**「啟動框架、但沒跨 HTTP」**，不是「有沒有元件」。**已被取代（2026-12-24）**：只用 `watch` 的 composable 不需要宿主元件，歸第一層；留在這層的是用到生命週期 hook 或 `provide/inject`（含路由）的，依據見上面「composable 分兩種」一節。
 
 ### 射程：互動與狀態流轉
 
@@ -185,6 +195,15 @@ it('點擊送出會 emit 訂單內容', async () => {
 測的是：點擊 → emit 什麼、props 變了 → 渲染哪個分支、表單填錯 → 出現哪個錯誤狀態、載入中 → 顯示什麼。
 
 **選元素用 `data-testid` 或 role，不要用 CSS class**——class 是樣式的東西，拿它當測試的抓手，改樣式就會弄壞測試。
+
+### 執行環境：jsdom 或真瀏覽器，兩個官方建議不同
+
+上面的 `mount()` 範例跑在 jsdom 這類模擬 DOM 上，但這不是唯一選項：
+
+- **Vue 官方測試指南**推薦以 Vitest 加 `@vue/test-utils` 測可無頭渲染的元件；行為取決於樣式或原生 DOM 事件時，才改用真瀏覽器的 runner，它舉的是 Cypress Component Testing（[來源](https://vuejs.org/guide/scaling-up/testing.html#component-testing)）。[`create-vue` 的單元測試模板](https://github.com/vuejs/create-vue/blob/main/template/config/vitest/package.json)預設也是 jsdom 加 `@vue/test-utils`。
+- **Vitest 官方**則把 [Browser Mode](https://vitest.dev/guide/browser/component-testing) 列為元件測試的推薦做法：由 Playwright 或 WebdriverIO 開真瀏覽器，Vue 端套件是 `vitest-browser-vue`。它的 `render()` 現在回傳 promise，要寫 `const screen = await render(Component)`，舊範例沒有 `await`（[Vitest 5 遷移指南](https://vitest.dev/guide/migration)）。
+
+取捨：模擬 DOM 快、不必裝瀏覽器，但抓不到樣式、版面與原生事件的問題；真瀏覽器較準，Vue 指南稱這類 runner 比 Vitest 的 Node 執行慢上幾個數量級（該句以 Cypress 為例，不是對 Browser Mode 的量測）。以互動與狀態流轉為主的元件，先用 `create-vue` 的預設即可，遇到依賴樣式或原生事件的元件再加真瀏覽器。（強度：兩邊建議皆為官方文件一手；最後一句的選型順序是依此推論，未實測。）
 
 ### API 一律 mock，這是定義不是偷懶
 
@@ -208,11 +227,13 @@ http.get('/api/orders/1', () => HttpResponse.json({ total: 900 }))
 
 某個 `div` 的 class、某段文字出現在第幾個位置——改版面就整批紅，但功能沒壞。這是第一層那條紅線在第二層的延續，機制說明見 [[用測試約束-AI-產碼]] 第一節。
 
+**紅線擋的是實作細節，不是所有畫面文字。** 由輸入決定、使用者看得到的內容（總價、錯誤訊息、空狀態提示）是元件的公開輸出，該測；不測的是樣式 class、DOM 結構位置，以及只靠整段 HTML 快照。[Vue 官方測試指南](https://vuejs.org/guide/scaling-up/testing.html#component-testing)把「依 props 與 slots 斷言渲染結果正確」列在該做的清單，反對的是斷言元件私有狀態與完全依賴 snapshot。（官方文件一手。）
+
 ### 這一層完成的樣子
 
 1. **每個有互動的元件至少兩條**：主要互動 + 一個錯誤狀態
 2. 選元素不依賴 CSS class
-3. `npm run test` 一個指令跑完、全綠（含元件測試）
+3. `npm run test:unit -- --run` 一個指令跑完、全綠（含元件測試）。`create-vue` 只產生 [`test:unit`](https://github.com/vuejs/create-vue/blob/main/template/config/vitest/package.json) 這個 script，沒有 `test`；內容就是 `vitest`，在互動終端會[停在 watch 模式](https://vitest.dev/config/watch)，加 `--run` 才會跑完退出（CI 與非互動 shell 預設就不 watch）
 4. mock 的回應形狀集中在一處，不散落
 
 執行時間從第一層的毫秒級掉到分鐘級是正常的。

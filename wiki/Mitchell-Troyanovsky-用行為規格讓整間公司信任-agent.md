@@ -2,7 +2,8 @@
 title: Mitchell Troyanovsky 用行為規格讓整間公司信任 agent
 description: Basis 以銀行對帳為例，說明由公司定下 agent 的做法、寫成 behavior spec 逐次檢查，再用 fork 與模擬追查出錯的決策
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/JGtkTjn4120-why-ai-makes-you-100x-faster-but
 published: 2026-11-04
 parent: "[[wiki/01.index]]"
@@ -51,6 +52,14 @@ Outcome eval 可能有一百或一千個案例，正式環境卻有幾十萬種�
 | Forking（[13:24](https://www.youtube.com/watch?v=JGtkTjn4120&t=804s)） | 找到 trajectory 中做出壞決定的那一點。在決定之後 fork，問 agent 為什麼這樣做；在決定之前 fork，改 context 讓它重新面對同一情況 | 雲端系統要連資料庫、當時的 prompt 與周邊環境一起重建，否則結果不同不能歸因到改動 |
 | Simulation（[15:15](https://www.youtube.com/watch?v=JGtkTjn4120&t=915s)） | 在 coding agent 裡開一個 sub-agent 扮演正式環境的 agent，給它當時會看到的 system prompt 與 skill，描述情境後問它會怎麼做。先確認能重現原本的錯誤，再改 context 重問 | Troyanovsky 自己說保真度遠不如 fork，好處是便宜、快、不用建任何系統 |
 
+Behavior spec 不必自己發明格式。Basis 與 Braintrust 在 2026-07-29（演講前約兩個半月）[公布了開放標準](https://www.braintrust.dev/blog/behavior-specs)，演講沒有提到：
+
+- **檔案**：每份 spec 放在 `.agents/behaviors/<name>/BEHAVIOR.md`，frontmatter 必填 `name` 與 `description`，內文是自由格式的 Markdown。[規格](https://www.agentbehavior.dev/)建議依序想清楚意圖、證據、決策、執行、補救與失敗樣態。
+- **判分**：spec 給審 trajectory 的人或 judge 看，不放進 agent 的 prompt。每份判成 true、false 或 NA，NA 代表該情境沒有出現，對應上表的兩個問題。
+- **退場**：模型不靠額外指引也能穩定做到的行為，就把那份 spec 拿掉。
+
+[Repo](https://github.com/braintrustdata/agentbehavior)（Apache-2.0）附撰寫 spec 的 skill、檢查檔案結構的 CLI 和可執行的 judge 範例。以上是發布方的官方文件，未實測；Braintrust 賣 eval 平台，文章也沒有給成效數據。
+
 Fork 的價值在定位（[14:53](https://www.youtube.com/watch?v=JGtkTjn4120&t=893s)）：一段五小時、可能有一千次推論呼叫的 trajectory，只知道最後結果錯，很難找出是哪一步。投影片的示例把 $412.06 那個決定各重跑五次：改 skill 與改 prompt 都只是「有時」照做，改 review 工具（接受有來源依據或已標記待審的差異）後才每次照做。Troyanovsky 說 Basis 把 fork 做進內部系統之前，他靠 simulation 做了一年到一年半以上。
 
 ## 依紀錄與出錯代價逐步放權
@@ -63,7 +72,7 @@ Fork 的價值在定位（[14:53](https://www.youtube.com/watch?v=JGtkTjn4120&t=
 
 - **利益關係**：Basis 自己做的就是給會計事務所用、做法由廠商定好的 agent，演講拿來對比的是通用的 coding agent 式產品。
 - **沒有成效數據**：沒有採用率、錯誤率，也沒有 behavior spec 上線前後的比較。$412.06、五次 fork 的結果表、模擬的三個打勾例子都是投影片示例，不是量測。
-- **Model judge 沒有交代準確度**：演講沒有說 judge 的判定和人的判定有多一致。
+- **Model judge 沒有交代準確度**：演講沒有說 judge 的判定和人的判定有多一致。公開 repo 的稅務 judge 範例也只用[六條手寫的合成 trajectory](https://github.com/braintrustdata/agentbehavior/blob/main/examples/tax-research-behavior-eval/README.md) 校準，不是真實流量，要採用得先拿自己的人工判定比對。
 - **勿引用**：「生產力漲了一百倍」是講者對自己的估計，原話是 "maybe a hundred x"；「格式錯誤一百次一次」是假設值。
 
 Model judge 當檢查者的風險，[[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]] 有反面材料：LinkedIn 拿人工審查對 judge，發現它最常在低分一側出錯。Fork 需要連資料與環境一起複製，[[Ankit-Mathur-用分支環境讓-agent-平行試錯]] 講的是這層基礎設施。審查深度看 blast radius 的另一種拆法見 [[Itamar-Friedman-用合併風險決定誰來審]]；該場反對讓寫碼的 agent 自評風險，沒有把作者的過往紀錄當成一個軸。跨場對照見 [[AI-Engineer-演講精華-產碼變快後的人與組織]]。

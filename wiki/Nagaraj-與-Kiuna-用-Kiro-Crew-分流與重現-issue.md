@@ -3,6 +3,7 @@ title: Nagaraj 與 Kiuna 用 Kiro Crew 分流與重現 issue
 description: 以一百筆練習通報拆解分類、重現與限次修復，實跑 jot 確認九個測試全綠仍能產生重複 ID
 created: 2026-12-17
 updated: 2026-12-17
+verified: 2026-12-24
 source: https://ai.engineer/talks/5jxA7FRxFso-build-your-first-kiro-crew-app
 published: 2026-12-16
 parent: "[[wiki/01.index]]"

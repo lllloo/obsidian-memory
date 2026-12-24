@@ -2,7 +2,8 @@
 title: 專案測試流程 後端 Laravel
 description: Laravel 測試落地：Controller 抽 Service 的判準、Unit／Feature 兩個 testsuite 的分界與陷阱、整合測試的覆蓋範圍
 created: 2026-08-08
-updated: 2026-09-23
+updated: 2026-12-24
+verified: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - testing
@@ -67,6 +68,8 @@ public function store(StoreOrderRequest $request, PricingService $pricing)
 
 Laravel 骨架預設就把這個分界做好了——`tests/Unit/ExampleTest.php` 繼承前者、`tests/Feature/ExampleTest.php` 繼承後者。問題是**放在 `tests/Unit/` 底下的檔案改成繼承 `Tests\TestCase` 也完全能跑**，測試照樣是綠的，只是每一條都悄悄付了啟動框架的成本。目錄名稱不構成保證。
 
+Laravel 13 起有一個方法層級的例外：類別繼承 `Tests\TestCase`，但標了 `#[UnitTest]`（`Illuminate\Foundation\Testing\Attributes\UnitTest`）的那條測試不會啟動應用程式。它適合「整個類別多半要框架、只有一兩條是純邏輯」的情況，省得拆檔；它只能標在方法上，純邏輯測試仍以放 `tests/Unit`、繼承 `PHPUnit\Framework\TestCase` 為主。（[官方文件](https://laravel.com/docs/13.x/testing#creating-tests)與 [framework 原始碼](https://github.com/laravel/framework/blob/13.x/src/Illuminate/Foundation/Testing/TestCase.php)一手，未實測；12.x 沒有這個 attribute。）
+
 真正的第一層測試長這樣，不繼承 Laravel 的東西、不加 `RefreshDatabase`：
 
 ```php
@@ -97,6 +100,8 @@ class PricingServiceTest extends TestCase
 `assertSame()` 優先於 `assertEquals()`——後者不比較型別，`"900"` 會等於 `900`，那正是總頁講的弱斷言。
 
 > 專案若用 Pest，語法是 `it('剛好滿 1000 就打折', fn () => expect(...)->toBe(900))`，底層仍是 PHPUnit，上面的分層與繼承規則完全相同。
+>
+> **已被取代（2026-12-24）**：分層原則相同，但「繼承誰」要看的地方不同。Pest 測試檔沒有 class，也就沒有 `extends` 可檢查：預設綁 `PHPUnit\Framework\TestCase`，要不要換成會啟動 Laravel 的 `Tests\TestCase`，由 `tests/Pest.php` 的 `pest()->extend(Tests\TestCase::class)->in('Feature')` 依資料夾決定，單一測試檔裡也能自己呼叫 `pest()->extend(...)`。所以 Pest 專案要檢查的是 `Pest.php` 的 `in()` 有沒有涵蓋到 `Unit`，以及 `tests/Unit` 的檔案有沒有自行 `extend`；`in()` 一旦包進 `Unit`，整層都會啟動框架，而測試檔本身看不出異狀。（[Pest 官方文件](https://pestphp.com/docs/configuring-tests)一手；檢查方式據此推導，未實測。）
 
 ### 該測什麼、不該測什麼
 
@@ -123,6 +128,8 @@ php artisan test --testsuite=Unit
 
 `phpunit.xml` 預設就把 `Unit` 與 `Feature` 分成兩個 testsuite，第一層只跑前者。
 
+由 AI agent 執行時，輸出可能不是平常看到的樣子：[Laravel 13 骨架](https://github.com/laravel/laravel/blob/13.x/composer.json)從 2026 年 4 月起預設帶 dev 依賴 [`laravel/pao`](https://github.com/laravel/pao)，偵測到在 agent 內執行就把 PHPUnit／Pest 的輸出換成精簡 JSON（失敗時仍附檔案、行號與訊息），人在終端直接跑則不變。既有專案可用 `composer require laravel/pao --dev` 加上，版本需求見其 README。它靠環境變數判斷，**測試跑在 Docker 容器裡時偵測不到**，要把 `AI_AGENT`、`CLAUDECODE` 等變數轉進容器，或在 agent 執行的指令上設 `PAO_FORCE=true`。（官方 repo 一手，未實測；README 的省 token 百分比是專案自報。）
+
 ```
 tests/
   Unit/
@@ -138,13 +145,15 @@ tests/
 ### 這一層完成的樣子
 
 1. 業務規則已從 Controller 抽成不依賴 `Request`／Model 的 Service 或純方法
-2. `tests/Unit` 底下沒有任何一條繼承 `Tests\TestCase`，也沒有 `RefreshDatabase`
+2. `tests/Unit` 底下沒有任何一條繼承 `Tests\TestCase`，也沒有 `RefreshDatabase`（Pest 專案改查 `tests/Pest.php` 的 `in()` 沒有涵蓋 `Unit`）
 3. `php artisan test --testsuite=Unit` 一個指令跑完、全綠，並寫進 `README.md`
 4. 那個指令的執行時間是**秒級以內**——這是第 2 點的自動化證明
 
 ### 什麼時候該停
 
 停止條件見 [[專案測試流程]] 的「不追覆蓋率數字」。Laravel 端有一個特有的過度工程紅線：**不要為了覆蓋率去測 Model 的 `$fillable`、關聯宣告或 accessor 的直接回傳**。那些是設定不是邏輯，測了只會在改欄位時多一批要跟著改的檔案。
+
+後端也不該停在第一層。Laravel 官方文件的比重建議是[大部分測試應該是 feature test](https://laravel.com/docs/13.x/testing#introduction)，理由是它最能確認整個系統照預期運作。這與先做第一層不衝突：第一層釘住規則，第二層確認規則真的接上。資源有限時，先替端點補 Feature 測試，優先於為了有 Unit 可寫而把很薄的邏輯硬抽成 Service。（強度：比重是官方建議、非實證研究；優先順序是依此推論。）
 
 ## 第二層：整合測試
 
@@ -168,11 +177,13 @@ class OrderApiTest extends TestCase   // ← Tests\TestCase，不是 PHPUnit 的
 
         $this->actingAs($user)
             ->postJson('/api/orders', ['items' => [['price' => 500, 'qty' => 2]]])
-            ->assertCreated()
-            ->assertJsonPath('data.total', 900);
+            ->assertOk()                       // 對應上面的 Controller：response()->json() 預設回 200
+            ->assertJsonPath('total', 900);    // total 在最外層，沒有 data 包裹
     }
 }
 ```
+
+端點若改成建立資源並回 201、或用 API Resource 把資料包進 `data`，斷言要跟著換成 `assertCreated()` 與 `data.total`。
 
 這層才碰得到的四種東西，第一層全部射不到：
 
@@ -183,7 +194,13 @@ class OrderApiTest extends TestCase   // ← Tests\TestCase，不是 PHPUnit 的
 | 權限與登入態 | `actingAs` 是框架能力 |
 | Eloquent 持久化與關聯 | 需要 DB |
 
-`RefreshDatabase` 把每條測試包在交易裡跑完退回——**這招到第三層就失效**，因為請求由另一個進程處理，測試端的交易包不住它（見 [[E2E-測試的資料庫隔離]]）。
+`RefreshDatabase` 把每條測試包在交易裡跑完退回——**這招到第三層就失效**，因為請求由另一個進程處理，測試端的交易包不住它（見 [[E2E-測試的資料庫隔離]]）。**已被取代（2026-12-24）**：失不失效取決於瀏覽器測試工具，關鍵是請求由哪個進程處理。
+
+- **仍然失效**：Dusk，以及獨立執行、打另一個 server 進程的 Playwright。[Dusk 官方文件](https://laravel.com/docs/13.x/dusk#resetting-the-database-after-each-test)明寫不可使用 `RefreshDatabase`。
+- **可以沿用**：Pest 4 起的瀏覽器測試，也是 Laravel 官方現在對新專案推薦的選項。它在測試進程內起 HTTP server，用同一個 app 容器處理瀏覽器的請求，[官方範例](https://pestphp.com/docs/browser-testing)就是搭配 `RefreshDatabase`。
+- **前後端分離要注意**：Pest 起的 server 只服務這個 Laravel 應用。若 Vue 另跑 dev server、API 指向別的 Laravel 進程，請求又回到另一個進程，交易一樣包不住。
+
+（強度：前兩點為官方文件一手，進程內處理另由 [plugin 原始碼](https://github.com/pestphp/pest-plugin-browser/blob/5.x/src/Drivers/LaravelHttpServer.php)佐證，未實測；第三點是依架構推論。）
 
 ### 紅線：不要重測第一層測過的規則
 
@@ -210,7 +227,7 @@ class OrderApiTest extends TestCase   // ← Tests\TestCase，不是 PHPUnit 的
 
 - [[專案測試流程]] — 總頁：三層射程（2026-08-28 由四層改制，契約層不採）、一個測試該歸哪一層的判準，以及兩端共通的斷言紀律與停止條件。本頁只補 Laravel 專屬的部分。
 - [[專案測試流程-前端-Vue]] — 對照組。兩端卡的是同一個坑（判斷長在框架內部），但訊號不同：這裡是 `--testsuite=Unit` 跑起來很慢，那邊是測試檔出現 `mount()`。
-- [[E2E-測試的資料庫隔離]] — 本頁第 2 層靠 `RefreshDatabase` 的交易回滾做隔離，那個機制到第 3 層就失效（請求由另一個進程處理，包不進測試端的交易），因此 E2E 得改用獨立 database 加固定 fixture。
+- [[E2E-測試的資料庫隔離]] — 本頁第 2 層靠 `RefreshDatabase` 的交易回滾做隔離，第 3 層的請求若由另一個進程處理（Dusk、獨立執行的 Playwright），就包不進測試端的交易，得改用獨立 database 加固定 fixture；Pest 的瀏覽器測試是例外，見上面第二層的說明。
 - [[測試手段的優先序與成本]] — 本頁第一層完成後的下一件事在該頁：對 `app/Services` 跑一次 mutation 基線（Pest `--mutate` 或 Infection），以及為何後端值得深挖 mutation 而前端不值得。
 - [[用測試約束-AI-產碼]] — 上面「繼承錯 TestCase」屬於該頁講的一類病徵：測試看起來是綠的，但綠的理由不對。同節並記錄 AI 產測試最高頻的弱斷言問題，對應本頁 `assertSame` 與 `assertEquals` 的取捨。
 - [[AI-時代的後端語言選擇]] — 回答「要不要為了 AI 離開 Laravel」：該頁查無語言優勢證據，建議留在 Laravel 並靠型別與測試閘門給 agent 快速回饋，本頁的分層測試即是那道閘門。

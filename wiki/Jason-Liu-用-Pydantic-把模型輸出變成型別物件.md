@@ -2,7 +2,8 @@
 title: Jason Liu 用 Pydantic 把模型輸出變成型別物件
 description: 2023 年的 Instructor 作者演講：以 Pydantic 模型同時當 prompt、資料與行為的定義，加上驗證、有上限的重問與「找不到」的結構化出口
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/yj-wSRJwrrc-structured-llm-outputs-with-pydantic
 published: 2023-11-02
 parent: "[[wiki/01.index]]"
@@ -29,6 +30,8 @@ Jason Liu 在 [[AI-Engineer-Liu-Pydantic-Is-All-You-Need]] 一開場就說，實
 Pydantic 用 type hint 定義資料模型、做欄位與模型層級的驗證，並能輸出 JSON Schema 交給 function calling（[3:54](https://www.youtube.com/watch?v=yj-wSRJwrrc&t=234s)）。他把這叫 structured prompting：prompt 不再是三引號字串，是可以 review 的程式碼。
 
 他寫的 Instructor 做的事很少（[5:21](https://www.youtube.com/watch?v=yj-wSRJwrrc&t=321s)）：`instructor.patch()` 替 completion API 加上 `response_model` 參數，傳入 Pydantic 類別，拿回來的就是該類別的實例，IDE 有自動完成與型別檢查。他自己說 patch 這個做法好不好有待商榷，而且當時只支援 OpenAI function calling；要接更多模型，他推薦 Marvin。
+
+這段的用法與選型**已被取代（2026-12-24）**，依據是各專案官方文件，未實測。Instructor 現在建議用 `from_provider("供應商/模型")` 取代手動 patch（[官方文件](https://python.useinstructor.com/concepts/patching/)），同一套介面支援 OpenAI、Anthropic、Google、Ollama 等 [15 家以上供應商](https://python.useinstructor.com/)，不必再為了換模型改用 Marvin；`response_model` 與 `max_retries` 仍是核心用法。官方 [README](https://github.com/567-labs/instructor) 另建議：快速抽取資料用 Instructor，需要 agent 時改用 Pydantic 團隊的 PydanticAI。[Marvin](https://github.com/PrefectHQ/marvin) 仍由 Prefect 維護，但現在建立在 Pydantic AI 之上，除了抽取與分類，也提供帶工具的任務與 agent。
 
 他強調重點不在 JSON 比較漂亮（[6:04](https://www.youtube.com/watch?v=yj-wSRJwrrc&t=364s)）：
 
@@ -71,6 +74,7 @@ Pydantic 用 type hint 定義資料模型、做欄位與模型層級的驗證，
   - Pydantic 的每月下載量（口述 seventy million）：2023 年當時的自述數字，閱讀頁正文沒有採用。
   - 知識圖譜範例「約 40 行程式」：口述，閱讀頁只寫 compact。
 - **型別正確不等於內容正確**：`response_model` 保證的是拿回來的物件型別；他自己也說 function calling 的內容仍要檢查，所以才需要 validator。
-- **可能已過時的類別**（2023 年的演講，距今最久）：OpenAI function calling 的介面與保證程度、Instructor 的用法與支援的模型供應商、Marvin 的定位、哪些模型原生支援結構化輸出，以及把 chain of thought 做成輸出欄位的必要性。
+- **可能已過時的類別**（2023 年的演講，距今最久）：OpenAI function calling 的介面與保證程度、Instructor 的用法與支援的模型供應商、Marvin 的定位、哪些模型原生支援結構化輸出，以及把 chain of thought 做成輸出欄位的必要性。Instructor 與 Marvin 的現況見「做法」一節；chain of thought 欄位對現在的推理模型是否還有必要，查不到官方的明確結論。
+- **原生結構化輸出的現況（2026-12-24 查閱官方文件，未實測）**：[OpenAI](https://developers.openai.com/api/docs/guides/structured-outputs)、[Claude](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) 與 [Gemini](https://aistudio.google.com/docs/structured-output) 都能依 JSON Schema 約束輸出，Python SDK 也接受 Pydantic 模型。只想拿到型別物件時，可以直接用供應商的 SDK，不一定要多裝套件。以 OpenAI 為例，輸出完整且沒有拒答時就會符合 schema，演講裡缺 key、拼錯欄位的問題改由 API 擋下；文件同時明列仍要自己處理拒答、輸出不完整、API 錯誤，以及 schema 表達不了的業務規則；最後一項正是他講的 validator 在做的事。
 
 同一位講者三年後的 [[Jason-Liu-執行免費後的企圖心與責任]] 是他加入 OpenAI 之後的場次，談所有權與品味，不再是套件教學；該頁記有 Instructor 與 OpenAI Structured Outputs 的淵源。跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。「形狀保證不等於判斷正確」的量化旁證見 [[Jev-與-System-One-模型]] 第五節；一年多後 [[Dex-Horthy-12-Factor-Agents-把-agent-當一般軟體來寫]] 的因子 1 與因子 9 延續了同一組做法（結構化輸出、把錯誤送回去重試並設上限）。
