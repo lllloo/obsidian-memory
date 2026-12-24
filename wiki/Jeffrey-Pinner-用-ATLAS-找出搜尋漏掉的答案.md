@@ -2,7 +2,7 @@
 title: Jeffrey Pinner 用 ATLAS 找出搜尋漏掉的答案
 description: 用電池拆解設備商示範漏列與填錯欄位的差異，並核對投影片和講者口述的搜尋分數落差
 created: 2026-12-17
-updated: 2026-12-22
+updated: 2026-12-24
 source: https://ai.engineer/talks/4P4T9fvAsmA-what-your-ai-doesnt-know-latest-trends
 published: 2026-12-11
 parent: "[[wiki/01.index]]"
@@ -14,7 +14,7 @@ tags:
 
 # Jeffrey Pinner 用 ATLAS 找出搜尋漏掉的答案
 
-請找出 2018 年後成立、位於美國以外、製造廢電動車電池拆解設備的公司。[Jeffrey Pinner 展示的第三個關鍵字搜尋結果](https://www.youtube.com/watch?v=4P4T9fvAsmA&t=326s)卻是 Reddit 上討論美國換電服務的帖子。地點剛好相反，換電也沒回答誰製造拆解機。來源見 [[AI-Engineer-Pinner-What-Your-AI-Doesnt-Know]]。
+請找出 2018 年後成立、位於美國以外、製造廢電動車電池拆解設備的公司。[Jeffrey Pinner 展示的第三個關鍵字搜尋結果](https://www.youtube.com/watch?v=4P4T9fvAsmA&t=326s)卻是 Reddit 上討論美國換電服務的帖子。地點剛好相反，換電也沒回答誰製造拆解機。來源見 [[AI-Engineer-Pinner-What-Your-AI-Doesnt-Know]]；原檔落地時漏抓的段落（描述這筆搜尋與第三個結果的開場兩句、Resources 連結）另存於 [[AI-Engineer-Pinner-What-Your-AI-Doesnt-Know-Supplement]]，其中列出 Exa benchmark 文章連結的 [Scout 搜尋評測 harness](https://github.com/exa-labs/benchmarks/blob/master/harness/scout.py)，用來在固定 agent 實作的前提下比較搜尋供應商。
 
 ## 先查漏了誰，再查哪一格填錯
 

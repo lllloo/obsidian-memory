@@ -2,7 +2,7 @@
 title: Prasanna Sankar 雲端 agent 的瓶頸一路移到開工
 description: Vorflux 的 Sankar 依序拆解雲端 agent 從環境到 merge 的六個瓶頸，再談人成為專案經理後改由常駐 Autobot 自己開工，附回查
 created: 2026-11-19
-updated: 2026-11-25
+updated: 2026-12-24
 source: https://www.ai.engineer/talks/TlOAhw9t5DA-merge-is-bottleneck
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -89,6 +89,11 @@ tags:
 
 他的解法是「新人比喻」：對一個還不完全信任的新人，你先給重要且明確的事、預期他早期常回報、做得好就多給、做不好就少給；他在預算內工作、你看得到他在做什麼。「沒有人雇一個人然後說：把所有事都解決。」閱讀頁把它濃縮成：交出常駐任務前，先講清楚**觸發訊號、結果歸誰、追這件事的預算**。
 
+原檔落地時漏抓的 Slide chapters（另存於 [[AI-Engineer-Sankar-Merge-Is-the-Bottleneck-Supplement]]）記了這一段的兩張投影片：
+
+- **訊號分三路（13:06）**：進來的訊號依需要的注意力分流，只有「Needs you」這一路通到人；已處理的工作另外分出去，雜訊淡到背景。
+- **範圍逐步放寬（13:59）**：一條階梯狀的線從「Highest-impact work」經「All new events」爬到「Whole flow」，表示 agent 的工作站得住時範圍才擴大；圖上標「Ignored」的地方線往下掉，是人不理它的產出時的回落。
+
 ### 11. Autobot 的組成與內建 bot（14:17–15:36）
 
 - 「1.0 把你開的工做完；2.0 替你開工。」一個 Autobot 有一個**目標**、一個**家頻道**，接上你的 **webhook** 自己開始工作。
@@ -114,6 +119,7 @@ tags:
 
 - 把「每人槓桿最大化」推到底，就是一間「靠迴圈運作」的公司：客戶通話結束、產品就變好；告警響起、已經有人知道原因；CI 變慢、一個測過的修正已在等 review。人花時間在 0 到 1，和打造下一個迴圈。
 - 北極星是「零員工公司」：北極星指方向，不代表會抵達；10 個人撐起很大的生意，四捨五入就是零。他也承認：還很早，Autobot 會出錯，有些責任還不能交出去。
+- [[AI-Engineer-Sankar-Merge-Is-the-Bottleneck-Supplement]] 補存的投影片說明與正文末節另有三個細節：圍著團隊的迴圈分五個工作領域（customer experience、on-call、CI、project management、design）；自駕類比的投影片把同一條路線畫成三級，lane-following 沿途頻繁有人介入、autopilot 三次、self-driving 零次；Vorflux 用 profiling 挑下一個工程投資的兩個實例，是反覆的規劃對話指出該在實作前多花算力，以及 beta 通話顯示既有 Autobot 不必等 Sankar 截圖或開任務就能接手什麼。
 - 結尾是創業論：他認為我們可能正處於超級智慧起飛期，競爭極激烈，贏的是每人槓桿很高、各自擁有很多決定權的小團隊；傳統大公司跟不上。「擁有 0 到 1，在這場搶地盤中盡量拿下地盤。」
 
 ## 可以搬到個人 Claude Code／Codex 工作流程的做法

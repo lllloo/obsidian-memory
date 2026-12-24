@@ -59,8 +59,55 @@ Gupta 與 Chopra 那場用同樣的選項補回兩節，那一頁被刪的原因
 ## 對本 vault 的做法
 
 - 落地 `raw/fetched/` 前先做標題比對。有缺就用 debug 查原因，再用放寬選項重抓，確認補回後才落地。這比事後另開補充 raw 檔乾淨。
-- 已落地的舊 raw 不回頭改。`schema/BACKLOG.md` 的 AI Engineer 漏抓項仍照「另開補充檔」處理，但補充內容可以改用放寬選項一次產出，不必逐節截 HTML。
+- 已落地的舊 raw 不回頭改。`schema/BACKLOG.md` 的 AI Engineer 漏抓項仍照「另開補充檔」處理，但補充內容可以改用放寬選項一次產出，不必逐節截 HTML。（2026-12-24 已照此補完，見下節。）
 - 2026-12-24 起比對與放寬重抓寫成腳本 `.agents/skills/vault-lint/scripts/fetch_check.mjs`，`AGENTS.md` 的 Ingest 一節要求落地前先跑。腳本只回報，要不要用放寬版本仍由 agent 看報告決定。
+
+## 2026-12-24 補完 AI Engineer 舊 raw 的漏抓內容
+
+`schema/BACKLOG.md` 掛著的 AI Engineer 漏抓項在這一天一次處理完。做法是把 132 場官方閱讀頁的現行 HTML 全部重抓，用關掉三個移除步驟的 defuddle 轉成 markdown，逐段與原檔比對，只把原檔沒有的段落另存成補充檔；原檔一個字都沒動。
+
+- **比對要用覆蓋率，不能只比開頭。** 第一版只比每段開頭 60 個字元，得出 60 場有缺；其中不少是同一段文字在放寬版本多了投影片標題與時間前綴，原檔其實有。改成用滑動視窗算每段在原檔出現的比例後，結果分成兩群（幾乎全無、幾乎全有），以一半為界，實際有缺的是 34 場。
+- **34 份補充檔**：12 份補的是整個 Slide chapters 區塊（逐張投影片的說明），7 份含原檔缺的正文章節段落，其餘是 Resources 清單裡缺的項目。清單見下表。
+- **導言、場次與重點摘要**另收成一份彙整檔 [[AI-Engineer-Reading-Pages-Lede-Event-Supplement]]：39 場，取自頁面內嵌的 `__NEXT_DATA__`。這三類放寬後的 defuddle 也抓不到或抓不全。
+- **複核**：補完後拿內嵌資料裡每場的章節段落再比一次，132 場沒有任何一段超過 120 字元的正文還缺。
+- **沒處理的**：另有 18 份 AI Engineer 原檔的來源是大會議程頁或 YouTube，不是這種閱讀頁，不在這次範圍。SVG 圖與逐字稿載入元件屬頁面元件，沒有收。官方頁沒有修改日期，仍無法逐份證明是「當時漏抓」還是「官方事後補寫」。
+
+| 補充檔 | 補的內容 |
+|---|---|
+| [[AI-Engineer-Alvoeiro-Earning-Autonomy-From-Missions-to-Workstreams-Supplement]] | Resources |
+| [[AI-Engineer-Arceo-Keep-the-Harness-Own-Your-Inference-Supplement]] | Resources |
+| [[AI-Engineer-Ben-Chaim-Cant-Tell-What-Agent-Skill-Will-Do-Supplement]] | Slide chapters |
+| [[AI-Engineer-Carson-One-Founder-Manages-20-Agents-Supplement]] | Slide chapters |
+| [[AI-Engineer-Cefalu-Horthy-Stop-Prompting-Start-Delegating-Supplement]] | 正文章節 1 節、Resources |
+| [[AI-Engineer-Chin-Warning-This-Pull-Request-Contains-Graphic-Content-Supplement]] | Resources |
+| [[AI-Engineer-De-Jesus-Schafer-Evals-High-Stakes-AI-Agents-Supplement]] | Resources |
+| [[AI-Engineer-Debois-Agents-Shipping-to-Same-Code-Supplement]] | Slide chapters |
+| [[AI-Engineer-Galletta-Felisola-Caso-Stop-Chatting-With-Spreadsheets-Supplement]] | Slide chapters |
+| [[AI-Engineer-Gandhi-Guo-Agent-That-Fixes-Its-Own-Mistakes-Supplement]] | Slide chapters |
+| [[AI-Engineer-Gupta-Chopra-Closed-Loop-Evals-Multimodal-Agent-Supplement-2]] | Resources |
+| [[AI-Engineer-Jain-Self-Hosted-LLM-Needs-to-Say-No-Supplement]] | Slide chapters |
+| [[AI-Engineer-Jarmak-Test-AI-Agents-Like-A-Scientist-Supplement-2]] | Resources |
+| [[AI-Engineer-Joshi-Data-PRs-Merge-No-Human-Review-Supplement]] | Slide chapters、正文章節 2 節 |
+| [[AI-Engineer-Konda-Sub-Agents-Are-a-Distributed-System-Supplement]] | Slide chapters |
+| [[AI-Engineer-Kumar-Build-Coding-Agent-Harness-From-Empty-Loop-Supplement]] | Resources |
+| [[AI-Engineer-Luttrell-Williams-Hands-on-Gitar-Supplement]] | Resources |
+| [[AI-Engineer-Mahdid-Agent-Shapes-Supplement]] | 正文章節 1 節 |
+| [[AI-Engineer-Meyer-DAntonio-Do-It-All-With-Devin-Supplement]] | Resources |
+| [[AI-Engineer-Nagaraj-Kiuna-Build-Your-First-Kiro-Crew-App-Supplement]] | Resources |
+| [[AI-Engineer-Nisi-Proser-Teach-Your-Agent-To-Prove-Its-Done-Supplement-2]] | Resources |
+| [[AI-Engineer-Osmani-Kapur-Anthropic-Merges-30000-Changes-Day-Supplement]] | Resources |
+| [[AI-Engineer-Pant-Lean4-Formal-Verification-For-Engineers-Supplement]] | Resources |
+| [[AI-Engineer-Pesok-Evals-Are-Not-Unit-Tests-Supplement]] | Resources |
+| [[AI-Engineer-Pinner-What-Your-AI-Doesnt-Know-Supplement]] | 正文章節 1 節、Resources |
+| [[AI-Engineer-Sankar-Merge-Is-the-Bottleneck-Supplement]] | Slide chapters、正文章節 1 節 |
+| [[AI-Engineer-Schaeff-AFK-Engineering-Part-3-Gemini-Audio-and-Live-API-Supplement]] | Resources |
+| [[AI-Engineer-Schmid-AFK-Engineering-Part-2-Gemini-Managed-Agents-Supplement]] | Resources |
+| [[AI-Engineer-Schmid-Dont-Ship-Skills-Without-Evals-Supplement]] | 正文章節 1 節、Resources |
+| [[AI-Engineer-Schmid-I-Deleted-90-Percent-Of-My-Harness-Supplement]] | 正文章節 1 節、Resources |
+| [[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]] | Slide chapters、導言、Ideas worth remembering |
+| [[AI-Engineer-Vaidya-Run-a-Company-on-Agent-Swarms-Supplement]] | Resources |
+| [[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]] | Slide chapters、Ideas worth remembering |
+| [[AI-Engineer-Weitekamp-Recursive-Decision-Models-Supplement]] | Slide chapters |
 
 ## 沒有查的部分
 

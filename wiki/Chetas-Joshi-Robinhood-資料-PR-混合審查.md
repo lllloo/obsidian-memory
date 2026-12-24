@@ -2,7 +2,7 @@
 title: Chetas Joshi Robinhood 資料 PR 混合審查
 description: Robinhood 資料平台的 data PR 審查分三層：腳本查事實、agent 判風險、人管保護決策；含整場論證、可照做步驟、回查與自報數字強度
 created: 2026-11-19
-updated: 2026-12-18
+updated: 2026-12-24
 source: https://www.ai.engineer/talks/MQiojLnK-E0-60-our-data-prs-now-merge-no
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -15,7 +15,7 @@ tags:
 
 # Chetas Joshi Robinhood 資料 PR 混合審查
 
-來源：AI Engineer 演講〈60% of Our Data PRs Now Merge With No Human Review〉的官方閱讀頁與整場機器逐字稿（約 28 分鐘），落地於 [[AI-Engineer-Joshi-Data-PRs-Merge-No-Human-Review]]；YouTube `MQiojLnK-E0`，2026-11-10 上傳。閱讀頁缺第 05 段（回饋迴圈與加密欄位例）（**已被取代（2026-12-18）**：現行官方閱讀頁有此節，是 raw 落地時漏抓），本頁該段依逐字稿整理。逐字稿把 ingestion 辨識成 injection、linter 辨識成 linder，引用時要自行還原。另於 2026-11-19 回查 Robinhood 官方工程部落格、Apache Iceberg 規格、OpenLineage 文件與 GitHub 文件，結果見「回查」一節。
+來源：AI Engineer 演講〈60% of Our Data PRs Now Merge With No Human Review〉的官方閱讀頁與整場機器逐字稿（約 28 分鐘），落地於 [[AI-Engineer-Joshi-Data-PRs-Merge-No-Human-Review]]；YouTube `MQiojLnK-E0`，2026-11-10 上傳。閱讀頁缺第 05 段（回饋迴圈與加密欄位例）（**已被取代（2026-12-18）**：現行官方閱讀頁有此節，是 raw 落地時漏抓；2026-12-24 補：該節與 30 組 Slide chapters 圖說已補存於 [[AI-Engineer-Joshi-Data-PRs-Merge-No-Human-Review-Supplement]]），本頁該段依逐字稿整理。逐字稿把 ingestion 辨識成 injection、linter 辨識成 linder，引用時要自行還原。另於 2026-11-19 回查 Robinhood 官方工程部落格、Apache Iceberg 規格、OpenLineage 文件與 GitHub 文件，結果見「回查」一節。
 
 **一句話**：PR 已經能用機器速度開出來，但「這個改動進 production 安不安全」仍要靠少數知道誰在讀這張表的人來判斷。Robinhood 的解法是把審查拆成三種答案、交給三種審查者：能對照權威來源回答是非的事實交給腳本，需要讀程式碼推理的風險交給 agent，少數保護性決策永遠交給人。
 
@@ -104,6 +104,7 @@ agent 產出的形狀跟好的人類 reviewer 一樣：
 - 講者明說這是手動的：沒有東西自動重訓，也沒有規則自動改。有個想法是讓事故調查 agent 協助每週這一輪，但**尚未實作**。沒有回饋，每次改規則都只是猜。
 - **加密欄位例**（另一個 PR）：某欄在來源資料庫標為個資，但 ingestion pipeline 在寫入資料湖前已經加密，所以 PR 提議在湖裡標為非敏感。agent 依上游標籤判斷這不對而標記；作者反駁，請 agent 參考其他表上類似欄位怎麼分類，而不只看上游標籤；人同意作者。這種糾正可以讓下次類似欄位不再被不必要地升級。
 - 講者的限定：這只因為**該 pipeline 在寫入前加密**才成立，不是「加密就一律非敏感」。
+- 官方閱讀頁第 05 節（補存於 [[AI-Engineer-Joshi-Data-PRs-Merge-No-Human-Review-Supplement]]）把這次糾正寫成下次可用的檢查：日後遇到上下游標籤不一致，可以先查 pipeline 在哪裡加密、團隊怎麼分類類似的輸出，再決定要不要升級。
 
 ### 10. 怎麼衡量：二乘二矩陣（20:11–22:34）
 

@@ -2,7 +2,7 @@
 title: Ross Cefalu 與 Dex Horthy 從提示轉向委派
 description: Factory 工作坊示範協調者、共享資料夾與沙箱委派多 agent，搭配前置規格、PR 導覽與 lint 規則，附回查結果與個人可搬做法
 created: 2026-12-17
-updated: 2026-12-22
+updated: 2026-12-24
 source: https://ai.engineer/talks/OU0iA4Xo3Xw-stop-prompting-start-delegating
 published: 2026-12-04
 parent: "[[wiki/01.index]]"
@@ -14,7 +14,7 @@ tags:
 
 # Ross Cefalu 與 Dex Horthy 從提示轉向委派
 
-來源：AI Engineer 工作坊〈Stop Prompting, Start Delegating〉的官方閱讀頁與機器逐字稿，落地於 [[AI-Engineer-Cefalu-Horthy-Stop-Prompting-Start-Delegating]]（YouTube ID `OU0iA4Xo3Xw`，片長約 61 分鐘，2026-12-04 上架）。本頁依逐字稿實際順序與現場脈絡整理，並標出官方閱讀頁的改寫與出入處。講者背景、Factory 文件、開源 repo 與外部工具另於 2026-12-17 回查。
+來源：AI Engineer 工作坊〈Stop Prompting, Start Delegating〉的官方閱讀頁與機器逐字稿，落地於 [[AI-Engineer-Cefalu-Horthy-Stop-Prompting-Start-Delegating]]（YouTube ID `OU0iA4Xo3Xw`，片長約 61 分鐘，2026-12-04 上架）。本頁依逐字稿實際順序與現場脈絡整理，並標出官方閱讀頁的改寫與出入處。講者背景、Factory 文件、開源 repo 與外部工具另於 2026-12-17 回查。原檔落地時漏抓的段落另存於 [[AI-Engineer-Cefalu-Horthy-Stop-Prompting-Start-Delegating-Supplement]]，內容是 Horthy 接手示範的一段引言（Cefalu 的現場環境出狀況後，Horthy 改拿一個進行中的真實功能示範，歷史夠長，看得出 agent 做完了什麼、在等什麼、他已經改過哪些規則）與 Resources；Resources 列的延伸閱讀是 Horthy 的另一場演講 [No Vibes Allowed: Solving Hard Problems in Complex Codebases](https://ai.engineer/talks/rmvDxxNubIg-context-engineering-for-complex-codebases)，官方說明為更深入解釋 research、plan、implement，以及怎麼把探索工作壓成新 agent session 能用的文件。
 
 **一句話**：多 agent 委派的核心不是一直對單一對話下 prompt，而是把工作拆成四個基礎構件——**不親自寫碼的 orchestrator、同步脈絡的 shared folder、排程／事件驅動的 automations、以及互不搶 port 與記憶體的隔離沙箱**；再用前置規格對齊架構、用結構化 PR Walkthrough 與影片壓低 review 成本、把重複糾正沉澱成 skill 與確定性 lint 規則。
 

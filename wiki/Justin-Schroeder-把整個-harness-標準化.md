@@ -2,7 +2,7 @@
 title: Justin Schroeder 把整個 harness 標準化
 description: Schroeder 主張可靠性在 harness，以 TypeScript 規範整個 agent 與 runtime，讓小模型 agent 可攜可組合
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-24
 source: https://ai.engineer/talks/3Krz7Rdd4JI-every-company-is-building-agents-that-cant
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -15,7 +15,7 @@ tags:
 
 # Justin Schroeder 把整個 harness 標準化
 
-來源：AI Engineer 2026 演講〈Every Company Is Building Agents That Can't Work Together〉的官方閱讀頁與機器逐字稿（YouTube `3Krz7Rdd4JI`，約 35 分鐘），落地於 [[AI-Engineer-Schroeder-Standard-Agent-Specification]]。規範、Builder 與論文的回查見文末。
+來源：AI Engineer 2026 演講〈Every Company Is Building Agents That Can't Work Together〉的官方閱讀頁與機器逐字稿（YouTube `3Krz7Rdd4JI`，約 35 分鐘），落地於 [[AI-Engineer-Schroeder-Standard-Agent-Specification]]。規範、Builder 與論文的回查見文末。原檔落地時漏抓的段落（24 組 Slide chapters 圖說、導言、Ideas worth remembering）另存於 [[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，下文標「投影片圖說」的細節取自該檔。
 
 **一句話**：企業一直在自建 agent，不是因為搞錯方向，而是因為讓 agent 可靠的東西都在 harness 裡：step 上限、tool 執行順序、失敗後保留什麼。prompt、skill、MCP 都帶不走這些。所以他要標準化整個 agent 加 runtime，讓窄領域、綁定小模型的 agent 可以打包、安裝、組合，「放進 USB 隨身碟交給別人」。
 
@@ -47,7 +47,8 @@ tags:
 - 保固申請這種小任務本身就是一個好 agent。重點是**每個業務流程都可以各自做 eval**：同樣的申請應該得到同樣處置，特殊個案就交給人。這些個案可以收集、標註、重跑。
 - **Benchmaxing 翻成優點**：通用大模型被很多 benchmark 評測，會往被觀察的指標最佳化，但那些指標不一定是你要的。窄領域 agent 只有一件事要做，針對它的 eval 拚高分正好是目標。
 - 對比現況：用頂級大模型（他舉 Opus 等級）加越來越多工具和 skill。他承認這樣行得通，只是很龐大。另一種做法是用 DeepSeek 的 Flash 級便宜小模型，只做一件事。
-- 金句是「**Gmail agent 勝過 Gmail skill**」：不是說 skill 不能用，而是小模型 agent 更便宜，也能被 eval。
+- 金句是「**Gmail agent 勝過 Gmail skill**」：不是說 skill 不能用，而是小模型 agent 更便宜，也能被 eval。投影片圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]）把對照寫得更具體：一邊是 Gmail 當 Claude Opus 5.5 的 41 個 skill 之一，另一邊是 Gmail 當 DeepSeek V4.1 Flash 唯一的工作。
+- 同一份圖說記了一張「每個業務流程各自評分」的示意表（6:34）：分開評分才看得出哪個流程要加強，表中 crew scheduling 的 eval 通過率最低（91%）、每次任務成本最高（$0.011）、延遲最長（3.1 秒）。圖說標明是示意數字，勿當實測引用。
 - 引 GEPA 論文：最佳化 agent 的 prompt 比微調模型更有效（他說「absolutely true」，回查後發現有過度概括，見下）。小模型只做 Gmail agent 時表現很好，要它做更多事才會崩。
 - 組合方式：把 Gmail agent 以 MCP server 形式交給大模型，或者在一個任務明確的上層 agent 下面掛一層小 agent。
 
@@ -60,7 +61,7 @@ tags:
 
 ### 10:37 周邊都有標準，唯獨 harness 沒有
 
-- 已有的標準：MCP（工具分發）、skill 與 `AGENTS.md`（某種 prompt 標準化）、A2A（agent 間溝通）、ACP，以及付款用的 x402（逐字稿誤辨為 X42）。他的說法是「harness 本身沒有任何標準，沒有 agent runtime 標準」（回查後發現此說過頭，見下）。
+- 已有的標準：MCP（工具分發）、skill 與 `AGENTS.md`（某種 prompt 標準化）、A2A（agent 間溝通）、ACP，以及付款用的 x402（逐字稿誤辨為 X42）。他的說法是「harness 本身沒有任何標準，沒有 agent runtime 標準」（回查後發現此說過頭，見下）。投影片圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，11:58）寫的是六個既有協定，付款一類列 AP2 與 x402，沒有出現 ACP；與上面依逐字稿記的 ACP 不一致，未能判定哪邊正確。
 - 規範帶來四件事：**speed**（不必每次重造 loop，agent 作者不負責那一層）、**consistency**（每個 agent 用同樣方式建，但保留深度客製，客製要能在任何相容 runtime 自動生效）、**portability**（打包後放進 zip 或 USB 交給別人）、**composability**（小零件組成大系統，是領域 agent 能上市的關鍵）。
 - 同場宣布 Standard Agent Specification 開源，網址是 standardagentspec.org。
 
@@ -96,13 +97,13 @@ agent 跑在 runtime 上，就像語言跑在 runtime 上：agent 定義是「�
 ### 22:14 Subagents、parent hooks、hooks、effects
 
 - **Subagent** 是有自己 side A／B 的完整 agent。例子：同一個 calendar agent 開兩個實例，一個管工作行事曆、一個管私人行事曆，各自在 parent 裡負責不同工作。
-- **Parent hooks**：child 安裝到 parent 底下時，會自動掛上並修改 parent 的 hooks，**不必改 parent 的 prompt 告訴它「你有個子 agent」**。例如裝上 Gmail agent，parent 就自動知道怎麼用它。
+- **Parent hooks**：child 安裝到 parent 底下時，會自動掛上並修改 parent 的 hooks，**不必改 parent 的 prompt 告訴它「你有個子 agent」**。例如裝上 Gmail agent，parent 就自動知道怎麼用它。投影片圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，23:24）的說法方向不同：Gmail subagent 宣告一個 `gmail_context` hook，在 parent 執行前把新郵件給 coordinator 看；這項需求在加入 agent 前就能檢視，缺這個 hook 時 agent 不會啟動。
 - **Hooks**：在生命週期固定時點執行的確定性事件，例如 filter messages、before tool call、after update message，都寫在規範裡。
 - **Effects**：排程執行的程式。通常由 tool call 排程，例如「別讓我忘了明天孩子的鋼琴發表會」就是 tool 排一個隔天觸發的 effect。閱讀頁特別區分：effect 在未來時間點執行，hook 在當前回合的固定時點執行（例如 tool call 前）。
 
 ### 24:22 Thread：每個 thread 是一個小沙箱
 
-- 每個 thread 有自己的 messages、tools、subagents、**KV store**、**檔案系統**，也可以寫程式並執行（前提是你給它這個能力）。
+- 每個 thread 有自己的 messages、tools、subagents、**KV store**、**檔案系統**，也可以寫程式並執行（前提是你給它這個能力）。投影片圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，25:04）補充：tools、hooks、handlers 與 endpoints 都透過同一個 `ThreadState` 介面操作這個環境。
 - **Code execution**：agent 寫程式、存進 thread 檔案系統，再讀出來執行。作者要明確指定可以 import 什麼，也能禁止上網。他自己常配 code mode 使用，但規範對此不預設立場。
 - **Decisions**：用決策模型判斷情緒，例如客戶是否不滿、要不要升級給真人（他提到某個型別安全的決策模型工具，逐字稿聽不清，未核實）。
 - **Endpoints**：agent 可以開放自己的 HTTP endpoint，例如自己的 OAuth endpoint 或 API。他舉例可以做出開源、自架的 Grok Bot，或做出類似 Claude artifacts 的東西。
@@ -112,7 +113,7 @@ agent 跑在 runtime 上，就像語言跑在 runtime 上：agent 定義是「�
 
 - 規範不決定實作方式，只規定各種 runtime 狀態怎麼處理：一步怎麼跑、執行程式時怎麼確保安全、檔案怎麼存。
 - 例子是 `readFile`：他們的 hosted 版跑在 Cloudflare Durable Objects 上，`readFile` 實際上是讀資料庫，**根本沒有檔案系統**，但 thread 看到的就是檔案系統。換成本地 runtime，可以真的存在磁碟上。這個契約就是可攜性的關鍵。
-- 自報案例：他們用很多小 subagent 組成一個完整 coding agent，「運作得很好」。因為都是 standard agent，還能像加 skill 一樣，把生態系裡其他人的 agent 裝進來。
+- 自報案例：他們用很多小 subagent 組成一個完整 coding agent，「運作得很好」。因為都是 standard agent，還能像加 skill 一樣，把生態系裡其他人的 agent 裝進來。投影片圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，28:17）描述這個 coding agent 的結構：Architecture & Planning 在上層協調五個分支，從 Baseline 到 Backend & Data，圖上可見 frontend、graphics、systems、backend 等 agent。
 
 ### 28:36 Standard Agents Builder
 
@@ -124,11 +125,11 @@ agent 跑在 runtime 上，就像語言跑在 runtime 上：agent 定義是「�
 - 他給 Claude Code 一份電池保固流程 PDF。影片有快轉，前段是 Opus 在讀 PDF。Claude Code 依流程寫出專屬的 tools、model 定義和 prompt。他說因為「架構已經被解決」，所以比平常快很多。**實際耗時 5 分 21 秒（自報）**。
 - 產出：battery warranty agent 的 prompt 與 tools（`check battery`、`escalate to lead`、`offer trade-in`、`report safety issue`，還有 demo 中被呼叫的 `ship replacement`）。side A 是 prompt、side B 是人。model 定義名為 `warranty`，用 DeepSeek 的 Flash 級小模型。他強調這些 tool「只能做被指派的事」。閱讀頁補充：工程師 review 時可以直接拿這些操作和原始政策 PDF 對照。
 - Builder 的管理介面可以看到所有 thread、呼叫的 tool、確切模型、成本、token 數、**cache hit 94%（單一請求的數字）**、送了哪 6 個 tool 給模型挑、模型選了 `ship replacement`，以及完整 request body。閱讀頁點出實用價值：如果該升級處理卻寄出了替換品，操作者可以回頭查模型當時有哪些選項。
-- 對外介面：網站上的客服 chatbot 背後就是這個 agent。規範要求同時提供 HTTP API 和 WebSocket API。同一個 agent 也能以 MCP server 對外，讓用 ChatGPT 之類助理的人，透過他們的 agent 跟這個 agent 對話。
+- 對外介面：網站上的客服 chatbot 背後就是這個 agent。投影片圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，32:31）記下示範店面叫 Ottoline，賣的是自行車，客服對話提供查電池保固與安排更換。規範要求同時提供 HTTP API 和 WebSocket API。同一個 agent 也能以 MCP server 對外，讓用 ChatGPT 之類助理的人，透過他們的 agent 跟這個 agent 對話。
 
 ### 32:49 結尾：邀請大家來實作與挑錯
 
-- 歡迎用任何語言實作 runtime（Rust、Go 都行），只要能執行規範裡的 TypeScript。也歡迎做領域 agent，並且「try breaking the spec」。他說「我們絕不是帶著完成品來的」。
+- 歡迎用任何語言實作 runtime（Rust、Go 都行），只要能執行規範裡的 TypeScript。也歡迎做領域 agent，並且「try breaking the spec」。他說「我們絕不是帶著完成品來的」。結尾投影片的圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，33:48）寫得更具體：請大家指出 0.2 版裡難以實作的部分，把實作問題變成 issue 與 pull request。
 - 類比早期 web：各家瀏覽器搶推獨家功能，靠一群熱衷規範的人做出全世界共有的標準。他希望 agent 也走一樣的路。
 
 ## 回查結果

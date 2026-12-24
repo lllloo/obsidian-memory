@@ -2,7 +2,7 @@
 title: Philipp Schmid 刪掉九成 harness 反而更好
 description: DeepMind 講者以約 350 題比較 Bash 與結構化工具 harness，主張指標該看每題 token 而非只看準確率，附投影片與官方回查
 created: 2026-12-17
-updated: 2026-12-22
+updated: 2026-12-24
 source: https://ai.engineer/talks/AnUH-wLTizU-i-deleted-90-my-harness-it-got
 published: 2026-12-07
 parent: "[[wiki/01.index]]"
@@ -103,6 +103,13 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 - **Bash 之後的下一步：Code Mode（單一 `exec(code)` 工具）**：
   - 理由一：Bash 指令難以靜態理解與做權限審計；改成 TypeScript／Python 沙箱後，由 host 端代管憑證與安全政策，只暴露強型別介面。
   - 理由二：MCP 伺服器現已支援回傳結構化輸出（`outputSchema`／`structuredContent`），讓模型能在單支腳本裡直接串接多個 MCP 呼叫（例：查所有 Linear 專案與 issue、過濾未指派者並批次封存），中間龐大資料留在沙箱記憶體，**只有最後一行摘要進入模型 context**。
+- **官方閱讀頁末節「The next experiment may replace Bash itself」的補充**（原檔落地時漏抓，另存於 [[AI-Engineer-Schmid-I-Deleted-90-Percent-Of-My-Harness-Supplement]]）：
+  - Code Mode 是他下一次半年重寫的候選之一。起點是 Python-in-Bash 的示範：模型既然一直用 shell 去啟動程式，不如讓它直接交 TypeScript 或 Python。
+  - 強模型可以多花幾輪繞過彆扭的 harness，讓它在準確率上看起來堪用；所以分數不再動的時候，執行 trace 特別有價值。
+  - 模型事先知道函式回傳值的形狀，就能用前一個結果的欄位寫下一個呼叫，等待、取值、發下一個呼叫都在同一個 model turn 內完成。
+  - Linear 範例的數字（取自伴隨文）：12 個專案、42 個符合的 issue，底層共 55 次 API 呼叫，模型只收到一行摘要，中間清單留在程式記憶體。
+  - 安全理由附了但書：在程式與服務之間放一層 TypeScript，host 可以檢查每個函式呼叫與參數、執行權限或暫停等確認；但這些檢查仍要 host 自己實作，光選一種語言不會讓執行環境變安全。
+  - 建議的實驗：新模型出來時，拿一個 agent 已經會解的任務，只給新模型一個執行工具，和現有 harness 對照；先看正確性，再數輪數、token 與美元。
 - 結語：「在模型刪掉你的程式碼之前自己先刪；給模型一台電腦，而不是一個工具箱」，並邀請掃 QR code 領 Carbon 與 Decisions API 試用額度。
 
 ## 可以搬到個人 Claude Code／Codex 工作流程的做法

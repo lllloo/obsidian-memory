@@ -2,7 +2,7 @@
 title: Philipp Schmid 別在沒有 evals 前上線 skill
 description: DeepMind 講者談 skill 分層、寫法與輕量評測，涵蓋負向測試、刪 no-op、regex 斷言與退場消融，附數據與工具回查
 created: 2026-12-17
-updated: 2026-12-22
+updated: 2026-12-24
 source: https://ai.engineer/talks/0vphxNt4wyk-dont-ship-skills-without-evals
 published: 2026-07-14
 parent: "[[wiki/01.index]]"
@@ -21,7 +21,7 @@ tags:
 
 **閱讀頁與逐字稿的出入**：
 
-- **官方閱讀頁漏掉整整一節（04 直接跳 06）**：正文編號從 `04`（9:03）直接跳至 `06`（14:32），完全略過 `12:21–14:31` 的 **Gemini Interactions API skill 案例研究**（117 題評測集、JSON 測試結構與 Gemini CLI 腳本），只剩頂部 Slide 15 圖說與文末逐字稿保留該段。（**已被取代（2026-12-18）**：現行官方閱讀頁有第 05 節（12:35），是本 vault 的 raw 落地時漏抓，不是官方漏節）
+- **官方閱讀頁漏掉整整一節（04 直接跳 06）**：正文編號從 `04`（9:03）直接跳至 `06`（14:32），完全略過 `12:21–14:31` 的 **Gemini Interactions API skill 案例研究**（117 題評測集、JSON 測試結構與 Gemini CLI 腳本），只剩頂部 Slide 15 圖說與文末逐字稿保留該段。（**已被取代（2026-12-18）**：現行官方閱讀頁有第 05 節（12:35），是本 vault 的 raw 落地時漏抓，不是官方漏節）（2026-12-24 補：該節全文已補存於 [[AI-Engineer-Schmid-Dont-Ship-Skills-Without-Evals-Supplement]]，標題為「A small harness for a newly released API」）
 - **投影片圖說多出逐字稿沒口述的關鍵數字**：① Slide 1 的 `+35.2% skill lift`（標題示意指令）；② Slide 2 的 `47k+ unique skills across 6,300 repos`（逐字稿口述成 `over 50,000 skills from GitHub`，閱讀頁正文跟著寫 50,000 卻連到實際採 201 萬筆快照的 SkillsBench 1.1）；③ Slide 5 的 `200–500-line` 與 `above 1,000 lines` 表格；④ Slide 7 的「只改 description 就修掉 7 個失敗裡的 5 個」（實出自講者 3 月部落格的 ~20 題原型，而非 117 題）；⑤ Slide 14 的對照卡（`94% vs 32%` 與 `96% vs 95%`）；⑥ Slide 15 的 `6.8–28.2% → 89.7–96.6%`（逐字稿只口述 `almost 90%`）。
 - **閱讀頁自行補寫範例碼**：閱讀頁第 `06` 節給出 `evaluate_case(case, output, skill_read)` 的 `required`/`forbidden` 字典範例，將觸發檢查與輸出檢查寫在同一個函式裡；實際上講者在 Slide 16 與 `philschmid.de/testing-skills` 使用的是 `CHECK_REGISTRY` 對應具名函式的架構，未在該函式檢查 `skill_read`（觸發追蹤出現在 DeepMind 內部腳本驗證器段落）。
 - **機器逐字稿辨識誤差**：`[18:20]` 的 `create outcomes, not paths` 實為 **grade outcomes, not paths**；`[19:41]` 的 `create your eval` 實為 **graduate your evals**（對應 Slide 17 與部落格第 9 條）；`[20:36]` 的 `writing create skills, from Matt` 實為 Matt Pocock 的 **`writing-great-skills`**（現已收編更名為 `writing-for-agents`）。此外，逐字稿建議每題跑 **3–6 次**（`[18:59]`），而講者兩篇部落格寫的是 **3–5 次**。
@@ -74,7 +74,7 @@ Philipp Schmid 為 Google DeepMind 成員（在 `developers.googleblog.com` 署�
 
 ### 4. 案例研究：Gemini Interactions API skill 與輕量 Python harness（12:21–15:45）
 
-> 本段上半（12:21–14:31）被官方閱讀頁正文跳過，以下依逐字稿與投影片還原。
+> 本段上半（12:21–14:31）被官方閱讀頁正文跳過，以下依逐字稿與投影片還原。（已被取代（2026-12-24）：現行官方閱讀頁有這一段，是 raw 落地時漏抓，已補存於 [[AI-Engineer-Schmid-Dont-Ship-Skills-Without-Evals-Supplement]]）
 
 - **背景**：Gemini Interactions API 在模型訓練截止日後才推出，因此基礎模型（講者口述提及 Gemini 3、3.1 甚至 3.5）完全不知道這個新介面，常繼續寫舊版 SDK 或已棄用的 `gemini-2.0` 模型。
 - **117 題評測集**：結合真實使用者提問、合成案例與社群回饋（涵蓋 Python 與 TypeScript），每筆案例以簡單 JSON 記錄 `prompt`、`language`、`should_trigger` 與 `expected_checks`。
@@ -83,6 +83,12 @@ Philipp Schmid 為 Google DeepMind 成員（在 `developers.googleblog.com` 署�
   - 用一支極簡 Python 腳本呼叫 Gemini CLI 執行每題並擷取輸出程式碼區塊。
   - **多數檢查靠 regex 即可**：用檢查登錄表（`CHECK_REGISTRY`）對照 SDK import、是否避開棄用模型 ID、是否使用新 API 方法。成本極低，新模型上市時只要更新比對字串即可反覆重跑，甚至可讓 coding agent 幫寫 regex。
   - **LLM-as-a-judge 只留給質性或全軌跡檢查**：像版面品味、多步驟流程等 regex 抓不到的要求，才寫明文 rubric 配結構化 pass/fail 輸出給 LLM judge，失敗時回看原始資料再改 skill。
+- **官方閱讀頁該節的補充與保留**（依 [[AI-Engineer-Schmid-Dont-Ship-Skills-Without-Evals-Supplement]]）：
+  - 閱讀頁把「模型不知道這個 API」定位成這場演講當時的動機，不代表每個現行模型都不知道。
+  - 117 題的三個來源寫得更細：真實使用者的程式碼生成請求、合成案例，以及關於模型選擇過時的回饋（例如已有 Gemini 3.0 可用，生成的程式碼仍選 Gemini 2.0）。
+  - 閱讀頁對「幾乎 90%」加了保留：口述沒有給基準線，也沒有完整的計分定義，只能讀成這一次 skill 開發練習的結果。
+  - harness 只需要兩個資產：一份案例 JSON 與一支基本 Python 腳本。把觸發預期（`should_trigger`）和輸出檢查分開記，評測者才能分辨是探索層沒找到 skill，還是找到之後程式碼寫錯。
+  - Resources 列了 [Gemini Interactions API 官方文件](https://ai.google.dev/gemini-api/docs/interactions-overview)，以及 Matt Pocock 的 [Writing for Agents](https://www.aihero.dev/skills-writing-for-agents) 指南（含原名 `writing-great-skills` 的 skill 的安裝說明）。
 
 ### 5. DeepMind 內部的 skill 評測流程（15:45–17:10）
 

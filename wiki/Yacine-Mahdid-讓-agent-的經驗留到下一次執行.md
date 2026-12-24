@@ -2,7 +2,7 @@
 title: Yacine Mahdid 讓 agent 的經驗留到下一次執行
 description: 整理八種延伸 agent 能力的做法與長任務的四種失效，並以工廠診斷、報價與影片剪輯說明如何把修正寫回 harness
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-24
 source: https://ai.engineer/talks/QMtY2ZVLyUY-agent-shapes-from-long-horizon-open-ended
 published: 2026-12-06
 parent: "[[wiki/01.index]]"
@@ -14,6 +14,8 @@ tags:
 # Yacine Mahdid 讓 agent 的經驗留到下一次執行
 
 agent 可以花幾小時摸清楚怎麼做，把事情做完，明天的執行卻一點沒變。Yacine Mahdid 在 [[AI-Engineer-Mahdid-Agent-Shapes]] 把延伸 agent 能力的做法分成八種，再用自己做過的專案說明修正怎麼留下來。這場約一小時，前半是研究綜述，後半是實務。
+
+原檔落地時漏抓的導言段另存於 [[AI-Engineer-Mahdid-Agent-Shapes-Supplement]]：Mahdid 在 [Datadom](https://datadom.co/) 與製造商合作，他把問題分成兩種，**long-horizon** 系統要在一件延續很久的任務上持續有進展，較 **open-ended** 的系統則靠一圈外層迴路、用經驗改變 agent 的做事方式；在他描述的工業專案裡，這圈迴路大半已由人手動在跑。
 
 ## 八種形狀
 
