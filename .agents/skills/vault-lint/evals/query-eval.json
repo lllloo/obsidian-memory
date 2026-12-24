@@ -403,6 +403,59 @@
       "avg_pages_read": 1.2,
       "avg_searches": 3.3,
       "note": "6 項缺漏已於同日補進對應 wiki 頁，下一輪這 6 項不算乾淨量測。第 19 題於 2026-12-24 首輪之後換題（原題考 OpenClaw 2.0 release notes，內容已依收錄門檻從 wiki 刪除），跨輪比較時排除第 19 題。"
+    },
+    {
+      "date": "2026-12-24",
+      "facts_total": 60,
+      "arms": {
+        "none": {
+          "answer_tokens": 69944,
+          "grader_1": {
+            "present": 22,
+            "partial": 31,
+            "absent": 5,
+            "contradicted": 2
+          },
+          "grader_2": {
+            "present": 24,
+            "partial": 29,
+            "absent": 4,
+            "contradicted": 3
+          }
+        },
+        "wiki": {
+          "answer_tokens": 444194,
+          "grader_1": {
+            "present": 52,
+            "partial": 7,
+            "absent": 1,
+            "contradicted": 0
+          },
+          "grader_2": {
+            "present": 55,
+            "partial": 4,
+            "absent": 1,
+            "contradicted": 0
+          }
+        },
+        "raw": {
+          "answer_tokens": 572094,
+          "grader_1": {
+            "present": 59,
+            "partial": 1,
+            "absent": 0,
+            "contradicted": 0
+          },
+          "grader_2": {
+            "present": 60,
+            "partial": 0,
+            "absent": 0,
+            "contradicted": 0
+          }
+        }
+      },
+      "grader_agreement": "173/180，Cohen's kappa 0.90",
+      "note": "三組對照：不給資料、只給 wiki、只給 raw。作答在隔離複本進行，不給資料組由 1 個 agent 答 20 題，其餘每個 agent 一次答 5 題；評分為盲評、多了 partial 一級，所以不可直接和首輪的 present 比較。raw 組答案較長（平均 391 字，wiki 組 296 字）。完整限制見 wiki/LLM-as-judge-知識庫頁面評分.md 第四節。"
     }
   ]
 }

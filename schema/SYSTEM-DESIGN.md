@@ -20,7 +20,7 @@ tags:
 ## 三層與三個動作
 
 - raw 是 write-once 的事實來源；wiki 是 AI 全權維護的活知識庫；schema 約束流程並保存操作狀態。
-- Ingest 整合來源與既有主張；單一來源典型牽動 10–15 頁。Query 先讀索引再讀頁，附引用；有價值的答案可回存 wiki。Lint 檢查結構與近期矛盾／明確事實錯誤，由 AI 自主修補。
+- Ingest 整合來源與既有主張；單一來源典型牽動 10–15 頁。Query 先讀索引再讀頁，問特定來源的細節時再回讀 raw 核對，附引用；有價值的答案可回存 wiki。Lint 檢查結構與近期矛盾／明確事實錯誤，由 AI 自主修補。
 - 使用者提供來源、問題與方向，並事後 review GitHub diff；AI 負責維護與 commit／push。超過 15 頁的 ingest 與 skill 變更依 AGENTS.md 的確認流程。
 
 ## Skill 升級訊號
