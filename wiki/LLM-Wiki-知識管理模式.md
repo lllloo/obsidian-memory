@@ -2,7 +2,7 @@
 title: LLM Wiki 知識管理模式
 description: Karpathy 提出的個人知識庫模式：LLM 漸進維護一套互聯 markdown wiki，把知識編譯一次後持續維護，與每次查詢重新檢索的 RAG 形成對比
 created: 2026-07-08
-updated: 2026-12-22
+updated: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - wiki
@@ -62,6 +62,7 @@ schema 是關鍵設定：它讓 LLM 成為**有紀律的 wiki 維護者**，而�
 
 - 規模變大時可加 wiki 專屬搜尋引擎（原文舉例 [qmd](https://github.com/tobi/qmd)：本地 markdown 搜尋，混合 BM25／向量＋LLM re-rank，含 CLI 與 MCP server）；小規模下 index 檔已足夠。
 - Obsidian Web Clipper 快速把網頁轉 markdown 進 raw；graph view 看 wiki 形狀（樞紐與孤立頁）；Marp 出投影片；Dataview 對 frontmatter 跑動態查詢。整套皆**選配且模組化**，按需取用。
+- 原文自我定位為 **idea file**（見 [[LLM-Wiki-Karpathy]]）：刻意寫得抽象，只描述想法、不規定具體實作。目錄結構、schema 慣例、頁面格式與工具都取決於使用者的領域、偏好與所用的 LLM；建議用法是把文件交給自己的 LLM agent，一起實例化出合用的版本。
 
 ## 關聯
 

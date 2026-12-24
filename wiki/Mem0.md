@@ -2,7 +2,7 @@
 title: Mem0
 description: AI agent 記憶層工具的整合路徑（plugin／MCP／CLI）、hook 實測消耗與失效模式證據，含本 vault 採 MCP-only 的拍板理由
 created: 2026-07-20
-updated: 2026-11-30
+updated: 2026-12-24
 source: https://github.com/mem0ai/mem0
 parent: "[[wiki/01.index]]"
 tags:
@@ -29,6 +29,8 @@ tags:
 | Lifecycle hooks | ✅ | ❌ | ❌（原始碼無 hook 機制） |
 | 觸發 | 自動捕捉 | 全手動 | agent 須主動叫 |
 | 後端 | 雲端 only | 雲端 only | 雲端 only |
+
+Plugin 路徑不只涵蓋 Claude Code CLI：依 [[Mem0-Claude-Code-Integration]] 落地時的說法（未重測），同一個 plugin 也支援 Claude Cowork 桌面 app，在 Cowork 分頁的 Customize → Browse plugins 安裝；Claude Code 端則是先 `claude plugin marketplace add mem0ai/mem0`、再 `claude plugin install mem0@mem0-plugins`。
 
 〔官方文件逐字〕MCP-only 的官方警語是「MCP-only installs require manual memory operations」。**Plugin 與 MCP 不可並用**——plugin manifest 會自動註冊 MCP server，兩邊都加會 tool collision（Codex 端的排除法：把 `~/.codex/config.toml` 的 `[mcp_servers.mem0]` 區塊刪掉，留 plugin 自動註冊的那份）。
 
@@ -59,7 +61,11 @@ CLI（`@mem0/cli`）**不是替代品**：原始碼 `cli/node/src/plugin-sync.ts
 
 ⚠️ **就地矛盾（Codex hooks 啟用方式）**：本頁 2026-07-20 依 repo README 記為「Codex hooks 不會自動生效，需另跑 `install_codex_hooks.py` 並開 `[features] codex_hooks = true`」；2026-07-21 回存的官方 Codex 整合頁則描述 `codex plugin marketplace add` → `codex plugin add mem0@mem0-plugins` 的 marketplace 流程，hooks 隨 plugin 一併裝、無額外腳本步驟，且列出 6 個 hook（較 Claude Code 少 `Setup`）。兩者未查證何者為現況（可能是 README 落後、也可能是文件簡化）。**本 vault 走 MCP-only，兩說皆不影響採用**；日後真要裝 plugin 再以 repo 原始碼為準。**已解（2026-10-07）**：repo 已改為原生 `integrations/codex-plugin/`（[hooks.json](https://github.com/mem0ai/mem0/blob/main/integrations/codex-plugin/hooks/hooks.json) 有 8 個事件），`install_codex_hooks.py` 已不在 repo，官方 Codex 頁亦寫 plugin／marketplace 流程（automatic capture、six memory skills、a search tool）——marketplace 那說為現況（一手 repo 原始碼與官方文件已回讀）。
 
+marketplace 那一步對 Codex app 的介面是必要的：依 [[Mem0-Codex-Integration]] 落地時的說法（未重測），Mem0 尚未進 OpenAI 的 curated 目錄，未先跑 `codex plugin marketplace add mem0ai/mem0` 時，在 Codex app 的 Plugin Directory 搜不到 Mem0；加入 marketplace 後才會出現在「Created by you」之下並可安裝。
+
 另一筆官方文件新增的行為值得記：hooks 會做**歸屬切分**——「What you type is stored as yours. What Claude produces — session summaries and compaction summaries — is stored as the assistant's, so its suggestions never become your stated preferences」，且 `PreToolUse` 其中一個 handler 直接**擋 `MEMORY.md` 寫入**〔官方文件逐字〕。後者對本 vault 是明確的排斥訊號：`schema/MEMORY.md` 正是這裡跨 session 記憶的載體，plugin 會與之爭權威。**已被取代（2026-10-07）：僅適用 0.3 之前的舊 plugin**——新版 hooks.json 已無 `PreToolUse` hook、不擋 `MEMORY.md`（見本節開頭），此排斥訊號不再成立。
+
+同一份官方文件（[[Mem0-Claude-Code-Integration]]）把舊版 `PreToolUse` 列為三個 handler：除了擋 `MEMORY.md` 寫入，還會在 mem0 工具呼叫上強制帶 `user_id`／`app_id`，並掃描正在讀取的檔案以找出相關記憶。此為依來源落地時的說法、未重測，同受本節開頭「僅適用 0.3 之前的舊 plugin」註約束。
 
 ## Benchmark 宣稱：不可引用
 

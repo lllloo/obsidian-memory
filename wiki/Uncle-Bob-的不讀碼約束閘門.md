@@ -2,7 +2,7 @@
 title: Uncle Bob 的不讀碼約束閘門
 description: 逐項解剖「不讀 agent 產碼、改用測試與度量包圍它」這套主張——每道閘門實際擋住什麼、他自己寫的工具怎麼實作、以及這套方案撐不住的三個地方
 created: 2026-08-09
-updated: 2026-11-30
+updated: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -11,7 +11,7 @@ tags:
   - evaluation
 ---
 
-Robert C. Martin 在 2026-07-23 的[推文](https://x.com/unclebobmartin/status/2080257779395154409)（5M views）宣告：**不讀 agent 寫的任何程式碼**，改用「極端約束」包圍 agent——「unit tests、gherkin tests、QA procedures、quality metrics、mutation testing、test coverage，以及其他一堆」，跑完這串 gauntlet 之後對產出有「very high confidence」。（推文串原文與同作者一個月前的相關前串已落地 [[Uncle-Bob-用約束取代讀-AI-產碼]]。）
+Robert C. Martin 在 2026-07-23 的[推文](https://x.com/unclebobmartin/status/2080257779395154409)（5M views）宣告：**不讀 agent 寫的任何程式碼**，改用「極端約束」包圍 agent——「unit tests、gherkin tests、QA procedures、quality metrics、mutation testing、test coverage，以及其他一堆」，跑完這串 gauntlet 之後對產出有「very high confidence」。（推文串原文與同作者一個月前的相關前串已落地 [[Uncle-Bob-用約束取代讀-AI-產碼]]。）他給的不讀碼理由是生產力，同一則推文原句：「That's the only way I can take advantage of their productivity.」——不讀碼是他能吃到 agent 生產力的唯一方式，約束陣是用來取代閱讀的。
 
 這則推文值得逐項研究，原因不是它有名，而是**他把每一道閘門都自己寫成了工具、公開在 GitHub 上**。這讓「他到底在做什麼」從意見變成可檢驗的事實——本頁的一手依據幾乎全部來自那些 repo 的原始碼、角色 prompt 與 CI 設定，而不是轉述文章。
 

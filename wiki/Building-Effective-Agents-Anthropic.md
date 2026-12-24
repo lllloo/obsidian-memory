@@ -2,7 +2,7 @@
 title: Building Effective Agents（Anthropic）
 description: 整理 workflows 與 agents 的架構分界、五種編排模式、augmented LLM 基石，以及由簡入繁的實作原則
 created: 2026-07-14
-updated: 2026-12-22
+updated: 2026-12-24
 source: "https://www.anthropic.com/engineering/building-effective-agents"
 published: 2024-12-19
 parent: "[[wiki/01.index]]"
@@ -33,7 +33,7 @@ Anthropic 把凡涉及 LLM 動態運作的系統統稱 **agentic systems**，但
 
 ## 何時（與如何）用框架
 
-點名 Claude Agent SDK、AWS Strands、Rivet、Vellum 等。框架簡化呼叫 LLM／定義解析工具／串接呼叫這類低階雜事，但**多疊一層抽象會遮蔽底層 prompt 與 response、更難 debug，也誘使人在該用簡單解時加複雜度**。建議：**先直接用 LLM API**（許多模式幾行程式就能實作）；若用框架，務必理解底層程式碼——對「引擎蓋下發生什麼」的錯誤假設是客戶出錯的常見來源。
+點名 Claude Agent SDK、AWS Strands、Rivet、Vellum 等。框架簡化呼叫 LLM／定義解析工具／串接呼叫這類低階雜事，但**多疊一層抽象會遮蔽底層 prompt 與 response、更難 debug，也誘使人在該用簡單解時加複雜度**。建議：**先直接用 LLM API**（許多模式幾行程式就能實作）；若用框架，務必理解底層程式碼——對「引擎蓋下發生什麼」的錯誤假設是客戶出錯的常見來源。原文總結處再補一句（[[Anthropic-Building-Effective-Agents]]）：框架有助於快速起步，但走向 production 時不要猶豫**減少抽象層、改用基本元件來建構**。
 
 ## 基石：augmented LLM
 
@@ -51,7 +51,7 @@ agentic system 的基本建構塊是一個被 **retrieval、tools、memory** 增
 
 ## Agents
 
-agent 通常就是**在 loop 中依環境回饋使用工具的 LLM**：從人的指令或互動討論起步，任務明確後自主規劃與運作，必要時回頭找人；執行中每步都要從環境取「ground truth」（工具結果、程式執行）評估進度，可在 checkpoint 或遇阻時暫停等人回饋。**何時用**：開放式問題、難以預測所需步數、無法寫死固定路徑、且你對其決策有一定信任時；autonomy 適合在**受信任環境**中規模化任務。代價是**更高成本與錯誤複利**，故建議在 sandbox 充分測試並加適當 guardrail。例：解 SWE-bench 任務的 coding agent、computer use 參考實作。
+agent 通常就是**在 loop 中依環境回饋使用工具的 LLM**：從人的指令或互動討論起步，任務明確後自主規劃與運作，必要時回頭找人；執行中每步都要從環境取「ground truth」（工具結果、程式執行）評估進度，可在 checkpoint 或遇阻時暫停等人回饋。任務通常在完成時終止，但也常另設**停止條件**（例如最大迭代次數）來維持控制（[[Anthropic-Building-Effective-Agents]]）。**何時用**：開放式問題、難以預測所需步數、無法寫死固定路徑、且你對其決策有一定信任時；autonomy 適合在**受信任環境**中規模化任務。代價是**更高成本與錯誤複利**，故建議在 sandbox 充分測試並加適當 guardrail。例：解 SWE-bench 任務的 coding agent、computer use 參考實作。
 
 > **設計哲學**：這些建構塊不是規範，是可塑可組合的常見模式。成功關鍵是量測表現並迭代——**只在複雜度能實證改善結果時才加**。
 

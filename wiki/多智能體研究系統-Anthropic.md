@@ -2,7 +2,7 @@
 title: 多智能體研究系統（Anthropic）
 description: 拆解 Research 的 orchestrator-worker 架構、平行搜尋、CitationAgent、評測方法與生產可靠性
 created: 2026-07-14
-updated: 2026-10-13
+updated: 2026-12-24
 source: "https://www.anthropic.com/engineering/multi-agent-research-system"
 published: 2025-06-13
 parent: "[[wiki/01.index]]"
@@ -61,6 +61,8 @@ Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原
 
 整體策略是灌輸好的 heuristic 而非死板規則，並設 guardrail 防 agent 失控。
 
+多 agent 系統有 emergent behavior：對 lead agent 的小改動，會不可預期地改變 subagent 的行為。因此原文（[[Anthropic-Multi-Agent-Research-System]]）認為最好的 prompt 不只是嚴格指令，而是定義分工、解題方法與 effort budget 的協作框架。
+
 ## 評測
 
 - **立刻用小樣本開始**：早期改動效果巨大（成功率可能 30%→80%），約 **20 個代表真實用法的查詢**就能看出變化；別等湊滿數百案例才建 eval。
@@ -83,8 +85,9 @@ Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原
 ## 關鍵數據與強度標註
 
 - 多 agent（Opus 4 lead + Sonnet 4 subagents）比單一 Opus 4 在內部研究評測**高 90.2%**，優勢集中於可平行的廣度型查詢。（強度：**第一方內部評測、未經獨立複現**，勿當通用結論引用。）
-- **token 經濟性**：agent 約耗 chat 4 倍 token，多 agent 系統約 **15 倍**；只在「任務價值夠高」時划算。多數 coding 任務可平行性低，未必適合。（強度：Anthropic 生產遙測、屬自陳成本承認，被多方轉引無爭議。）
+- **token 經濟性**：agent 約耗 chat 4 倍 token，多 agent 系統約 **15 倍**；只在「任務價值夠高」時划算。多數 coding 任務可平行性低，未必適合。原文（[[Anthropic-Multi-Agent-Research-System]]）另指出不適合的領域：所有 agent 必須共享同一份 context，或 agent 之間有大量相依的任務；並稱 LLM agent 還不擅長即時協調與委派其他 agent。適合的是高價值、可大量平行、資訊量超過單一 context window、要介接許多複雜工具的任務。（強度：Anthropic 生產遙測、屬自陳成本承認，被多方轉引無爭議。）
 - BrowseComp 分析中三因素解釋 95% 表現變異，**單是 token 用量就解釋 80%**，其餘為工具呼叫數與模型選擇。（強度：第一方分析，佐證「多 agent 靠分散 context 擴充平行推理容量」的架構主張。）
+- 新一代模型是 token 使用效率的倍增器：升級到 Claude Sonnet 4 帶來的表現提升，大於在 Claude Sonnet 3.7 上把 token 預算加倍（見 [[Anthropic-Multi-Agent-Research-System]]）。（強度：第一方分析；兩個模型版本是原文 2025-06 當時的快照，重點在「換代勝過加倍預算」這個方向，不在具體版本。）
 
 ## 實作層 prompt（cookbook）
 
@@ -93,11 +96,14 @@ Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原
 **research_lead_agent（協調者）**——先判 query 類型再定計畫：
 - **query 三分類**：depth-first（單一問題多視角，平行探不同觀點／方法）、breadth-first（可拆成獨立子問題，平行各研究一塊）、straightforward（單一聚焦調查即可）。
 - depth-first 定 3–5 種方法論視角；breadth-first 列出所有可獨立研究的子任務並劃清邊界防重疊；**預設 3 個 subagent**，依複雜度增減。
+- **subagent 數量分級**（依來源落地時的說法，未重測；見 [[Anthropic-Cookbook-Research-Prompts]]）：簡單查詢 1 個（再簡單也至少派 1 個，以確保有來源蒐集）、標準 2–3 個、中等 3–5 個、高複雜度 5–10 個，上限 20 個；看似需要超過 20 個時，通常代表該重整拆法、合併相近子任務，原則是寧可少而強、不要多而窄。這組數字與部落格的 scaling 規則（1／2–4／10+，見〈搜尋方法〉）不同，引用時要分清出處。
+- **lead 的分工界線**（同出 [[Anthropic-Cookbook-Research-Prompts]]）：lead 的主要角色是協調、指引與綜合，不自己做主要研究，只在關鍵問題沒被 subagent 處理到、或自己做最合適時才直接研究；但最終報告必須由 lead 自己寫，不得派 subagent 產生。報告內不放任何引用或參考清單（交給獨立的 citations agent）；研究進入報酬遞減、已能給出夠好的答案時，就停止派新 subagent、直接寫報告。
 
 **research_subagent（搜尋工作者）**——即〈搜尋方法〉的實作：
 - **research budget**：規劃時先估工具呼叫預算，依複雜度分級（簡單 <5、中 ~5、難 ~10、極難 ≤15），超支觸限。
 - **OODA loop**（observe–orient–decide–act）迭代；**最少 5 次、至多 10 次**工具呼叫。
 - 查詢啟發式：**廣優於窄、每則查詢 <5 字**、太少再放寬／太多再收窄；核心迴圈 `web_search`（拿 snippet）→ `web_fetch`（取全文）；絕不重複相同查詢。
+- **內部工具優先**（依來源落地時的說法，未重測；見 [[Anthropic-Cookbook-Research-Prompts]]）：Google Drive、Gmail、Calendar、Slack、Asana 這類內部工具只要存在，就視為使用者刻意啟用，subagent 必須使用，且優先於其他工具。lead 端的對應規定：先用唯讀工具試一兩次了解用法，禁用 write／create／update 類工具；查詢明顯涉及內部資訊時，可依整合各派一個專責 subagent（如 Asana、Slack、Google Drive、Web Search 各一），最後由 lead 自己綜合。
 - source quality：要求標註推測語氣（could／may、未來式）、辨識聚合站 vs 原始來源、衝突資訊帶回 lead 裁決。
 - **硬上限**：20 次工具呼叫、~100 來源，逼近就 `complete_task`。
 

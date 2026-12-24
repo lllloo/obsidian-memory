@@ -2,7 +2,7 @@
 title: Hermes Agent
 description: Nous Research 開源的自我進化 AI agent：學習迴路自動生成並改良 skill，跨 session 累積記憶與使用者模型
 created: 2026-07-08
-updated: 2026-11-30
+updated: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -31,6 +31,7 @@ Nous Research 開源、MIT 授權的**自我進化 AI agent**，標語 *The agen
 | `llm-wiki` skill（官方內建；**已被取代（2026-11-09）**：2026-10-29 起移到 `optional-skills/`，仍由官方維護但不再預設載入，需 `hermes skills install` 另行安裝，既有安裝保留——見[移動後位置](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/research/llm-wiki/SKILL.md)） | **逐字複刻 Karpathy 的 LLM Wiki 模式**（raw/wiki/schema 三層），文件明言「Based on Andrej Karpathy's LLM Wiki pattern」——見 [[LLM-Wiki-知識管理模式]]；另維護 append-only `log.md`（超 500 條按年輪替，與 index 並列導航骨幹），在生態中的治理定位見 [[LLM-Wiki-生態實作比較]] |
 | Session search（FTS5） | 所有 session 存進 SQLite `~/.hermes/state.db`，agent 用 `session_search` 工具以 FTS5 全文檢索過往對話做跨 session 回憶（官方 [memory.md](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/memory.md) 一手）；是否經 LLM 摘要兩份官方文件說法相左，見下方更正框 |
 | 外接長期知識庫 | 多個 memory provider 外掛（來源快照時 8 個：Honcho、Mem0、Supermemory、ByteRover 等）可選接，提供知識圖譜、語意檢索、自動事實抽取等，對應核心記憶（大腦）之外的圖書館 |
+| Honcho 使用者建模 | AI-native 的跨 session 使用者模型：採 dialectic 三段推理（Initial Assessment → Self-Audit → Reconciliation），depth 1–3 可調，本質是以鏈式自我批判提升建模品質（依來源落地時的說法，出處 [[Hermes-Agent-NousResearch]]，未重測） |
 
 > ⚠️ **更正**（2026-07-09 deep-research 對抗式驗證）：先前版本描述的「agent 靠週期性 nudge 記憶」與「FTS5 全文檢索過往對話＋LLM 摘要做跨 session 回憶」查無官方文件依據，已被驗證駁回（0–3 票），改以上表「有界核心記憶」的官方逐字描述取代。
 >
@@ -56,9 +57,12 @@ Nous Research 開源、MIT 授權的**自我進化 AI agent**，標語 *The agen
 待辦事項、roadmap、task 不是放在有界核心記憶（`MEMORY.md`／`USER.md`）裡，而是另立一套獨立子系統：**SQLite 存儲的多 profile 持久任務佇列**（`~/.hermes/kanban.db`，WAL 模式；多板時 `~/.hermes/kanban/boards/<slug>/kanban.db`）。核心設計是「每次交接是一列任何 profile（或人）都能讀寫」，用以區分更輕量的 `delegate_task`（RPC 式、父層阻擋等子層返回、失敗即失敗、無審計軌跡）。原始細節見 [[Hermes-Agent-Kanban]]。
 
 - **Task 狀態機**：`triage → todo → ready → running → blocked → review → done → archived`（`review` 為 2026-08-10 新增的非終端狀態，[[Hermes-Agent-Kanban]] 的 2026-07-11 快照早於此、仍列七態；實作另有 `scheduled` 排程欄，官方 docs 狀態列表未列），欄位含 `assignee`、`priority`、`workspace`（scratch/dir:\<path\>/worktree）、`max_retries`、`goal_mode` 等；`task_links`／`task_comments`／`task_runs`／`task_events` 等附屬表提供依賴、協作留言、重試歷史、審計日誌。
+- **工作區隔離三型**：`scratch`（預設，短暫 tmp，任務完成即刪）、`dir:<path>`（既有共用目錄，必須是絕對路徑，完成後保留）、`worktree`（`.worktrees/<id>/` 下的 git worktree，完成後保留）——依來源落地時的說法（[[Hermes-Agent-Kanban]]），未重測。
 - **`review` 交接**：worker 以 `kanban_request_review(summary=...)` 將同卡交付審查（移到 `review`、不是 block），reviewer 以 `kanban_complete` 結案或 `kanban_request_changes` 退回原實作者；CLI `hermes kanban reopen-review` 可把 changes-requested 的卡從 `review` 送回 ready/todo（2026-10-13 回查官方 [kanban.md](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/kanban.md) 與 `hermes_cli/kanban_workflow.py`，官方文件與原始碼一手、未實機驗證狀態轉移）。
-- **Agent 工具**：`kanban_show`／`kanban_list`／`kanban_complete`／`kanban_block`／`kanban_heartbeat`／`kanban_comment`／`kanban_create`／`kanban_link`／`kanban_unblock`，後續再加 same-card review 交接（`kanban_request_review`／`kanban_request_changes`）、附件（`kanban_attach`／`kanban_attach_url`／`kanban_attachments`）與 `kanban_schedule`（2026-10-13 回查：官方 [kanban.md](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/kanban.md)／[tools-reference](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/reference/tools-reference.md) 列 14 個，main 原始碼 `tools/kanban_tools.py` 已註冊 15 個含 `kanban_schedule`；工具數隨版本可變，以官方 tools-reference 為準）；`kanban_unblock` 為 orchestrator 專用，依官方 kanban.md 會把阻擋任務送回原階段（`review` 或 `ready`，父層未完則 `todo`；tools-reference 對此描述略有出入）。worker 與 orchestrator 走不同典型流程。
+- **Agent 工具**：`kanban_show`／`kanban_list`／`kanban_complete`／`kanban_block`／`kanban_heartbeat`／`kanban_comment`／`kanban_create`／`kanban_link`／`kanban_unblock`，後續再加 same-card review 交接（`kanban_request_review`／`kanban_request_changes`）、附件（`kanban_attach`／`kanban_attach_url`／`kanban_attachments`）與 `kanban_schedule`（2026-10-13 回查：官方 [kanban.md](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/kanban.md)／[tools-reference](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/reference/tools-reference.md) 列 14 個，main 原始碼 `tools/kanban_tools.py` 已註冊 15 個含 `kanban_schedule`；工具數隨版本可變，以官方 tools-reference 為準）；`kanban_unblock` 為 orchestrator 專用，依官方 kanban.md 會把阻擋任務送回原階段（`review` 或 `ready`，父層未完則 `todo`；tools-reference 對此描述略有出入）。worker 與 orchestrator 走不同典型流程。`kanban_block()` 依 `kind` 路由：`dependency` 會自動恢復，`needs_input`／`capability`／`transient` 則呈現給人處理，同一 kind 重複阻擋會升級到 `triage`；長操作需呼叫 `kanban_heartbeat()`，否則 1 小時無心跳會被回收（依來源落地時的說法，見 [[Hermes-Agent-Kanban]]，未重測）。
 - **Dispatcher** 每 60 秒巡一輪（實作間隔快照值，隨版本可變，細節見 [[Hermes-Agent-Kanban]]）：回收逾時聲明與崩潰 worker、依 `task_links` 自動把父層 `done` 的子任務從 `todo` 升到 `ready`、控管全板／per-profile 並行上限。
+- **失敗處理**：`kanban.failure_limit`（預設 2）連續失敗後自動把任務轉為阻擋，單一任務可用 `--max-retries` 覆蓋；遇異常狀態（auth 失敗、429、近期成功、活躍 PR）會觸發 `respawn_guarded` 延遲重生——依來源落地時的說法（[[Hermes-Agent-Kanban]]），預設值隨版本可變，未重測。
+- **租戶隔離只是軟邊界**：`--tenant <name>` 標記任務，worker 從 `$HERMES_TENANT` 讀取並以前置詞隔離記憶寫入，但板與 dispatcher 仍共用；真正的硬隔離邊界是板本身（不同主機／不同 DB），且不允許跨板連結——依來源落地時的說法（[[Hermes-Agent-Kanban]]），未重測。
 - 定位：Kanban 給「跨 agent 邊界、需存活重啟、可能要人工介入、需事後可探知」的工作；純同步子推理仍用 `delegate_task`。
 
 這與本 vault [[MEMORY]] 的角色形成對照：本 vault 目前把「操作狀態」與「待追蹤開放問題」混記在同一份有界快照檔；Hermes 則是**有界核心記憶（穩定事實/偏好）與任務佇列（進行中工作、需要跨 session 存活的 to-do）分屬兩個獨立子系統**，前者小而穩定，後者專門承載狀態機與協作審計。

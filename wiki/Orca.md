@@ -2,7 +2,7 @@
 title: Orca
 description: Orca multi-agent IDE 的架構與運作機制：worktree 隔離、terminal 管理、supervised loop 與協調合約
 created: 2026-09-24
-updated: 2026-12-21
+updated: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -29,10 +29,11 @@ Run（協調作業容器）
 ```
 
 - **Worktree**：獨立的 git worktree 檢出目錄。為平行運行的 agent 提供檔案系統層級的實體隔離，防止多 agent 在同一個 working tree 內同時修改產生混亂。Worktree 可綁定 GitHub Issue、Linear Issue 等工作項目上下文。
+  - `worker-start` 的落點預設是現有 workspace 加一個新的 agent terminal，不是新開 git worktree：只有使用者要求，或有具體的 checkout／檔案系統衝突使共用不安全時才建 worktree。Folder workspace（非 Git 目錄）也是合法落點，不得假設一定有 worktree（依 [[Orca-Orchestration-Skill]] 落地時的說法，未重測）。
 - **Terminal**：Orca 運行時管理的虛擬終端執行個體（具備唯一句柄，如 `term_<uuid>`）。Terminal 支援串流讀取、PTY 輸入注入（send）、命令派發與終端狀態等待（wait exit / tui-idle）。
 - **Run**：一次多 agent 協調作業的頂層容器（如 `run_<id>`）。界定本次編排的根目錄、Task 集合與非同步訊息信箱。
 - **Task**：Run 內部 DAG（有向無環圖）中的工作單元。具有嚴謹的狀態機（`ready`、`running`、`succeeded`、`failed`、`blocked` 等）與前置相依性。
-- **Dispatch**：Task 的一次具體執行嘗試（attempt / context，如 `ctx_<id>`）。每個 Dispatch 綁定特定的終端與專屬能力憑證（Dispatch Capability，如 `dcap_<id>`）。——**已被取代（2026-10-13）**：Orca 自 2026-09-30 起（commit [9afd1101](https://github.com/stablyai/orca/commit/9afd1101)，PR #23994）不再對每個 Dispatch 鑄造 per-Dispatch capability token，preamble、bundled skill guide 與 ask resume 提示也不再印出 `--dispatch-capability`；worker 報告與提問的授權改為由 host 核對實際 worker 行程，CLI 僅為舊版 host 保留接受並轉發該 flag。現況為「每個 Dispatch 綁定特定的終端」；worker 一律照 live preamble 中的實際執行檔、handle、Task ID、Dispatch ID 與其他 flag 執行，不自行補 `--dispatch-capability`（證據強度：官方 GitHub commit 訊息一手＋main 分支現行 skill-guide 一手交叉確認，未在本機實測 preamble 輸出）。當某次執行因異常中止或失敗而需要重試時，原 Task 會建立全新的 Dispatch，使前次嘗試可能殘留的晚到訊息或無效心跳無法干擾新的執行。`raw/` 的 2026-09-24 skill 快照中的 `--dispatch-capability` 範例為舊版寫法，引用前以現行 preamble 為準。
+- **Dispatch**：Task 的一次具體執行嘗試（attempt / context，如 `ctx_<id>`）。每個 Dispatch 綁定特定的終端與專屬能力憑證（Dispatch Capability，如 `dcap_<id>`）。——**已被取代（2026-10-13）**：Orca 自 2026-09-30 起（commit [9afd1101](https://github.com/stablyai/orca/commit/9afd1101)，PR #23994）不再對每個 Dispatch 鑄造 per-Dispatch capability token，preamble、bundled skill guide 與 ask resume 提示也不再印出 `--dispatch-capability`；worker 報告與提問的授權改為由 host 核對實際 worker 行程，CLI 僅為舊版 host 保留接受並轉發該 flag。現況為「每個 Dispatch 綁定特定的終端」；worker 一律照 live preamble 中的實際執行檔、handle、Task ID、Dispatch ID 與其他 flag 執行，不自行補 `--dispatch-capability`（證據強度：官方 GitHub commit 訊息一手＋main 分支現行 skill-guide 一手交叉確認，未在本機實測 preamble 輸出）。當某次執行因異常中止或失敗而需要重試時，原 Task 會建立全新的 Dispatch，使前次嘗試可能殘留的晚到訊息或無效心跳無法干擾新的執行。重試只限已正面確認 `failed` 或 `stopped` 的 attempt，用 `worker-start --task <task_id> --retry-of <dispatch_id>` 並明確重給 placement（不會自動沿用）；同一個 Task 連續失敗三次後，dispatch context 會 circuit-break、Task 直接判定 failed，不得用新開 Run 或無關的 Dispatch 繞過（依 [[Orca-Orchestration-Skill]] 落地時的說法，未重測）。`raw/` 的 2026-09-24 skill 快照中的 `--dispatch-capability` 範例為舊版寫法，引用前以現行 preamble 為準。
 
 ## Skill 分工判準：orca-cli 與 orchestration
 
@@ -45,6 +46,13 @@ Run（協調作業容器）
 | **典型場景** | 「交給另一個 agent」、「換到另一個 worktree 繼續」 | 複雜任務分解、多 agent DAG、需要結果審查與錯誤重試 |
 | **管理範圍** | Worktree 增刪查改、Terminal 控制、內建 Browser、排程（Automations）、成果（Artifacts）發布 | Run 建立、Task 定義、Worker 派發（worker-start）、事件監聽（check --wait）、問答仲裁（reply）、終端釋放（release）（**已被取代（2026-11-30）**：「check --wait 監聽」與例行 release 已不在現行主流程，見下） |
 | **完成標準** | 目標 worktree/terminal 與 prompt 送出成功即可結束 | 所有子任務達到確定 outcome、信箱清空、終端資源結清後始得回報人類（**已被取代（2026-11-30）**：現行 guide 只要求每個 worker 都 settled 後逐 Task 回報，完成的 worker 預設自行關閉，見下） |
+
+`orca-cli` 這一側的幾個操作細節（依 [[Orca-CLI-Skill]] 落地時的說法，未重測）：
+
+- **送 prompt 前先等 TUI 就緒**：交棒時先跑 `terminal wait --for tui-idle`，只在結果回報 `satisfied: true` 時才送。等待逾時仍會印出正常結果，所以要讀 `wait.satisfied`，不是看有沒有輸出；`satisfied: false` 時加大 `--timeout-ms` 重等一次，仍不滿足就回報交棒未啟動、不送。打進還在啟動中的 TUI 的 prompt 會遺失。
+- **`accepted: true` 不等於回合已開始**：`terminal send` 回執的 `accepted: true` 只證明輸入被接受。要送出證明得看回執的 `turn_started` 階段，並加 `--wait-submit <秒數>`；預設觀察 0 秒，回執停在 `input_accepted` 屬正常，代表未證實而非失敗。沒有回應時不得重送。
+- **新 worktree 起 agent 優先一步到位**：用 `worktree create --agent <id> --prompt "..."`，agent 直接佔第一個 terminal，不會多出 fallback shell。但 `--agent` 走 Orca 設定的 launcher，沒有逐次指定 model／effort 的 flag；要自訂時才改兩步：先建 worktree，再用 `terminal create --command` 帶參數啟動，等 TUI 就緒後送 prompt。
+- **Artifacts 發布預設關閉**：只有人能在桌面 app 的 Settings → Artifacts 開啟，沒有 CLI 或 RPC 可授權。`share` 與 `update` 受此限制，`list`、`unshare`、`delete` 不受限。被拒時回 `artifact_sharing_disabled`，不要重試，請使用者開啟設定或改為本地交付檔案。
 
 ## CLI 執行檔解析規則與環境陷阱
 
@@ -79,9 +87,12 @@ run-create ──> task-create ──> worker-start ──> check --wait
 
 1. **`run-create`**：初始化協調 Run 容器，錨定工作目錄與通訊管道。
 2. **`task-create` & `worker-start`**：定義 Task 相依 DAG；透過 `worker-start` 分派指定 agent（如 Claude Code, Codex, Antigravity）在指定 worktree/terminal 啟動執行，並注入合約開頭引言（preamble）。
+   - 每個 Task spec 必須自包含，並寫明五項：Target（範圍內的檔案、元件或環境）、Change（要產出的具體結果）、Constraints（不變量、相容規則與不可碰的邊界）、Ownership（這個 worker 可以改什麼、協調邊界在哪）、Observable acceptance（證明完成的測試、輸出或證據）。依 [[Orca-Orchestration-Skill]] 落地時的說法，未重測。
 3. **`check --wait`**：協調者進入阻塞等待，監聽旗下所有 worker 的訊息與狀態變更。 **已被取代（2026-11-30）**：不再阻塞等待；[guide](https://github.com/stablyai/orca/blob/main/skill-guides/orchestration.md) 明列不要輪詢或跑監看腳本，因為腳本的一般 `check` 會取走信件，Orca 就沒有東西可用來喚醒協調者。聊天型協調者的信件整則送達；終端型（或單則過大時）只在喚醒訊息點名 `check` 指令時才跑。
 4. **`reply` 與仲裁**：收到 worker 發出的提問（`ask`）時，由 coordinator 或轉交人類裁決後回覆，解鎖 worker 的阻塞。**已被取代（2026-11-30）**：「解鎖阻塞」已不適用，worker 提問後會結束回合，由 Orca 帶著答案喚醒（見 Ask）。
 5. **`worker-release` / `worker-retain`**：worker 完成並送出 `worker_done` 後，coordinator 審核產出並確認 Task 達成，隨後執行 `worker-release` 歸檔並關閉終端；若使用者希望保留現場除錯，則顯式標記 `worker-retain`。 **已被取代（2026-11-30）**：完成的 worker 預設自行關閉，不需例行 `worker-release`；例外是 `worker-list` 對該 worker 給出 `next` 時要照做。要保留就在 `worker-start` 加 `--keep-open`，已啟動的用 `worker-keep-open --dispatch <dispatch_id>`；已關閉的 worker 需要時用 `send` 重新開啟（[guide](https://github.com/stablyai/orca/blob/main/skill-guides/orchestration.md) 一手，未實測；`worker-retain` 是否仍在 CLI 未複驗）。
+
+**安全底線**（依 [[Orca-Orchestration-Skill]] 落地時的說法，未重測；其中「等待」指的是上面已被取代的 `check --wait` 迴圈，例行 release 也已不在現行主流程）：只有「正面證明 agent 已結束」才能 stop、abandon 或 retry，也就是 liveness 為 `exited`、worker 自己觀察到 process 結束，或 transcript 最後一輪沒有送 `worker_done`；只有被接受的 settlement 才能 release。等待逾時、空結果、連線中斷與 `unverifiable` 都只算檢查點，不授權任何清理動作。liveness 只有 `live`／`unverifiable`／`exited` 三種判定，失聯不等於 process 已死。
 
 ## Worker 契約與生命週期義務（Worker Contract）
 

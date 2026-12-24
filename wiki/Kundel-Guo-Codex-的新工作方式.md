@@ -2,7 +2,7 @@
 title: Kundel 與 Guo 的 Codex 新工作方式
 description: OpenAI 講者示範 Codex 的 context 收集、快速迭代、雲端環境、Sites 與委派，附官方文件回查與可搬做法
 created: 2026-11-19
-updated: 2026-12-18
+updated: 2026-12-24
 source: https://www.youtube.com/watch?v=IPh9YsWvDQk
 published: 2026-11-17
 parent: "[[wiki/01.index]]"
@@ -47,6 +47,7 @@ tags:
 
 - **Appshots**：在 Mac 上同時按左右兩個 Command 鍵，Windows 上按左右兩個 Alt 鍵。截圖時會一起送出 accessibility tree 的文字，包括畫面外、要往下捲才看得到的內容。他說這是被低估的功能，現場舉手用過的人很少。
 - **Computer Use**：沒有 plugin 可用時，讓 Codex 操作 app 取得資訊或測試，例如操作 iOS simulator。在 macOS 上可以完全在背景執行，它有自己的游標，不會占用你的電腦。
+  - 平台條件（依 [[OpenAI-AIE-Codex-Workshop-Resource]] 落地時的說法，未重測）：macOS 要授予 Screen Recording 與 Accessibility 權限，任務可以在背景執行；Windows 要讓目標 app 保持顯示在作用中的桌面上，來源沒有寫 Windows 可以在背景執行。
 - **Chrome extension**：不想給整台電腦權限時，只讓 Codex 用你已登入的瀏覽器分頁。他說 Windows、Linux、macOS 都能在背景執行，不會搶走你正在用的分頁。
 - **Computer History**（目前只有 macOS）：開啟後要累積一段時間才有用。它記錄你怎麼使用各個 app，並轉成記憶。例子是 Codex 學到他寫 blog 會先在 Google Doc 起稿，後來他改在 ChatGPT Space 起稿，Codex 也跟著學到。它用 macOS 的事件串流而不是截圖，所以比較省 token、也比較快。隱私控制包括：隨時暫停、事後清除最近一段紀錄、排除特定網站或 app；無痕瀏覽本來就不收。
 
@@ -72,6 +73,7 @@ tags:
   - **Codex 會自己設定環境**：判斷需要哪些依賴、API key、啟動 dev server 與跑測試的指令。以前要手動設定，現在 Codex 先跑一輪再回報，你仍可以修改。
   - demo 選了 web 和 mobile 兩個 repo。Codex 發現 Linux VM 不能 build iOS，回報做不到，但仍保留 mobile repo 當參考，這樣才能「把 mobile 上的新功能也做到 web player」。他說之後會支援自帶硬體環境，例如雲端 Mac。
   - 環境會做 **snapshot 並持續更新**：隔幾小時再派任務也應該能立刻開始；背景會定期更新依賴、拉 main 的最新變更。
+  - 每個新任務都從已發佈的環境設定拿到一個全新的 workspace；要延續先前的工作，得在同一個 task 內追問，Codex 才會從保存的狀態接續（依 [[OpenAI-AIE-Codex-Workshop-Resource]] 落地時的說法，未重測）。
   - 環境設定可以控制網路存取與 secrets，也可以分成團隊共用和個人自填。無法公開連線的內部資源可以用 **OIDC** 或 **Tailscale** 存取，不必把服務開到公網。
 - **Codex Remote**：手機可以透過 ChatGPT 帳號遠端操作你的電腦，也可以走 SSH。他說很多人誤以為遠端主機一定要裝桌面 app，其實在 dev box 上執行 `codex remote-control start` 就會啟動 app server，手機就能連上。
 
@@ -79,6 +81,7 @@ tags:
 
 - **Cutroom**：團隊內部用 ChatGPT Sites 做的剪片網站。攝影師上傳素材，團隊留言、補螢幕錄影或 B-roll，送審後交給遠端的 Codex agent。這個 agent 能操作 DaVinci Resolve，也有剪輯 skill，會自己剪出新版本、上傳並通知大家 review。他說發表影片的剪輯「大部分快要自動化了」，一些次要影片完全由 agent 剪好。這是自報，沒有給影片數量或品質標準。
 - **Sites 不只是靜態託管**：有 D1 資料庫、R2 物件儲存、Sign in with ChatGPT 驗證、analytics、secrets、plugin。他最喜歡的是 Sign in with ChatGPT：不必自己做 auth，可以依使用者限制功能，或對不同受眾做不同版本。還有 remix，讓別人複製你的網站再改。
+  - Sites 裡的 plugin 會載入每位訪客自己連接的 app 資料，能存取的範圍由該訪客自己的權限決定；這項功能要求 Site 是 workspace 私有，且該 workspace 已啟用這項功能（依 [[OpenAI-AIE-Codex-Workshop-Resource]] 落地時的說法，未重測）。
 - 他看到的內部用法：把內部資料做得更好讀，例如 8-bit 遊戲風格的發表回顧、書冊風格的架構回顧、iPhone 樣式的社群內容檢視器。他認為這比 Google Doc 或簡報好讀。
 - **Wiki race**：用 Sites 加 Agents API 的 computer use，讓模型和他比賽在 Wikipedia 從 Frida Kahlo 頁面點到 Rubik's Cube 頁面。他說試玩時勝負「大約五五波」。這只是展示，不是評測。
 - **Code Review 分頁**：桌面 app 會列出你開的或被指派 review 的 PR，可以看 diff 和作者附的截圖。按「review with Codex」會另開 thread，用預設 prompt（可加自訂指示）派 subagent review，結果回到聊天。workshop 頁補充，可以在 PR 畫面問 Codex 這個改動要修什麼、為什麼這樣做、哪些檔案與測試最重要。
@@ -117,6 +120,7 @@ tags:
 3. **換新模型時，推理量降一級做對照**：原本用最高檔的任務，換模型後先降一級跑同類任務，比較結果再決定。這與 [[Claude-5-世代的指示精簡原則]] 的「較強模型配較低 effort」經驗法則方向一致；但該頁也提醒，降 effort 會減少驗證，重要工作要保留明確的完成條件。
 4. **模型分工寫成設定，而不是每次手選**：
    - Codex：照 workshop 頁的 `coordinate` skill，存成 `coordinate/SKILL.md`，用 `$coordinate` 呼叫。重點是子 agent 用 `fork_turns: "none"` 啟動，因為 `openai/codex` 原始碼的提示文字寫明，完整複製歷史的 fork 會繼承父模型與推理量、不接受覆寫。
+   - 同一份 skill 也規定等待與交接（依 [[OpenAI-AIE-Codex-Workshop-Resource]] 落地時的說法，未重測）：派出 helper 後用 `collaboration.wait_agent`（`timeout_ms: 120000`，慢的延長到五分鐘）等待完成；逾時後繼續等，不發狀態 ping、也不輪詢 transcript；要告訴 Luna 不得再開 agent；使用者追加指示時維護一份精簡的 worklog 檔，compaction 或交接後回查。
    - Claude Code：用 `.claude/agents/*.md` 的 `model` 與 `effort` frontmatter 定義「便宜模型做探勘」「強模型當顧問」兩種 subagent（[sub-agents 文件](https://code.claude.com/docs/en/sub-agents)載有這兩個欄位，也說明可以覆寫內建 Explore 改用 haiku）。
    - 兩邊都要記得講者自己的提醒：委派會多花時間和 token，模型分派判斷不一定對。是否值得，看 [[Context-優先與多-agent-的適用邊界]] 的判準：是知識問題還是編排問題。
 5. **遠端 dev box 不必裝桌面 app**：在主機上執行 `codex login`（沒有瀏覽器時用 `--device-auth`），再執行 `codex remote-control start`，就能從手機 ChatGPT app 的 Remote 操作；停止用 `codex remote-control stop`。這已在原始碼確認（見回查）。
