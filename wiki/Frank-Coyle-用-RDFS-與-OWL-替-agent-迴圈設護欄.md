@@ -30,15 +30,7 @@ ontology 記三樣東西：實體、屬性、實體之間的關係。投影片�
 
 ## RDFS 推論，OWL 約束
 
-[9:18 起](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=558s)，Coyle 用幾個小例子說明圖上的規則能推出沒有明寫的事實：
-
-| 機制 | 例子 | 得到什麼 |
-|---|---|---|
-| RDFS domain | `teaches` 的 domain 是 teacher；寫入 Bob teaches Scooter | Bob 是 teacher |
-| 子類 | teacher 都是 person | Bob 是 person |
-| RDFS range | `teaches` 的 range 是 student | Scooter 是 student |
-| OWL transitive | Sue 是 Mary 的祖先，Mary 是 Anne 的祖先 | Sue 是 Anne 的祖先 |
-| OWL functional | 父親只能有一個；Bob 與 BB 都被寫成 Jim 的父親 | Bob 與 BB 是同一個人（[11:21](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=681s)） |
+[9:18 起](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=558s)，Coyle 用幾個小例子說明圖上的規則能推出沒有明寫的事實：RDFS 的 domain、range 與子類可以從「Bob teaches Scooter」推出 Bob 是 teacher、也是 person，Scooter 是 student；OWL 的 transitive 可以沿祖先關係往下推。後面會再用到的是 OWL functional：父親只能有一個，Bob 與 BB 都被寫成 Jim 的父親，得到的結論是 Bob 與 BB 是同一個人（[11:21](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=681s)）。
 
 這些推導與約束不存在圖裡，放在圖的旁邊（[11:53](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=713s)）；圖提供事實，規則決定哪些結論與領域模型一致。
 

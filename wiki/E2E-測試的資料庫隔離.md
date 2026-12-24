@@ -45,7 +45,7 @@ E2E 的資料庫要獨立。這裡的「獨立」指**獨立的 database**，不
 
 用 Playwright 自行分庫時，編號要取 `parallelIndex`（環境變數 `TEST_PARALLEL_INDEX`），不要取 `workerIndex`：測試失敗後 worker 會重啟，[前者不變、後者換新號](https://playwright.dev/docs/test-parallel)，用後者會連到沒有事先建好的 database。（索引行為為官方文件一手，連不到庫是由此推得。）
 
-如果只有少數幾條測試會動到全域狀態，可以不分庫：Playwright 1.63 起能替測試宣告同名的 [`lock`](https://playwright.dev/docs/test-parallel#test-locks)，同名的不會同時執行，其他照常平行，所以會讀到那份狀態的測試也要掛同一個 lock；1.65 起可用內建的 `-exclusive-` 讓一條測試獨佔執行。其餘測試仍要各用各的資料，官方範例就是共用一個資料庫、每個 worker 一個使用者。（官方文件一手，未實測。）
+如果只有少數幾條測試會動到全域狀態，可以不分庫：Playwright 能替測試宣告同名的 [`lock`](https://playwright.dev/docs/test-parallel#test-locks)，同名的不會同時執行，其他照常平行，所以會讀到那份狀態的測試也要掛同一個 lock。其餘測試仍要各用各的資料，官方範例就是共用一個資料庫、每個 worker 一個使用者。（官方文件一手，未實測。）
 
 ## 不要用 SQLite
 

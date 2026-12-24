@@ -160,7 +160,7 @@ Claude Code sub-agent 回到主對話的是最後一則**文字**報告，官方
  "side_effects": [{"action": "...", "target": "...", "confirmed_by": "read back 的指令與結果，沒有就寫 null"}]}
 ```
 
-主 agent 收到後先看 `status` 和 `not_done`，不要只讀摘要文字。若你用腳本或 SDK 編排，能用 schema 驗證輸出就用，讓「格式不符」成為硬失敗。Claude Code 的 [dynamic workflows](https://code.claude.com/docs/en/workflows) 已內建這個做法：`agent()` 帶 `schema` 時，sub-agent 改回傳符合格式的 JSON，預設連續五次驗證不過，該次呼叫就失敗。遇到無法復原的 API 錯誤或被手動停止時回傳的是 `null`（以上為官方文件，未實測）。官方範例用 `.filter(Boolean)` 直接濾掉 `null`；照 Konda 的原則，腳本應先把它記成 `unknown` 再決定怎麼處理。schema 也只保證格式，證據與數字仍要另外檢查。
+主 agent 收到後先看 `status` 和 `not_done`，不要只讀摘要文字。若你用腳本或 SDK 編排，能用 schema 驗證輸出就用，讓「格式不符」成為硬失敗。Claude Code 的 [dynamic workflows](https://code.claude.com/docs/en/workflows) 已內建這個做法（`agent()` 帶 `schema`），但遇到無法復原的 API 錯誤或被手動停止時回傳的是 `null`（以上為官方文件，未實測）。官方範例用 `.filter(Boolean)` 直接濾掉 `null`；照 Konda 的原則，腳本應先把它記成 `unknown` 再決定怎麼處理。schema 也只保證格式，證據與數字仍要另外檢查。
 
 **2. 區分觀察與推論（S 的輕量版）**
 
@@ -174,12 +174,12 @@ Claude Code sub-agent 回到主對話的是最後一則**文字**報告，官方
 
 - 以「能查回來的名字」當 identity，例如固定的 branch 名稱。建 PR 前先 `gh pr list --head <branch>`，已有就不建。
 - sub-agent 逾時或被中斷後，**不要整個任務重新委派**；新的委派第一步是查「上次那個寫入是否已發生」。
-- Claude Code 的 sub-agent 被 rate limit、過載或伺服器錯誤中斷時，主 agent 收到的東西依執行方式而不同（同上官方文件）。從主對話派出的預設在背景執行：sub-agent 被標為 failed，主 agent 之後收到一則附錯誤名稱與最後輸出的訊息。前景執行時，已產生文字的會回傳部分輸出並註明被切斷，沒產生文字的直接以錯誤失敗。這些都是 `partial`／`unknown` 的情境，主 agent 應依此判斷，而不是當成完成。
+- Claude Code 的 sub-agent 被 rate limit、過載或伺服器錯誤中斷時，主 agent 可能收到部分輸出，也可能只收到錯誤，依執行方式而不同（同上官方文件）。這些都是 `partial`／`unknown` 的情境，主 agent 應依此判斷，而不是當成完成。
 - 不可逆動作（push、merge、刪除）留在主 agent 或人手上，不交給 sub-agent。這與 [[Claude-Code-放手運行的安全與驗證]] 用 deny 擋不可逆操作的做法互補：deny 擋的是「能不能做」，A 管的是「做了沒、會不會做兩次」。
 
 **5. fan-out 預算（F）**
 
-- Claude Code 有同時執行 sub-agent 的預設上限，可用環境變數調整（官方文件）。但別拿預設值當預算：v2.1.349 起由 20 提高到 64（記憶體 4 GB 以下為 32，[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)），要保護下游就自己設 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`。
+- Claude Code 有同時執行 sub-agent 的預設上限，可用環境變數調整（官方文件）。但別拿預設值當預算，它曾隨版本大幅調高（[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)），要保護下游就自己設 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`。
 - 若 sub-agent 都會冷啟動 `npx`／`uvx` 類 MCP server，同時開太多可能重演 Pacemaker 的 lock compromised；這時把平行數壓低，或分批派。這主要發生在 server 直接定義在 agent 檔 `mcpServers` 裡的情況；只以名稱引用既有 server 的 sub-agent 共用主 session 的連線（官方文件，風險高低為推論）。
 - 讀到 rate limit（429、503 或 MCP `isError` 內的「rate limit exceeded」文字）時，主 agent 應降低後續派工，不是繼續派。
 
@@ -214,7 +214,7 @@ Claude Code sub-agent 回到主對話的是最後一則**文字**報告，官方
 
 未逐一回查：FLP（1985）、Chandra & Toueg（1996）、Gifford weighted voting（1979）、Berenson 等人的 SQL 隔離層級批判（1995）、Birrell & Nelson RPC（1984）、Lamport（1978）、Sagas（1987）、PACELC。演講引用的年份與論點與這些文獻的通行理解一致，但本頁未讀原文。
 
-**Pacemaker 現況（2026-11-19 查）**：repo 建於 2026-08，最近一次 push 在 2026-11 初，有正式 release、MIT 授權，GitHub star 數為 0。是活躍維護的個人專案，**沒有外部採用證據**。
+Pacemaker 是仍在維護的個人專案，**沒有外部採用證據**（2026-11-19 查）。
 
 ## 證據強度與限制
 

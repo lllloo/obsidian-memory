@@ -18,19 +18,11 @@ TypeSafe AI 於 2026-09 發布的 Jev 自稱「首個 System One Model」：不�
 
 它落在 [[Building-Effective-Agents-Anthropic]] 五種 workflow pattern 裡的 **routing**（分類輸入導向專門後續任務）這一格，主打的就是該格「簡單常見問題導向便宜小模型」的極端化：把決策本身做成一個不會寫字的原語。一個實際排法見 [[Zachary-Blumenfeld-把成功的執行編譯成圖狀-skill]]：貸款 skill 先用腳本檢查硬規則，未決案才交給 Jev 這類決策模型（演講 demo 沒有正確率數字；講者之後公開的[自測 benchmark](https://github.com/zach-blumenfeld/aip#research-and-evidence-so-far) 用 Jev 當決策模型，Haiku 5.5 低 effort 的結果正確數由 141/150 升到 150/150，每次成本則由 $0.0011 升到 $0.0024；這是腳本檢查加決策模型的整體效果，不能單獨歸功於 Jev）。
 
-證據強度分四層，逐條就地標：**契約層事實**（官方 docs／平台 metadata／回應 schema，多方可交叉核對）、**廠商自承**（官方 blog 明文，含其自陳限制）、**第三方獨立實測**、**未獨立核實**（僅搜尋摘要轉述，不可當引文）。全頁為 **2026-09-22 快照**，模型發布距查證僅七天，生態變動極快。未另外註明時，本頁的實測、jaggedness 引文與 OpenRouter 模型 ID 都針對 Jev 1.13；2026-10 與 2026-12 官方已推出後繼版本，別名指向的變動見第三節接入路徑 1 的補註。
+證據強度分四層，逐條就地標：**契約層事實**（官方 docs／平台 metadata／回應 schema，多方可交叉核對）、**廠商自承**（官方 blog 明文，含其自陳限制）、**第三方獨立實測**、**未獨立核實**（僅搜尋摘要轉述，不可當引文）。全頁為 **2026-09-22 快照**，模型發布距查證僅七天，生態變動極快。未另外註明時，本頁的實測、jaggedness 引文與 OpenRouter 模型 ID 都針對 Jev 1.13；2026-10 與 2026-12 官方已推出後繼版本，別名的差異見第三節。
 
 ## 一、它是什麼（契約層事實）
 
-介面是「一塊 `state`（字串／JSON object／陣列）＋ 一個或多個 typed questions」，**單次平行且互相隔離**地評估全部問題，回三種原語：
-
-| 原語 | 回什麼 |
-|---|---|
-| `Choice` | 選項＋`probabilities`＋`confidence` |
-| `Score` | 分數＋`probabilities`＋`confidence` |
-| `Noul` | 回 yes 的機率，**刻意沒有 `confidence` 欄位**——機率本身就是答案 |
-
-（以上為 1.13 快照；據 [docs.typesafe.ai/models](https://docs.typesafe.ai/models) 2026-11-19 查，2026-10-14 推出的 1.14 另新增 Box 題型，見 [[Diogo-Almeida-助理不等於自動化]] 回查表。）
+介面是「一塊 `state`（字串／JSON object／陣列）＋ 一個或多個 typed questions」，**單次平行且互相隔離**地評估全部問題，回 `Choice`、`Score`（皆附 `probabilities` 與 `confidence`）或 `Noul`；`Noul` 回 yes 的機率，**刻意沒有 `confidence` 欄位**——機率本身就是答案（題型現況見[官方 models 頁](https://docs.typesafe.ai/models)）。
 
 這不只是行銷定位，是可在三處獨立交叉核對的契約：官方 docs 逐字「System One models do not write replies, produce code, or generate explanations of their reasoning.」；OpenRouter 的模型 metadata 標 `output_modalities: [decisions]`、`has_text_output: false`；Cloudflare AI docs 給出獨立於廠商 blog 的 response schema，三種回應皆無任何文字欄位。
 
@@ -44,7 +36,7 @@ TypeSafe AI 於 2026-09 發布的 Jev 自稱「首個 System One Model」：不�
 
 input `$0.042/M` tokens、output `$0`。這不只是廠商自述：OpenRouter provider 頁內嵌的 pricing JSON 為 `prompt: 0.000000042, completion: 0`，且無 per-request fee 或最低消費欄位。
 
-> **但掛牌價不等於帳單**：Jev 經 OpenRouter 走 alpha decisions 或 v1/systemone endpoint，是否另有 per-decision 計費未見任何來源說明；OpenRouter 帳戶層級的儲值手續費不在 model pricing 內；第三方 SDK 另有成本歸因 bug（litellm issue #42200：經 OpenRouter 時成本追蹤列 $0，因 model ID namespacing），會影響自建成本監控——此 bug 已於 2026-09 由 [PR #42301](https://github.com/BerriAI/litellm/pull/42301) 修復並關閉 issue，修補隨 2026-10 初的穩定版釋出（[release](https://github.com/BerriAI/litellm/releases/tag/v1.104.0) 一手，比對 commit、未實測），仍用更舊版 litellm 才受影響。**已被取代（2026-10-13）**：上句歸因錯誤、勿引用。issue #42200 雖於 2026-09-22 關閉（state_reason completed），但自稱「Fixes #42200」、修雙重前綴的 [PR #42206](https://github.com/BerriAI/litellm/pull/42206) 截至 2026-10-13 仍 open（draft、未 merge），2026-10-08 issue 下仍有人追問進度；[PR #42301](https://github.com/BerriAI/litellm/pull/42301)（已 merge、隨 v1.102.1 回植與 v1.104.0 釋出）是另開 `/openrouter/{path}` pass-through 並補 `openrouter/typesafe/jev-1.13` 價目列，只讓走新路由 `/openrouter/alpha/decisions` 的呼叫可正確計價，PR 本文未引用 #42200。main 現行 `typesafe_logging_handler.py` 仍無條件加 `typesafe/` 前綴，`usage.cost` 回退只對 `openrouter` provider 生效，故走 `/typesafe/{endpoint}` 指向 OpenRouter 的原場景仍會計價 $0；要避開請改走 `/openrouter/alpha/decisions`，雙前綴是否已修回查 PR #42206 狀態為準（GitHub API 一手、未實測）。**已被取代（2026-12-24）**：LiteLLM 自 v1.113.0 起移除整條 `/typesafe/...` 轉送路徑，升級後呼叫會回 404，所以這個 $0 計價問題只剩舊版會碰到。現在的做法是在 `model_list` 設好 `openrouter/typesafe/jev-1.14` 這類部署、改打 `/v1/systemone`，花費取自 OpenRouter 回應的 `usage.cost`（v1.104.3 起）；`/openrouter/alpha/decisions` 仍可用，但只轉送到 OpenRouter，不能切換供應商或負載平衡（[LiteLLM Decisions 文件](https://docs.litellm.ai/docs/decisions)與 [v1.113.0 release](https://github.com/BerriAI/litellm/releases/tag/v1.113.0) 一手、未實測計價）。廠商 blog 拿來對比的「既有 LLM input $0.20–$10/MTok」是**自選基準、未指名比較對象**。
+> **但掛牌價不等於帳單**：Jev 經 OpenRouter 呼叫時，是否另有 per-decision 計費未見任何來源說明；OpenRouter 帳戶層級的儲值手續費不在 model pricing 內；LiteLLM v1.113.0 之前的版本，走 `/typesafe/{endpoint}` 指向 OpenRouter 時成本追蹤會計價 $0（issue #42200），會影響自建成本監控，v1.113.0 起已移除這條轉送路徑（[release](https://github.com/BerriAI/litellm/releases/tag/v1.113.0) 一手、未實測計價）。廠商 blog 拿來對比的「既有 LLM input $0.20–$10/MTok」是**自選基準、未指名比較對象**。
 
 ### 「數學上不會 hallucinate／type error」：定義式保證，非實測 ⚠️
 
@@ -74,25 +66,25 @@ ayautomate 明言原宣稱「did not show up against these baselines」。官方
 
 ## 三、接入：兩個真正卡人的地方
 
-三條路徑，成熟度差很多：
+接入路徑有官方 SDK／API、OpenRouter 與 `langchain-typesafe` 三條，端點與模型清單見[官方 models 頁](https://docs.typesafe.ai/models)與 [OpenRouter Decisions API 指南](https://openrouter.ai/docs/guides/features/decisions)。動手前先處理版本別名：
 
-1. 官方 SDK 或 `POST /v1/systemone`，預設模型別名 `jev-latest` — 最穩。**別名會移動**：2026-10-14 官方推出 Jev 1.14，`jev-latest` 與 `jev-preview` 已改指向 1.14，定價與 context 上限同 1.13（[官方 models 頁](https://docs.typesafe.ai/models)一手，2026-10-29 查）。官方提醒別名移動會讓答案改變，依信心值設門檻的場景應改釘版本 ID 而非用別名；當前別名指向哪一版以官方 models 頁為準。**已被取代（2026-12-24）**：2026-12-16 推出 Jev 1.16 後，`jev-preview` 改指向 1.16，`jev-latest` 仍是 1.14。要釘版本建議釘 `jev-1.16.0`：它是首個長期支援版本，保證至少可用到 2028-12-16、淘汰前至少 12 個月通知；官方則預告約一個月內會對 1.13 與 1.14 發出淘汰通知（[官方 models 頁](https://docs.typesafe.ai/models)、[1.16 發布文](https://typesafe.ai/blog/jev-1-16)一手；淘汰仍是預告）。標準價不變，1.16 到 2026 年底半價；為舊版調過的信心門檻，換版前要用自己的資料重測。
-2. OpenRouter，有兩個呼叫面：(a) alpha 端點 `POST /api/alpha/decisions`，給純 HTTP 或 OpenRouter TypeScript／Python／Go SDK 用；(b) 非 alpha 的 `POST /api/v1/systemone`，與 TypeSafe 官方 SDK 同介面，既有 SDK 使用者只改 base URL（`https://openrouter.ai/api`）與 API key 即可切到 OpenRouter。兩者皆不走標準 chat-completions 模型池；Jev 本體（`typesafe/jev-1.13`）不出現在公開 `/api/v1/models`，該清單 2026-10-13 實查只有另行上架、走 chat completions 的 `typesafe/jev-router`，與 Jev 決策模型的關係官方頁未說明。**已被取代（2026-11-30）**：[OpenRouter Jev 指南](https://openrouter.ai/docs/guides/community/jev)現說明 Jev Router 就是用 Jev 替每個 request 挑模型與推理強度；主要模型 ID 也改為 `typesafe/jev-1.14`（另有追最新版的別名 `~typesafe/jev-latest`，1.13 仍可用）。公開模型清單仍只列 `typesafe/jev-router`，此半句不變（2026-11-30 實查）。**已被取代（2026-12-24）**：Decisions API 的正式路徑現為 `POST /api/v1/decisions`，新程式應接這條；alpha 路徑已不在文件上，但當天仍有回應。查模型清單要加參數 `/api/v1/models?output_modalities=decisions`，就會列出 Jev 1.13、1.14、1.16 與其他廠商的決策模型（[Decisions API 指南](https://openrouter.ai/docs/guides/features/decisions)一手，清單已實際查詢）。同一份清單標明 `~typesafe/jev-latest` 指向 1.16，和 TypeSafe 直連的 `jev-latest`（1.14）不是同一版，兩邊切換時答案可能改變。（[OpenRouter 官方 Jev 指南](https://openrouter.ai/docs/guides/community/jev)與 typesafe-sdk 指南一手；Wayback 2026-09-22 快照已有 v1/systemone，本頁 2026-09-22 建立時漏記，2026-10-13 補正。）
-3. `langchain-typesafe`（官方第一方套件，包成標準 Runnable，可 invoke／batch／compose、支援 LangSmith tracing）
+- **別名會移動，答案會跟著變**：官方提醒依信心值設門檻的場景應改釘版本 ID 而非用別名。要釘版本建議釘 `jev-1.16.0`，它是首個長期支援版本（[官方 models 頁](https://docs.typesafe.ai/models)、[1.16 發布文](https://typesafe.ai/blog/jev-1-16)一手）；為舊版調過的信心門檻，換版前要用自己的資料重測。
+- **名稱相近的別名在兩邊不是同一版**：OpenRouter 的 `~typesafe/jev-latest` 指向 1.16，TypeSafe 直連的 `jev-latest` 是 1.14（2026-12-24 查，OpenRouter 清單已實際查詢），兩邊切換時答案可能改變。
+- **OpenRouter 預設的模型清單查不到 Jev 決策模型**：公開的 `/api/v1/models` 只列 `typesafe/jev-router`（2026-11-30 實查），那是用 Jev 替每個 request 挑模型與推理強度的路由器（[OpenRouter Jev 指南](https://openrouter.ai/docs/guides/community/jev)）；要加參數 `/api/v1/models?output_modalities=decisions` 才會列出 Jev 各版與其他廠商的決策模型（2026-12-24 已實際查詢）。
 
 ### Context：直連超限硬失敗，OpenRouter 自動降級
 
-口徑要講精確，兩個數字都對但語境不同：**OpenRouter 標 32K**（其 FAQ 明言這是該平台上 TypeSafe 全系列最大值），**官方文件則是「單次 request 總額 64k，其中 `state` 加最長的那一題合計上限 32k」**。直接引用「context window 只有 32,000」在 OpenRouter 語境下字面正確，套到直連 API 則低估總額。**已被取代（2026-11-30）**：OpenRouter 現標 Jev context 為 262,144 tokens（state 加問題），32K 不再是該平台的上限，「字面正確」也不再成立；約 32,000 **bytes** 的文字量現在只是切換門檻，超過或含圖片的 request 改走 TypeSafe long-context 模式（[OpenRouter Jev 指南](https://openrouter.ai/docs/guides/community/jev)一手、未實測）。直連 API 的預設上限不受影響。
+直連 API 的預設上限是單次 request 總額 64k，其中 `state` 加最長的那一題合計 32k，超限是 **HTTP 400 硬失敗**，不會截斷降級；要放寬到 262k，得在每個需要的 request 自帶 long-context header，官方自陳較慢、較不準（[官方 models 頁](https://docs.typesafe.ai/models)一手，未實測）。
 
-超限是 **HTTP 400 硬失敗**，不會截斷降級。**已被取代（2026-11-30）**：此句只適用於直連 TypeSafe 且未帶 long-context header；經 OpenRouter 時，超過約 32,000 bytes 的 request 會自動改走較慢、較不準的 long-context 模式，也就是會降級（同上指南）。超過 262,144 tokens 時的行為指南未寫，不可推論成永不報錯。真正卡 32k 的是 state 體積（長文件、DOM），不是題數多寡——第三方建議「Treat 32K as a hard failure boundary and target well under it」，且提到 context rot 使實用上限低於標示值。
+經 OpenRouter 則相反：超過約 32,000 **bytes** 或含圖片的 request 會自動改走較慢、較不準的 long-context 模式，也就是會降級（[OpenRouter Jev 指南](https://openrouter.ai/docs/guides/community/jev)一手、未實測）。超過 262,144 tokens 時的行為指南未寫，不可推論成永不報錯。
 
-> **補充（2026-10-29）**：64k／32k 是**預設**上限，不是絕對上限。官方 models 頁現提供預設關閉的 Long context 選項：每個需要的 request 帶 `TypeSafe-Danger-Zone-Long-Context: true` header，單次 request 與單題 context 上限都拉到 262k，每 token 價格不變，但官方自陳較慢、較不準（[官方 models 頁](https://docs.typesafe.ai/models)一手，寫明 1.13 與 1.14 皆適用；未實測）。不帶 header 時超限仍是 400 硬失敗。此 header 是否經 OpenRouter 轉送生效，官方頁未寫明。**已被取代（2026-11-30）**：OpenRouter 對大請求與含圖片請求自動走 long-context 模式，[OpenRouter Jev 指南](https://openrouter.ai/docs/guides/community/jev)未要求呼叫端自帶 header（「自帶 header 是否被轉送」字面上仍未寫）。
+真正卡 32k 的是 state 體積（長文件、DOM），不是題數多寡——第三方建議「Treat 32K as a hard failure boundary and target well under it」，且提到 context rot 使實用上限低於標示值。
 
 ### middleware 層還不能押
 
-把 Jev 真正插進 agent 決策點的兩個 LangChain middleware（`ModelRouterMiddleware` 模型路由、`AutoModeMiddleware` 工具風險攔截）**官方明標 experimental**（[官方整合文件](https://docs.langchain.com/oss/python/integrations/providers/typesafe)逐字寫「The package includes two experimental middleware」，已發布 wheel 的 `experimental/middleware` 也只有這兩個；官方文件與套件一手），需裝 `langchain-typesafe[experimental]`，文件寫「APIs may change without notice」，套件本身仍在 pre-release alpha（2026-09-22 查證時為 `0.0.1a3`，此版號會很快過期，回查官方 release 頁為準），且有多筆未結 bug。**已被取代（2026-11-30）**：兩個 middleware 已移入 langchain 核心 `langchain.agents.middleware`，狀態為 **beta**，需 `langchain>=1.5.0`，以 `classifier=TypeSafeClassifier()` 傳入；`langchain_typesafe.experimental.middleware` 自 0.1.0 起棄用、預告 0.2.0 移除，照上述 `[experimental]` 舊匯入會走到棄用路徑（[官方整合文件](https://docs.langchain.com/oss/python/integrations/providers/typesafe)與 [PyPI README](https://pypi.org/project/langchain-typesafe/) 一手）。套件也已不是 pre-release alpha（PyPI 0.1.0 於 2026-11-11 上傳）。beta 仍帶「Its API may change without notice」警語（[原始碼](https://github.com/langchain-ai/langchain/blob/master/libs/langchain_v1/langchain/agents/middleware/auto_mode.py)），未實測。`AutoModeMiddleware` 另有一個未修的 bug：不傳 `criteria` 時，內建的風險判準不會套用，也沒有任何提示，Jev 只收到 `instructions` 那段說明；官方文件的範例正是這種寫法，所以使用時要明確傳入 `criteria=NoulCriteria(true=..., false=...)`（[issue #42021](https://github.com/langchain-ai/langchain/issues/42021)，2026-12-24 仍 open，master 原始碼相符，未實跑）。`SkillsMiddleware` 屬於 deepagents、不在 TypeSafe 套件內；把它換成 Jev 判斷的作法目前只見第三方社群專案 [langchain-skill-router](https://github.com/deyna256/langchain-skill-router)（以 `JevJudge` 接 Jev），不是官方整合（repo 一手、未實測）。
+把 Jev 真正插進 agent 決策點的兩個 LangChain middleware（`ModelRouterMiddleware` 模型路由、`AutoModeMiddleware` 工具風險攔截）仍是 **beta**，帶「Its API may change without notice」警語（[原始碼](https://github.com/langchain-ai/langchain/blob/master/libs/langchain_v1/langchain/agents/middleware/auto_mode.py)），未實測。`AutoModeMiddleware` 另有一個未修的 bug：不傳 `criteria` 時，內建的風險判準不會套用，也沒有任何提示，Jev 只收到 `instructions` 那段說明；官方文件的範例正是這種寫法，所以使用時要明確傳入 `criteria=NoulCriteria(true=..., false=...)`（[issue #42021](https://github.com/langchain-ai/langchain/issues/42021)，2026-12-24 仍 open，master 原始碼相符，未實跑）。`SkillsMiddleware` 屬於 deepagents、不在 TypeSafe 套件內；把它換成 Jev 判斷的作法目前只見第三方社群專案 [langchain-skill-router](https://github.com/deyna256/langchain-skill-router)（以 `JevJudge` 接 Jev），不是官方整合（repo 一手、未實測）。
 
-> **範圍要收窄**：`TypeSafeClassifier` 本身**不在** experimental 範圍，自行接線走 classifier 是受支援路徑。「不成熟」只適用於 middleware 層，不適用於整個整合。（2026-11-30 補：結論方向不變，但 middleware 層現為 langchain 核心的 beta，不再是 experimental 附加品，且接受任意 decision model 當 classifier，見上段。）
+> **範圍要收窄**：用 `TypeSafeClassifier` 自行接線是受支援路徑。「不成熟」只適用於 middleware 層，不適用於整個整合。
 
 ## 四、什麼時候划算、什麼時候別用
 
@@ -108,7 +100,7 @@ ayautomate 明言原宣稱「did not show up against these baselines」。官方
 
 **缺的那一格**：官方與所有第三方的對照組都是 LLM，沒有人拿 Jev 對上已 fine-tune 的 encoder——而 encoder 正是 Jev 主打情境（routing／分類）的既有主場。沒有這一格，就無法回答「什麼情境真的該換掉既有 classifier」。**已被取代（2026-12-24）**：已有人測過，結論是**用自家標註資料訓練的分類器多半不該直接換成 Jev；沒有標註資料、標籤意思又直白時，直接用 Jev 往往就夠**。[arXiv 2611.20191](https://arxiv.org/abs/2611.20191) 拿 Jev 替換 24 篇 ACL 系論文的預測器：46 個英文測試集只有 12 個能直接取代，其中原方法用該論文標註資料訓練的 38 個只取代 4 個。有 500 筆訓練標註（另加驗證集）時，校準加優化問題補上與原方法差距的中位 72%，fine-tuned RoBERTa／DeBERTa 補 59%，LoRA 微調 Qwen3.8-27B 補 97%（單一 preprint、未同儕審查，測 1.13，沒有測延遲）。選 pattern 前的 gate 判準見 [[Agent-工作流-Pattern-藍本庫]]：複雜度是最後手段，能用既有簡單解就別換。
 
-**Jev 已不是唯一選項**：同類介面現在有多家供應，選型問題變成「用哪個決策模型」。OpenAI 的 [Decisions API](https://developers.openai.com/api/docs/guides/decisions) 已正式推出（目前只支援 `gpt-6-luna`，未快取 input 每百萬 token 0.10 美元、output 不收費）；OpenRouter 上多數請求換掉 `model` 就能比較各家，但同一題的機率各家不同，[換模型要重新挑門檻](https://openrouter.ai/docs/guides/community/jev)；需要自架時，NVIDIA 在 [Hugging Face](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16) 放出 Nemotron 3.5 Decision 8B 的權重（以上皆官方一手、未實測，2026-12-24 查）。
+**Jev 已不是唯一選項**：同類介面現在有多家供應，選型問題變成「用哪個決策模型」。OpenAI 有 [Decisions API](https://developers.openai.com/api/docs/guides/decisions)；OpenRouter 上多數請求換掉 `model` 就能比較各家，但同一題的機率各家不同，[換模型要重新挑門檻](https://openrouter.ai/docs/guides/community/jev)；需要自架時，NVIDIA 在 [Hugging Face](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16) 放出 Nemotron 3.5 Decision 8B 的權重（以上皆官方一手、未實測，2026-12-24 查）。
 
 ## 五、型別保證的真實價值：兩個獨立旁證
 
@@ -165,7 +157,7 @@ TypeSafe 官方 jaggedness 文件（[docs.typesafe.ai/model-jaggedness/jev-1.13]
 
 ## 九、開放問題
 
-1. 經 OpenRouter（alpha decisions 或 v1/systemone 任一端點）計費時，除 token 掛牌價外是否另有 per-decision 費用、最低收費或 rate limit？官方 Jev 指南只寫 input token 計費、output 免費，無 per-decision 與 rate limit 說明；無任何帳單層級實測。
+1. 經 OpenRouter 計費時，除 token 掛牌價外是否另有 per-decision 費用、最低收費或 rate limit？官方 Jev 指南只寫 input token 計費、output 免費，無 per-decision 與 rate limit 說明；無任何帳單層級實測。
 2. 機率是否真的 well-calibrated？三個第三方 repo 分歧過大，需回讀測試集與評分程式才能判斷分歧來自任務難度、OOD 程度還是評測方法。**已被取代（2026-12-24）**：校準好壞主要看題型與任務難度。[arXiv 2609.37647](https://arxiv.org/abs/2609.37647) 在 37 個資料集上測得 Choice 整體 ECE 0.028，失準集中在準確率低的資料集，且多半是過度自信；一次問很多標籤的 Noul 會嚴重高估 yes（ECE 0.168），門檻必須重調。[TypedBench](https://arxiv.org/abs/2610.11392) 卻測到系統性信心不足、對措辭敏感，所以門檻仍要用自己的資料逐題校準（兩篇皆為未同儕審查的 preprint，前者測 1.13）。
 3. **同一任務、同一延遲預算下，Jev 對上已 fine-tune 的 encoder 誰划算？** 這是「該不該換掉既有 classifier」的關鍵，目前無人測過。**已被取代（2026-12-24）**：準確率已有實測，見第四節；同一延遲預算下的比較仍缺，該論文明言沒有量測推論延遲。
 4. 預設 32k（state＋最長問題）在真實 agent harness 的 state 體積下多快撞牆？有無成熟的 state reduction 模式？目前只有零星踩雷紀錄。官方 Long context header 可把上限拉到 262k（OpenRouter 則自動切換，見第三節），但「較慢、較不準」到什麼程度官方未量化，也無第三方實測，換長 context 還是做 state reduction 仍無依據可判。

@@ -30,16 +30,12 @@ PlantText（[planttext.com](https://www.planttext.com/)）是 PlantUML 的免費
 
 ### 1. GUI 直開
 
-- **DBeaver**：連上 DB 後雙擊 schema 或表，切到 Diagram 分頁即有（[官方文件](https://dbeaver.com/docs/dbeaver/ER-Diagrams/)，未實測）；[[不讀碼時該看哪些圖]] 查證中它是唯一提供 ER 記法選項的工具（做成檢視時即時切換）。
+- **DBeaver**：連上 DB 就能看（[官方文件](https://dbeaver.com/docs/dbeaver/ER-Diagrams/)，未實測）；[[不讀碼時該看哪些圖]] 查證中它是唯一提供 ER 記法選項的工具（做成檢視時即時切換）。
 - **phpMyAdmin Designer 分頁**：選定資料庫後點 Designer 分頁就能看關聯圖，Laradock 內附 phpMyAdmin、不必另外安裝。要保存手動排好的版面，得先設好 phpMyAdmin 的 configuration storage（[官方文件](https://docs.phpmyadmin.net/en/latest/relations.html)把它列為使用 Designer 的前提；依 [5.2.3 原始碼](https://github.com/phpmyadmin/phpmyadmin/blob/RELEASE_5_2_3/libraries/classes/Database/Designer/Common.php)，沒設時仍會畫出已宣告的 FK，只是位置存不下來；未實測）。[Laradock 的 compose 設定](https://github.com/laradock/laradock/blob/master/phpmyadmin/compose.yml)沒有指定這個儲存庫，所以表多、打算花時間排版時，先到 Operations 分頁讓 phpMyAdmin [建立儲存表](https://docs.phpmyadmin.net/en/latest/setup.html#zero-configuration)。
 
 ### 2. tbls 直接吐 svg——預設輸出就是 svg，不經任何 diagram 語言
 
-```bash
-tbls doc mysql://user:pass@localhost:3306/mydb docs/schema
-```
-
-產出整組 markdown 文件＋每張表一個 ER svg，`distance` 預設 1，天然就是切片。三個提醒（第一、三項出自 [[不讀碼時該看哪些圖]] 的查證）：
+`tbls doc` 產出整組 markdown 文件＋每張表一個 ER svg，`distance` 預設 1，天然就是切片。三個提醒（第一、三項出自 [[不讀碼時該看哪些圖]] 的查證）：
 
 - **先確認 schema 有沒有宣告 FK**——如 Laravel migration 沒寫 `foreignId()->constrained()`，圖上會沒有邊；讀圖前先確認每條邊是宣告的還是推論的。
 - **沒宣告 FK 也能讓 tbls 依命名補邊**：在 `.tbls.yml` 的 `detectVirtualRelations:` 下設 `enabled: true`、`strategy: default`，就會把 `some_table.user_id` 連到 `users.id`，正好符合 Laravel／Rails 慣例；`original_company_id` 這類對不到表名的欄位，再用 `relations:` 手動宣告（[官方 README](https://github.com/k1LoW/tbls/blob/main/README.md)）。這兩種補出的邊在 svg 上都是虛線、真 FK 是實線（[圖模板原始碼](https://github.com/k1LoW/tbls/blob/v1.97.0/output/dot/templates/table.dot.tmpl)，未實跑），但命名推論仍可能連錯。
@@ -65,7 +61,7 @@ tbls doc mysql://user:pass@localhost:3306/mydb docs/schema
 
 載入後預設空白 → 搜尋一張起點表 → 沿關聯往外點 → 每個 use case 存一張視圖。比靜態圖更貼近「探索陌生大庫」的需求，同樣讀 metadata、不手寫。
 
-**免費方案只適合當下探索，不能存視圖**：可以建專案但不能儲存，每個專案上限 2 個 layout、每個 layout 10 張表；要長期保留至少得用付費的 Solo 方案（[官方定價頁](https://azimutt.app/pricing)，2026-12-24 的額度，未註冊實測），[自架版](https://azimutt.app/docs/installation)預設也只有免費功能。想免費又能留存每個 use case 的切片，改用 tbls 的 [`viewpoints`](https://github.com/k1LoW/tbls/blob/main/README.md)。
+**免費方案只適合當下探索，不能存視圖**：可以建專案但不能儲存，要長期保留得付費（[官方定價頁](https://azimutt.app/pricing)，2026-12-24 查，未註冊實測），[自架版](https://azimutt.app/docs/installation)預設也只有免費功能。想免費又能留存每個 use case 的切片，改用 tbls 的 [`viewpoints`](https://github.com/k1LoW/tbls/blob/main/README.md)。
 
 ## 與本 vault 呈現拍板的交點
 

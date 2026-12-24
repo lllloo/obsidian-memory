@@ -54,8 +54,8 @@ Ronacher 另外提醒，大家一起加量時，GitHub 與一些老網站承受�
 
 ## harness 接下來要補的能力
 
-- **可暫停與恢復的 agent**（[15:01](https://www.youtube.com/watch?v=JNexz3Tbiu8&t=901s)）：整夜跑上千個 issue 時不可能手動重啟，agent 與它編排的 workflow 都要能停、能回來。這也讓便宜的 flex 推論變得可用：等 token 的幾分鐘內把 agent 與沙箱一起暫停，不讓其他資源空轉。現在可以試的是 Earendil 開源的 [Pi Durable](https://github.com/earendil-works/pi/tree/main/packages/durable)：每一步先寫進儲存，程序中斷後重開就能接著跑，任務也能睡眠到指定時間再醒來。它是做 agent 應用的框架，不是終端機版 Pi 的功能，官方標為實驗性（未實測）。
-- **Code mode**（[16:49](https://www.youtube.com/watch?v=JNexz3Tbiu8&t=1009s)）：除了 Bash 再給 agent JavaScript，讓工具呼叫在程式裡跑迴圈與分支，不必每次都過模型的 context。他把這個想法歸功於 Cloudflare，並說 Pi 與 Codex 已能這樣協調大批工具呼叫。Pi 的 codemode 預設關閉，MCP server 需要時才自動打開；要自己開，在 `~/.pi/agent/settings.json` 加 `"defaultTools": ["+codemode"]`，或單次執行 `pi --tools +codemode`（[官方文件](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/cli.md#enable-codemode)，未實測）。
+- **可暫停與恢復的 agent**（[15:01](https://www.youtube.com/watch?v=JNexz3Tbiu8&t=901s)）：整夜跑上千個 issue 時不可能手動重啟，agent 與它編排的 workflow 都要能停、能回來。這也讓便宜的 flex 推論變得可用：等 token 的幾分鐘內把 agent 與沙箱一起暫停，不讓其他資源空轉。Earendil 開源的 [Pi Durable](https://github.com/earendil-works/pi/tree/main/packages/durable) 是這個方向的實驗性框架，不是終端機版 Pi 的功能（未實測）。
+- **Code mode**（[16:49](https://www.youtube.com/watch?v=JNexz3Tbiu8&t=1009s)）：除了 Bash 再給 agent JavaScript，讓工具呼叫在程式裡跑迴圈與分支，不必每次都過模型的 context。他把這個想法歸功於 Cloudflare，並說 Pi 與 Codex 已能這樣協調大批工具呼叫。
 - **分類模型**：在 code mode 的程式裡，每個判斷點交給便宜又快的分類模型。他舉的例子是 3,000 筆客服請求：coding agent 只寫一次分流程式，每筆請求由分類模型決定交給 agent 處理或回頭問客戶；全交給 coding agent 判斷，他估要幾個小時。
 
 ## 強度與限制
@@ -64,6 +64,6 @@ Ronacher 另外提醒，大家一起加量時，GitHub 與一些老網站承受�
 - **數據性質**：全部是他一個人的 session，各模型做的任務不同，沒有對照組；糾正次數靠關鍵字標記。有些模型因樣本太少沒放進工具比較。閱讀頁也註明這些數字描述的是他日常用法的變化。
 - **口述與投影片不一致**：口述說 Opus 4.6 的兩分半鐘是「去年 12 月」，投影片圖說的統計期間從 3 月起；每日 prompt 數與固定維護的專案數也有上述出入。引用時兩個來源都要標。
 - **3,000 筆客服分流**是提議的流程，沒有實跑；「幾個小時」是估計，勿引用成量測結果。
-- **分類模型的名字**：[投影片原圖](https://assets.ai.engineer/sites/aiecode2025/sha256/4f348c5072e92ef4ee28848e078a0d5ce7e7e5565d9d848b722618f6329dc5fb.webp)寫的是 Jev 與 Clef；閱讀頁圖說的 "Fev" 是把花體 J 看錯，逐字稿的 "Jeff" 即 Jev，2:51 的 "Chef" 應該也是，但沒有投影片佐證。兩者都能在 Pi 的 codemode 用 `models.classify()` 呼叫（[Pi CHANGELOG](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)），介紹見 [[Jev-與-System-One-模型]]。
+- **分類模型的名字**：[投影片原圖](https://assets.ai.engineer/sites/aiecode2025/sha256/4f348c5072e92ef4ee28848e078a0d5ce7e7e5565d9d848b722618f6329dc5fb.webp)寫的是 Jev 與 Clef；閱讀頁圖說的 "Fev" 是把花體 J 看錯，逐字稿的 "Jeff" 即 Jev，2:51 的 "Chef" 應該也是，但沒有投影片佐證。兩個模型的介紹見 [[Jev-與-System-One-模型]]。
 
 Code mode 在 Claude Code 與 Codex 的實作差異見 [[四套-coding-agent-能力差異對照]]。「模型變強後工具可以更少」可對照 [[Philipp-Schmid-刪掉九成-harness-反而更好]]：Ronacher 只報了 Bash 的呼叫占比，Schmid 的數據則顯示純 Bash 的 harness 成本最高，占比高不等於划算。跨場對照見 [[AI-Engineer-演講精華-軟體工廠的規則與代價]]。

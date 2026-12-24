@@ -77,8 +77,7 @@ Subagent 的用途也在這裡。投影片標題是 "Subagents are not for playi
 - 勿引用：七小時相當於「一到兩週的工作量」，是合作對象事後的估計（[9:31](https://www.youtube.com/watch?v=rmvDxxNubIg&t=571s)）；「99% 的程式碼由 AI 出貨」是他描述的未來情境，不是當時的數據。
 - 40% 是經驗值，講者自己說因模型與任務而異。
 - 這是 2025 年底的演講，可能已過時的類別：Claude Code 的 context 大小與自動 compaction 行為、各工具的 subagent 與 skill 功能、HumanLayer 的產品與公司狀態、spec-driven development 一詞的流行用法。
-  - 2026-12-24 查到的 Claude Code 現況：他講的視窗約 168,000 tokens，40% 大約是 6 萬 7 千；現在原生 1M 視窗的模型預設接近 400K 才[自動壓縮](https://code.claude.com/docs/en/model-config.md#compaction-near-400k-on-a-1m-model)，要早一點壓縮可用 `/autocompact 200k` 這類指令。查不到 40% 在 1M 視窗上的量測，不要直接換算。MCP 工具定義現在也預設[延後載入](https://code.claude.com/docs/en/mcp.md#scale-with-mcp-tool-search)，開場就占掉四成的情況較少見（官方文件一手，未實測）。
-  - HumanLayer 已併入 Factory，代管服務在 2026-12-04 [關閉](https://www.humanlayer.com/shutdown)，只剩 Apache 2.0 開源版可自架。
+  - 他講的視窗約 168,000 tokens，40% 大約是 6 萬 7 千；現在已有原生 1M 視窗的模型，但 2026-12-24 查不到 40% 在 1M 視窗上的量測，不要直接換算。MCP 工具定義現在也預設[延後載入](https://code.claude.com/docs/en/mcp.md#scale-with-mcp-tool-search)，開場就占掉四成的情況較少見（官方文件一手，未實測）。
 
 ## 相關頁面
 

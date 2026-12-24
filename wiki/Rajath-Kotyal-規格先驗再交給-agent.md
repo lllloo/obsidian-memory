@@ -94,8 +94,6 @@ Kotyal 自我介紹是 AWS automated reasoning group 成員，講的是他近期
 - **一律問二選一**：A 一律是「維持原樣」，B 一律是「改成某個具體方案」；也可以讓 LLM critic 代為選擇。回答完由 LLM 改寫受影響的需求。
 - **部落格自承的弱點**：最大瓶頸是隱含領域知識（「訂單送出前不能取消」「已退款的款項不能再退一次」這類「暗物質」）。少了這些約束，solver 會在現實中根本不可能發生的情境裡回報問題，也就是誤報。
 
-**產品現況**（2026-11-19 讀官方文件）：Kiro 產生 requirements 之後，chat 和編輯器的 Continue 選單都會出現 **Analyze Requirements**，與 Proceed to Design 並列；分析要跑「幾分鐘而非幾秒」，結果以釐清問題的形式陸續出現在 chat；目前只支援 feature spec，不支援 bugfix 等其他 spec 類型。2026-12-24 查到的現況：[官方功能表](https://kiro.dev/docs/specs/)標示這項分析在 Kiro IDE 與 Kiro CLI 都能用，Web 與 Mobile 不支援；除了 feature spec，沒有記錄類型的 spec 也能分析（官方文件一手，未實測）。支援範圍可能變動，以官方文件為準。
-
 ## 回查結果
 
 | 說法 | 一手來源 | 核對結果 |

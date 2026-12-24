@@ -26,7 +26,7 @@ Robert C. Martin 在 2026-07-23 的[推文](https://x.com/unclebobmartin/status/
 
 > Lots of times I just use unit tests and **crap evaluation**. That seems to work pretty well.
 
-`crap` 是 **CRAP（Change Risk Anti-Patterns）度量**，不是形容詞。斷句斷在 `crap` 後面，意思從「我用 CRAP 度量」反轉成「我隨便測測」。佐證是決定性的：他自己有 [`crap4java`](https://github.com/unclebob/crap4java)（★277）、`crap4clj`、`crap4go` 三個 repo。
+`crap` 是 **CRAP（Change Risk Anti-Patterns）度量**，不是形容詞。斷句斷在 `crap` 後面，意思從「我用 CRAP 度量」反轉成「我隨便測測」。佐證是決定性的：他自己有 [`crap4java`](https://github.com/unclebob/crap4java)、`crap4clj`、`crap4go` 三個 repo。
 
 **誤讀二：「七道閘門是他的標準做法」。** 同一則前串裡他自己就打了折：
 
@@ -44,15 +44,15 @@ Robert C. Martin 在 2026-07-23 的[推文](https://x.com/unclebobmartin/status/
 | Quality metric（CRAP） | `crap4clj` | `crap4go` | `crap4java` |
 | 重複偵測（DRY） | `dry4clj` | `dry4go` | `dry4java` |
 
-外加幾個只有 Clojure 版的：`dependency-checker`（元件邊界與依賴方向）、`deintroverter4clj`（見第三節第 7 項）、`speclj-structure-check`。跨語言的則是 [`Acceptance-Pipeline-Specification`](https://github.com/unclebob/Acceptance-Pipeline-Specification)（★168，Go/Babashka），以及編排層 [`swarm-forge`](https://github.com/unclebob/swarm-forge)（★1982）。
+外加幾個只有 Clojure 版的：`dependency-checker`（元件邊界與依賴方向）、`deintroverter4clj`（見第三節第 7 項）、`speclj-structure-check`。跨語言的則是 [`Acceptance-Pipeline-Specification`](https://github.com/unclebob/Acceptance-Pipeline-Specification)，以及編排層 [`swarm-forge`](https://github.com/unclebob/swarm-forge)。
 
 **這些不是散落的玩具，有一份憲法把它們接起來。** `swarm-forge` 的 `swarmforge/constitution/articles/engineering.prompt` 開頭就是工具採購指令：
 
 > On startup, procure the latest version of each required CRAP, mutation, and DRY tool for the project language directly from the listed `github.com/unclebob/...` repositories and get each one ready to run.
 
-（條文由 main 共用，各 pack 分支只放 `project.prompt` 與 `local-*.prompt` 特化；採購指令與 Guardrails 原句 2026-10-13 仍在——[main README](https://github.com/unclebob/swarm-forge/blob/main/README.md) 與 main tree 經 GitHub API 直讀。）
+（採購指令與 Guardrails 原句 2026-10-13 仍在，經 GitHub API 直讀。）
 
-`swarm-forge` 提供三種 pack 編制（另有 project-manager／lieutenant 兩種多專案 forge，見表後更新），直接對應閘門的取捨光譜：
+`swarm-forge` 提供三種 pack 編制，直接對應閘門的取捨光譜：
 
 | 編制 | 角色 | 什麼時候用 |
 |---|---|---|
@@ -60,15 +60,12 @@ Robert C. Martin 在 2026-07-23 的[推文](https://x.com/unclebobmartin/status/
 | `four-pack` | specifier → coder → refactorer → architect | 中型，要 Gherkin 規格但不把每道閘門拆成獨立 agent |
 | `six-pack` | specifier → coder → cleaner → architect → hardender → QA | 大型，每道品質閘門各有專責 agent |
 | `adversaries` | coder ↔ reviewer | **對抗式雙人組**，見第四節前的專節——這個編制推翻了「沒人讀碼」的字面理解 |
-| `squad` | squad-leader（＋動態生成的隱形 agent） | 實驗中：常駐一個可見的 leader，其餘 agent 由後續切片動態產生 |
 
-（分支清單與角色檔為 2026-08-09 經 GitHub API 直讀，`squad` 分支只有 leader 一個角色檔，屬未完成的實驗。）
+（角色檔為 2026-08-09 經 GitHub API 直讀。`adversaries` 在 [main README](https://github.com/unclebob/swarm-forge/blob/main/README.md) 裡列為「separate experimental workflows、非產品」，2026-10-13 直讀。）
 
-**2026-10-13 更新**（gh api 直讀分支 tree 與 [main README](https://github.com/unclebob/swarm-forge/blob/main/README.md)；未實際安裝執行 `get-swarm-forge` 驗證產品行為）：repo 現有 9 支分支。main 自 2026-09-01 起改為 landing page、installer 來源、共用 runtime 與共用工程憲法，本身不再是可跑的 forge；README 將 two/four/six-pack 列為 `get-swarm-forge` pack 產品，另新增 `project-manager`（可選 two/four/six-pack 模板的多專案 forge，附 host lieutenant）與 `lieutenant`（單一可設定專案模板＋planning lieutenant）兩種多專案 forge；`squad`、`sprint-module-squad`、`adversaries` 明文為「separate experimental workflows、非產品」。`squad` 分支已於 2026-08-20 加入 `troubleshooter` 常駐角色，並有 11 個 `role-templates`（analyst、architect、cleaner、code-reviewer、gherkin-writer、hardener、implementer、qa-procedure-writer、qa、senior-implementer、system-analyst），上句「只有 leader 一個角色檔」為當時快照、現已不成立。
+2026-09-30 起他另做了一組跨語言版本：[`crapper`](https://github.com/unclebob/crapper)（CRAP）、[`mutator`](https://github.com/unclebob/mutator)（mutation）、[`dryer`](https://github.com/unclebob/dryer)（結構重複），一個工具同時支援多種語言，不必再按語言各裝一套。`swarm-forge` 的 `engineering.prompt` 目前仍只列本節第一張表的舊工具。（**high**：README 與條文直讀，未實際執行。）
 
-2026-09-30 起他另做了一組跨語言版本：[`crapper`](https://github.com/unclebob/crapper)（CRAP）、[`mutator`](https://github.com/unclebob/mutator)（mutation）、[`dryer`](https://github.com/unclebob/dryer)（結構重複），一個工具同時支援 Clojure、Java、Go、TypeScript、Rust、Python、Swift，不必再按語言各裝一套。`swarm-forge` 的 `engineering.prompt` 目前仍只列上表的舊工具。（**high**：README 與條文直讀，未實際執行。）
-
-而 @rfleury 在串裡問的「你到底用這套做了什麼」，答案是 [`empire-2025`](https://github.com/unclebob/empire-2025)——經典戰棋遊戲 Empire 的 Clojure 重製版（★87，約 6 MB，100×60 地圖、九種兵種、電腦 AI）。這個答案很重要，第四節會回來談。
+而 @rfleury 在串裡問的「你到底用這套做了什麼」，答案是 [`empire-2025`](https://github.com/unclebob/empire-2025)——經典戰棋遊戲 Empire 的 Clojure 重製版。這個答案很重要，第四節會回來談。
 
 ## 三、逐項研究
 
@@ -108,17 +105,7 @@ feature 檔 → gherkin parser → JSON IR → 驗收進入點產生器 → 專�
 
 **這是把 mutation 的思路搬上驗收層，用來抓一種特定的假測試**：Gherkin 場景寫得漂漂亮亮、也綠了，但 step definition 根本沒把 example 表格裡的值接到系統上——換掉數字，測試照樣綠。這正是 [[用測試約束-AI-產碼]] 第一節「同義反覆」與「弱斷言」在驗收層的化身，而該頁原本沒有對應的偵測手段（那頁的 mutation 只談原始碼層）。**這一項是本次研究對既有頁的實質補充。**
 
-`mutator-spec.md` 定義的變異規則是**型別推斷式的值擾動**，刻意不含領域語意（「The portable mutator must not define command, enum, or domain-specific swaps」），且對固定路徑與原值為決定性偽隨機：
-
-| 值型別 | 變異方式 | 例 |
-|---|---|---|
-| 整數 | 加一個非零隨機差 | `20 → 27` |
-| 浮點 | 加一個非零隨機差 | `3.14 → 2.89` |
-| 布林 | 取反 | `true → false` |
-| null／nil／none | 換成非空字串 | — |
-| ISO-8601 日期時間 | 依精度移動非零量 | `2026-05-13 → 2026-05-15` |
-| 逗號分隔清單 | 隨機挑一項遞迴變異 | `2, 5, 8 → 2, 11, 8` |
-| 其他字串 | dither（插入／刪除／置換／相鄰交換／改大小寫） | `accepted → accfpted` |
+`mutator-spec.md` 定義的變異規則是**型別推斷式的值擾動**（例如整數 `20 → 27`、字串 `accepted → accfpted`），刻意不含領域語意（「The portable mutator must not define command, enum, or domain-specific swaps」），且對固定路徑與原值為決定性偽隨機。
 
 **兩條防「為了分數而作弊」的規則寫在角色檔裡，值得單獨抄。** `specifier.prompt`：
 
@@ -229,7 +216,7 @@ QA 在 `six-pack` 裡是一條完整的鏈，兩份角色檔講得很明白。`s
 
 原始碼層的 mutation 在 [[用測試約束-AI-產碼]] 已有完整證據盤點（Thoughtworks Radar Vol.34 唯一押注的一項（Vol.35 已升 Adopt，見該頁）、Meta ACH 的生產規模一手、以及待測碼本身可能有 bug 時 MSI 不適用的方法論缺口），此處只記他的增量。
 
-他的 `clj-mutate` 用一個**差分機制**解成本問題：原始碼檔尾嵌一份 manifest，預設**只變異上次執行後改動過的 top-level form**——**已被取代（2026-10-13）**：自 2026-09-14 起（commit 1517f95）差分快照改存 `.metrics/mutate/<path>.edn`、不再嵌在原始碼檔尾，殘留的舊 footer 讀一次後即剝除；差分預設改為「重試上輪存活者＋新增／改寫的 top-level form」，未變動 form 的已殺結果不重跑（見 [README「Snapshots」節](https://github.com/unclebob/clj-mutate/blob/master/README.md)；一手 repo git log 與 README 原文核對，未實跑工具驗證）——並支援 `--lines` 只重測上一輪的存活者。這與 Meta ACH「不做全量變異」的方向一致，但手段不同——ACH 靠「只產與特定關注議題相關的 fault」縮範圍，他靠「只測改動過的部分」縮範圍。前者需要人先指定關注議題，後者不需要，代價是不會回頭複驗舊碼（新機制會持續重試存活者，此代價已部分緩解）。
+他的 `clj-mutate` 用一個**差分機制**解成本問題：預設只變異**新增或改寫的 top-level form**，加上重試上輪的存活者，未變動 form 的已殺結果不重跑（見 [README「Snapshots」節](https://github.com/unclebob/clj-mutate/blob/master/README.md)；原文核對，未實跑工具驗證）。這與 Meta ACH「不做全量變異」的方向一致，但手段不同——ACH 靠「只產與特定關注議題相關的 fault」縮範圍，他靠「只測改動過的部分」縮範圍。前者需要人先指定關注議題，後者不需要，代價是不會回頭複驗沒改動的舊碼（存活者除外）。
 
 一個小細節透露了紀律：`crap.cljc` 的檔頭是 `;; mutation-tested: 2026-03-04`——工具自己也跑過自己。
 
@@ -368,14 +355,14 @@ blocked="$(printf '%s\n' "$changed" \
 | `crap4clj` 實作的是教科書 CRAP 公式 `CC²×(1−cov)³+CC` | **high**：直接讀 `src/crap4clj/crap.cljc` 原始碼 |
 | CRAP 實質上是複雜度上限（CC>30 無法靠測試贖回） | **high**：公式的數學性質，可自行驗算 |
 | 「crap evaluation」指 CRAP 度量而非自嘲 | **high**：前串原文＋他自有三個 crap4* repo |
-| 閘門數隨專案規模調整，非固定清單 | **high**：他本人推文＋`swarm-forge` 的 two/four/six-pack 三種 pack，加 project-manager／lieutenant 多專案 forge（2026-10-13 直讀） |
+| 閘門數隨專案規模調整，非固定清單 | **high**：他本人推文＋`swarm-forge` 的 two/four/six-pack 三種 pack（2026-10-13 直讀） |
 | gherkin mutation ＝變異 Gherkin example 值、非變異原始碼 | **high**：`Acceptance-Pipeline-Specification` README 明文定義 |
 | 覆蓋率控制測試數量後只與有效性低至中度相關 | **high**：ICSE 2014 同儕審查、31,000 組測試套件；本頁引用的是摘要，未逐段核對全文 |
 | 驗收規格與 parser 被 CI 機械鎖定，agent 改不了 | **high**：`acceptance-boundary-guard.yml` 與 `scripts/check-acceptance-boundary.sh` 全文可讀，`pull_request` 與 `push` 皆觸發。**已被取代（2026-12-24）**：「agent 改不了」不成立，沒有分支保護，鎖定後仍有 commit 改了驗收檔並留在主線，見第四節第 1 點 |
 | 驗證本身（測試／mutation／CRAP）沒有獨立於 agent 的權威副本 | **medium-high**：`empire-2025` 唯一的 workflow 只做邊界檢查，其餘為本地指令鏈；無法排除未公開的本地機制 |
 | ~~護欄僅存在於 prompt 層，無機械強制~~ | **已於 2026-08-09 第二輪查證推翻**：初判漏看 `.github/workflows/`，實際上第 4 層（保護護欄本身）已機械化。原判定不成立，保留此列作為紀錄。2026-12-24 補正：那道機械檢查只偵測、不阻擋 |
 | 他派了一個對抗式 reviewer agent 去讀碼，判準是 Clean Architecture 四項 | **high**：`swarm-forge` `adversaries` 分支 `reviewer.prompt` 全文可讀 |
-| gherkin mutator 的變異規則為型別推斷式值擾動、不含領域語意 | **high**：`mutator-spec.md` 直讀，含規則順序與範例 |
+| gherkin mutator 的變異規則為型別推斷式值擾動、不含領域語意 | **high**：`mutator-spec.md` 直讀 |
 | `--level soft` 可能沿用實作已變更之 scenario 的舊結論 | **medium-high**：三檔定義與 hardender 用法皆直讀，此推論依定義導出、未實測 |
 | empire-2025 屬規格封閉、行為可決定的領域 | **high**：README 與 AGENTS.md 直接可讀 |
 | 人的閘門在規格邊界（核准 Gherkin 與 QA 程序），不在程式碼邊界 | **high**：2026-08-09 依 `specifier.prompt` 明文「Ask the user for approval to hand off to the coder」從 low-medium 二手轉述升為一手；2026-08-22 起該句移出角色檔，閘門改由編排層實作——`six-pack` README 明寫 specifier 的交手「held in Attention for operator approval before delivery to the coder」（2026-09-17 直讀）。位置不變、實作從 prompt 層變機械層 |

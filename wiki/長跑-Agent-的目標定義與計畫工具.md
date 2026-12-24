@@ -1,6 +1,6 @@
 ---
 title: 長跑 Agent 的目標定義與計畫工具
-description: 讓自主迭代 agent 持續推進而不走偏的目標檔機制（分層、驗收判準、停止條件、防漂移措辭）與 SDD 工具生態的採用度實據
+description: 讓自主迭代 agent 持續推進而不走偏的目標檔機制（分層、驗收判準、停止條件、防漂移措辭），以及 SDD 工具的選擇判準與實測坑
 created: 2026-07-30
 updated: 2026-12-24
 verified: 2026-12-24
@@ -13,7 +13,7 @@ tags:
 
 # 長跑 Agent 的目標定義與計畫工具
 
-「怎麼給長跑／自主迭代型 coding agent 定目標，讓它能持續推進又不走歪」的兩個層面：**機制層**（目標檔怎麼寫，有哪些可直接抄的措辭）與**工具層**（現成能裝的是哪些、誰真的被採用）。
+「怎麼給長跑／自主迭代型 coding agent 定目標，讓它能持續推進又不走歪」的兩個層面：**機制層**（目標檔怎麼寫，有哪些可直接抄的措辭）與**工具層**（該選哪個、有哪些坑）。
 
 與 [[AI-自主工作流的實證檢驗]] 的分工：該頁記錄「這些做法有多少效果證據」（答案是幾乎沒有，反面證據紮實得多），本頁記錄「**具體怎麼寫**」與「**現在該裝哪個**」。該頁的核心警告在本頁全部成立，採用前請先讀。
 
@@ -38,7 +38,7 @@ spec-kit 與 Kiro 是彼此獨立的生態，結構同構：
 | 設計／計畫 | how，且「grounded by the constitution」 | `plan.md`／`design.md` |
 | 任務 | 離散可追蹤項，獨立者標 `[P]` 可平行 | `tasks.md` |
 
-**抄用注意**：寫成「三個固定分層」而非固定檔名——spec-kit 現行有 7 個 core command（`constitution`／`specify`／`clarify`／`plan`／`tasks`／`analyze`／`implement` 之外還有 `checklist`、`converge`、`taskstoissues`；2026-09-24 以 GitHub API 複驗 `templates/commands/` 仍隨附全部 10 個模板（**已被取代（2026-11-30）：**`taskstoissues` 已[從 core 移除](https://github.com/github/spec-kit/blob/main/CHANGELOG.md)，功能移到內建的 `github` extension；`templates/commands/` 現剩 9 個，7 個 core command 的列舉不受影響）——但官方 README 主流程敘述已改為 specify → plan → tasks → implement → converge，`clarify`／`analyze` 退出主流程敘述、指令本身仍在，見 [[AI-自主工作流的實證檢驗]] Spec-driven 節），Kiro 第一層檔名隨模式變。
+**抄用注意**：寫成「三個固定分層」而非固定檔名——spec-kit 的指令與主流程敘述會隨版本調整，Kiro 第一層檔名隨模式變。
 
 ⚠️ **這一層有生態內反證**：spec-kit 社群把三份 artifact 描述為**會互相分歧的 peers**（artifact drift），提議 `/speckit.reconcile`（issue #1063）與 constitution-aware 的最終 gate（#1323）。對長跑 agent 而言，**多一層文件就是多一個漂移源**。**已被取代（2026-09-17）**：兩張 issue 其實早在 2026-03-19 就以 completed 關閉（早於本頁研究日）——#1063 經 PR #1844 以社群擴充形式落地 `/speckit.reconcile`，#1323 接續 PR #1925；故「提議中」不成立。漂移風險本身的論點不受影響，但生態已有對應工具，不宜再當「自承缺實作」引用。
 
@@ -77,7 +77,7 @@ Stop and report when ANY of:
 
 前提是先選運作模式，模式決定要不要寫這節：`Converge`（達標即停）／`Continuous`（跑到人類中斷）／`Supervised`（在關卡暫停等核可）。
 
-具體上限的前例：Ralph `MAX_ITERATIONS=10`、Pi auto-continue 上限 3、goal-md 建議 N=5。**這些預設值來源皆未說明依據**，別當調校過的數字引用。
+具體上限的前例：Ralph（`snarktank/ralph`）`MAX_ITERATIONS=10`、Pi auto-continue 上限 3、goal-md 建議 N=5。**這些預設值來源皆未說明依據**，別當調校過的數字引用。
 
 ### 完工判定外部化，但必須同時防卡死（medium）
 
@@ -172,32 +172,16 @@ goal-md 最關鍵的一句：
 
 作者的框架是「Goodhart's Law applies to silicon as much as carbon.」
 
-## 工具層：誰真的被採用
+## 工具層：選擇判準
 
-GitHub star 數，2026-07-30 以 `gh api`／`gh search` 直查核實（**star 是採用度／人氣代理指標，不等於品質或效果**）：
-
-| stars | repo | 最後推送 | 定位 |
-|---|---|---|---|
-| 263,351 | `obra/superpowers` | 2026-07-28 | agentic skills framework ＋開發方法論 |
-| 124,508 | `github/spec-kit` | 2026-07-29 | 純 SDD 工具，需 Python CLI |
-| 64,798 | `gsd-build/get-shit-done` | **2026-05-31** | GSD 本體，自稱 BMAD 的輕量替代 |
-| 63,099 | `Fission-AI/OpenSpec` | 2026-07-30 | 實測坑見下方選擇判準 |
-| 51,261 | `bmad-code-org/BMAD-METHOD` | 2026-07-30 | 最重、多角色鏈 |
-| 25,839 | `OthmanAdi/planning-with-files` | 2026-07-24 | 計畫落盤＋每 turn 重新注入＋完工 gate |
-| 21,318 | `snarktank/ralph` | — | Ralph loop 的 `prd.json` 狀態機實作 |
-
-**GSD 生態有分裂訊號**：本體 `gsd-build/get-shit-done`（64,798）已兩個月未推送，另有 `gsd-build/gsd-2`（7,752、2026-05-22）與 `open-gsd/gsd-pi`（977、2026-07-28）分頭活動。押上去前先確認哪個是活的。（2026-09-17 回查：本體 `gsd-build/get-shit-done` 已正式封存，archived，最後推送仍為 2026-05-31。）已被取代（2026-10-07）：「分頭活動」不再成立——[`gsd-build/gsd-2`](https://github.com/gsd-build/gsd-2) 也已封存（最後推送仍為 2026-05-22），GSD 系目前只剩 [`open-gsd/gsd-pi`](https://github.com/open-gsd/gsd-pi) 在活動（未封存、當日仍有推送，repo description 與兩個封存 repo 相同；GitHub API 一手查證）。
-
-### 選擇判準
-
-- **要「先問清楚你要幹嘛、再幫你寫 spec 與計畫、然後照計畫不偏離地做完」** → `superpowers`。star 是第二名的兩倍，Claude Code 一行裝（`/plugin install superpowers@claude-plugins-official`，亦在官方 marketplace），skills 自動觸發不需記指令，支援 11 種 harness（2026-07-30 README 快照）。**已被取代（2026-10-13）**：README Installation 節現列 16 個安裝目標（新增 Devin CLI、Grok Build CLI、Qwen Code、Hermes Agent、Muse；v6.3.0／v6.4.1 兩次 release 加入），README 本身不寫固定數字，實際支援清單以 [README Installation 節](https://github.com/obra/superpowers/blob/main/README.md#installation) 為準，勿再引用釘死的數字（官方 README 一手＋GitHub API 歷史版本對照，僅讀文件未實測各 harness 安裝）。README 描述的流程：不直接寫碼而是「steps back and asks you what you're really trying to do」→ 從對話中萃出 spec 並分段給你確認 → 你簽核設計後產出實作計畫 → subagent-driven development 逐項執行並互審，自稱「not uncommon for your agent to work autonomously for a couple hours at a time without deviating from the plan」。內建 red/green TDD、YAGNI、DRY 作為防膨脹紀律。
+- **要「先問清楚你要幹嘛、再幫你寫 spec 與計畫、然後照計畫不偏離地做完」** → `superpowers`。自稱「not uncommon for your agent to work autonomously for a couple hours at a time without deviating from the plan」。
   ⚠️ **本頁對 superpowers 只做了 README 直讀（前 70 行），未跑對抗式查證、未核實機制實作**。「連續自主數小時不偏離計畫」是**廠商／作者自述**。它另有商業服務（`sales@primeradiant.com`），非純社群專案。（2026-10-15 補：注入機制、無官方開關、小需求放行的版本差異與官方 marketplace 落後成因已一手核實，見 [[Superpowers]]；「數小時不偏離」仍屬自述。）
 - **要最貼近 spec-kit 但更輕** → OpenSpec（用法看[官方文件](https://github.com/Fission-AI/OpenSpec)）。流程描述清楚，但沒有獨立證據顯示它讓 agent 做得更好。官方文件沒講清楚的三個坑：
   - **文件說 design 可以跳過，實際會卡住**：內建 schema 的 `tasks` 依賴 `design`，沒有 `design.md` 時 `tasks` 永遠是 blocked；真要跳過得自訂 schema（2026-07-21 本機實測 1.6.0，新版未重驗）。
   - **`openspec list --specs` 顯示 `requirements 0`，要先當成解析失敗**：主 spec 缺 `## Purpose` 時整份會被放棄，不是真的沒寫需求（同上，實測 1.6.0）。
   - **免安裝要用 `npx @fission-ai/openspec@latest`**：npm 上不帶 scope 的 `openspec` 是另一個組織的空套件。
 - **要分數驅動的收斂迴圈** → 上述工具皆不涵蓋，需自行加 goal-md 那套（並承擔上述 scalar 分數的張力）。
-- **已在用 BMAD** → 它就是同一類的重量級版本；嫌重的輕量替代是 GSD（明確自稱如此）或 OpenSpec。要不要升 v7 看[官方升級指南](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/docs/start/upgrade-from-v6.md)：依賴的外部 module 還沒出 v7 版就留在 v6，epic 做到一半的先做完再遷移。
+- **已在用 BMAD** → 它就是同一類的重量級版本；嫌重的輕量替代是 GSD（明確自稱如此；本體 `gsd-build/get-shit-done` 與 [`gsd-build/gsd-2`](https://github.com/gsd-build/gsd-2) 都已封存，2026-10-07 以 GitHub API 查證只剩 [`open-gsd/gsd-pi`](https://github.com/open-gsd/gsd-pi) 在活動）或 OpenSpec。要不要升 v7 看[官方升級指南](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/docs/start/upgrade-from-v6.md)：依賴的外部 module 還沒出 v7 版就留在 v6，epic 做到一半的先做完再遷移。
 
 ## 具名實踐者怎麼讓 agent 一直跑（2026-10-28 補查）
 
@@ -242,7 +226,7 @@ GitHub star 數，2026-07-30 以 `gh api`／`gh search` 直查核實（**star �
 
 ### 二手比較文的數字不可信
 
-本輪同時取得二手比較文與 `gh` API 實查，兩者對同一批 repo 的 star 數落差約 1.4–1.6 倍且方向一致偏低（以上表兩組數字計：263,351／166k≈1.6、124,508／90k≈1.4）。**工具採用度一律直查 API 並標日期**，不引用聚合文章的數字。
+本輪同時取得二手比較文與 `gh` API 實查，兩者對同一批 repo 的 star 數落差約 1.4–1.6 倍且方向一致偏低（以勿引用清單所列的兩組數字計：263,351／166k≈1.6、124,508／90k≈1.4）。**工具採用度一律直查 API 並標日期**，不引用聚合文章的數字。
 
 ## 開放問題
 

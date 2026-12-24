@@ -38,8 +38,7 @@ Claude Code 在 WSL 仍會把 native messaging 設定檔寫進 Linux 側的 `~/.
 
 - Claude Code 以 `/login` 登入；API key 不行。
 - 擴充功能登入的 claude.ai 帳號要與 Claude Code 相同。Chrome 設定檔登入的 Google 帳號是另一回事，不能拿來判斷。
-- 帳號若屬於多個 claude.ai 組織，兩邊選的組織也要相同，否則瀏覽器工具會回「Browser extension is not connected」。先用 `/status` 的 `Organization` 列確認 Claude Code 端，不同才到擴充功能登出、改選同一組織；登出會清掉擴充功能裡存的 shortcuts 與排程任務（[官方文件](https://code.claude.com/docs/en/chrome#extension-signed-in-to-a-different-organization)；該節未提 WSL，套用到 WSL 屬推論）。
-- 組織有設 IP allowlist 時，連往 `bridge.claudeusercontent.com` 的出口位址不在清單內，也會出現同一個錯誤，要由網管調整出口或清單（[官方網路設定文件](https://code.claude.com/docs/en/network-config#organization-ip-allowlists-and-proxy-egress)）。
+- 瀏覽器工具回「Browser extension is not connected」時，先查兩件事：兩邊選的 claude.ai 組織是否相同（[官方文件](https://code.claude.com/docs/en/chrome#extension-signed-in-to-a-different-organization)；該節未提 WSL，套用到 WSL 屬推論），以及組織的 IP allowlist 是否漏了連往 `bridge.claudeusercontent.com` 的出口位址（[官方網路設定文件](https://code.claude.com/docs/en/network-config#organization-ip-allowlists-and-proxy-egress)）。
 - 驗證方式：`claude --chrome --debug`，log 出現 `Connecting to bridge` 與 `Paired with` 即連上。只有一個擴充功能在線時會自動選用。
 
 ## 已知限制
@@ -50,4 +49,4 @@ Claude Code 在 WSL 仍會把 native messaging 設定檔寫進 Linux 側的 `~/.
 
 ## 這頁與 vault 其他頁的關係
 
-[[WSL-剪貼簿貼圖到-Claude-Code]] 是另一個 WSL 與 Windows 邊界上的 Claude Code 問題，那邊的根因在本機的剪貼簿格式；本頁的情況相反，因為連線繞到雲端 bridge，本機邊界反而不構成阻礙。另外，開著 [Code Mode](https://code.claude.com/docs/en/code-mode) 時不能用 Claude in Chrome，那是功能互斥，與 WSL 無關。
+[[WSL-剪貼簿貼圖到-Claude-Code]] 是另一個 WSL 與 Windows 邊界上的 Claude Code 問題，那邊的根因在本機的剪貼簿格式；本頁的情況相反，因為連線繞到雲端 bridge，本機邊界反而不構成阻礙。

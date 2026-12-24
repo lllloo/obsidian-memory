@@ -37,7 +37,7 @@ Han 把 2024 年 9 月 o1-preview 到 2025 年 1 月 DeepSeek R1 之間的四個
 
 閱讀頁指出投影片的算例有錯：四個答案的獎勵平均是 0.25，投影片卻用 0.375 計算。
 
-演講隔月，Qwen 團隊提出 GSPO：likelihood ratio 改用整段序列而非逐 token 計算，自報訓練比 GRPO 穩，對 mixture-of-experts 模型尤其明顯（[論文](https://arxiv.org/abs/2507.18071)）。用 Unsloth 時只要把 `importance_sampling_level` 設為 `"sequence"` 就能試（[官方文件](https://unsloth.ai/docs/get-started/reinforcement-learning-rl-guide/advanced-rl-documentation/gspo-reinforcement-learning)）。
+演講隔月，Qwen 團隊提出 GSPO：likelihood ratio 改用整段序列而非逐 token 計算，自報訓練比 GRPO 穩，對 mixture-of-experts 模型尤其明顯（[論文](https://arxiv.org/abs/2507.18071)）。
 
 ## 獎勵函式是主要工作
 
@@ -78,7 +78,7 @@ Han 把 2024 年 9 月 o1-preview 到 2025 年 1 月 DeepSeek R1 之間的四個
 - **全部壓到 4-bit 的後果**：Qwen2-VL 的例子，全 4-bit 的 1.36 GB 版本把火車照片描述成海岸風景；保留部分層的高精度後，1.81 GB 的版本給出和 4.11 GB 的 16-bit 模型一樣的描述。
 - **怎麼找敏感層**：畫出每層的 activation 與 weight 量化誤差，突出的就是不該壓的層，不必窮舉組合。各模型的圖形不同；Pixtral 的整個視覺模組都不該量化。
 - **Super weights**：他引用的論文指出，MLP down projection 裡有極少數權重，歸零後準確率大幅下降。投影片列 Llama 7B 的那一個在第 2 層 \[3968, 7003\]，拿掉後往後層延續的 activation 強度減少 75%。數值不大的權重也可能是關鍵。
-- **硬體格式**：Blackwell 支援 FP4／MXFP4；投影片的 GB200 對照是 FP16 時 10 PFLOPS、FP8 時 20、FP4 時 40。Unsloth 現在另提供 [NVFP4](https://unsloth.ai/docs/basics/nvfp4) 版模型，並說它比 MXFP4 準，因為每 16 個值就有一個縮放係數，MXFP4 是每 32 個（廠商文件）。
+- **硬體格式**：Blackwell 支援 FP4／MXFP4；投影片的 GB200 對照是 FP16 時 10 PFLOPS、FP8 時 20、FP4 時 40。
 
 最後他建議對個別函式試 `torch.compile`：通常省記憶體，訓練只是有時變快，而且可調選項很多。
 
@@ -92,7 +92,7 @@ Han 把 2024 年 9 月 o1-preview 到 2025 年 1 月 DeepSeek R1 之間的四個
 - **示範的性質**：一次 100 步的單次執行，沒有保留測試集的前後準確率；√101 的輸出裡，敘述寫 10.0499875、最終答案寫 10.049875，Han 當場說不確定哪個對（√101 ≈ 10.0498756，最終答案才對）。
 - **量化的證據**：火車照片與 Flappy Bird 三次嘗試都是 Unsloth 自己挑的個案，沒有成組 benchmark。後來的[官方文件](https://unsloth.ai/docs/basics/dynamic-3.0-ggufs)補了自測數據：Qwen3.8-27B 壓到比 UD-Q2_K_XL（2-bit）更小時，連續 32 個 token 的一致率從約 25% 掉到 8–10% 以下，官方因此說 1-bit 版不要用於工具呼叫。同頁又自報其他模型的 1-bit 版能跑 agent 評測，所以要逐模型看。
 - **未解的問題**：RL 之後獎勵變高，是學到新能力還是把原有能力引出來，Han 說他不知道；他引 DeepSeek R1 論文的看法是模型原本就有推理能力。後續研究仍分歧：[一篇 NeurIPS 2025 論文](https://arxiv.org/abs/2504.13837)發現取樣次數夠多時 base model 反而答對更多題，推理能力受它限制；[ProRL](https://arxiv.org/abs/2505.24864) 則稱拉長訓練能學到 base model 取樣不到的解法（兩篇都只核對摘要）。
-- **可能已過時的類別**（2025 年中的演講）：示範用的模型陣容、notebook 鎖定的套件版本與參數、免費 Colab 的硬體與耗時、各家 GPU 支援的數值格式。2026-12-24 現況：[示範用的 notebook](https://github.com/unslothai/notebooks/blob/main/nb/Qwen3_%284B%29-GRPO.ipynb) 仍在維護，也仍標示可用免費 T4 執行，訓練 temperature 已從 1.2 改為 1.0；套件版本會隨 Colab 環境調整，要重做應直接開最新版（官方 repo，未實跑）。
+- **可能已過時的類別**（2025 年中的演講）：示範用的模型陣容、notebook 鎖定的套件版本與參數、免費 Colab 的硬體與耗時、各家 GPU 支援的數值格式。要重做應直接開[最新版 notebook](https://github.com/unslothai/notebooks/blob/main/nb/Qwen3_%284B%29-GRPO.ipynb)（官方 repo，未實跑）。
 - **勿引用**：
   - priming 用了幾筆資料。畫面上過濾後的資料集是 7,507 列，Han 先說只用約 600 列，後來又說 118；notebook 輸出是 59 筆跑兩個 epoch、共 118 步。
   - DeepSeek R1 從 730 GB 壓到 140 GB（他說「I think」）、Llama 4 Scout 壓到八分之一只掉一個百分點（口述，圖表看不清楚）。

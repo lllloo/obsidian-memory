@@ -77,7 +77,7 @@ lexical graph 與 domain graph 的區別，Eifrem 只提了名字就跳過。
 - 準確度數字全部來自他人研究，場景各不相同（SQL 問答、客服工單檢索、敘事型私有資料）。閱讀頁明寫這些增益不能推論為普遍成立。後續的 [GraphRAG-Bench](https://arxiv.org/html/2506.05690v3) 量到同樣的界線：簡單事實查詢用一般 RAG 就相當或更好，圖的優勢在複雜推理與跨段摘要；代價是 prompt 變長，小說資料集上一般 RAG 平均 879 token，Microsoft GraphRAG 的 local 模式要 38,707（作者稱已獲 ICLR 2026 接受；主要用 GPT-4o-mini，沒有測 Neo4j 產品）。
 - 金融科技公司的回饋是未具名的單一證詞。示範只顯示抽出了什麼，沒有顯示問答品質；建圖與維護圖的成本沒有討論。
 - **可能已過時**：Knowledge Graph Builder 的功能與支援來源、非結構化資料建圖工具的成熟度、被引用研究的後續版本、Google 搜尋的技術描述，都是 2024 年年中的狀態，產品功能以官方文件為準。
-- **Knowledge Graph Builder 現況（2026-12-24）**：[線上版](https://llm-graph-builder.neo4jlabs.com/)回 503、顯示 Service is disabled，查不到停用原因或期限，照演講開線上工具會失敗。[開源 repo](https://github.com/neo4j-labs/llm-graph-builder) 仍在維護，但標明是實驗性專案、不屬於 Neo4j 受支援的產品。自架要用 2026-12-21 之後的 `main`，不要用更早的 release：舊版收到只帶 `uri`、沒帶密碼的請求時，會拿伺服器自己的 Neo4j 帳密去登入對方指定的主機，憑證可能被套走（[修補 PR](https://github.com/neo4j-labs/llm-graph-builder/pull/1666)，官方一手、未實測）。
+- **Knowledge Graph Builder 現況（2026-12-24）**：[線上版](https://llm-graph-builder.neo4jlabs.com/)回 503、顯示 Service is disabled，查不到停用原因或期限，照演講開線上工具會失敗。自架[開源 repo](https://github.com/neo4j-labs/llm-graph-builder)（實驗性專案）要用 2026-12-21 之後的 `main`，不要用更早的 release：舊版收到只帶 `uri`、沒帶密碼的請求時，會拿伺服器自己的 Neo4j 帳密去登入對方指定的主機，憑證可能被套走（[修補 PR](https://github.com/neo4j-labs/llm-graph-builder/pull/1666)，官方一手、未實測）。
 
 **勿引用**：
 

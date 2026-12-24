@@ -163,9 +163,9 @@ tags:
 | 「我們在 110 個國家跑這個」 | 無法核對。Maersk [官方 About 頁](https://www.maersk.com/about)寫業務涵蓋 130 個國家，兩者不衝突，但 110 只能當他這套系統的自報範圍，不能當 Maersk 全公司的 AI 部署數字 |
 | 「不要呼叫 X」會教模型 X 存在 | 方向有一手佐證：Anthropic [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)「Control the format of responses」一節第一條就是「Tell Claude what to do instead of what not to do」。但官方是放在輸出格式脈絡，沒有說否定句會「教模型 X 存在」；後者是 Buykin 的經驗說法。[一篇 preprint](https://arxiv.org/abs/2601.08070) 給了部分支持：點名禁詞可能反而觸發它，但多數失敗只是壓制沒生效；模型原本越想說那個詞就越常違反（約 5% 升到 44%）。單一作者、只測一個 7B 模型的用詞，沒測 agent 的工具呼叫 |
 | 大資料用 handle、完整紀錄留在 runtime | 與 Anthropic [Code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp)（2025-11）同方向：該文寫中間結果「預設留在執行環境」，敏感資料可由 harness 先 tokenize 再交給模型。Buykin 多了「寫入前由 runtime 驗證 handle」這一步，沒有公開實作 |
-| 重試的寫入靠 journal 只執行一次 | 這是既有的冪等性做法。[Stripe 的 idempotent requests](https://docs.stripe.com/api/idempotent_requests) 是公開範例：用 idempotency key 讓連線出錯後可以安全重試，「不會建立第二個物件或重複更新」。Buykin 沒說明 journal 的實作 |
+| 重試的寫入靠 journal 只執行一次 | 這是既有的冪等性做法，公開範例見 [Stripe 的 idempotent requests](https://docs.stripe.com/api/idempotent_requests)。Buykin 沒說明 journal 的實作 |
 | agent 會在 context 滿時跳過批次項目 | 與 Anthropic [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（2025-11）一致：該文記錄 agent「太早宣告整個專案完成」與實作到一半 context 用完；對策是先列 feature list（預設全標 failing）並寫進度檔。「約四分之一能結案」仍是他的自報 |
-| Conway 定律 | [Mel Conway 官網](https://www.melconway.com/Home/Conways_Law.html)：論文〈How Do Committees Invent?〉1968 年 4 月刊於 *Datamation*，一種表述是系統設計會複製組織的溝通結構。Buykin 的引用正確，「系統複製糾正它的人」是他的延伸 |
+| Conway 定律 | 引用正確（[Mel Conway 官網](https://www.melconway.com/Home/Conways_Law.html)），「系統複製糾正它的人」是他的延伸 |
 | 對散文做 mutation testing | 沒有公開工具或資料。**已被取代（2026-12-24）**：Buykin 自己的仍沒公開，但別人有。[Test-Driven AI Agent Definition](https://arxiv.org/abs/2603.08806)（2026-03）讓 agent 產生有錯的 prompt 變體，看測試抓不抓得到，[程式與資料](https://github.com/f-labs-io/tdad-paper-code)都已公開（單一作者 preprint，未實測）。自己做時先確認變異真的進到送給模型的文字：[一張 NeurIPS 2026 workshop 海報](https://neurips.cc/virtual/2026/172920)發現自家工具修正前有 81% 的「抓到」在送出的 prompt 裡看不見。把 mutation 用在測試以外的層面還有另一個前例：Uncle Bob 對 Gherkin example 值做變異（見下方關係段落） |
 
 ## 數字與證據強度

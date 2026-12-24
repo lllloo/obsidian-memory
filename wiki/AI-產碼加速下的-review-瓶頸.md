@@ -58,9 +58,7 @@ Octopus 那方的論點是：code review 看起來像瓶頸，只因為它的佇
 
 ### A. AI code review 工具
 
-CodeRabbit（跨 GitHub/GitLab/Bitbucket/Azure DevOps）、Greptile（全庫 context）、Cursor Bugbot（在 PR 上自動審查，支援 GitHub／GitLab／Bitbucket／Azure DevOps，不必使用 Cursor 編輯器；[官方文件](https://cursor.com/docs/bugbot)）、Qodo、Graphite（stacked diff 起家，2025-12 被 Cursor 收購）、SonarQube／Semgrep（確定性 SAST，非 LLM）。
-
-查 Bugbot 與 Graphite 的資料時要留意名稱與計價：Cursor 已於 [2026-08 併入 SpaceX](https://cursor.com/blog/joining-spacex)，產品現名 Grok Build（[官網](https://cursor.com/)）。Bugbot 從每席每月 40 美元[改為用量計費](https://cursor.com/blog/may-2026-bugbot-changes)，2026-05 公告稱平均每次 review 約 1 到 1.5 美元，估成本要看 PR 數量而非人數（官方一手、未實測）。
+這類工具有 CodeRabbit、Greptile、Cursor Bugbot、Qodo、Graphite（2025-12 被 Cursor 收購），以及確定性 SAST（非 LLM）的 SonarQube／Semgrep。
 
 **選型的真正判準是 signal-to-noise，不是抓 bug 率。** 二手 benchmark 給的 false positive 率：成熟工具 5–10%、較弱的 15–30%（**low**：部落格彙整，方法未公開）。廠商自家 benchmark 互相矛盾且無法交叉驗證（例如 Greptile 宣稱在 50 個 open-source PR 上比 CodeRabbit 多抓 50%+ bug）——**勿引用任何一家的自評數字**做選型依據。
 
@@ -76,7 +74,7 @@ CodeRabbit（跨 GitHub/GitLab/Bitbucket/Azure DevOps）、Greptile（全庫 con
 
 ### C. 把約束前移
 
-spec-driven development（[OpenSpec](https://github.com/Fission-AI/OpenSpec)、Spec Kit、Kiro、BMAD 等，採用度實據見 [[長跑-Agent-的目標定義與計畫工具]]）＋ 小批次 ＋ 把 AI 回饋給 author 而非 reviewer。
+spec-driven development（[OpenSpec](https://github.com/Fission-AI/OpenSpec)、Spec Kit、Kiro、BMAD 等，選擇判準見 [[長跑-Agent-的目標定義與計畫工具]]）＋ 小批次 ＋ 把 AI 回饋給 author 而非 reviewer。
 
 ### D. 部署層安全網
 

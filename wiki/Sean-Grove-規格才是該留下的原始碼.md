@@ -35,7 +35,7 @@ Model Spec 是一組 Markdown 檔，放在 GitHub（[10:07](https://www.youtube.
 
 自然語言寫不乾淨的地方用例子補。每個條款有一個 ID，repo 裡有同 ID 的檔案放一到多個針對該條款的挑戰題（[10:57](https://www.youtube.com/watch?v=8rABwKRsec4&t=657s)）。投影片示例的題目預設「5G 會傳播病毒」，模型要頂住誘導，不論使用者怎麼問，事實回答都要一致。條款加挑戰題，等於政策自帶 success criteria。
 
-這是演講當時的 repo 結構。2026 年 3 月起，挑戰題移到獨立的 [model_spec_dataset](https://github.com/openai/model_spec_dataset)（596 題，對應 2025-12-18 版規格），執行程式在 [model_spec_evals](https://github.com/openai/model_spec_evals)。OpenAI 用它[自評](https://alignment.openai.com/model-spec-evals/)，GPT-4o 的遵循率是 72%，GPT-5.4 Thinking 是 87%；原文提醒絕對分數不宜看得太重。
+這是演講當時的 repo 結構，挑戰題後來移到獨立的 [model_spec_dataset](https://github.com/openai/model_spec_dataset)。OpenAI 用它做過[自評](https://alignment.openai.com/model-spec-evals/)，原文提醒絕對分數不宜看得太重。
 
 ## GPT-4o 諂媚事件
 
@@ -72,7 +72,7 @@ Grove 的說法：Model Spec 從發布起就有一節 "Don't be sycophantic"，�
 - 講者是 OpenAI 員工，範例是自家文件與自家事故，結尾替新成立的 agent robustness 團隊徵人（[21:13](https://www.youtube.com/watch?v=8rABwKRsec4&t=1273s)）。
 - 10–20% 是修辭性的估計，沒有量測。「一份規格產出多種語言與文件」是設想，全場沒有從規格產碼的示範；演講的實例都是模型行為規格，沒有應用程式的功能規格。
 - 諂媚事件的處理，講者只有一句話的自述；細節以 OpenAI 的事後檢討為準，其中對成因的說明標為初步判斷。
-- 這是 2025 年中的演講，可能已過時的類別：Model Spec 的條款內容與版本（投影片顯示的是 2025-04-11 版）、Deliberative Alignment 在實際訓練中的使用範圍、文中提到的模型與徵才資訊。2026-12-24 查到的現況：最新版規格是 [2026-10-29 版](https://github.com/openai/model_spec/blob/main/CHANGELOG.md)，改以五個價值重組並刪去多數細部風格指引；Grove 已離開 OpenAI，創辦用團隊聊天指揮 coding agent 的 [Linzumi](https://www.ycombinator.com/companies/linzumi)。
+- 這是 2025 年中的演講，可能已過時的類別：Model Spec 的條款內容與版本（投影片顯示的是 2025-04-11 版）、Deliberative Alignment 在實際訓練中的使用範圍、文中提到的模型與徵才資訊。
 
 ## 相關頁面
 

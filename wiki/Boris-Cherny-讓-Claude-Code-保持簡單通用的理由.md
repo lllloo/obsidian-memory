@@ -38,14 +38,7 @@ tags:
 
 第二個論點是 Rich Sutton 的 The Bitter Lesson，他說這篇裱起來貼在牆邊：「the more general model always wins」，而且模型周邊的東西也是越通用的越容易贏（[8:31](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=511s)）。閱讀頁註明，把這個論點延伸到產品設計是 Cherny 自己的框架，原文談的是搜尋與學習這類通用方法。
 
-同一個產品當時有四種用法：
-
-| 入口 | 做了什麼 |
-|---|---|
-| 任何終端機 | 執行 `claude`，iTerm2、WSL、SSH、tmux、VS Code 或 Cursor 的終端機都行 |
-| IDE 內 | 多一點整合：diff 顯示在編輯器裡，診斷訊息進 context；他承認沒有 Cursor、Windsurf 精緻 |
-| GitHub | 在 Claude Code 裡跑 `/install-github-app`、選 repo |
-| SDK | `claude -p` 以程式方式呼叫，可以接在 Unix pipe 中間 |
+同一個產品當時有四種用法：終端機、IDE 整合、GitHub，以及用 `claude -p` 以程式方式呼叫的 SDK。他承認 IDE 整合沒有 Cursor、Windsurf 精緻。
 
 SDK 的例子是事故分流：把 GCP log 用 pipe 餵給 `claude -p`，結果再交給 `jq`（[11:18](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=678s)）。閱讀頁對 GitHub 那段加了限縮：他說資料留在你的運算環境，但 action 雖然跑在 GitHub runner 上，推論仍會呼叫模型供應商，不等於資料不離開 runner。
 
@@ -55,7 +48,7 @@ SDK 的例子是事故分流：把 GCP log 用 pipe 餵給 `claude -p`，結果�
 
 1. **先問程式庫**。Anthropic 新進工程師第一天就學 Claude Code；他估計 onboarding 從兩到三週縮到大約兩天。他自己每週一站會前問 Claude「我上週出了什麼」，讓它翻 git commit。
 2. **教它用你的工具**（[12:51](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=771s)）。傳統編輯器要寫外掛；這裡只要讓它能跑那支 CLI，叫它執行 `--help`，再把學到的寫進 `CLAUDE.md`。成組的工具或需要串流時才用 MCP。
-3. **先探索、提計畫、等確認，再寫**（[13:53](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=833s)）。extended thinking 要放在它已經把相關內容拉進 context 之後；一開始就想多半只是浪費 token。2026-12-24 的現況：近期模型[自己決定每一步要不要想](https://code.claude.com/docs/en/model-config.md#adaptive-reasoning-and-fixed-thinking-budgets)，使用者主要調 effort；`think hard` 只是普通提示文字，只有 `ultrathink` 還會要求該回合深入推理（官方文件，未實測）。
+3. **先探索、提計畫、等確認，再寫**（[13:53](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=833s)）。extended thinking 要放在它已經把相關內容拉進 context 之後；一開始就想多半只是浪費 token。近期模型會[自己決定每一步要不要想](https://code.claude.com/docs/en/model-config.md#adaptive-reasoning-and-fixed-thinking-budgets)（官方文件，未實測）。
 4. **TDD 交給模型做**（[14:25](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=865s)）。講清楚實作還不存在、測試現在不會過、先不要跑；寫測試、commit，再寫實作、commit。
 5. **給它可以迭代的目標**（[14:54](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=894s)）。單元測試、整合測試、iOS 模擬器或 Puppeteer 的截圖都算。他舉的例子是讓 Claude 操作 3D 印表機並用攝影機看成品："The first shot will be all right, but the second or third shot will be pretty good."
 
@@ -63,7 +56,7 @@ SDK 的例子是事故分流：把 GCP log 用 pipe 餵給 `claude -p`，結果�
 
 Plan mode 在演講當天發表（[15:30](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=930s)）：按 `Shift+Tab` 切換，Claude 只提計畫、等核准，等於把第 3 點做成產品功能。
 
-現在的規劃功能不保證「核准前一定不動檔案」（[官方文件](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode)，2026-12-24，未實測）。plan mode 通常只擋檔案編輯工具，規劃時跑的 shell 指令仍可能改檔。在全螢幕模式、至少 110 欄寬的終端機，`/plan` 可能改開側欄，權限模式不變，Claude 規劃途中可以改檔，`Shift+Tab` 也會跳過 plan；要進真正的 plan mode，就用 `claude --permission-mode plan` 啟動，或到 `/plugin` 的 Built-in 分頁停用側欄外掛 `cc-plugin-plan`。
+現在的規劃功能不保證「核准前一定不動檔案」（[官方文件](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode)，2026-12-24，未實測）。plan mode 通常只擋檔案編輯工具，規劃時跑的 shell 指令仍可能改檔；較寬的全螢幕終端機裡，`/plan` 還可能只開側欄、不切換權限模式。
 
 Cherny 在 2026 年 2 月上架的[訪談](https://www.youtube.com/watch?v=PQU9o_5rHC4&t=1508s)說 plan mode「probably has a limited lifespan」，因為 Claude 開始會自己判斷何時該規劃；他同時說自己約 80% 的 session 仍從 plan mode 開始（口頭自述，依自動字幕）。
 
@@ -78,10 +71,7 @@ Cherny 在 2026 年 2 月上架的[訪談](https://www.youtube.com/watch?v=PQU9o
 - **勿引用**：他說把模型當 Unix 工具用「maybe 10% explored」，是口頭比喻，閱讀頁只寫「大致尚未被探索」，沒有採用這個數字。
 - **3D 印表機的「第二、三次就不錯」** 是單一口述案例；閱讀頁提醒重點是回饋迴路，不是保證幾次會成功。
 - **歷史段落有簡化**：ed 是否為第一個文字編輯器已被閱讀頁更正；「Devin 是第一個把自然語言寫程式帶進主流的產品」是他的個人看法。
-- **可能過時的類別**：2025 年 6 月的演講，安裝方式與訂閱方案支援、Plan mode 的快捷鍵行為、`#` 記憶介面、slash command 的檔案位置、SDK 的形式與名稱、IDE 整合程度都可能已變。閱讀頁在 Plan mode 與 SDK 兩處已註明現行介面不同，實際用法以官方文件為準。2026-12-24 查到的現況（官方文件與 changelog，未實測）：
-  - `#` 快捷鍵[已移除](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)，改成直接叫 Claude 編輯 `CLAUDE.md`。
-  - 自訂 slash command [併入 skills](https://code.claude.com/docs/en/skills.md)。`.claude/commands/` 的舊檔仍可用，但 Claude 可能自行觸發；部署這類指令要加 `disable-model-invocation: true`。
-  - Claude Code SDK [改名 Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/migration-guide.md)，套件名也換了；`claude -p` 仍可用。
+- **可能過時的類別**：2025 年 6 月的演講，安裝方式與訂閱方案支援、Plan mode 的快捷鍵行為、`#` 記憶介面、slash command 的檔案位置、SDK 的形式與名稱、IDE 整合程度都可能已變。閱讀頁在 Plan mode 與 SDK 兩處已註明現行介面不同，實際用法以官方文件為準。
 
 ## 相關頁面
 

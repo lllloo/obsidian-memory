@@ -43,7 +43,7 @@ tags:
 
 ### obsidian-wiki：兩段式去重 `wiki-dedup`
 
-[Ar9av/obsidian-wiki](https://github.com/Ar9av/obsidian-wiki)（約 3,700 stars，2026-11 仍活躍；本 vault 先前未收錄）的 [`wiki-dedup`](https://github.com/Ar9av/obsidian-wiki/blob/main/skills/wiki-dedup/SKILL.md) 把去重拆成兩段，藉此控制成本：
+[Ar9av/obsidian-wiki](https://github.com/Ar9av/obsidian-wiki)的 [`wiki-dedup`](https://github.com/Ar9av/obsidian-wiki/blob/main/skills/wiki-dedup/SKILL.md) 把去重拆成兩段，藉此控制成本：
 
 1. **找候選只看 frontmatter 和標題**：標題相似度取 Jaccard、正規化編輯距離、子字串包含三者的最大值，再加上 alias 交叉比對，同目錄或共享 tag 另外加分。合成分數 ≥0.75 列為候選，≥0.90 為高信心。
 2. **只對候選讀全文**：LLM 給出 merge／keep-separate／needs-review 三種裁決，各附一句理由。規格明確警告「不同版本不是重複」。
@@ -54,7 +54,7 @@ tags:
 
 ### Synto：偵測自動、拍板保留，裁決防翻案
 
-[Synto](https://github.com/kytmanov/synto)（單人維護，約 267 stars）會在 `doctor`／`concept inspect` 提出 merge candidate，但不會自行合併。人工拆掉的錯誤 alias 會留下 **denial tombstone**，下一輪 ingest 不得再接回去。rename 保留舊名當 alias，避免重新 ingest 時把舊概念建回來。由人下指令的 `concept merge／split／unmerge／rename` 都會記 log、支援 dry-run，並自動 commit。
+[Synto](https://github.com/kytmanov/synto)（單人維護）會在 `doctor`／`concept inspect` 提出 merge candidate，但不會自行合併。人工拆掉的錯誤 alias 會留下 **denial tombstone**，下一輪 ingest 不得再接回去。rename 保留舊名當 alias，避免重新 ingest 時把舊概念建回來。由人下指令的 `concept merge／split／unmerge／rename` 都會記 log、支援 dry-run，並自動 commit。
 
 **可逆性陷阱**：概念身分存在被 gitignore 的 `state.db`，所以 `synto undo` 遇到這類操作會拒絕撤回，要改下反向指令；加 `--force` 雖可硬撤，但只還原檔案，資料庫不會跟著回復。`unmerge` 也只是 best-effort：只能以空 stub 重建，合併時共享的來源和連結都不會還原。
 
@@ -63,7 +63,7 @@ tags:
 
 ### Hermes llm-wiki：拆頁、封存與索引分層門檻
 
-[Hermes 的 `llm-wiki` skill](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/research/llm-wiki/SKILL.md)（2026-10-29 起移到 optional-skills，不再預設載入）的規定如下：
+[Hermes 的 `llm-wiki` skill](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/research/llm-wiki/SKILL.md)的規定如下：
 
 - 頁面超過約 200 行就拆成子主題並互連，lint 會標出超過 200 行的頁。
 - 內容被完全取代的頁搬到 `_archive/`，從 index 移除，原本的連結改成純文字加「(archived)」。
@@ -76,7 +76,7 @@ tags:
 
 ### Letta：使用者發起的重整、背景 Dreaming
 
-[Letta 記憶文件](https://docs.letta.com/configuration/memory)寫明，大型重整（拆大檔、合併重複、重組層級）要由使用者開口要求，記憶工作流**動手前會先備份 repo**。記憶層級漂移或膨脹時，可用 `/doctor` 稽核擺放位置、重複內容與 system prompt 的 token 用量。背景 Dreaming 由 subagent 回顧近期對話並更新記憶，觸發條件只有兩種：完成一定數量的 agent steps 後，或 context 被壓縮時。選用的「先審再套用」由 agent 在第二條背景對話裡自審，不請使用者批准。
+[Letta 記憶文件](https://docs.letta.com/configuration/memory)寫明，大型重整（拆大檔、合併重複、重組層級）要由使用者開口要求，記憶工作流**動手前會先備份 repo**。背景 Dreaming 由 subagent 回顧近期對話並更新記憶，觸發條件只有兩種：完成一定數量的 agent steps 後，或 context 被壓縮時。選用的「先審再套用」由 agent 在第二條背景對話裡自審，不請使用者批准。
 
 - 證據強度：官方文件 2026-11-09 一手抓取。文件沒有談效果，也沒有談防失真。
 
@@ -106,7 +106,7 @@ tags:
 - **副作用二：共寫覆蓋**。多個 agent 同時寫一張共用的合約條款表，互相覆蓋，摘要只保住 57 項事實中的 41 項。改成每份合約一頁、由單一 agent 逐字引用條款後，保住 57/57。
 - **成本建議**：持續檢查全部記憶並不實際，應聚焦可能變動的資訊，並依存取頻率調整節奏。文章沒有給具體觸發條件。
 - **可照做的合併程序**：官方範例 [knowledge-wiki](https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/knowledge-wiki) 公開了整理用的 prompt。多個 analyzer 平行對照原文件，只准增加和連結；全部結束後才由單一 organizer 合併、改名、修索引。[合併規則](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/prompts/organizer_system.md)是每行事實與帶日期的歷史都搬過去，回讀確認兩邊都沒漏，才把舊檔改成一行轉址；互相衝突的說法，看得出後者是更正才留新值並記下舊值與日期，否則兩者並存、標 CONFLICT，不猜誰對。同一範例的 [README](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/knowledge-wiki/README.md) 自報，多 agent 共寫時，最繁忙的實體頁約有 5% 寫入的行會掉內容（官方 repo 一手；合併規則本身沒有效果實證）。
-- **產品化狀態**：對應的 [Dreams](https://platform.claude.com/docs/en/managed-agents/dreams) 功能在 2026-12-24 仍是 research preview、須申請。它把整理結果寫到新的 memory store，不動輸入，不滿意可以整份丟掉（官方文件一手、未實測）。
+- **產品的做法**：對應的 [Dreams](https://platform.claude.com/docs/en/managed-agents/dreams) 功能把整理結果寫到新的 memory store，不動輸入，不滿意可以整份丟掉（官方文件一手、未實測）。
 
 - 證據強度：單一廠商的內部實驗，題數小、未經同儕審查；2026-11-09 回讀原文核對數字。
 

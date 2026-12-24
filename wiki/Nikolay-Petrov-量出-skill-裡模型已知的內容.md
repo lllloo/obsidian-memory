@@ -120,7 +120,7 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 
 ### 12. Dokimi（投影片 14）
 
-把 `SKILL.md` 當程式碼測試的工具：Novelty map、有無 skill 的 A/B eval（品質、token、時間）、context impact、routing（agent 會不會選到你的 skill）、成本預估、縮短、Evolve（用 GEPA 改寫 skill，由封存的 eval set 把關）、merge or split、沙箱執行的 runtime security、judge panel。結尾一句：「去寫更好的 skill。」
+把 `SKILL.md` 當程式碼測試的工具，這張投影片是功能清單，現行功能見 [README](https://github.com/intel/dokimi)。結尾一句：「去寫更好的 skill。」
 
 ## 回查結果
 
@@ -129,7 +129,7 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 | 演講說法 | 查證結果 | 依據 |
 |---|---|---|
 | 原子概念來自 FActScore | **成立**：Min 等人 2023，把長文生成拆成原子事實，計算有可靠知識來源支持的比例；Petrov 把方向反過來用在 skill 上 | [arXiv 2305.14251](https://arxiv.org/abs/2305.14251) |
-| Dokimi 是開源框架 | **成立**：`intel/dokimi`，2026-10 建立、Apache-2.0、持續有提交；README 說每張功能卡都會寫明「現在能做什麼、在哪裡停」，部分功能是開放中的 PR 或研究方向。**投影片 14 的功能未逐項確認是否已發布**。其中 [v0.3.0](https://github.com/intel/dokimi/releases/tag/v0.3.0)（2026-12-18）已含兩項：[`skill propose --engine gepa`](https://github.com/intel/dokimi/blob/v0.3.0/dokimi/docs/features/skills.md) 用 GEPA 產生改寫草稿，評的是單輪問答、不是真實任務；`repo security` 比較各組執行紀錄裡的不安全行為（官方文件，未實測） | [README](https://github.com/intel/dokimi) |
+| Dokimi 是開源框架 | **成立**：`intel/dokimi`，2026-10 建立、Apache-2.0、持續有提交；README 說每張功能卡都會寫明「現在能做什麼、在哪裡停」，部分功能是開放中的 PR 或研究方向。**投影片 14 的功能未逐項確認是否已發布**。其中 v0.3.0 已含用 GEPA 改寫 skill 的功能，[評的是單輪問答、不是真實任務](https://github.com/intel/dokimi/blob/v0.3.0/dokimi/docs/features/skills.md)（官方文件，未實測） | [README](https://github.com/intel/dokimi) |
 | 29 個 skill 花 14 美元 | **成立**：mattpocock 報告寫 metered spend **$13.96 for 29 skills**，triage 等級、每 skill 25 個原子、跳過 paraphrase 與 reversal | [issue #1384](https://github.com/mattpocock/skills/issues/1384) |
 | Haiku 45% → 18%、Sonnet 53% | **成立**：同一份報告寫 Haiku 寬鬆 0.45、嚴格 0.18，Sonnet 0.53；245 個 contract 中 122 個（50%）對兩個模型都是新知 | 同上 |
 | mattpocock 0/661 有害 | **成立**：報告說唯一候選就是 `grilling` 第 28 行，只在嚴格評分出現，判定為評審雜訊而排除 | 同上 |
@@ -172,12 +172,7 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 
 ### 能照做的：用 Dokimi
 
-依 README 與 walkthrough（**本次未實跑**；README 用 `dokimi ...`，部分文件用 `python cli.py ...`，以安裝後的 CLI 說明為準）：
-
-1. 免費靜態檢查：`dokimi catalog check --root <skills 目錄> --kind skills`。
-2. 先估價不花錢：`skill novelty analyze ... --estimate-only`（**依安裝版本擇一**：main 分支已改名為 `--dry-run`，舊旗標會以 exit 2 結束並印出新指令；v0.2.0 尚未包含改名，仍用 `--estimate-only`；2026-11-30 查，未實跑）。**已被取代（2026-12-24）**：PyPI 現行的 0.3.0 連指令群組也改名，要用 `dokimi content novelty analyze --artifact skill:<skill 目錄> --tier triage --dry-run`，縮短改用 `dokimi content shorten`；舊的 `skill novelty`、`skill shorten` 只印出新指令並以 exit 2 結束（[v0.3.0 release](https://github.com/intel/dokimi/releases/tag/v0.3.0)；官方文件，未實跑）。實跑時每一步都加 `--max-usd` 上限。
-3. 從 `triage` 等級開始（25 個原子）。文件的實測：一份 19k token 的 skill，triage 約 103 次呼叫、約 1.8 美元；`study` 等級約 1,901 次呼叫、約 14.5 美元。估價會低估，文件說保留樣本最多少算 33%。**已被取代（2026-12-24）**：[現行文件](https://github.com/intel/dokimi/blob/v0.3.0/dokimi/docs/skill-novelty-walkthrough.md)改為最多少算 14%，但仍是預測、不是上限；已送出的呼叫也可能讓花費略超過 `--max-usd`。
-4. 需要 API 金鑰或已登入的 harness；執行型任務還要 container 環境。
+指令照[官方 walkthrough](https://github.com/intel/dokimi/blob/v0.3.0/dokimi/docs/skill-novelty-walkthrough.md)走（**本次未實跑**；指令群組與旗標改過名，以安裝版本的 CLI 說明為準）。先估價，再從 `triage` 等級（25 個原子）開始：文件的實測是一份 19k token 的 skill，triage 約 1.8 美元、`study` 等級約 14.5 美元。估價只是預測、不是上限，實跑時每一步都加 `--max-usd`，但已送出的呼叫仍可能讓花費略超過它。
 
 ### 不建議照做的
 
@@ -208,7 +203,7 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 
 - **與 [[Claude-5-世代的指示精簡原則]] 互補也有張力**：該頁整理「CLAUDE.md 只寫 Claude 猜不到的事」，Petrov 提供量測「猜不猜得到」的方法。張力在於：該頁傾向刪掉模型已知的叮嚀，Petrov 的嚴格評分顯示模型多半只懂大概，確切條件仍要寫。兩頁都同意改完要用自己的任務驗收。
 - **支持 [[Lauren-Tan-把糾正寫進程式庫]] 的排序**：Petrov 承認測驗看不到 agent 會不會真的「停下來等」，等於承認散文層管不住行為。Lauren Tan 把散文放在信任金字塔下層，主張重要規則改成 lint、型別或驗證。
-- **與 [[Roey-Ben-Chaim-讀-skill-看不出它會做什麼]] 互補**：兩人都說光讀 `SKILL.md` 判斷不了效果。Ben Chaim 談安全，要在沙箱實跑看行程與網路；Petrov 談有效性，要有無 skill 對照加任務 eval。Dokimi 也列了沙箱 runtime security，但本次未確認是否已發布。**已被取代（2026-12-24）**：v0.3.0 已有 [`repo security`](https://github.com/intel/dokimi/blob/v0.3.0/dokimi/docs/behavioural-security.md)，會看 agent 實際跑的命令與讀寫路徑；但逐主機的網路管制還沒做，執行時容器可連任何主機。
+- **與 [[Roey-Ben-Chaim-讀-skill-看不出它會做什麼]] 互補**：兩人都說光讀 `SKILL.md` 判斷不了效果。Ben Chaim 談安全，要在沙箱實跑看行程與網路；Petrov 談有效性，要有無 skill 對照加任務 eval。Dokimi v0.3.0 也有 [`repo security`](https://github.com/intel/dokimi/blob/v0.3.0/dokimi/docs/behavioural-security.md)，會看 agent 實際跑的命令與讀寫路徑；但逐主機的網路管制還沒做，執行時容器可連任何主機（2026-12-24 查官方文件，未實測）。
 - **[[Superpowers]] 的實測**：obra 的 skill 是三個 repo 中已知比例最高的（Sonnet 71%），其中 `test-driven-development` 達 96%。這符合它以流程型 skill 為主的定位，不代表可以精簡。有人拿這份報告當線索把該 skill 縮短 27%，只刪流程圖與三個範例、保留所有規則：Sonnet 5.5 在 7 個任務各跑 3 次，新舊版同為 18/21，總 token 少 9%；作者說這只是篩選、不證明等效，也沒採用（[紀錄](https://github.com/guisam/agent-profiles-superpowers/blob/main/FOR-MAINTAINERS.md)，單一作者、小樣本）。也就是說，已知 96% 的 skill 在這次嘗試裡也只省下約一成 token。
 - **[[Matt-Pocock-的-PR-瓶頸解法]] 的 skill 被量過**：mattpocock/skills 已知比例最低（Haiku 45%），報告建議保留 122 個兩個模型都不知道的 contract，並附一組 `grilling` 的行為 eval 範例；該 issue 截至 2026-11-19 仍開著、沒有回覆。2026-11-25 已以 not planned 關閉，[留言](https://github.com/mattpocock/skills/issues/1384)（自標為 AI 分流產生）只說這份報告沒有發現行為 bug、建議改發 Discussions，沒有評論各項建議本身。
 - 這場演講在 [[AI-Engineer-演講精華-AI-工作流程]] 的「skill 設計」主題中被摘要過；本頁是完整版，並修正了該處「任務評測只有 5 題」的說法：5 題是示意例，正式量測是原子問答。

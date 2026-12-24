@@ -83,6 +83,6 @@ tags:
 - 投影片與口述不一致：「超過 15 個 app」在機器逐字稿是 "over fifty"，以投影片為準，逐字稿數字勿引用；手動工時投影片寫 20 分鐘、口述十五分鐘；月費比較 $3 對 $200 出自他反駁的一則貼文。
 - 場次：raw 標頭記為 AI Engineer World's Fair 2025（2025-06-03 至 06-05），但片尾卡是 AI Engineer Code Summit，投影片引用 2025-10-29 發表的 Composer 與 8、9 月的事故說明，內容對應的是 2025 年底。實際場次本頁無法確認。
 - 2025 年的演講，以下類別可能已過時：他偏好的模型與工具、各家速度與價格、`select` 樣式的瀏覽器支援、職缺趨勢的判斷。
-- **現況（2026-12-24）**：他賴以盯著看的 Composer 1 已在 2026-03-16 [退役](https://forum.cursor.com/t/clarification-on-composer-1-retirement-march-16-migration-email/154239)，[官方模型表](https://docs.grok.com/build/agents-window/models-and-pricing)的 Composer 只剩 2.5；[Cursor 已被 SpaceX 收購](https://cursor.com/blog/joining-spacex)並[改名 Grok Build](https://cursor.com/)。該保留的是「回饋夠快才看得住」這個條件，模型要重選。`select` 的 `appearance: base-select` 自 Chrome 135、Safari 27 起支援，Firefox 仍要開旗標（[MDN 相容性資料](https://github.com/mdn/browser-compat-data/blob/main/css/properties/appearance.json)）。
+- 他賴以盯著看的 Composer 1 已[退役](https://forum.cursor.com/t/clarification-on-composer-1-retirement-march-16-migration-email/154239)。該保留的是「回饋夠快才看得住」這個條件，模型要重選。
 
 賭場比喻在 [[Scott-Tolinski-AI-寫碼為何更有產出卻更累]] 有問卷資料支持：Tolinski 把「差一點就對」的結果比作 variable reward，受訪者自己用了買彩券的說法。什麼程式碼可以不細看，[[Max-Kanat-Alexander-程式碼品質為何仍關鍵]] 用可拋棄與耐用的光譜給了比 Kitze 更明確的判斷因子，是這場「夠好就好」的延伸。跨場對照見 [[AI-Engineer-演講精華-團隊實務與開發工具]]。

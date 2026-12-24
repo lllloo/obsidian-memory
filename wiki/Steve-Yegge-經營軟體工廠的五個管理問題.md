@@ -64,7 +64,7 @@ Wyvern 底層是文字遊戲，有玩家從 2001 年玩到現在，agent 可以�
 
 ## 強度與限制
 
-- **性質**：單人經營的自述，沒有量測、沒有對照。講者是 Gas Town 與 Beads 的作者，推薦的是自己的工具；他說軟體工廠「差不多是我發明的」，屬自我宣稱。想動手試的話，Wheelhouse [閉源、只供他自用](https://yegge.ai/essays/the-shape-of-things-to-come/)；[Gas Town 的 README](https://github.com/gastownhall/gastown) 現在建議改用 Gas City，新功能與修正都先進那邊（2026-12-24 查）。
+- **性質**：單人經營的自述，沒有量測、沒有對照。講者是 Gas Town 與 Beads 的作者，推薦的是自己的工具；他說軟體工廠「差不多是我發明的」，屬自我宣稱。Wheelhouse [閉源、只供他自用](https://yegge.ai/essays/the-shape-of-things-to-come/)。
 - **示例與估計（勿當量測引用）**：每天五十億 token 他加了 "I think"；換算成按量計費的 API 約每年 150 萬美元、全速 300 萬美元，閱讀頁註明是用來比較的估計。「一百年 backlog、四個月清掉六十年」是他自己的算法。
 - **勿引用**：「frontier 模型被訓練成不信任使用者，所以開場要花 token 驗證環境」與「給前任履歷就能省 token、決策更果斷」，他只說做過一些研究，沒有交代方法與數據。投影片上「告訴 Fable 它擁有程式庫就寫得比較好」同樣沒有佐證。
 - **訂閱帳號**：用多個訂閱帳號跑工廠是否符合條款，以各家官方規定為準；他自己說是 Anthropic「讓我繼續這樣做」。2026-12-24 查官方文字：Claude Code 文件寫方案用量[以一般個人使用為前提](https://code.claude.com/docs/en/legal-and-compliance)，[Usage Policy](https://www.anthropic.com/legal/aup) 禁止為躲避偵測或繞過產品防護而開多個帳號；兩處都沒明說一人能否持有多個付費帳號，別把他的例子當成許可。

@@ -22,9 +22,9 @@ tags:
 
 ## 講者與立場
 
-- **Nick Nisi**：WorkOS 工程經理（DX／AI 團隊，駐 Omaha, Nebraska，任職約兩年）。長期參與 TypeScript／JS 生態與開源設定（`nicknisi/dotfiles`、`nicknisi/pi-extensions`），演講中自稱自 2025-07-30 從 Laracon 回來看到 PHP 後就不再手寫程式，並展示自建的 agent 管理／驗證工具 **Riker**。他同年 4 月在 AI Engineer Europe 的單人演講談狀態機關卡與測試輸出的 SHA-256，見 [[Nick-Nisi-刪掉九成五-skill-並用狀態機強制驗證]]。
+- **Nick Nisi**：WorkOS 工程經理（DX／AI 團隊）。演講中自稱自 2025-07-30 從 Laracon 回來看到 PHP 後就不再手寫程式，並展示自建的 agent 管理／驗證工具 **Riker**。他同年 4 月在 AI Engineer Europe 的單人演講談狀態機關卡與測試輸出的 SHA-256，見 [[Nick-Nisi-刪掉九成五-skill-並用狀態機強制驗證]]。
 - **Zack Proser**：WorkOS Applied AI 團隊工程師。展示自建的跨 agent 記憶與中央驗證服務 **Context（CTX）**。
-- **立場與揭露**：WorkOS 是企業身分驗證與開發者平台公司（SSO、AuthKit 等），這場不是推銷 WorkOS 付費產品的簡報，而是分享兩人日常管理多條平行 agent 工作線（自述各 10–30 個 session）的內部方法與教學範本（結尾僅宣傳現場 6 號攤位）。工作坊範例與 `snack` CLI 是刻意簡化的瀏覽器本機教學原型，**整場沒有對照實驗、沒有外部量測**；兩人提及的「同組有人月合併 900 PR」、「10–15／18–30 個平行分頁」皆為個人自報軼聞。此外，repo 的 `docs/opening.md` 明確說明工作坊的架構（專案專用 CDP CLI、feature map、proof bar、先跑 `doctor`）直接脫胎自 Lauren Tan 的 [pstack `create-verification-skill`](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md)，並非兩人獨創。
+- **立場與揭露**：這場不是推銷 WorkOS 付費產品的簡報，而是分享兩人日常管理多條平行 agent 工作線（自述各 10–30 個 session）的內部方法與教學範本（結尾僅宣傳現場 6 號攤位）。工作坊範例與 `snack` CLI 是刻意簡化的瀏覽器本機教學原型，**整場沒有對照實驗、沒有外部量測**；兩人提及的「同組有人月合併 900 PR」、「10–15／18–30 個平行分頁」皆為個人自報軼聞。此外，repo 的 `docs/opening.md` 明確說明工作坊的架構（專案專用 CDP CLI、feature map、proof bar、先跑 `doctor`）直接脫胎自 Lauren Tan 的 [pstack `create-verification-skill`](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md)，並非兩人獨創。
 
 ## 演講脈絡（依順序）
 
@@ -46,11 +46,7 @@ tags:
 ### 3. 給 agent 開發者的眼睛與雙手：`pnpm snack` CLI（16:36–29:46）
 
 - **把人眼除錯動作搬進確定性 CLI（16:36–20:21）**：人類除錯網頁會重整、看 API 回應碼與 network tab、查 `localStorage`、讀 console log、實際操作 UI；只給終端與程式碼的 agent 看不到這些。若只在 `AGENTS.md` 或 skill 裡寫一段「記得去瀏覽器測重整與資料持久」，30 個 agent 每次解讀都會飄；改收斂成一支專案專用 CLI，讓所有 agent 跑同一條確定性指令，輸出統一 JSON 並附下一步修復提示。
-- **`snack` 的四類指令（20:21–25:24，對照 repo README）**：底層以 Playwright 啟動真實 Chromium（開遠端除錯埠），各子指令透過 Chrome DevTools Protocol（CDP）附著、做完即脫離，stdout 輸出純 JSON：
-  - **Health**：`up`（支援 `--bug NAME|random`、`--solution`、`--headless`）、`doctor`（查 Node、Chromium、session、build 與最新收據是否過期）、`down`。
-  - **Drive**：`join <email>`、`reload`、`reset`。
-  - **Look**：`snapshot`（頁面狀態 JSON）、`storage`（查 `localStorage`）、`console`、`network`、`screenshot`、`eval`。
-  - **Prove**：`prove`（確定性驗證）、`judge`（語意判斷）。
+- **`snack` 的四類指令（20:21–25:24，對照 repo README）**：底層以 Playwright 啟動真實 Chromium（開遠端除錯埠），各子指令透過 Chrome DevTools Protocol（CDP）附著、做完即脫離，stdout 輸出純 JSON。四類是 **Health**（環境與收據是否可用，如 `doctor`）、**Drive**（操作頁面，如 `join`、`reload`）、**Look**（看狀態，如 `storage`、`console`）、**Prove**（`prove` 做確定性驗證、`judge` 做語意判斷），完整指令見 [repo README](https://github.com/workos/beyond-done/blob/main/README.md)。
 - **重寫與回饋迴圈（21:21–29:46）**：
   - Nisi 稱只要驗證器夠完整，原始碼甚至可以換語言重寫（口述舉例 Bun 團隊轉成 Rust、TypeScript 轉成 Go、Theo 上週再轉成 Rust，三例都屬實，見回查表）。Bun 的經驗同時標出這個論點的界限：它的測試套件用 TypeScript 寫、不綁實作語言，所以能拿同一套測試驗收從 Zig 改寫成的 Rust 版；作者等所有平台的 CI 全過、確認測試沒被略過才合併，改寫仍帶進 19 個已知回歸，官方稱都已修復（[Bun 官方部落格](https://bun.com/blog/bun-in-rust)，2026-07-08；作者自述、受雇於 Anthropic 並使用其預發布模型，單一案例）。測試全綠足以支撐大改，但合併後仍要留時間處理回歸。
   - 強調「**feedback loopable**」：引用 Amp 團隊文章（canvas 旋轉圓環彈跳球出現缺口物理 bug，讓模型能讀取座標／無頭重跑，而非靠人眼盯畫面），指出只要問題可回饋成迴圈，就能一次生出多個實作變體對齊 eval 再挑選。
@@ -99,7 +95,7 @@ tags:
 2. **收據一定要綁定版本雜湊，改碼即作廢**：驗證腳本寫出 `receipt.json` 時，把當前 `git rev-parse HEAD`（或 dirty tree 雜湊／受測檔案雜湊）一起寫進去，附截圖路徑與失敗明細。下一次跑 `doctor` 或提交前比對目前檔案雜湊——只要改過一行碼，舊收據直接標 `STALE`。不想自己寫，可以先試 Nisi 會後公開的 [karen](https://github.com/nicknisi/karen)：不用 LLM，在 agent 收尾時檢查驗證通過後程式碼是否又改過、沒跑驗證卻宣稱通過、測試被刪弱或略過等情況，有 Claude Code `Stop` hook、CLI 與 GitHub Action（Codex 只有 skill 規則，沒有 hook 強制）。它安裝後預設關閉，要設成 `full` 或 `hoa` 才會擋；在 Claude Code 上只退回一次就放行，所以仍需要第 5 點的 CI 關卡（依 README 與原始碼，未實測；2026-11-30 才建 repo，幾乎沒有外部採用紀錄）。
 3. **每個核心流程寫一張短 Feature Map**：在專案內替重要功能維護一頁 Markdown（使用者怎麼到達、怎麼用 CLI 驅動、什麼算完成、**哪些「表面成功」會騙人**），放進驗證 skill 或從 `AGENTS.md` 指向它。每次漏抓到新 bug，就把該地雷補一行進 Gotchas 並補一條檢查。
 4. **設死停止條件與防改題規則**：在指示檔與驗證 skill 明寫四條停止規則（比照 `lab/verify/SKILL.md`）：同檢查修兩次仍失敗就停下交收據給人；exit 2 先修環境不改業務碼；語意灰區交給人；**驗證腳本與 feature map 是判準，若覺得有誤應停下回報而非自行修改通過**。
-5. **本機快回饋＋CI 硬執行分層**：本機用 `AGENTS.md` 或 Claude Code／Codex 的 `Stop` hook 提醒／強制 agent 跑完驗證再交卷（hook 失敗回 `exit 2` 退回修正）；同時在 CI 跑同一支驗證指令當硬閘門，防模型跳過 skill 或繞過本機設定。`Stop` hook 不能保證驗證通過才結束：Claude Code 連續退回 8 次就會放行，但中間只要呼叫過工具，計數就歸零，所以條件若永遠解不了，agent 也可能一直空轉（[官方文件](https://code.claude.com/docs/en/hooks.md)一手、未實測；上限可用 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` 調整）。hook 應讀 `stop_hook_active` 避免卡死，也要放行第 4 點「修兩次仍失敗就停下」的情況，否則兩條規則會互相衝突（後半為推論）。
+5. **本機快回饋＋CI 硬執行分層**：本機用 `AGENTS.md` 或 Claude Code／Codex 的 `Stop` hook 提醒／強制 agent 跑完驗證再交卷（hook 失敗回 `exit 2` 退回修正）；同時在 CI 跑同一支驗證指令當硬閘門，防模型跳過 skill 或繞過本機設定。`Stop` hook 不能保證驗證通過才結束：Claude Code 連續退回 8 次就會放行，但中間只要呼叫過工具，計數就歸零，所以條件若永遠解不了，agent 也可能一直空轉（[官方文件](https://code.claude.com/docs/en/hooks.md)一手、未實測）。hook 應讀 `stop_hook_active` 避免卡死，也要放行第 4 點「修兩次仍失敗就停下」的情況，否則兩條規則會互相衝突（後半為推論）。
 6. **把「語意檢查」先留給人看截圖／錄影，量大了才引入便宜分類器**：個人規模每天幾個 PR，讓驗證腳本產出最終截圖或流程錄影附在 PR，由人掃一眼文案與畫面即可；真有大量重複的固定語意判斷需求，再接 Jev、Clef 或小模型 judge，並保留「灰區交給人」的第三條路。
 
 **不能直接搬的部分與原因**：
@@ -114,7 +110,7 @@ tags:
 
 | 演講／投影片／閱讀頁說法 | 回查結果 | 依據 |
 |---|---|---|
-| 工作坊 repo 為 WorkOS 私有 repo（投影片 1:50、`README`） | **已轉公開**：`workos/beyond-done` 目前為公開 repo（2026-10-09 建、2026-11-02 更新、17 stars、無授權檔），只是 `README` 仍殘留活動前「private」字樣；官方網站 `talks.workos.cloud/beyonddone` 實測回 HTTP 403（無法直接存取） | [workos/beyond-done](https://github.com/workos/beyond-done)、GitHub API 與 HTTP 實查 |
+| 工作坊 repo 為 WorkOS 私有 repo（投影片 1:50、`README`） | **已轉公開**：`workos/beyond-done` 目前為公開 repo（無授權檔），只是 `README` 仍殘留活動前「private」字樣；官方網站 `talks.workos.cloud/beyonddone` 實測回 HTTP 403（無法直接存取） | [workos/beyond-done](https://github.com/workos/beyond-done)、GitHub API 與 HTTP 實查 |
 | `snack` 運作方式：投影片寫 CDP、逐字稿舉 Playwright | **兩者皆對、實為並用**：`README` 與 `prove.ts` 顯示用 Playwright 啟動帶遠端除錯埠的 Chromium，其他子指令透過 CDP 附著操作並脫離 | [workos/beyond-done README](https://github.com/workos/beyond-done/blob/main/README.md)、`lab/exercises/prove.ts` |
 | PocketOS 9 秒刪除正式庫事件（投影片 1:06 vs 逐字稿 0:12） | **事件屬實，但現場口述遺漏關鍵資訊**：2026-04-24/25 Jer Crane 發文指 Cursor（Claude Opus 4.6）誤用專案內過權的 Railway token 呼叫 `volumeDelete` 刪掉正式庫與同 volume 備份；Railway 於 04-29 證實已救回資料並補上 48 小時軟刪除視窗。repo 的 `docs/opening.md` 明言必須講「已救回」且此工作坊無法解決權限隔離，但現場漏講 | [Railway 官方追蹤文](https://blog.railway.com/p/your-ai-wants-to-nuke-your-database)、`workos/beyond-done` `docs/opening.md` |
 | 工作坊架構來源（現場只引用 Lauren Tan 一句話） | **實為直接仿照 `pstack`**：`docs/opening.md` 明確寫出 `snack` CLI、feature map、proof bar 與 `doctor` 先行皆仿自 Lauren Tan 的 `pstack` 驗證指南與 `create-verification-skill` | `workos/beyond-done` `docs/opening.md`、[pstack create-verification-skill](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/SKILL.md) |
@@ -122,8 +118,8 @@ tags:
 | Amp 團隊〈Feedback Loopable〉旋轉圓環彈跳球文章（28:15） | **成立**：為 Amp Code（Lewis Metcalf，2026-02-05）文章，確實以旋轉圓環彈跳球物理模擬為例，透過無頭 CLI 與 URL 參數化把視覺 bug 變成 agent 可快速重跑的回饋迴圈 | [Amp Notes: Feedback Loopable](https://ampcode.com/notes/feedback-loopable) |
 | 「Bun 團隊轉 Rust／Go、TypeScript 轉 Go、Theo 上週轉 Rust」（22:36） | **口述混雜**：Bun 本體以 Zig 撰寫（非轉成 Rust／Go）；TypeScript 轉 Go 是微軟的原生移植計畫（TSGO／TypeScript 7）；Theo Browne 確曾以 AI 實驗把 TypeScript 編譯器移植到 Rust（`tsc-rs`）。**已被取代（2026-12-24）**：講者說的三件事都成立。Bun 原以 Zig 撰寫，2026-05 改寫成 Rust 並合併，從 1.4 版起正式出貨；講者說轉成 Go 的是 TypeScript，不是 Bun，而 TypeScript 7 已於 2026-07-08 正式發布；Theo 的 `tsc-rs` 於 2026-10-07 建 repo，自稱實驗性的早期版本 | [Bun 官方部落格](https://bun.com/blog/bun-in-rust)、[Bun README](https://github.com/oven-sh/bun/blob/main/README.md)、[TypeScript 7 公告](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)、[pingdotgg/ts-rust](https://github.com/pingdotgg/ts-rust) |
 | 「先有 Jev，兩天後 Cloudflare 推出 Clef」（40:54） | **時間誇大**：TypeSafe AI 於 2026-09-15 發布 Jev，Cloudflare 於 2026-10-01 發布開源（Apache-2.0）、相容 Jev API 的決策模型 Clef／Clef-flash，相隔約 16 天，並非兩天 | [TypeSafe 發布文](https://typesafe.ai/blog/introducing-system-one-models-and-jev)、[Cloudflare changelog](https://developers.cloudflare.com/changelog/post/2026-10-01-clef-workers-ai/)；背景見 [[Jev-與-System-One-模型]] |
-| `snack judge` 的 `0.01 / 0.02` 分數與「註冊送 $5 可用三年」（39:46、44:40） | **分數為預錄演練值，非基準測試**：repo `README` 載明以 `jev-1.13.0` 預演時 `--bug overpromise` 得 `0.01 / 0.02`、修正文案得 `0.98 / 0.98`，並明確聲明「These are examples, not a benchmark」；`README` 亦未保證免費額度（「event credits are not assumed」），「$5 用三年」純為口頭誇飾。**已被取代（2026-12-24）**：說它純屬誇飾並無依據。TypeSafe 的定價頁與模型文件都沒提到註冊贈額，額度本身未獲證實；但標準單價是每百萬輸入 token $0.042、輸出免費，$5 約合 1.19 億輸入 token（自行換算），用量小確實可能撐很久 | `workos/beyond-done` `README.md`、[TypeSafe 模型與定價](https://docs.typesafe.ai/models) |
-| Greptile 給 0–5 信心分數，5/5 可自動核准（58:31） | **機制成立**：Greptile 官方確有 0–5 Confidence Score，5/5 代表 production ready，可搭路徑過濾設低風險自動核准；但「5/5＋CI 綠燈幾乎不會弄壞正式環境」屬講者個人信心，非實證。自動核准仍是 beta，而且預設不限低風險：啟用後若沒設風險上限，任何 5/5 的 PR 都可能被核准，包括驗證、密鑰、帳務與資料庫遷移。官方建議啟用後立刻設上限、從 Low 開始；風險等級看程式碼行為而非路徑，必須由人核准的路徑要另設 `excludePaths` | [分數級距](https://www.greptile.com/docs/code-review/first-pr-review.md)、[自動核准](https://www.greptile.com/docs/code-review/auto-approve-prs.md)（官方文件，未實測） |
+| `snack judge` 的 `0.01 / 0.02` 分數與「註冊送 $5 可用三年」（39:46、44:40） | **分數為預錄演練值，非基準測試**：repo `README` 載明以 `jev-1.13.0` 預演時 `--bug overpromise` 得 `0.01 / 0.02`、修正文案得 `0.98 / 0.98`，並明確聲明「These are examples, not a benchmark」；`README` 亦未保證免費額度（「event credits are not assumed」），「$5 用三年」純為口頭誇飾。**已被取代（2026-12-24）**：說它純屬誇飾並無依據。TypeSafe 的定價頁與模型文件都沒提到註冊贈額，額度本身未獲證實；但依標準單價，$5 約合 1.19 億輸入 token（自行換算），用量小確實可能撐很久 | `workos/beyond-done` `README.md`、[TypeSafe 模型與定價](https://docs.typesafe.ai/models) |
+| Greptile 給 0–5 信心分數，5/5 可自動核准（58:31） | **機制成立**：Greptile 官方確有 0–5 Confidence Score 與自動核准；但「5/5＋CI 綠燈幾乎不會弄壞正式環境」屬講者個人信心，非實證。自動核准預設不限低風險：啟用後若沒設風險上限，任何 5/5 的 PR 都可能被核准，包括驗證、密鑰、帳務與資料庫遷移 | [分數級距](https://www.greptile.com/docs/code-review/first-pr-review.md)、[自動核准](https://www.greptile.com/docs/code-review/auto-approve-prs.md)（官方文件，未實測） |
 | 團隊有人月合併 900 PR、平時開 10–30 個 agent 分頁（10:49、12:16、56:44） | **無法核對**：純講者口述自報，無公開資料、PR 粒度或缺陷率 | 逐字稿原文 |
 | 閱讀頁 vs 逐字稿／投影片結構落差 | **閱讀頁多處精簡與遺漏**：閱讀頁漏編第 `04` 節（略過 `prove.ts` 編寫與 exit code 0/1/2）（**已被取代（2026-12-18）**：現行官方閱讀頁有第 04 節（28:04），是本 vault 的 raw 落地時漏抓，不是官方漏節）；長文正文沒寫 PocketOS 開場、Riker 的 Git tree hash 不變性與停止條件，但三者都收在同一頁的 Slide chapters；Amp 文章、Clef 與 Greptile 則兩處都沒提到。長文另將 App 名隨口誤寫作 Midnight Snack Club；但閱讀頁如實保留了三場現場 demo 失敗 | 比對 [[AI-Engineer-Nisi-Proser-Teach-Your-Agent-To-Prove-Its-Done]] 全文 |
 

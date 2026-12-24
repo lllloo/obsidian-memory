@@ -17,8 +17,6 @@ tags:
 
 模型能做的事變多之後，卡住它的常常是舊的 prompt 與使用者沒想清楚的規格。Anthropic Claude Code 團隊的 Thariq Shihipar 在 [[AI-Engineer-Shihipar-Field-Guide-to-Fable]] 把這個想法整理成四段：unhobbling Claude、finding your unknowns、dealing with the grief、being unreasonable。這場在 AI Engineer World's Fair 2026（2026-06-29 至 07-02）發表，影片 2026-07-07 上架；他開場說 "Fable is back"，當天稍晚重新開放（[0:50](https://www.youtube.com/watch?v=9fubhllmsBU&t=50s)），內容原本是一系列文章，趁這個時機濃縮成一場。Fable 5 首次發表是 2026-06-09，6 月 12 日因美國政府出口管制暫停，7 月 1 日起恢復提供（[官方公告](https://www.anthropic.com/news/redeploying-fable-5)）。文中的模型名稱與能力描述都是演講當時的狀態。
 
-選模型時要看現況：截至 2026-12-24，現行版本是 Fable 5.2，單價是 Opus 5.6 的兩倍。官方建議多數工作先用 Opus 5.6，要求高的推理與長程 agent 工作，或 Opus 調高 effort 仍不夠時，才用 Fable（[模型總覽](https://platform.claude.com/docs/en/models/overview.md)，官方文件一手）。
-
 ## 鬆綁：限制模型的是我們
 
 他的出發點是模型是「長」出來的，人靠使用才慢慢了解它；harness 與 prompt 反映的是我們對模型的理解，理解不足就會綁住它（[3:11](https://www.youtube.com/watch?v=9fubhllmsBU&t=191s)）。

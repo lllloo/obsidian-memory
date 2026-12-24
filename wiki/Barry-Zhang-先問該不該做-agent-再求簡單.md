@@ -54,17 +54,14 @@ Anthropic 的 Barry Zhang 在 [[AI-Engineer-Zhang-How-We-Build-Effective-Agents]
 [11:43 起](https://www.youtube.com/watch?v=D7_ipDqhtwk&t=703s)：
 
 1. **預算意識**：workflow 的成本與延遲好控制，agent 不行；怎麼用時間、金錢、token 定義並強制預算仍是開放問題。
-   - 現況（2026-12-24）：Anthropic 的預算機制軟硬不同。Managed Agents 的 [session budget](https://platform.claude.com/docs/en/managed-agents/budgets)（beta）是美元硬上限；Claude Code 的 [`--max-budget-usd`](https://code.claude.com/docs/en/cli-reference) 只在 print mode 生效；兩者都可能略為超出。Messages API 的 [task budget](https://platform.claude.com/docs/en/build-with-claude/task-budgets)（beta）只給模型參考，不會強制停止（官方文件，未實測）。
 2. **自我演化的工具**：團隊已用模型改寫工具說明，他設想推廣成讓 agent 自己設計與改進工具的 meta-tool。
 3. **多 agent 協作**：他個人預期「今年底前」production 會出現更多多 agent 協作，理由是好平行化、職責分離、sub-agent 能保護主 agent 的 context；未解的是 agent 之間怎麼溝通，當時的系統多半困在同步的 user／assistant 輪替。
-   - 現況（2026-12-24）：Claude Code 的 [agent teams](https://code.claude.com/docs/en/agent-teams) 讓隊友直接互傳訊息並共用任務清單，但仍是實驗功能、預設關閉。官方文件提醒它的 token 用量明顯較高，循序任務或改同一個檔案時，單一 session 或 subagent 較有效（沒有成效數據）。
 
 ## 強度與限制
 
 - **利益關係**：講者任職 Anthropic，例子以 Claude 為主；內容是設計原則，沒有推銷特定付費功能。
 - **數據性質**：全場沒有實驗或對照數據。$0.10 對應 30,000 到 50,000 token 是當時價格下的示意換算；10,000 到 20,000 token 的 context 與 3 到 5 秒的等待是口頭描述，不是量測。
-- **可能已過時的類別**（2025 年初的演講）：token 價格與預算換算、單步 context 的大小、哪些能力算瓶頸、computer use 的互動延遲，以及多 agent 協作的時間預測。三個開放問題在演講時是未解狀態，第 1、3 題的現況見上一節，第 2 題的進展要另查。
-- **$0.10 現在買得到多少**（2026-12-24）：全算輸入時，Haiku 5.5 約 100 萬 token（prompt 不超過 10 萬 token 的費率），Sonnet 5.6 約 5 萬（依[官方定價](https://platform.claude.com/docs/en/about-claude/pricing)換算，未計快取與工具費）。輸出單價是輸入的五倍。用小模型時預算已寬鬆許多，要拿實際選用的模型重算，並確認它做得來。
+- **可能已過時的類別**（2025 年初的演講）：token 價格與預算換算、單步 context 的大小、哪些能力算瓶頸、computer use 的互動延遲，以及多 agent 協作的時間預測。三個開放問題在演講時是未解狀態，後續進展要另查。
 - 閱讀頁把後三題標為開放的工程問題，不是已成立的 production 能力，引用時要保留這個限定。
 
 跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。他對多 agent 的樂觀預期，可對照 [[Context-優先與多-agent-的適用邊界]] 整理的代價與邊界；挑選 workflow pattern 的清單見 [[Agent-工作流-Pattern-藍本庫]]。

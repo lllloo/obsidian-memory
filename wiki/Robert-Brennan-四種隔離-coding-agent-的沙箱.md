@@ -52,7 +52,7 @@ tags:
 
 ## 強度與限制
 
-- **利益關係**：講者是 OpenHands 執行長，結尾（[13:07](https://www.youtube.com/watch?v=iH_wV8BbS24&t=787s)）推自家的 Agent Canvas：可搭 Claude Code、Codex 或 OpenHands 的 harness，再切換到 Docker、遠端 VM 或 Kubernetes 執行。他自己說它的預設本機模式等同跳過權限跑 Claude Code。產品功能以官方文件為準。
+- **利益關係**：講者是 OpenHands 執行長，結尾（[13:07](https://www.youtube.com/watch?v=iH_wV8BbS24&t=787s)）推自家的 Agent Canvas。他自己說它的預設本機模式等同跳過權限跑 Claude Code。
 - **Agent Canvas 裝進 Kubernetes 不等於第四種做法**：官方 [Helm chart](https://docs.openhands.dev/openhands/usage/agent-canvas/backend-setup/kubernetes.md) 把所有 agent 放在同一個 pod 與磁碟上，沒有內建登入或租戶隔離，處境接近第三種做法；每次執行各自一個容器要用 OpenHands Enterprise，或在自己的主機上改用[每個對話一個 Docker 容器](https://docs.openhands.dev/openhands/usage/agent-canvas/backend-setup/docker-execution.md)的模式（2026-12-24，官方文件，未實測）。
 - **沒有數據**：四種做法只有定性比較，沒有事故率、成本或實際吞吐量。「上千個」是容量說法。
 - **Mythos 逃逸**：口述與投影片的描述角度不同，細節演講內無從查證。Anthropic 的 [system card](https://www-cdn.anthropic.com/08ab9158070959f88f296514c21b7facce6f52bc.pdf)（2026-04，廠商自我揭露）支持投影片的說法：逃逸是模擬使用者要求的，發生在較早的內部版本，模型靠多步驟漏洞利用取得廣泛的網路存取。沒人要求的是它另外把漏洞利用細節貼到幾個公開網站。

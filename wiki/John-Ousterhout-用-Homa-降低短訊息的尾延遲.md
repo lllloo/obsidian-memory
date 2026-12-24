@@ -62,6 +62,6 @@ Ousterhout 自己寫了 Linux kernel module，放在 [GitHub](https://github.com
 - **benchmark 範圍窄**：單一 workload、講者自己調校用的測試，只和 TCP 比。閱讀頁指出圖上沒有量化對 RoCE 的優勢，也不能推成 AI 應用端到端快 13 倍；只有短訊息的等待落在關鍵路徑上時，傳輸層的改善才會變成 GPU 時間。
 - **趨勢是預測**：「短訊息的比重會繼續增加」他自己說要看接下來一兩年。現場舉手不是量測。
 - **實作缺口**：閱讀頁補充，kernel module 的 README 寫明 SIGCOMM 論文裡的 incast 最佳化尚未實作，要做大型 incast 測試的團隊請先聯絡維護者；incast 正是這場的核心情境。Homa 的 API 也和 TCP socket 不同。
-- **試用前先對環境**：[README](https://github.com/PlatformLab/HomaModule)（2026-12-24 查）寫主分支在 Linux 6.17.8 開發，RHEL 8 與 9.5 有持續回補的分支，其他版本多半未測；已知可用的網卡只列 Mellanox ConnectX-4／5／6 與 Intel E810。API 也還在變，2026-12 才改過 `sendmsg` 的呼叫方式，README 也說上游審查很可能帶來更多變動，現在寫的整合程式要預留修改。
+- **試用前先對環境**：測過的 kernel 版本與網卡有限，API 也還在變，現在寫的整合程式要預留修改（[README](https://github.com/PlatformLab/HomaModule)，2026-12-24 查）。
 
 [[Philip-Kiely-coding-agent-的推論成本]] 從 GPU kernel 的角度給了同方向的提醒：單一環節變快要通過端到端效能檢查才算數，可接在這場「13 倍不等於應用快 13 倍」之後讀。[[Harshul-Jain-與-Parv-Khatri-自架-LLM-要會說不]] 處理的是推論服務入口的 request 排隊，和這場的封包排隊在不同層，兩場都把排隊當成尾延遲的來源。跨場對照見 [[AI-Engineer-演講精華-模型訓練與基礎設施]]。

@@ -65,7 +65,7 @@ Tan 自己列了失效模式（[14:27](https://www.youtube.com/watch?v=eBUyTS7Sz
 
 ## 強度與限制
 
-- 利益關係：Tan 是 YC 執行長與 GBrain 作者，演講最後邀創辦人做這一層的公司，並表示 YC 可以投資。他說不打算靠 GBrain 賺錢，希望這一層像 Linux 一樣開放。2026-12-24 的現況是核心仍為 MIT、可免費自架，但另有付費託管版 [gbrain.io](https://gbrain.io/pricing)（個人每月 $49、十人以內團隊每月 $199）；[官網](https://gbrain.io/about)把 Tan 列為共同創辦人，YC 與他共同創辦的 Initialized 都是投資方，所以他對 company brain 有直接的商業利益。
+- 利益關係：Tan 是 YC 執行長與 GBrain 作者，演講最後邀創辦人做這一層的公司，並表示 YC 可以投資。他說不打算靠 GBrain 賺錢，希望這一層像 Linux 一樣開放。2026-12-24 的現況是核心仍為 MIT、可免費自架，但另有付費託管版 [gbrain.io](https://gbrain.io/pricing)；[官網](https://gbrain.io/about)把 Tan 列為共同創辦人，YC 與他共同創辦的 Initialized 都是投資方，所以他對 company brain 有直接的商業利益。
 - 產出倍數是自述：2013 年每天約 14 行可用的 logical lines，現在約 400 倍，自己打折後說下限 8 倍、中間值 80 倍（[2:28](https://www.youtube.com/watch?v=eBUyTS7SzV4&t=148s)）。閱讀頁註明沒有量測方法，也沒有折算過程。Tan 另有一份[公開算法](https://github.com/garrytan/gstack/blob/main/docs/ON_THE_LOC_CONTROVERSY.md)：比較他自己在 2013 全年與 2026 前 108 天、每天新增的非空白非註解行數，原始差距 810 倍；假設 AI 程式碼冗長 2、10、100 倍，得到 408、81、8 倍，與演講的三個數字吻合。所以 8 倍下限是假設的折扣，不是量測；他自己也承認品質調整後的生產力尚未證明（作者自報，多數 repo 私有，外人無法完整重算）。
 - 現成的通用 skill 包不等於變強：Tan 團隊[自測](https://github.com/garrytan/gstack-evals/blob/main/wiki/board/2026-11-19-geva-540-skill-pack-h2h-results/README.md)他的 skill 包 gstack，100 個一般 GitHub bug 與功能，Claude Opus 5.5 裝了修好 58 個，不裝時 99 個有效題修好 61 個，看不出提升。這只測單一模型修碼，沒測公司專屬流程寫成 skill 的效果。
 - YC 的數字是講者口述：Winter '25 梯次四分之一的公司 codebase 有 95% 由 AI 產生，有 94 家 YC 公司營收超過 $100 million。Tan 自己說無法證明 AI 產碼造成成長（[3:45](https://www.youtube.com/watch?v=eBUyTS7SzV4&t=225s)）。
@@ -74,4 +74,4 @@ Tan 自己列了失效模式（[14:27](https://www.youtube.com/watch?v=eBUyTS7Sz
 - 勿引用：Codex 能做到這套的 90%（[17:56](https://www.youtube.com/watch?v=eBUyTS7SzV4&t=1076s)），閱讀頁註明沒有評估依據。一百萬 token 約三本書是示意，沒有附檢索評測。Miller 的論文談的是依任務而定的限制與 chunking，閱讀頁指出它不支持「人只能記七位數」或電話號碼長度由來的說法。
 - 結尾的例子是一位父親為兒子的罕見癲癇建了 80,000 個 markdown 檔的資料庫（[18:52](https://www.youtube.com/watch?v=eBUyTS7SzV4&t=1132s)）；閱讀頁註明這只說明研究能觸及的範圍，不代表有治療結果。
 
-Tan 的 knowledge wiki 加館員，和 [[LLM-Wiki-知識管理模式]] 整理的 Karpathy 模式是同一類做法：新來源進來時整合進既有頁並標記矛盾，再定期健檢；Tan 多了 hot 與 cold 的分層，以及 skill 這條線。[[Agent-維護知識庫的已知失效模式]] 是反面材料：那頁第 3 條記自動矛盾偵測並不可靠，第 6 條記 agent 會不成比例地引用自己寫的文件；Tan 的 contradiction checks 與多數由 agent 寫成的 220,000 頁正落在這兩條上，演講沒有交代怎麼驗。GBrain 已列入 [Memory Atlas](https://www.memoryatlas.dev/families/filesystem-markdown) 這個記憶框架目錄，可從那裡回查它和其他記憶工具的定位。跨場對照見 [[AI-Engineer-演講精華-記憶與領域知識]]。
+Tan 的 knowledge wiki 加館員，和 [[LLM-Wiki-知識管理模式]] 整理的 Karpathy 模式是同一類做法：新來源進來時整合進既有頁並標記矛盾，再定期健檢；Tan 多了 hot 與 cold 的分層，以及 skill 這條線。[[Agent-維護知識庫的已知失效模式]] 是反面材料：那頁第 3 條記自動矛盾偵測並不可靠，第 6 條記 agent 會不成比例地引用自己寫的文件；Tan 的 contradiction checks 與多數由 agent 寫成的 220,000 頁正落在這兩條上，演講沒有交代怎麼驗。跨場對照見 [[AI-Engineer-演講精華-記憶與領域知識]]。

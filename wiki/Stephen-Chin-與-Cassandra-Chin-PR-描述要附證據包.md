@@ -23,7 +23,7 @@ tags:
 ## 講者與立場
 
 - **Stephen Chin**：Neo4j 開發者關係 VP（官方閱讀頁頭銜），演講中自稱「graph guy」。GitHub `steveonjava` 是 Tracetoon repo 的貢獻者之一。
-- **Cassandra Chin**：獨立作者、講者、兒童工作坊講師；Tracetoon 的作者。GitHub `Tingsters` 自介含「college student」，prbench 與 Showtail 都在她的帳號下。**已被取代（2026-11-30）**：prbench 已移到 [Tracetoon 組織](https://github.com/Tracetoon/prbench)，[Showtail](https://github.com/Tingsters/Showtail) 仍在她的帳號下。
+- **Cassandra Chin**：獨立作者、講者、兒童工作坊講師；Tracetoon 的作者。GitHub `Tingsters` 自介含「college student」。
 - **立場**：整場是在推自家兩個開源專案：Tracetoon（PR 描述工具）與 Relate（嵌入式圖資料庫，演講說當週發表）。所有效果數字都來自作者自建的 benchmark，沒有第三方重現。Relate 在 README 裡沒寫所屬公司；它相容 Neo4j 的 Bolt 協定、可與 Neo4j/Aura 同步，但是否為 Neo4j 官方專案**不確定**。**已被取代（2026-12-24）**：Relate 是 Neo4j 的專案，[repo 描述](https://github.com/relatedb/relate)寫明「By Neo4j」，[LICENSE](https://github.com/relatedb/relate/blob/main/LICENSE) 的著作權人是 Neo4j, Inc.（官方 repo 一手）。Stephen Chin 推薦的是自家公司的產品，對它的評價要按廠商說法打折。
 
 ## 演講脈絡（依時間序）
@@ -96,7 +96,7 @@ Cassandra 說這個專案源自她支援的一項學術研究：學生用 AI 寫
 
 | 演講說法 | 回查 | 結論 |
 |---|---|---|
-| Tracetoon 是開源專案，支援 Claude、Codex 等工具 | [repo](https://github.com/Tracetoon/tracetoon) 存在，Apache-2.0；README 列出 Claude Code、Codex、Copilot、Cursor、OpenCode 為主要支援，另有十多個社群支援的 agent | **成立**。演講說的網址 tracetune.com 是逐字稿辨識錯誤，官網是 tracetoon.ai |
+| Tracetoon 是開源專案，支援 Claude、Codex 等工具 | [repo](https://github.com/Tracetoon/tracetoon) 存在，Apache-2.0，支援清單見 README | **成立**。演講說的網址 tracetune.com 是逐字稿辨識錯誤，官網是 tracetoon.ai |
 | Relate 是 Rust 寫的嵌入式開源圖資料庫，當週發表 | [repo](https://github.com/relatedb/relate) 存在，Apache-2.0，README 自述 embedded、in-memory、Cypher、Rust；GitHub 最早的 release 在演講前幾天 | **成立**。README 另有 [limitations](https://github.com/relatedb/relate/blob/main/docs/limitations.md) 文件，明說資料要放得進記憶體、一個 process 一個使用者，不是大型分析引擎 |
 | 建圖零 LLM 成本 | Tracetoon README 寫「0 tokens to build the graph and the evidence brief」，是確定性步驟；圖以 WebAssembly 形式內嵌在 CLI，每個 PR 重建 | **成立**（就建圖這一步而言） |
 | 強 writer＋便宜 reviewer；便宜 writer 不行 | README 與 5 PR 報告都寫：試過讓 Haiku 當 writer，即使有圖仍輸給 Sonnet 的無圖流程（1–16–8、2–14–9，勝–平–負）；「圖不會把小模型變成中模型」 | **成立**，且有作者自己的對照數據 |
@@ -152,17 +152,11 @@ Cassandra 說這個專案源自她支援的一項學術研究：學生用 AI 寫
 
 **做法二：直接用 Tracetoon**
 
-1. Claude Code 可用 plugin 安裝（`claude plugin marketplace add Tracetoon/tracetoon` → `claude plugin install tracetoon@tracetoon`），或用 README 的安裝腳本。
-2. 重啟 agent 後說「用 Tracetoon 幫這個分支開 PR」。安裝程式會加一個 hook，攔下 `gh pr create` 等開 PR 的動作改走 Tracetoon；`git push` 不受影響。只用第 1 點的 Claude Code plugin 安裝不會有這個 hook，要另外[跑一次安裝腳本](https://github.com/Tracetoon/tracetoon#readme)；沒裝 hook 時，`gh pr create` 會照常開出沒經過 Tracetoon 檢查的 PR（README 一手、未實跑）。
-3. 只想看證據、不想讓它開 PR：用 `tracetoon query unverified`（最後一次修改後沒被任何執行看過的改動）、`tracetoon query stale <run>`、`tracetoon query why <檔案>`。
-4. 預設漫畫是「allowed」，會照 repo 規則決定要不要畫；不想要就 `tracetoon config set comic off`。畫圖要另外核准圖片路線，而且會把漫畫場景送到外部圖片模型。
-5. 公司 repo 或不想被攔的情況：`TRACETOON=0 gh pr create ...` 單次關閉，或 `tracetoon off`。
+安裝與指令見 [README](https://github.com/Tracetoon/tracetoon#readme)。裝之前要注意（只讀 README，未實跑）：
 
-**要注意的地方**（只讀 README，未實跑）：
-
+- 安裝腳本會加一個 hook，攔下 `gh pr create` 等開 PR 的動作改走 Tracetoon；只裝 Claude Code plugin 不會有這個 hook，`gh pr create` 會照常開出沒經過 Tracetoon 檢查的 PR。
 - 安裝會改各家 agent 的 hook 設定（README 說會先備份並列出改了哪些檔）。和既有的 `gh pr create` 習慣或其他 PR skill 可能衝突，裝前先想清楚要不要它攔截。
-- 它讀的是本機所有 agent 的 session log，README 說會遮蔽密鑰、個資、家目錄路徑與使用者名稱，只發布 PR 文字與漫畫；但「遮得乾不乾淨」沒有外部驗證。
-- 專案很新、星數很少、版本更新很快，介面可能變動，引用前回查 README。
+- 它讀的是本機所有 agent 的 session log，README 說會遮蔽密鑰、個資、家目錄路徑與使用者名稱，只發布 PR 文字與漫畫；但「遮得乾不乾淨」沒有外部驗證。畫漫畫時，場景會送到外部圖片模型。
 
 **不能直接搬的部分**：Relate 那一層對個人開發者來說是 Tracetoon 的內部實作，自己另建圖資料庫來整理 session log 不划算；要搬的是「先把關係算好再交給模型」這個順序，不是資料庫本身。
 

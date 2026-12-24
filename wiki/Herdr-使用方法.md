@@ -1,6 +1,6 @@
 ---
 title: Herdr 使用方法
-description: herdr TUI 的層級、持久化、狀態偵測、CLI 委派、worktree 與 SSH 用法，另記 Herdr app 與 Windows 接 WSL
+description: herdr TUI 的持久化邊界、狀態偵測盲點與委派踩雷，另記 Herdr app 的差異、遷移現況與 Windows 接 WSL 實測
 created: 2026-09-15
 updated: 2026-12-24
 verified: 2026-12-24
@@ -15,22 +15,15 @@ tags:
 
 herdr 是 client/server 架構的終端多工器，骨架與 tmux 相同：背景 server 持有 pane 裡的程序，client 只負責畫面。和 tmux 的差別在它**認得 agent**——把 pane 裡的程序辨識成 coding agent、標狀態、在側欄匯總，並開放 CLI／socket API 讓 agent 彼此開 pane、送 prompt、等對方結束。按鍵自訂另見 [[Herdr-按鍵設定]]。
 
-**強度總註**：本頁幾乎全部出自官方 docs 與 README（2026-09-15 deep-research，12 條主張通過三票對抗查證），另以本機安裝版逐條跑 `--help` 核對指令存在。**沒有第三方實測**——狀態偵測準度、`agent wait` 阻塞穩定性都未驗證。worktree 一節是主 agent 事後補查官方 cli-reference 原始檔所得，未經對抗查證。支援的 agent 種類、integration 分類與實驗旗標會隨版本變動，確切行為以官方 [CHANGELOG](https://github.com/herdrdev/herdr/blob/master/CHANGELOG.md) 為準。repo 已由 `ogulcancelik/herdr` 轉移至 `herdrdev/herdr`（`gh api` 確認轉址）。使用者口頭印象一則：Scott Tolinski 在演講問答說 herdr 回報狀態比 T3 Code 好一些，見 [[Scott-Tolinski-AI-寫碼為何更有產出卻更累]]；單一使用者、非量測。
+**強度總註**：本頁幾乎全部出自官方 docs 與 README（2026-09-15 deep-research，12 條主張通過三票對抗查證），另以本機安裝版逐條跑 `--help` 核對指令存在。**沒有第三方實測**——狀態偵測準度、`agent wait` 阻塞穩定性都未驗證。worktree 一節是主 agent 事後補查官方 cli-reference 原始檔所得，未經對抗查證。支援的 agent 種類、integration 分類與實驗旗標會隨版本變動，確切行為以官方 [CHANGELOG](https://github.com/herdrdev/herdr/blob/master/CHANGELOG.md) 為準。使用者口頭印象一則：Scott Tolinski 在演講問答說 herdr 回報狀態比 T3 Code 好一些，見 [[Scott-Tolinski-AI-寫碼為何更有產出卻更累]]；單一使用者、非量測。
 
-## 層級：session → workspace → tab → pane
+## 層級
 
-| 層 | 是什麼 | 用法 |
-|---|---|---|
-| session | 持久的 server 命名空間，各自獨立的 pane、socket、持久化狀態 | `herdr` 接預設 session；`herdr session attach <name>` 接具名 session；`session list／stop／delete` 管理 |
-| workspace | 頂層專案容器，側欄以它為單位匯總 agent 狀態 | 一個 repo、任務或調查開一個 |
-| tab | workspace 內的一個版面 | 如 agents、logs、server、review 各一個 |
-| pane | 真正的終端 | 向右或向下分割 |
-
-官方建議**先用 workspace 區隔，需要完全隔離才開具名 session**。（強度：官方兩份文件一致，3-0）
+層級依序是 session（持久的 server 命名空間，各自獨立）→ workspace → tab → pane（[官方文件](https://herdr.dev/tui/docs/)）。官方建議**先用 workspace 區隔，需要完全隔離才開具名 session**。（強度：官方兩份文件一致，3-0）
 
 ## 持久化：兩層邊界要分清
 
-**第一層，detach／斷線——程序照跑。** `ctrl+b q`（預設鍵）detach、關終端、SSH 斷線，pane 裡的 shell、agent、測試、dev server 都繼續跑，再下 `herdr` 接回。可同時開多個 client 各看不同 workspace；多個 client 看同一 tab 時，最後互動者決定 pane 尺寸。（3-0）
+**第一層，detach／斷線——程序照跑。** detach、關終端、SSH 斷線，pane 裡的 shell、agent、測試、dev server 都繼續跑，再下 `herdr` 接回。多個 client 看同一 tab 時，最後互動者決定 pane 尺寸。（3-0）
 
 **第二層，server 停止或機器重啟——程序一律消失。** herdr 用 snapshot 還原 workspace、tab、pane、cwd、版面與焦點，但還原出的 pane 是在原目錄開的**新 shell**。畫面內容預設不還原（需開實驗性的 pane history 設定）。更新時要保留程序得走 `herdr update --handoff`。（3-0，session-state 頁「What survives」表）
 
@@ -38,19 +31,11 @@ herdr 是 client/server 架構的終端多工器，骨架與 tmux 相同：背�
 
 ### 原生 agent session 還原
 
-預設開啟（`[session] resume_agents_on_restore = false` 可關）。server 重啟後，支援的 agent 用自己的 resume 指令接回對話，如 `claude --resume <id>`、`codex resume`，agy、OpenCode、Copilot、Cursor、Devin 等亦在列。接回的是**新程序、舊對話**。前提是該 pane 已透過夠新的官方 integration 回報 session reference（`herdr integration status` 檢查；版本門檻指 integration 版本，不是 agent 本身版本）；reference 缺漏或過期就還原成普通 shell。（3-0）2026-09 底起多了一條路：agent 可自行向 herdr 回報 resume 指令，server 重啟後照該指令重開 session，不需內建 integration（官方指南〈[Add Herdr support to your agent](https://herdr.dev/docs/add-herdr-support/)〉）；還原時 agent 改為逐一啟動，預設間隔 100 ms，可用 `[session] startup_per_agent_delay_ms` 調整。（官方 [CHANGELOG](https://github.com/herdrdev/herdr/blob/master/CHANGELOG.md) 一手、僅讀摘要、未實測）Codex 走預設的共用 daemon 時，還原可能綁到錯的 pane，原因與繞法見下方「送 prompt 與等待」的踩雷。
+預設開啟：server 重啟後，支援的 agent 用自己的 resume 指令接回對話，接回的是**新程序、舊對話**。前提是該 pane 已透過夠新的官方 integration 回報 session reference（`herdr integration status` 檢查；版本門檻指 integration 版本，不是 agent 本身版本）；reference 缺漏或過期就還原成普通 shell。（3-0）2026-09 底起多了一條路：agent 可自行向 herdr 回報 resume 指令，不需內建 integration（官方指南〈[Add Herdr support to your agent](https://herdr.dev/docs/add-herdr-support/)〉；官方 CHANGELOG 一手、僅讀摘要、未實測）。Codex 走預設的共用 daemon 時，還原可能綁到錯的 pane，原因與繞法見下方「自動化與多 agent 委派」的踩雷。
 
 ## agent 狀態偵測
 
-| 狀態 | 意義 | 可接收輸入 |
-|---|---|---|
-| blocked | 需要輸入、核准或決定 | — |
-| working | 執行中 | — |
-| done | 完成但你還沒看 | 是 |
-| idle | 完成或等待中且已看過 | 是 |
-| unknown | 無法有把握分類——**不代表成功完成** | — |
-
-側欄往上匯總：一個 blocked agent 會讓所屬 pane、tab、workspace 都顯示 blocked。（3-0，三份官方文件一致）
+herdr 把 agent 分成 blocked、working、done、idle、unknown 五態。done 是完成但你還沒看，idle 是完成或等待中且已看過；unknown 是無法有把握分類，**不代表成功完成**。側欄往上匯總：一個 blocked agent 會讓所屬 pane、tab、workspace 都顯示 blocked。（3-0，三份官方文件一致）
 
 **偵測方式分兩類 integration**，這決定你裝了 integration 後得到什麼：
 
@@ -63,76 +48,45 @@ herdr 是 client/server 架構的終端多工器，骨架與 tmux 相同：背�
 - 靠畫面 manifest 的 agent，blocked 判定刻意從嚴：只有比對到已知的核准／提問／權限畫面才標 blocked，否則退回 idle——**agent 其實在等你卻不提示是可能的**。
 - pane 裡再跑 tmux 時，herdr 只看到 tmux，偵測不到裡面的 agent。
 
-排錯三件套：`herdr agent list`（偵測到哪些）、`herdr agent explain <target> --json`（為何這樣分類）、`herdr integration status`。manifest 相關：`herdr server agent-manifests`、`update-agent-manifests`（抓遠端最新）、`reload-agent-manifests`（改完本地 override 後）。
+判定看起來不對時，用 `herdr agent explain <target> --json` 看為何這樣分類。
 
 ## 自動化與多 agent 委派
 
-官方定位是 **agent-native**：agent 自己用 CLI／socket API 操作 herdr。原語分三層（3-0，本機 `--help` 核對一致）：
+agent 可以自己用 CLI／socket API 開 pane、啟動另一個 agent、送 prompt、等對方停下，指令見[官方文件](https://herdr.dev/tui/docs/)。派工時容易誤解的行為（3-0，本機 `--help` 核對一致）：
 
-- **layout**：`workspace create`、`tab create`、`pane split`——管拓樸。
-- **pane**：`pane run`、`pane read`、`pane send-text／send-keys`、`pane wait-output <id> --match <text>|--regex <pat>`——管 raw terminal，適合等 server 起來、測試跑完。
-- **agent**：`agent start`、`agent prompt`、`agent wait`、`agent read`、`agent list`、`agent explain`——管已辨識的 agent。
-
-### 啟動 agent
-
-`herdr agent start <name> --kind <kind> --pane <id>` **只能在已存在、停在 shell 提示字元的 pane 裡啟動**，本身不建版面，所以流程是先 `pane split` 再 `start`。kind 涵蓋 claude、codex、gemini、agy、cursor、opencode 等二十餘種；名稱需符合 `[a-z][a-z0-9_-]{0,31}` 且存活 agent 間不重複。預設等 30 秒（`--timeout` 可調），偵測到且可接受輸入才算成功，啟動中變 blocked 立刻回 `agent_not_ready`。（3-0）
-
-### 送 prompt 與等待
-
-`herdr agent prompt <target> <text> [--wait] [--until STATUS]... [--timeout MS]` 是委派主指令（3-0）：
-
-- 遵守 bracketed paste，文字與延遲送出的 Enter 視為一次提交，agent working 中也能送。
-- **不加 `--wait` 時，成功只代表文字寫入**，不代表對方收到或開始做。
-- `--wait` 與 `agent wait` 預設等到 idle、done、blocked 任一；要等 unknown 必須明寫 `--until unknown`；`--until` 單獨用會被拒。
+- `herdr agent start` **只能在已存在、停在 shell 提示字元的 pane 裡啟動**，本身不建版面，所以流程是先 `pane split` 再 `start`。
+- `herdr agent prompt` **不加 `--wait` 時，成功只代表文字寫入**，不代表對方收到或開始做。
+- `--wait` 與 `agent wait` 預設等到 idle、done、blocked 任一；要等 unknown 必須明寫 `--until unknown`。
 - 目標已是 blocked 直接回 `agent_blocked`、不送輸入；加 `--wait` 而 5 秒內沒看到 working／blocked，回 `agent_prompt_stalled`。
-- socket API 有對應的 `agent.prompt`、`agent.wait`，可訂閱 `pane.agent_status_changed` 事件（查證者轉述）。
-
-搭配使用：`herdr notification show <title> [--body] [--sound none|done|request]` 可從腳本丟通知（本機 `--help` 核對，未經對抗查證）。
 
 踩雷：**Codex 的共用 daemon 會讓 herdr 認錯 pane**。Codex 自 0.157 起預設讓所有視窗共用一個背景 app-server，hook 與工具呼叫都在裡面跑，沿用最先啟動它的那個終端的環境變數；結果是 `HERDR_*` 遺失或指到別的 pane，Codex 裡的 herdr 指令會失敗或動到別的 pane，session 還原也會綁錯。繞法是用 `codex --no-daemon` 啟動，並在 `~/.codex/config.toml` 的 `[features]` 設 `daemon_auto_start = false`（只改設定不會脫離已在跑的 daemon，已綁錯的 pane 要重開新的 Codex session 才會修正）。（[herdr 維護者說明](https://github.com/herdrdev/herdr/issues/4649#issuecomment-5869269080)一手，多名使用者重現；維護者表示要等上游修，2026-12-24 該 issue 與 [openai/codex #48500](https://github.com/openai/codex/issues/48500) 都未關閉，本機未實測）
 
 agy 的 Shared Server 有同類問題（[herdr #6520](https://github.com/herdrdev/herdr/issues/6520)，單一使用者回報），但它[預設關閉](https://github.com/google-antigravity/antigravity-cli/blob/main/CHANGELOG.md)，開成 `attach`／`auto-start` 才會遇到，可用 `agy --no-server` 避開。
 
-官方 agent skill 可用 `npx skills add herdrdev/herdr --skill herdr -g` 安裝或 `herdr --skill` 印出，使用 CLI 前檢查 `HERDR_ENV=1`。（3-0）本機全域的 `herdr-agent` skill 即是這套原語的應用：開新 tab 啟動另一個 agent 派工，主 agent 在背景用 `herdr agent wait` 等對方停下、讀畫面最後一行結論轉達；只有不能背景執行的主 agent 才改由對方用 `herdr agent prompt` 回敲主 pane。官方 skill 管版面、worktree、多機等完整控制，本機 skill 只做「交派→放手→收結論」一條路徑，兩者分工不重疊。**已被取代（2026-12-24）**：本機已沒有 `herdr-agent` skill，全域只剩官方的 `herdr` skill，派工直接用它；上述「背景 `agent wait`、停下後讀結論」的流程用官方指令仍做得到（本機 skill 目錄查看）。
+本機全域的 `herdr-agent` skill 即是這套指令的應用：開新 tab 啟動另一個 agent 派工，主 agent 在背景用 `herdr agent wait` 等對方停下、讀畫面最後一行結論轉達；只有不能背景執行的主 agent 才改由對方用 `herdr agent prompt` 回敲主 pane。官方 skill 管版面、worktree、多機等完整控制，本機 skill 只做「交派→放手→收結論」一條路徑，兩者分工不重疊。**已被取代（2026-12-24）**：本機已沒有 `herdr-agent` skill，全域只剩官方的 `herdr` skill，派工直接用它；上述「背景 `agent wait`、停下後讀結論」的流程用官方指令仍做得到（本機 skill 目錄查看）。
 
 ## git worktree
 
-herdr 內建 worktree 指令（官方 cli-reference 原始檔＋本機 `--help`，**未經對抗查證**）：
-
-- `herdr worktree create [--branch NAME] [--base REF] [--path PATH]`：建 git worktree、開成 workspace，並與父 repo workspace **成組**。branch 已存在就 checkout，否則從 `--base` 或 HEAD 建新 branch；不給 `--path` 就放在 `<worktrees.directory>/<repo>/<branch-slug>`。
-- `worktree open`：把既有 worktree 開成 workspace；`worktree list` 列出。
-- **關閉與刪除分開**：`workspace close` 只關 herdr 狀態，不動 checkout；primary workspace 仍有連結的 worktree workspace 開著時，要加 `--group` 否則回 `workspace_group_close_required`。真正刪 checkout 用 `worktree remove`——跑 `git worktree remove`、**永不刪 branch**、dirty checkout 需 `--force`。
-- 別的使用者擁有的 repo 被 git 拒絕時，`--trust-repository` 只對該次指令信任，不改 git 設定。
+herdr 內建 worktree 指令，把 worktree 開成 workspace，並與父 repo workspace **成組**（官方 cli-reference 原始檔＋本機 `--help`，**未經對抗查證**）。**關閉與刪除分開**：`workspace close` 只關 herdr 狀態，不動 checkout；真正刪 checkout 用 `worktree remove`，它**永不刪 branch**、dirty checkout 需 `--force`。
 
 這是「一個 worktree 一個 workspace」的平行 agent 慣例的官方支援；多 agent 在同一 checkout 內的檔案衝突 herdr 不處理，本輪未查到官方或社群建議。
 
 ## 遠端與 SSH
 
-三種用法（3-0，官方 persistence-remote 頁逐行核對）：
-
-1. SSH 登入後直接在遠端跑 herdr，靠 server 持久化撐過斷線。
-2. `herdr --remote workbox` 或 `herdr --remote ssh://you@server:2222`：pane 由遠端 server 持有，終端內容經 SSH 串流回來由本機繪製。
-3. 儲存的 SSH machines（`herdr machine`），在同一視窗切換本機與多台遠端。在畫面上切到某台機器，不會改變 CLI 指令的目標；要跨機器派工得明寫前綴，如 `herdr --machine <label 或 id> agent prompt w1:p1 "…"`，不需開著 herdr 視窗。限制是兩端版本都要支援、不能與 `--session`／`--remote` 併用、要用遠端的明確 pane ID（`--current` 無效），連線失敗也不會退回本機執行。（[官方 cli-reference](https://github.com/herdrdev/herdr/blob/master/docs/versions/0.9.5/website/src/content/docs/cli-reference.mdx) 一手、未實測）
-
-本機 client 可為 Linux、macOS、Windows；**遠端主機只能是 Linux 或 macOS**。已被取代（2026-10-07）：herdr 自 2026-09 中起支援 Windows x86_64 遠端主機（Windows ARM64 走 x64 模擬，best-effort），舊文件「Windows is not supported as the remote host」一句已移除；確切版本以[官方 CHANGELOG](https://github.com/herdrdev/herdr/blob/master/CHANGELOG.md) 為準（官方 CHANGELOG 與 [persistence-remote 文件](https://github.com/herdrdev/herdr/blob/master/docs/versions/0.9.3/website/src/content/docs/persistence-remote.mdx)一手、未實測）。direct terminal attach 則仍只支援 Linux／macOS，原生 Windows 不行（官方文件所述、未實測）。
+除了 SSH 登入後直接在遠端跑，也能用 `--remote` 由本機繪製遠端 pane，或用儲存的 SSH machines 在同一視窗切換本機與多台遠端。在畫面上切到某台機器，不會改變 CLI 指令的目標；要跨機器派工得明寫 `herdr --machine <label 或 id>` 前綴，並用遠端的明確 pane ID（`--current` 無效），連線失敗也不會退回本機執行。（[官方 cli-reference](https://github.com/herdrdev/herdr/blob/master/docs/versions/0.9.5/website/src/content/docs/cli-reference.mdx) 一手、未實測）
 
 ## Herdr app 與 herdr-core（另一條產品線）
 
-官方站根目錄現在是 **Herdr app**：原生桌面 app（macOS Apple silicon、Linux x86_64／arm64、Windows x86_64，另有手機版），底下跑的是 **herdr-core**（CLI 叫 `hc`），**不是**本頁上面寫的 Herdr TUI；TUI 文件已搬到 `herdr.dev/tui/docs/`。所以 TUI 的 session、workspace 不會出現在 app 裡，app 只看得到 herdr-core 的 terminal。app 設定與給 agent 讀的說明在 `~/.config/herdr-app/AGENTS.md`，core 的手冊用 `hc --skill`。（官方 [herdr.dev](https://herdr.dev/)、[core 頁](https://herdr.dev/core/)、[herdr-app](https://github.com/herdrdev/herdr-app)／[herdr-core](https://github.com/herdrdev/herdr-core) repo 一手，2026-11-10 讀）
+官方站根目錄現在是 **Herdr app**：原生桌面 app（macOS Apple silicon、Linux x86_64／arm64、Windows x86_64，另有手機版），底下跑的是 **herdr-core**（CLI 叫 `hc`），**不是**本頁上面寫的 Herdr TUI；TUI 文件已搬到 `herdr.dev/tui/docs/`。所以 TUI 的 session、workspace 不會出現在 app 裡，app 只看得到 herdr-core 的 terminal。（官方 [herdr.dev](https://herdr.dev/)、[core 頁](https://herdr.dev/core/)、[herdr-app](https://github.com/herdrdev/herdr-app)／[herdr-core](https://github.com/herdrdev/herdr-core) repo 一手，2026-11-10 讀）
 
 **與 TUI 的主要差異**（官方首頁 FAQ、herdr-core README 一手）：
 
-- **狀態來源不同**：core 不讀畫面猜狀態、也不認 agent 品牌，只收程式自己用 OSC 7501（Program Status Protocol）回報的 working／done／blocked；不回報的程式照跑但沒有狀態，也不進 agent 清單。Claude Code（[官方 CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)）與 Codex（`openai/codex` 的 `terminal_program_status.rs`）已內建回報；agy 自 1.4.0 起也內建，會先偵測終端是否支援，終端支援卻沒回應偵測時可設 `AGY_CLI_OSC7501=on`（[agy CHANGELOG](https://github.com/google-antigravity/antigravity-cli/blob/main/CHANGELOG.md) 一手、未在 app 實測）。
-- **重開機不接回 agent**：重開機或 core 停止後 pane 回到原資料夾的新 shell，agent 不重啟也不 resume——TUI 的原生 agent session 還原在 app 沒有對應。已被取代（2026-12-14）：core 2026-12-01 版起，程式若用 OSC 7577 告訴終端怎麼重啟自己，重開機、crash 或 core 停止後會在原資料夾重新啟動；changelog 舉的例子是 pi，Claude Code、Codex 有沒有支援本輪未查（[herdr-core CHANGELOG](https://github.com/herdrdev/herdr-core/blob/main/CHANGELOG.md) 一手、未實測）。**已被取代（2026-12-24）**：各家支援情形已可確定，用哪個 agent 決定了 app 能不能接回對話：
+- **狀態來源不同**：core 不讀畫面猜狀態、也不認 agent 品牌，只收程式自己用 OSC 7501（Program Status Protocol）回報的 working／done／blocked；不回報的程式照跑但沒有狀態，也不進 agent 清單。Claude Code（[官方 CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)）與 Codex（`openai/codex` 的 `terminal_program_status.rs`）已內建回報；agy 也內建，會先偵測終端是否支援，終端支援卻沒回應偵測時可設 `AGY_CLI_OSC7501=on`（[agy CHANGELOG](https://github.com/google-antigravity/antigravity-cli/blob/main/CHANGELOG.md) 一手、未在 app 實測）。
+- **重開機能不能接回對話，要看用哪個 agent**：重開機或 core 停止後，pane 會回到原資料夾；程式若用 OSC 7577 告訴終端怎麼重啟自己，就會重新啟動，否則只剩新 shell（[herdr-core CHANGELOG](https://github.com/herdrdev/herdr-core/blob/main/CHANGELOG.md) 一手、未實測）。2026-12-24 查到的各家情形：
   - **Codex 0.176.0 起支援**已存檔的本機對話（[release](https://github.com/openai/codex/releases/tag/rust-v0.176.0)），但只限 Unix 版，且 SSH session 內、完整磁碟寫入權限（如 `--yolo`）或執行檔位於專案內／可寫位置時不回報（[原始碼](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/tui/src/app/terminal_resume.rs)）。
   - **GitHub Copilot CLI 1.0.119 起支援**（[release](https://github.com/github/copilot-cli/releases/tag/v1.0.119)）。
   - **Claude Code 仍未內建**：重開機後 pane 是空 shell，要自己跑 `claude --resume`，或裝社群的 SessionStart hook 代為回報（[功能請求 #112408](https://github.com/anthropics/claude-code/issues/112408) 未關閉、CHANGELOG 查無；[herdr-core #510](https://github.com/herdrdev/herdr-core/issues/510) 有多名使用者證實現象與 hook 可行）。
   - **agy 也不會接回**（[herdr-core #708](https://github.com/herdrdev/herdr-core/issues/708)，使用者回報；其 CHANGELOG 亦查無）。以上皆未在本機實測。
-- **agent 派工內建回報**：agent 可用 `hc run` 起 helper、`hc send` 改任務，helper 的報告、結束與求助自動回到派工的 agent。
-- **手機版與多機**：iPhone／iPad／Android 直連你的機器（無帳號、不經 Herdr 伺服器），SSH 機器的 agent 併入同一側欄。
-- **介面可改**：layout、側欄、按鍵、主題都是 `~/.config/herdr-app` 下的檔案，mod 是 JavaScript 小程式，官方有 layout／mod gallery。
-
-**app 的其他機器都是 core 的 machine**：app 側欄每個 space 屬於一台機器——本機，或 `hc machine ls` 列出的機器。app 內的「Add machine」對話框會列出 `~/.ssh/config` 的 Host，也能直接輸入 SSH 目標（如 `user@host`、`user@host:2222`），不必先寫 Host 項目，等於跑 `hc machine add <target>`；不走 SSH 的接法要自己在終端下 `hc machine add --via <command>`，加好後 app 就會出現該機器。（herdr-app `defaults/mods/machine-add`、`defaults/AGENTS.md` 原始碼與 [machines 文件](https://github.com/herdrdev/herdr-core/blob/master/docs/machines.md)一手）
 
 ### Windows app 接 WSL
 
@@ -148,7 +102,7 @@ distro 名用 `wsl -l -q` 查。WSL 裡沒有 `hc` 時，在互動終端下會�
 
 等不到新版的繞法是改走 SSH：WSL 開 sshd、Windows 公鑰放進 WSL 的 `authorized_keys`，WSL 裡用官方 `install.sh` 裝 core，Windows 的 `~/.ssh/config` 加一個 `HostName localhost` 的 Host，再 `hc machine add <該 Host>`（或在 app 的 Add machine 點選）。非互動 SSH 的 PATH 沒有 `~/.local/bin` 也沒關係，core 找不到時會退回 `$HOME/.local/bin/herdr-core`（herdr-core `machines.rs` 原始碼）。2026-11-10 本機實測連得上（WSL NAT 模式）。代價是 SSH 不會幫你開機：WSL 關機或閒置停掉後要先開一個 WSL 終端，`--via wsl.exe` 則會自己把 distro 帶起來。
 
-2026-12-03 起 Windows app 多了第三條路：Settings › Machines 直接選 WSL distro 並重啟，terminal、agent 與檔案都跑在 Linux 端，app 仍是 Windows 程式；不必手動 `hc machine add`（[herdr-app CHANGELOG](https://github.com/herdrdev/herdr-app/blob/main/CHANGELOG.md) 一手、未實測）。同版也改了整體版面（tab、header、程式合成一個面，狀態列拿掉）。
+2026-12-03 起 Windows app 多了第三條路：Settings › Machines 直接選 WSL distro 並重啟，terminal、agent 與檔案都跑在 Linux 端，app 仍是 Windows 程式；不必手動 `hc machine add`（[herdr-app CHANGELOG](https://github.com/herdrdev/herdr-app/blob/main/CHANGELOG.md) 一手、未實測）。
 
 ### 從 TUI 遷移到 app
 
@@ -179,7 +133,7 @@ distro 名用 `wsl -l -q` 查。WSL 裡沒有 `hc` 時，在互動終端下會�
 
 ## 勿引用與未解問題
 
-**勿引用**：README 行銷句「herdr marks every pane as working, blocked, or idle, and tells you when an agent stops and needs an answer」——兩個 repo URL 投票結果相反（2-1／1-2）。核心有 docs 支持，但「每個 pane」「一定提示」過強：實際是五態、只對辨識出的 agent、blocked 偵測 best-effort。引用時用上方狀態表與盲點清單。
+**勿引用**：README 行銷句「herdr marks every pane as working, blocked, or idle, and tells you when an agent stops and needs an answer」——兩個 repo URL 投票結果相反（2-1／1-2）。核心有 docs 支持，但「每個 pane」「一定提示」過強：實際是五態、只對辨識出的 agent、blocked 偵測 best-effort。引用時用上方五態說明與盲點清單。
 
 **未解（本輪未查到，不可憑推測補）**：
 
@@ -189,4 +143,4 @@ distro 名用 `wsl -l -q` 查。WSL 裡沒有 `hc` 時，在互動終端下會�
 
 ## 關聯
 
-- [[訊息平台到-coding-agent-的獨立-gateway]]——ccgram 可把 Telegram topic 對應到 herdr session，是 herdr 環境的手機端入口。接之前要先裝 herdr integration 與 ccgram hook，並重啟已在跑的 agent（[README](https://github.com/alexei-led/ccgram/blob/main/README.md)）；從 Telegram 開的新 session [預設跳過核准](https://github.com/alexei-led/ccgram/blob/main/docs/providers.md)，要保留核准就設 `CCGRAM_DEFAULT_MODE=normal`（官方文件一手，未實測）。
+- [[訊息平台到-coding-agent-的獨立-gateway]]——ccgram 可把 Telegram topic 對應到 herdr session，是 herdr 環境的手機端入口。從 Telegram 開的新 session [預設跳過核准](https://github.com/alexei-led/ccgram/blob/main/docs/providers.md)，要保留核准就設 `CCGRAM_DEFAULT_MODE=normal`（官方文件一手，未實測）。

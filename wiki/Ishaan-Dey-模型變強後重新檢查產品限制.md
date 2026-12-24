@@ -22,7 +22,7 @@ agent 正在改檔，你想到下一個要求。回合制編輯器的答案是�
 
 他提議把**何時送達**和**何時執行**分開：立刻把新指令給 agent，由它決定要委派給 worker，還是先做完手上的事。後者的執行順序和佇列一樣，差別是 agent 知道全部再做選擇。這是提議，好不好取決於模型做這個選擇的能力。他的原則是：繼續為過去的限制設計，產品會過時；押注太遠的能力，設計又不實用。快速原型用來找出值得重建舊假設的時間點。
 
-想試立刻送達，現在改一個設定就行：Antigravity 的 Queued messages 可選 Queue（等這一輪結束才送）或 Send Immediately（目前的工具呼叫結束後就送）。CLI 的預設仍是 Queue，App 的預設文件沒寫明；何時送由人設定，不是由 agent 判斷（[官方文件](https://antigravity.google/docs/settings/)，2026-12-24 查，未實測）。
+產品現況只做到讓人自己選何時送達，不是由 agent 判斷（[官方文件](https://antigravity.google/docs/settings/)，2026-12-24 查，未實測）。
 
 swarm 也一樣：多 agent 協作一開始需要產品規定很多協作細節，模型變強後放寬限制，才變成現在的 agent swarm。
 

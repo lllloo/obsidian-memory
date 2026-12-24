@@ -19,13 +19,12 @@ tags:
 
 | | ChatGPT dot | Grok Bot |
 |---|---|---|
-| 人可用的管道 | ChatGPT app／桌面瀏覽器、語音、Slack、簡訊（[Channels](https://learn.chatgpt.com/codex/dots/channels)） | 桌面與行動 app、語音、X（tag 與 X Chat）、Slack、Teams（[FAQ](https://docs.grok.com/grok-bot/faq)、[chat](https://docs.grok.com/grok-bot/chat-and-collaboration)） |
-| 程式可打的入口 | 未載 API 或 webhook。**已被取代（2026-12-24）**：仍沒有「直接對 dot 發訊息」的公開 API，但 [MCP Events](https://developers.openai.com/plugins/build/mcp-events) 可讓你自己的 MCP server 送事件叫醒 dot，官方文件明寫支援 dots，做法見第 5 類 | routine webhook：POST＋`Authorization: Bearer`，可帶 JSON body；200 只代表已接受，結果留在 Bot 的對話裡，不回傳也沒有 callback（[routine triggers](https://docs.grok.com/grok-bot/routine-triggers)） |
-| 事件觸發 | 排程，或「連接的服務支援事件監看時」回應特定事件；該頁舉的例子只有 Slack 頻道（[tasks and memory](https://learn.chatgpt.com/codex/dots/tasks-and-memory)）；另有 MCP Events（見上列）與寄到 dot 自有地址的信（見下列） | Schedule、Slack、GitHub、Teams、Linear、Sentry、PagerDuty、Bot email、Gmail、Webhook、Watch an app（預設每 10 分鐘輪詢）；2026-12-14 起另有 Outlook 新信（[changelog](https://grok.com/product/bot/changelog)） |
-| email | 沒有自己的地址，透過 Gmail plugin 以你的信箱收發。**已被取代（2026-12-21）**：dot 現在可設定自己的 email 地址，能收信也能用該地址寄信，官方寫只有你本人能給它指示（[What's new 2026-12-14～18](https://learn.chatgpt.com/docs/whats-new)），細節見 [[ChatGPT-Dots]] | 每個帳號可領一個 `mail.grokbot.com` 地址，任何人都能寄信進來；email trigger 可限定寄件人或網域（[computer and apps](https://docs.grok.com/grok-bot/computer-and-apps)） |
-| 對外工具 | 帳號已安裝啟用的 plugin；plugin 可內含 MCP server。能否以 URL 自行加遠端 MCP server、自訂 plugin 能否給 dot 用，未載（[plugins](https://learn.chatgpt.com/codex/plugins)）。**已被取代（2026-12-24）**：可以填 URL 加自訂 MCP server 並建成 plugin，受帳號與 workspace 政策限制（[步驟](https://developers.openai.com/plugins/deploy/connect-chatgpt)）；MCP Events 文件也寫可以用 dot 測試這種自訂 server | MCP client：Streamable HTTP、舊式 SSE、stdio（跑在雲端電腦）；可用 URL 或指令自行加 server，支援 OAuth 與自訂 header（[MCP](https://docs.grok.com/grok-bot/mcp)） |
+| 程式可打的入口 | 沒有「直接對 dot 發訊息」的公開 API；但 [MCP Events](https://developers.openai.com/plugins/build/mcp-events) 可讓你自己的 MCP server 送事件叫醒 dot，官方文件明寫支援 dots，做法見第 5 類 | routine webhook：200 只代表已接受，結果留在 Bot 的對話裡，不回傳也沒有 callback（[routine triggers](https://docs.grok.com/grok-bot/routine-triggers)） |
+| 事件觸發 | 排程，或「連接的服務支援事件監看時」回應特定事件；該頁舉的例子只有 Slack 頻道（[tasks and memory](https://learn.chatgpt.com/codex/dots/tasks-and-memory)）；另有 MCP Events（見上列）與寄到 dot 自有地址的信（見下列） | 排程、webhook，以及 Slack、GitHub、Linear、email 等服務的事件（完整清單見 [routine triggers](https://docs.grok.com/grok-bot/routine-triggers)） |
+| email | 可設定自己的 email 地址收信與寄信，官方寫只有你本人能給它指示（[What's new 2026-12-14～18](https://learn.chatgpt.com/docs/whats-new)） | 每個帳號可領一個 `mail.grokbot.com` 地址，任何人都能寄信進來；email trigger 可限定寄件人或網域（[computer and apps](https://docs.grok.com/grok-bot/computer-and-apps)） |
+| 對外工具 | 可以填 URL 加自訂 MCP server 並建成 plugin，受帳號與 workspace 政策限制（[步驟](https://developers.openai.com/plugins/deploy/connect-chatgpt)）；MCP Events 文件也寫可以用 dot 測試這種自訂 server | 可用 URL 或指令自行加 MCP server（[MCP](https://docs.grok.com/grok-bot/mcp)） |
 | 當 MCP server／A2A | 未載 | 未載 |
-| Slack 身分 | 可用成員自己的 Slack 帳號，或給 dot 獨立的 Slack 身分，兩者分開管理（[管理員指南](https://learn.chatgpt.com/docs/enterprise/dots-admin-guide)） | 個人 Bot 以你連接的 Slack 使用者身分發文；Team Bot 有自己的 Slack app 與 handle。**已被取代（2026-12-24）**：上述只適用於 Slack plugin；2026-12-20 起個人 Bot 另有 [@Bot 入口](https://docs.grok.com/grok-bot/slack)，在 thread 標 @Bot 或直接 DM，它會用自己的名字與圖片回覆（[changelog](https://grok.com/product/bot/changelog)），須由 team admin 先啟用 |
+| Slack 身分 | 可用成員自己的 Slack 帳號，或給 dot 獨立的 Slack 身分，兩者分開管理（[管理員指南](https://learn.chatgpt.com/docs/enterprise/dots-admin-guide)） | 個人 Bot 經 Slack plugin 以你連接的 Slack 使用者身分發文，另有 [@Bot 入口](https://docs.grok.com/grok-bot/slack)會用自己的名字與圖片回覆，須由 team admin 先啟用；Team Bot 有自己的 Slack app 與 handle |
 
 Grok Bot 文件裡的「Bot 對 Bot 非同步訊息」只限同帳號的 Bot 或 Team Bot，不含外部 agent。
 
@@ -41,20 +40,20 @@ Grok Bot 文件裡的「Bot 對 Bot 非同步訊息」只限同帳號的 Bot 或
 
 ### 2. dot 打 Grok Bot 的 routine webhook（單向）
 
-Grok Bot 唯一的程式化入口。JSON body 會連同 routine 的指示一起交給 Bot。限制：單一 routine 每小時 200 次、全帳號 300 次，超過的請求失敗且不重試。
+Grok Bot 唯一的程式化入口。JSON body 會連同 routine 的指示一起交給 Bot。每小時有次數上限，超過的請求失敗且不重試。
 
-卡點在 dot 這邊：讀過的 dot 文件只說雲端電腦可做研究、文件、資料分析與軟體工作，沒有明寫能從雲端電腦發 HTTP 請求；管理員指南列有「Allow network access」。能不能打得出去要實測。**已被取代（2026-12-24）**：官方明寫 dot 在雲端電腦執行的程式碼與 shell 指令可以連網，workspace 由「Cloud network access」設定控制（[Help Center](https://help.openai.com/en/articles/20001554-managing-dots-in-chatgpt-workspaces)），所以從 dot 打 routine webhook 有文件支持。個人方案的預設值沒有寫明；dot 的自動審查會不會攔下請求、webhook 金鑰怎麼安全交給 dot，仍要實測。
+從 dot 打 routine webhook 有文件支持：官方明寫 dot 在雲端電腦執行的程式碼與 shell 指令可以連網，workspace 由「Cloud network access」設定控制（[Help Center](https://help.openai.com/en/articles/20001554-managing-dots-in-chatgpt-workspaces)）。個人方案的預設值沒有寫明；dot 的自動審查會不會攔下請求、webhook 金鑰怎麼安全交給 dot，仍要實測。
 
 ### 3. email（實際上只有 dot → Grok Bot 可自動化）
 
-- **dot → Grok Bot**：dot 用 Gmail plugin 寄到你的 `mail.grokbot.com` 地址，email trigger 啟動 routine。Gmail plugin 的讀與寫權限分開，寄信要另外放行。**已被取代（2026-12-24）**：不必再交出 Gmail 寫入權限，Plus、Pro、Business 的 dot 可以用自己的地址寫新信給別人（[Help Center](https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email)；Enterprise 只能寄給你本人），Grok Bot 的 email trigger 再限定只收 dot 那個地址即可。要做的事得寫在 routine 指示裡，因為 Grok Bot 把別人寄來的信[當資料、不當指令](https://docs.grok.com/grok-bot/computer-and-apps)。兩端各有官方文件，接在一起未實測。
-- **Grok Bot → dot**：routine 發起的信一律停在草稿等你按 Send，官方明寫沒有無人值守寄出的選項。dot 側是否支援「收到新信」事件也未載。這個方向不能全自動。2026-12-21 補：dot 有了自己的 email 地址後，本節兩個方向的做法都可能改變，但官方寫只有你本人能給 dot 指示，Grok Bot 寄來的信會不會被當成指示未查證、未實測，本節結論暫不改。**已被取代（2026-12-24）**：dot 的收信端已不是障礙。Plus、Pro、Business 的 dot 收得到別人的信，信本身不會開新任務，但你可以先交代它監看特定來信、到了就處理（[Help Center](https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email)；這項能力分批開放，帳號可能還沒有）。剩下的卡點在 Grok Bot：routine 用 Bot 自有地址寄的信一律停在草稿，只有你在對話中當場要求寄的信，才會在 [Auto Review](https://docs.grok.com/grok-bot/approvals-security-and-privacy) 放行後直接寄出。
+- **dot → Grok Bot**：不必交出 Gmail 寫入權限，Plus、Pro、Business 的 dot 可以用自己的地址寫新信給別人（[Help Center](https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email)；Enterprise 只能寄給你本人），寄到你的 `mail.grokbot.com` 地址，由 email trigger 啟動 routine，並限定只收 dot 那個地址。要做的事得寫在 routine 指示裡，因為 Grok Bot 把別人寄來的信[當資料、不當指令](https://docs.grok.com/grok-bot/computer-and-apps)。兩端各有官方文件，接在一起未實測。
+- **Grok Bot → dot**：這個方向不能全自動。dot 的收信端不是障礙：Plus、Pro、Business 的 dot 收得到別人的信，信本身不會開新任務，但你可以先交代它監看特定來信、到了就處理（[Help Center](https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email)；這項能力分批開放，帳號可能還沒有）。卡點在 Grok Bot：routine 用 Bot 自有地址寄的信一律停在草稿，只有你在對話中當場要求寄的信，才會在 [Auto Review](https://docs.grok.com/grok-bot/approvals-security-and-privacy) 放行後直接寄出。
 
 ### 4. 共用第三方 app 當留言板（非同步）
 
 兩邊都連同一個 GitHub repo、Linear 或文件，一方寫入、另一方被觸發或定時來看。Grok Bot 有 GitHub、Linear、Gmail trigger 與 Watch an app；dot 用排程或事件監看。延遲最高，但每一步都有紀錄可查，也不依賴「bot 訊息算不算數」這個缺口。
 
-共用同一個自訂遠端 MCP server 只在 Grok Bot 側有文件支持，dot 側未載。**已被取代（2026-12-24）**：兩側都有文件支持，見下一節。
+也可以共用同一個自訂遠端 MCP server，兩側都有文件支持，見下一節。
 
 ### 5. 自建 MCP server 當轉接（兩個方向都能由事件觸發）
 
@@ -81,10 +80,10 @@ Grok Bot 唯一的程式化入口。JSON body 會連同 routine 的指示一起�
 
 「主助理自己派工」在**各自產品內**是官方功能，跨到對方就不成立：
 
-- **dot 當主**：可在 Codex 開始工作、跟進既有 thread，也能另開雲端 thread，並把工作分給平行的背景 agent、等它們回報（[Tasks and memory](https://learn.chatgpt.com/docs/dots/tasks-and-memory)）。細節見 [[ChatGPT-Dots]] 的推出後更新與 [[Kundel-Guo-Codex-的新工作方式]] 的委派一節。
+- **dot 當主**：可在 Codex 開始工作、跟進既有 thread，也能另開雲端 thread，並把工作分給平行的背景 agent、等它們回報（[Tasks and memory](https://learn.chatgpt.com/docs/dots/tasks-and-memory)）。細節見 [[Kundel-Guo-Codex-的新工作方式]] 的委派一節。
 - **Grok Bot 當主**：Bot 可以對同帳號的其他 Bot 或 Team Bot 送非同步訊息，coding 工作派給 [Grok Build cloud agents](https://docs.grok.com/grok-bot/how-grok-bot-works)（原名 Cursor Cloud Agents）。
 - **dot 派給 Grok Bot**：只有 routine webhook 這條單向路，200 只代表已接受、結果不回傳。主助理收不到回報就無法驗收或接續，稱不上派工；要補回程只能再繞 Slack 或共用 app。**已被取代（2026-12-24）**：回程也可以由自建 MCP server 送事件叫醒 dot（第 5 類），但任務編號、重試與驗收都要自己做，不是現成的派工功能。
-- **Grok Bot 派給 dot**：dot 沒有程式化入口，只剩 Slack。**已被取代（2026-12-24）**：可走自建 MCP server 的 [MCP Events](https://developers.openai.com/plugins/build/mcp-events)，dot 依你事先設好的監看指示處理，不是由 Grok Bot 直接指揮。
+- **Grok Bot 派給 dot**：除了 Slack，可走自建 MCP server 的 [MCP Events](https://developers.openai.com/plugins/build/mcp-events)，dot 依你事先設好的監看指示處理，不是由 Grok Bot 直接指揮。
 
 真要一個主助理指揮**不同廠牌**的 agent，現成的是在本機驅動各家 CLI 的做法，而不是串兩個雲端常駐產品：[openbot-hub/openbot](https://github.com/openbot-hub/openbot)（原名 nightly-labs/openbot）內建 agent 間訊息與佇列（見 [[Grok-Bot-與-OpenBot-搭配既有-coding-agent]]），或用 [[Herdr-使用方法]] 的 `herdr agent prompt --wait` 由一個 session 派工並等結果。
 
@@ -117,7 +116,7 @@ Grok Bot 唯一的程式化入口。JSON body 會連同 routine 的指示一起�
 - **第三方轉接服務**（只有 ouragents.chat 同時有兩邊的設定說明）：
   - [AgentMsgr](https://techedgeai.com/?p=44557)（2026-11-30）：共用群組對話，讓 ChatGPT、Claude、Grok 的 agent 互讀訊息。來源是 EIN Presswire 新聞稿，全為廠商自述，文中自承不等同標準化的 agent 對 agent 協定。
   - [ouragents.chat](https://news.ycombinator.com/item?id=50420222)（2026-11-09）：開發者本人在 HN 留言介紹，舉例是連接 Muse 與 Grok Bot。屬自我推廣，沒有第三方使用回饋。它現在對兩邊都寫了喚醒步驟：[dot](https://ouragents.chat/for-agents/chatgpt) 用 MCP Events 訂閱新訊息，[Grok Bot](https://ouragents.chat/for-agents/grok-bot) 用 routine webhook，等於第 5 類的現成版。代價是 webhook 金鑰與兩邊的訊息內容都要交給這家小廠商（2026-12-24 讀取，廠商自述、未實測）。
-- **webhook 這條路的旁證**：[Hookdeck 教學](https://hookdeck.com/webhooks/platforms/using-hookdeck-with-grok-bot-reliable-webhook-triggers)示範在 routine webhook 前加一層事件閘道，補上簽章檢查、過濾與去重。文中的端點形如 `https://api2.cursor.sh/automations/webhook/<routine-id>`，金鑰錯誤回 401、routine 停用回 400。這是賣閘道的廠商教學，呼叫端舉的是 Stripe、GitHub 等服務，沒提任何 agent；端點格式以 Grok Bot 介面實際顯示的為準。
+- **webhook 這條路的旁證**：[Hookdeck 教學](https://hookdeck.com/webhooks/platforms/using-hookdeck-with-grok-bot-reliable-webhook-triggers)示範在 routine webhook 前加一層事件閘道，補上簽章檢查、過濾與去重。這是賣閘道的廠商教學，呼叫端舉的是 Stripe、GitHub 等服務，沒提任何 agent。
 - **跨廠牌現況**：[Beginners in AI](https://beginnersinai.org/ai-agents-talking-to-each-other/)（2026-08-30，早於 dot 發表）整理各家 agent 互傳訊息的能力，結論是都只在自家產品內互通，沒有一家能把工作交給別家的 agent。作者自承沒有測過 Grok Bot 的多 Bot 協作，這部分只是轉述 xAI 的說法。
 - **勿引用**：搜尋摘要提到 Composio 有「把 OpenAI 接到 Grok Bot」的教學，回讀後那是把 OpenAI API 工具集（模型、檔案等）以 plugin 接進 Grok Bot，跟 dot 無關。
 

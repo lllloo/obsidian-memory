@@ -33,7 +33,7 @@ Brian Douglas（網路代號 bdougie），Paper Compute 共同創辦人（[Paper
 
 ### 2. 先把 session 存下來：tapes、stereOS、Sweeper Agent
 
-- **tapes**（tapes.dev，Apache-2.0）：記錄 coding agent 的 telemetry。他強調市面上有很多 OTel collector、session capture 服務，很多 harness 也內建，用哪個都行；重點是**存互動本身，不只存最後的 diff**。
+- **tapes**（[開源](https://github.com/papercomputeco/tapes)）：記錄 coding agent 的 telemetry。他強調市面上有很多 OTel collector、session capture 服務，很多 harness 也內建，用哪個都行；重點是**存互動本身，不只存最後的 diff**。
 - **stereOS**：他和團隊做的 agent runtime（sandbox），提供可重現的執行環境，讓每次 session 都可記錄。
 - **Sweeper Agent**：他的「self-healing infrastructure」小專案，用來平行跑 agent 做定義清楚的雜務：文件、寫測試、清程式碼。他說在自家環境上可擴到約 10 個，在 Daytona sandbox 上同時跑過約 200 個；用途大多是清理他過去 18 個月 vibe code 出來的軟體。
 - 但這些都沒改變一件事：他還是不會寫 Rust。
@@ -70,7 +70,7 @@ Brian Douglas（網路代號 bdougie），Paper Compute 共同創辦人（[Paper
 ### 7. 先寫 skill，再考慮訓練
 
 - 建議是「choose your own adventure」：可以訓練或 post-train 模型，也可以只做自己的本地 review harness；他認為**光靠自己的 harness 就能做到很多**。
-- 他實際的起點：從 Paper traces 產生 skill，例如「去查 tapes」的 skill（tapes 在他機器上就是本機 Postgres）。Paper console 目前要排 waitlist，所以一般人先用 tapes、Braintrust 之類的工具 capture。（這是演講當時的說法。2026-12-08 起 papercompute.com [改成 GPU 租金比價站](https://papercompute.com/blog/paper-compute-gpu-prices/)，首頁與 About 頁都不再介紹 console；截至 2026-12-24 登入頁還在，也沒找到停服公告，但不宜把它當成等得到的選項。）
+- 他實際的起點：從 Paper traces 產生 skill（對應的開源工具是 [skills-cassette](https://github.com/papercomputeco/skills-cassette)），例如「去查 tapes」的 skill（tapes 在他機器上就是本機 Postgres）。Paper console 目前要排 waitlist，所以一般人先用 tapes、Braintrust 之類的工具 capture。（這是演講當時的說法。2026-12-08 起 papercompute.com [改成 GPU 租金比價站](https://papercompute.com/blog/paper-compute-gpu-prices/)，首頁與 About 頁都不再介紹 console；截至 2026-12-24 登入頁還在，也沒找到停服公告，但不宜把它當成等得到的選項。）
 - 順序：**有 skill → 能做 eval → 有 eval 才去 post-train**（例如判斷 Rust 程式是否符合組織的寫法）。
 - 他寫過一篇「訓練模型而不是寫 skill」的文章，但結論是**先寫 skill，今天多半能從 skill 拿到大部分效益**。
 - 他說團隊有將近 80,000 個 session 可以拿來產 skill。
@@ -88,15 +88,11 @@ Brian Douglas（網路代號 bdougie），Paper Compute 共同創辦人（[Paper
 
 | 主張 | 回查 | 結果 |
 |---|---|---|
-| tapes 開源、Apache-2.0、本機 Postgres | [papercomputeco/tapes](https://github.com/papercomputeco/tapes) README、[tapes.dev](https://tapes.dev/) | **對得上**。README 自述是 agent 對話的 append-only capture＋OpenTelemetry，資料存 PostgreSQL；客戶端 `tapesctl start` 可包起 `claude`、`codex`、`pi` 來 capture。查詢當下 star 數三百多 |
-| 從 traces 產 skill | [papercomputeco/skills-cassette](https://github.com/papercomputeco/skills-cassette) | **對得上**。repo 描述「Turn tapes sessions in skills」：從你指定的 session 產生 `SKILL.md`，並儲存、版本化、提供給下一個 agent |
-| session 可加 `pushback` 等標籤 | GitHub code search（papercomputeco 組織內搜 `pushback`）、Paper 部落格 | **開源 tapes 裡沒有**這類標籤；標籤功能在 Paper 的商業 CLI `paperctl label` 與 Paper console（部落格有指令範例）。也就是說，演講的核心步驟依賴付費產品。**已被取代（2026-12-24）**：Paper 的實驗組織 pcc-labs 另有 MIT 授權的開源版。[tapes-test](https://github.com/pcc-labs/tapes-test) 把本機 Claude Code 與 Codex 紀錄匯進本機 tapes，並產生 skill 草稿；[tapes-eject-fireworks](https://github.com/pcc-labs/tapes-eject-fireworks) 用字串樣式標 `pushback`、`apology`，`golden`、`regression` 由人手動標，再切出訓練集與 eval（README 一手、未實測；兩個 repo 的星數是 0 到 1，2026-10 之後沒有更新） |
-| stereOS 是 agent runtime | [papercomputeco/stereOS](https://github.com/papercomputeco/stereOS) | **存在**。描述為「為 AI agent 打造並強化的 Linux 作業系統」；另有 `masterblaster` 負責建立和編排 stereOS sandbox（AGPL-3.0） |
+| session 可加 `pushback` 等標籤 | GitHub code search（papercomputeco 組織內搜 `pushback`）、Paper 部落格 | **開源 tapes 裡沒有**這類標籤；標籤功能在 Paper 的商業 CLI `paperctl label` 與 Paper console（部落格有指令範例）。也就是說，演講的核心步驟依賴付費產品。**已被取代（2026-12-24）**：Paper 的實驗組織 pcc-labs 另有 MIT 授權的開源版。[tapes-test](https://github.com/pcc-labs/tapes-test) 把本機 Claude Code 與 Codex 紀錄匯進本機 tapes，並產生 skill 草稿；[tapes-eject-fireworks](https://github.com/pcc-labs/tapes-eject-fireworks) 用字串樣式標 `pushback`、`apology`，`golden`、`regression` 由人手動標，再切出訓練集與 eval（README 一手、未實測；2026-10 之後沒有更新） |
 | Sweeper Agent、TwinReview | GitHub 搜尋 | **Sweeper Agent 已開源**：[pcc-labs/sweeper](https://github.com/pcc-labs/sweeper)（Apache-2.0），也支援在 Daytona 上跑。他的[文章](https://papercompute.com/blog/daytona-fanout-keep-the-tapes/)記錄第一次大規模執行清掉了 lint 錯誤，卻引發 61 個下游 TypeScript 錯誤，所以不能只看 lint 數字驗收。**TwinReview 沒找到公開 repo**，符合他當場「沒開源」的更正 |
-| 用 Fireworks post-train | [Fireworks fine-tuning 文件](https://docs.fireworks.ai/fine-tuning/fine-tuning-models) | **現況已變**：文件寫「Managed SFT and DPO no longer accept new jobs」，要改走 Training API。舊的 `firectl sftj create` 指令已不能開新工作。[Training API](https://docs.fireworks.ai/fine-tuning/training-api/introduction.md) 可自助做 SFT 與 DPO，serverless 版按 token 計費，另有限定模型、用閒置容量排隊的[免費層](https://docs.fireworks.ai/fine-tuning/training-api/free-training.md)（官方文件，2026-12-24 查） |
+| 用 Fireworks post-train | [Fireworks fine-tuning 文件](https://docs.fireworks.ai/fine-tuning/fine-tuning-models) | **現況已變**：文件寫「Managed SFT and DPO no longer accept new jobs」，要改走 [Training API](https://docs.fireworks.ai/fine-tuning/training-api/introduction.md)，仍可自助做 SFT 與 DPO（官方文件，2026-12-24 查） |
 | 他寫過訓練模型的文章 | [Train a Model on Your Own Agent Sessions](https://papercompute.com/blog/train-a-model/)（bdougie，2026-10-01） | **存在**。用 Qwen3-4B＋LoRA，資料放 Databricks、實驗記在 MLflow；標籤用 `golden`（人工挑的好 session）、`regression`、`pushback`、`apology`、`no-outcome`。**文中沒有任何成效數字**，演講說的「效果還不錯」沒有公開佐證。**已被取代（2026-12-24）**：成效數字在他另一篇文章，見下一列 |
 | 「訓練模型而不是寫 skill」那篇的成效 | [I Trained a Model Instead of Writing a Skill](https://briandouglas.me/posts/2026/05/20/i-trained-a-model-instead-of-writing-a-skill/)（個人部落格，2026-05-20；依標題與內容對應，演講沒點名） | **微調沒有穩定贏過原模型**。30 題比較中，32B 微調後在 skill 專用評分表上 3 勝 12 敗 15 平，整體品質 6 勝 9 敗 15 平；4B 小贏，7 題 4 比 3、30 題 16 比 14。他也發現評審模型把答案順序對調後有 53% 會改判，換評審、加評分表並採計兩種順序一致的結果後才降到約 3%。講者自報、單人實驗、樣本小 |
-| Addy Osmani 在 Anthropic 做 Claude Code | [addyosmani.com](https://addyosmani.com/) | **對得上**。個人網站自述是 Anthropic 的 Member of Technical Staff、做 Claude Code |
 
 ### 同公司另一篇更完整的一手資料
 
@@ -120,7 +116,7 @@ Paper 的 DevEx Lead BekahHW 寫的 [A Beginner's Guide to Fine-tuning with Sess
 
 **A. 先讓 session 留得住**
 
-1. Claude Code 的對話紀錄存在 `~/.claude/projects/<project>/<session>.jsonl`，內容包含訊息、tool 呼叫與結果（[Claude directory 文件](https://code.claude.com/docs/en/claude-directory.md)）。但它會依 `cleanupPeriodDays` 自動刪除，**預設 30 天**（[settings reference](https://code.claude.com/docs/en/settings-reference.md)）。想從糾正裡挖東西，先在 `~/.claude/settings.json` 把它調長（例如 `365`；設 `0` 會驗證失敗）。
+1. Claude Code 的對話紀錄存在 `~/.claude/projects/` 下的 JSONL，會依 `cleanupPeriodDays` 自動刪除，**預設 30 天**（[settings reference](https://code.claude.com/docs/en/settings-reference.md)）。想從糾正裡挖東西，先把它調長。
 2. 這些檔是明文，會含檔案內容、指令輸出與你貼上的東西。拿去給別的模型或服務之前要先清掉敏感資料，這也是 TwinReview 沒開源的原因。
 3. Codex 也在本機留 session 紀錄，但路徑與保存規則本頁沒有核對，用之前自己查。
 4. 只有團隊要集中收、或要跨 harness 統一格式時，才值得裝 tapes；個人單機用 Claude Code 自己的 JSONL 就夠。

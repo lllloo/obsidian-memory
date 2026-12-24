@@ -54,14 +54,13 @@ Context 修剪的寫法他自己說是 "extremely basic and extremely naive"（[
 
 修剪與 `maxMessages` 在[程式碼](https://github.com/TejasQ/basically-ai-harness/blob/1/agent/5-loop.ts)裡是兩件事：迴圈每輪先把訊息修到 20 則以內，再檢查護欄，超過 `maxMessages` 會中斷任務而不是壓縮（50 則的上限因此碰不到）。自己實作時兩者要分開寫。
 
-## 示範以外的兩件事
+## 示範以外的設想
 
-- **OpenRAG**（[18:02](https://www.youtube.com/watch?v=C_GG5g38vLU&t=1082s)）：他說這是 IBM 的開源專案，在企業環境對 Teams、通話、PDF、發票等來源做 RAG，harness 提供企業級安全。閱讀頁註明逐字稿沒有交代安全架構，也沒有獨立量測。
 - **動態產生的 harness**（[19:26](https://www.youtube.com/watch?v=C_GG5g38vLU&t=1166s)）：設想 agent 在動手前（例如買機票）先為這個任務寫出限制與驗證結構，他形容是加強版的 plan mode。這是設想，演講沒有展示。
 
 ## 強度與限制
 
-- 講者在 IBM 任職，開場說自己與這場沒有利益關係；OpenRAG 是雇主的專案。
+- 講者在 IBM 任職，開場說自己與這場沒有利益關係；示範後順帶介紹的 OpenRAG 是雇主的專案。
 - 證據是單一任務、單一模型、現場跑一次的示範。閱讀頁明寫它沒有證明每種任務都能這樣變可靠，也沒有比較不同的 harness 設計或給出更廣的量測。
 - 第 4 步原版有重複投票的漏洞：登入前那次點擊在登入後就已生效，harness 卻叫 agent 回去再投，而驗證器只看有沒有成功點擊過一次。[修正 PR](https://github.com/TejasQ/basically-ai-harness/pull/2) 在 2026-06-16 合併；台上那次是否重複投票無法證實。寫驗證器時，還要檢查有副作用的動作是否只做一次、對象是否正確。
 - 「好 harness 可以讓便宜或較小的模型夠用、省錢」是他的主張，示範只支持其中有界的一版：一個舊模型在補上登入與驗證後完成一個固定流程。

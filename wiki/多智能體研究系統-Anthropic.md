@@ -27,7 +27,7 @@ Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原
 4. Lead 綜合結果，判斷是否需要更多研究——需要就再建 subagent 或調整策略，形成**迭代 loop**。
 5. 資訊足夠後退出 loop，把所有發現交給 **CitationAgent** 處理引用，最終帶引用的結果回傳使用者。
 
-（上述 lead 用 Claude Opus 4、subagent 用 Claude Sonnet 4 是**原文 2025-06 當時記載的配置快照**，非架構的行為分水嶺——架構重點在 orchestrator-worker 的分工與平行，不在具體版本號；模型換代後配置預期會變，確切版本以官方文章為準。**已被取代（2026-12-24）**：查現行版本不要看該文章，它的正文仍停在 2025 年的配置；要看說明中心的 Research 頁，該頁寫 Research 現在跑在 Claude Opus 5.5、必要時退到 Claude Opus 4.8，且不受對話中所選模型影響（[Use research on Claude](https://support.claude.com/en/articles/11088861-use-research-on-claude)；官方一手，未說明 lead 與 subagent 是否用不同模型，也未說明架構是否仍與 2025 年相同）。）
+（上述 lead 用 Claude Opus 4、subagent 用 Claude Sonnet 4 是**原文 2025-06 當時記載的配置快照**，非架構的行為分水嶺——架構重點在 orchestrator-worker 的分工與平行，不在具體版本號；模型換代後配置預期會變，現行版本見 [Use research on Claude](https://support.claude.com/en/articles/11088861-use-research-on-claude)，該頁未說明架構是否仍與 2025 年相同。）
 
 對比傳統 **RAG 的靜態檢索**（取與查詢最相似的 chunk 一次生成），此架構是**動態多步搜尋**：邊找邊調整、依新發現轉向、分析後才形成高品質答案。
 
@@ -57,7 +57,7 @@ Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原
 4. **工具設計與選擇至關重要**：agent-工具介面等同人機介面；壞的工具描述會誤導 agent。他們甚至做了會自我改寫工具描述的 tool-testing agent，讓後續 agent 任務完成時間**降 40%**。
 5. **讓 agent 自我改進**：Claude 4 能當稱職的 prompt engineer，給它 prompt 與失效模式就能診斷並提出改進。
 6. **先廣後窄**（同上搜尋節）。
-7. **引導思考過程**：extended thinking 當可控 scratchpad，lead 用它規劃；subagent 用 interleaved thinking 在工具結果後評估與精煉。原則仍適用，但 API 設法已變：以 `budget_tokens` 設預算的 extended thinking 已棄用，Claude 4.7 以後的模型收到會回 400 錯誤，要改用 adaptive thinking 並以 effort 調深淺（[Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking)）；interleaved thinking 已併入 adaptive thinking，在 Messages API 預設開啟（[Interleaved thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/interleaved)）。（強度：官方文件一手、未實測；Opus 4.5、Haiku 4.5 等舊模型仍只能用 extended thinking。）
+7. **引導思考過程**：extended thinking 當可控 scratchpad，lead 用它規劃；subagent 用 interleaved thinking 在工具結果後評估與精煉。原則仍適用，但 API 設法已變，新模型改用 adaptive thinking，見 [Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) 與 [Interleaved thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/interleaved)（官方文件一手、未實測）。
 8. **平行工具呼叫**（同上搜尋節）。
 
 整體策略是灌輸好的 heuristic 而非死板規則，並設 guardrail 防 agent 失控。
@@ -75,7 +75,7 @@ Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原
 - **agent 有狀態、錯誤會複利**：長時運行跨多次工具呼叫維持狀態；用 resume（從出錯處續跑，不從頭重啟）+ retry + 定期 checkpoint，並讓模型在工具失敗時自行調適。
 - **debug 需新方法**：agent 非決定性，靠 **full production tracing** 與監控決策模式（不看對話內容以保隱私）診斷根因。
 - **部署要謹慎協調**：用 **rainbow deployment** 漸進切流量，避免更新中斷運行中的 agent。
-- **同步執行造成瓶頸**：目前 lead 同步等待 subagent 完成，簡化協調但阻塞資訊流；非同步可增平行度但帶來狀態一致性與錯誤傳播難題。這裡的「目前」指 2025-06；非同步後來已有官方可跑範例：spawn 呼叫立即返回，lead 可繼續工作、查 subagent 狀態，再用訊息收回結果（[cookbook](https://platform.claude.com/cookbook/patterns-agents-async-multi-agent-orchestration)），Claude Code 從主對話派出的 subagent 也預設在背景執行（[文件](https://code.claude.com/docs/en/sub-agents)）。（強度：官方一手、未實測；範例只示範訊息機制，沒有處理上述難題；Research 產品本身是否已改成非同步，官方未公開。）
+- **同步執行造成瓶頸**：目前 lead 同步等待 subagent 完成，簡化協調但阻塞資訊流；非同步可增平行度但帶來狀態一致性與錯誤傳播難題。這裡的「目前」指 2025-06；非同步後來已有官方可跑範例（[cookbook](https://platform.claude.com/cookbook/patterns-agents-async-multi-agent-orchestration)）。（強度：官方一手、未實測；範例只示範訊息機制，沒有處理上述難題；Research 產品本身是否已改成非同步，官方未公開。）
 
 ## 附錄要點
 
@@ -94,7 +94,7 @@ Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原
 
 ## 實作層 prompt（cookbook）
 
-官方 [claude-cookbooks](https://github.com/anthropics/claude-cookbooks)（原名 anthropic-cookbook，舊網址目前由 GitHub 轉址；2026-10-07 回查三檔仍在、頁內數字與現行原文一致）的 `patterns/agents/prompts/` 公開了這套系統的三個實際 prompt，補足部落格未寫的實作細節（逐字內容落地 [[Anthropic-Cookbook-Research-Prompts]]）。（強度：官方 cookbook 範例 prompt，可能與生產版本有出入，但為第一方公開的實作參考。）
+官方 [claude-cookbooks](https://github.com/anthropics/claude-cookbooks) 的 `patterns/agents/prompts/` 公開了這套系統的三個實際 prompt，補足部落格未寫的實作細節（逐字內容落地 [[Anthropic-Cookbook-Research-Prompts]]）。（強度：官方 cookbook 範例 prompt，可能與生產版本有出入，但為第一方公開的實作參考。）
 
 這三份 prompt 自 2025-07 後沒有更新，是為當時的模型寫的，搬到新模型前要重測派工量。官方提示指南指出 Opus 5 比先前模型更常派 subagent，建議寫明何時才值得派或設數量上限（[Opus 5 指南](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5#controlling-subagent-spawning)）；Fable 5.2 的指南則建議遷移前先找出常設的「要委派」指令，測試時派太多就刪（[Fable 5.2 指南](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2)）。下面 lead prompt 的「再簡單也至少派 1 個」「預設 3 個」就屬這類指令。（強度：指南為官方一手；套用到這三份 prompt 是依指南推得，官方未直接評論。）
 

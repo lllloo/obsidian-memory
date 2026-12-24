@@ -13,7 +13,7 @@ tags:
   - skill
 ---
 
-2026-11-19 研究 [AI懶人報 EP412](https://www.youtube.com/watch?v=T-5FW3KRpgI) 的回存。影片整理 Matt Pocock 在 AI Engineer Paris 2026 的演講〈[Fixing the PR Bottleneck](https://www.youtube.com/watch?v=LlgiOCmFG_w)〉，本頁回查演講與 [mattpocock/skills](https://github.com/mattpocock/skills) 當日內容。**證據強度**：這是單一實踐者的方法論，演講沒有提供前後對照數據，他的依據是「對我非常有效」；GitHub 星數只代表受歡迎程度。演講只讀 YouTube 機器字幕，skill 未實跑。2026-12-22 補：已有一手 raw [[AI-Engineer-Pocock-Fixing-the-PR-Bottleneck]]（AI Engineer 官方閱讀頁與主辦方逐字稿）。逐條核對後，本頁對演講的描述沒有被推翻的項目；raw 有而本頁原本缺的內容見「一手 raw 補充」一節。
+2026-11-19 研究 [AI懶人報 EP412](https://www.youtube.com/watch?v=T-5FW3KRpgI) 的回存。影片整理 Matt Pocock 在 AI Engineer Paris 2026 的演講〈[Fixing the PR Bottleneck](https://www.youtube.com/watch?v=LlgiOCmFG_w)〉，本頁回查演講與 [mattpocock/skills](https://github.com/mattpocock/skills) 當日內容。**證據強度**：這是單一實踐者的方法論，演講沒有提供前後對照數據，他的依據是「對我非常有效」。演講只讀 YouTube 機器字幕，skill 未實跑。2026-12-22 補：已有一手 raw [[AI-Engineer-Pocock-Fixing-the-PR-Bottleneck]]（AI Engineer 官方閱讀頁與主辦方逐字稿）。逐條核對後，本頁對演講的描述沒有被推翻的項目；raw 有而本頁原本缺的內容見「一手 raw 補充」一節。
 
 **一句話**：先用自動檢查和 AI review 提高 PR 品質，人只把注意力放在難以回復的改動上，再把重複出現的 review 意見變成檢查或規範。方向實用，但影片說「直接裝來用」不夠精確：現行 `code-review` skill 只回報問題，不會自己 commit。
 
@@ -29,7 +29,6 @@ tags:
 | review agent 預設直接 commit，skill 可直接裝來用 | **演講主張成立，現行 skill 不是這樣**：`code-review` 用兩個 subagent 回報 Standards 與 Spec 問題；`implement-spec` 再把問題交給新的 implementer subagent 修 | 同上、[`implement-spec`](https://github.com/mattpocock/skills/blob/main/skills/engineering/implement-spec/SKILL.md) |
 | PR 標單向門、雙向門與 blast radius | **成立**：`pr` skill 的 `Merge Danger` 區塊有這兩項，另要求摘要圖與前後證據 | [`pr`](https://github.com/mattpocock/skills/blob/main/skills/engineering/pr/SKILL.md) |
 | `retro` 把重複問題變成檢查或規範 | **成立**：機械性違規優先做確定性檢查；它提出候選項，由人決定，需手動呼叫 | [`retro`](https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md) |
-| skills repo 今年 2 月建立、27 萬多星 | **成立**：建立於 2026-02-03；2026-11-19 查詢時約 32.7 萬星，影片數字是當時快照 | GitHub API |
 
 ## 可直接採用的做法
 
@@ -71,7 +70,7 @@ Matt 建議不要把自動 review 完全外包，因為通用工具不是太泛�
 
 **reviewer 的產出是 commit**（[15:53](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=953s)）。一長串 PR 留言等於把「判斷哪些要修、安排修」丟回給人。預設直接改掉並 commit，有疑問的才留言。不外包自動 review 的理由是他自己試過做通用的 bug 與安全審查 skill，結果不是太泛而誤報，就是太專（只懂 TypeScript 的 reviewer 對 Rust 團隊沒用）（[14:22](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=862s)）。
 
-**好審的 PR**。三個條件：程式碼品質高、說明短、有具體證據。先分單向門與雙向門（Matt 說這是 AWS 的用語，多數 PR 是雙向門，[17:14](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1034s)），再問 blast radius，兩者寫成 PR 底部的摘要（[18:14](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1094s)）。說明「改了什麼」時用虛擬碼與圖，Matt 歸功於 humanlayer/skills 的 Show Me skill（[18:44](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1124s)）；示例是一個 CLI 的 PR 摘要，直接列出新增的 `clip restore` 指令與兩個 `--archived` 旗標。閱讀頁註明 `pr` skill 在錄影當時還在開發中；它已和 `retro`、`implement-spec` 一起在 2026-10-04 的 v1.3 正式釋出，作者建議除了 diff 也把 spec 給它，風險才判斷得準（[作者說明](https://www.aihero.dev/skills-changelog-v13-implement-spec-pr-retro-and-glossary-md)）。
+**好審的 PR**。三個條件：程式碼品質高、說明短、有具體證據。先分單向門與雙向門（Matt 說這是 AWS 的用語，多數 PR 是雙向門，[17:14](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1034s)），再問 blast radius，兩者寫成 PR 底部的摘要（[18:14](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1094s)）。說明「改了什麼」時用虛擬碼與圖，Matt 歸功於 humanlayer/skills 的 Show Me skill（[18:44](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1124s)）；示例是一個 CLI 的 PR 摘要，直接列出新增的 `clip restore` 指令與兩個 `--archived` 旗標。閱讀頁註明 `pr` skill 在錄影當時還在開發中；作者後來建議除了 diff 也把 spec 給它，風險才判斷得準（[作者說明](https://www.aihero.dev/skills-changelog-v13-implement-spec-pr-retro-and-glossary-md)）。
 
 **人工 review 同時審產出程式碼的流程**（[19:44](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1184s)）。團隊共用 skill 檔與指示檔，重複出現的錯誤可能有共同原因，所以 Matt 把流程看得和程式碼一樣重。目標是同一句 review 意見不寫第二次。
 

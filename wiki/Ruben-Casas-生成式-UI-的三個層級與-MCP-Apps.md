@@ -41,7 +41,7 @@ Casas 回顧 2022 年 11 月的做法：請 ChatGPT 寫元件、複製貼上、�
 
 第二層他拿 Netflix 的 server-driven UI 類比：每個人的首頁排法不同，用的仍是同一批元件。模型產生的是描述，元件本身沒變。他認為這是當時彈性與一致性之間最好的平衡（[9:35](https://www.youtube.com/watch?v=hCMrEfPG2Yg&t=575s)）：保有 design system，輸出可預測，也比較快，而且 "potentially cheaper"，因為不必花 token 從頭產生整個介面。
 
-表中的 FastMCP 2 是他的口述；FastMCP 用 Python 元件描述介面的功能（底層是 Prefab）[從 3.1 才有](https://gofastmcp.com/docs/apps/prefab)，裝 2.x 會找不到。[3.2 起](https://gofastmcp.com/docs/apps/generative)模型還能在執行期自己寫 Prefab 程式、放進沙箱執行，已接近第三層。官方提醒 Prefab 常有破壞性變更，部署前要[鎖定版本](https://gofastmcp.com/docs/apps/overview)（官方文件，未實測）。
+表中的 FastMCP 2 是他的口述；FastMCP 用 Python 元件描述介面的功能（底層是 Prefab）[從 3.1 才有](https://gofastmcp.com/docs/apps/prefab)（官方文件，未實測）。
 
 ## 執行期產生的程式碼要當第三方程式碼看
 
@@ -70,7 +70,7 @@ Casas 認為「漂浮視窗」這種想像太直覺。他引用一個類比：�
 - 講者任職 Postman，自述過去一年在做生成式 UI 與 MCP Apps；天氣 agent 是內部實驗，演講沒有提供程式碼、使用量或失敗案例。
 - 宣告式做法較快、較省 token 是他的判斷，原話帶 "potentially"，沒有量測。
 - Anthropic 為什麼選 MCP Apps 是外部人的解讀，不是 Anthropic 的說明。
-- double iframe 能擋下哪些攻擊，演講沒有展開。[官方文件](https://modelcontextprotocol.io/extensions/apps/overview)寫的設計目標是：app 不能存取父頁 DOM、讀 host 的 cookie 或 local storage、導向父頁或在父頁執行腳本；這不是獨立的安全測試。各 client 支援不一，2026-12-24 的[社群維護支援表](https://modelcontextprotocol.io/extensions/client-matrix)列了 Claude 網頁版與桌面版、ChatGPT、VS Code GitHub Copilot、Cursor、Goose 等，Claude Code 那格是空的。
+- double iframe 能擋下哪些攻擊，演講沒有展開。[官方文件](https://modelcontextprotocol.io/extensions/apps/overview)寫的設計目標是：app 不能存取父頁 DOM、讀 host 的 cookie 或 local storage、導向父頁或在父頁執行腳本；這不是獨立的安全測試。各 client 支援不一，見[社群維護支援表](https://modelcontextprotocol.io/extensions/client-matrix)。
 - 對模型能力的描述（GPT 5.2、Opus 4.5）是演講當時的觀感，沒有評測。
 
 跨場對照見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]；同一場會議裡 [[David-Soria-Parra-MCP-在-agent-連接層的位置與路線圖]] 從協定維護方說明 MCP applications 的定位，並提到它只有 web 介面能支援。既有頁：[[MCP-無狀態化-2026-07-28]] 記錄 MCP Apps 是需要 client 與 server 雙方 opt-in 的擴充（演講前的 [2026-01-26 穩定版規範](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx)就已如此規定），可接這場談的交付機制；[[Robert-Brennan-四種隔離-coding-agent-的沙箱]] 處理的是 agent 執行指令的環境，和這場把產生的介面程式碼關進 sandbox 是同一個原則用在不同層。

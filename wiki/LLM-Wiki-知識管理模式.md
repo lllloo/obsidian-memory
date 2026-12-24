@@ -68,12 +68,12 @@ schema 是關鍵設定：它讓 LLM 成為**有紀律的 wiki 維護者**，而�
 
 ## 已被獨立產品化
 
-2026 年中，Nous Research 的 [[Hermes-Agent]] 官方內建 `llm-wiki` skill（**已被取代（2026-12-24）**：2026-10-29 起改為官方選裝，新安裝的 Hermes 不會預設載入，要另外執行 `hermes skills install official/research/llm-wiki`；既有安裝保留原副本（[commit 說明](https://github.com/NousResearch/hermes-agent/commit/183b5ddd)；官方 repo 一手，未實際安裝測試）），文件明言「Based on Andrej Karpathy's LLM Wiki pattern」，逐字複刻 raw／wiki／schema 三層架構——證明這套模式不是本 vault 的孤例，已被獨立的 AI agent 產品採用。其後生態進一步展開（nvk/llm-wiki、Astro-Han 等多個獨立實作，加上結果不一的受控比較，見上文「與 RAG 的核心差異」），各實作的收斂與分歧見 [[LLM-Wiki-生態實作比較]]。差別在 Hermes 的 wiki 比較像外接的圖書館，疊在自己的**有界核心記憶**（`MEMORY.md`／`USER.md`，session 級快照）之下，形成雙層結構；本 vault 現也有對應的有界核心記憶層（[[MEMORY]]，40 行上限、agent 逐回合即時寫），但份量遠小於 Hermes 的雙系統，仍以 wiki 為主要複利資產——兩者對照見 [[Hermes-Agent]] 任務管理一節。
+2026 年中，Nous Research 的 [[Hermes-Agent]] 有官方維護的 `llm-wiki` skill（2026-10-29 起改為[選裝](https://github.com/NousResearch/hermes-agent/commit/183b5ddd)；官方 repo 一手，未實際安裝測試），文件明言「Based on Andrej Karpathy's LLM Wiki pattern」，逐字複刻 raw／wiki／schema 三層架構——證明這套模式不是本 vault 的孤例，已被獨立的 AI agent 產品採用。其後生態進一步展開（nvk/llm-wiki、Astro-Han 等多個獨立實作，加上結果不一的受控比較，見上文「與 RAG 的核心差異」），各實作的收斂與分歧見 [[LLM-Wiki-生態實作比較]]。差別在 Hermes 的 wiki 比較像外接的圖書館，疊在自己的**有界核心記憶**（`MEMORY.md`／`USER.md`，session 級快照）之下，形成雙層結構；本 vault 現也有對應的有界核心記憶層（[[MEMORY]]，40 行上限、agent 逐回合即時寫），但份量遠小於 Hermes 的雙系統，仍以 wiki 為主要複利資產——兩者對照見 [[Hermes-Agent]] 任務管理一節。
 
 ## 選配工具
 
-- 規模變大時可加 wiki 專屬搜尋引擎（原文舉例 [qmd](https://github.com/tobi/qmd)：本地 markdown 搜尋，混合 BM25／向量＋LLM re-rank，含 CLI 與 MCP server）；小規模下 index 檔已足夠。
-- Obsidian Web Clipper 快速把網頁轉 markdown 進 raw；graph view 看 wiki 形狀（樞紐與孤立頁）；Marp 出投影片；Dataview 對 frontmatter 跑動態查詢（Obsidian 現有內建的核心外掛 [Bases](https://github.com/obsidianmd/obsidian-help/blob/master/en/Bases/Introduction%20to%20Bases.md)，只需要對 frontmatter 篩選、排序、列表時可先用它，不必裝社群外掛；[Dataview](https://github.com/blacksmithgu/obsidian-dataview/releases) 的上一次發版是 2025-04，官方未宣布停止維護，需要它的查詢語言或 JavaScript API 時再裝。官方文件與 repo 一手，未實測）。整套皆**選配且模組化**，按需取用。
+- 規模變大時可加 wiki 專屬搜尋引擎（原文舉例 [qmd](https://github.com/tobi/qmd)）；小規模下 index 檔已足夠。
+- 原文另提 Obsidian Web Clipper、graph view、Marp 與 Dataview，整套皆**選配且模組化**，按需取用。只需要對 frontmatter 篩選、排序、列表時，可先用 Obsidian 內建的 [Bases](https://github.com/obsidianmd/obsidian-help/blob/master/en/Bases/Introduction%20to%20Bases.md)，需要查詢語言或 JavaScript API 時再裝 Dataview（依官方文件，未實測）。
 - 原文自我定位為 **idea file**（見 [[LLM-Wiki-Karpathy]]）：刻意寫得抽象，只描述想法、不規定具體實作。目錄結構、schema 慣例、頁面格式與工具都取決於使用者的領域、偏好與所用的 LLM；建議用法是把文件交給自己的 LLM agent，一起實例化出合用的版本。
 
 ## 關聯

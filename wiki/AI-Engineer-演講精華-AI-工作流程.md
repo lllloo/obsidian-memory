@@ -107,7 +107,7 @@ tags:
 - [[Walden-Yan-軟體工廠與給-agent-長期-job]] — Cognition 的 Walden Yan 談內部軟體工廠：Docker Compose 加 mock 的單 VM 環境、影片證據交付、改給 agent 可量測的長期 job；附 Bots 文與 CoreWeave 回查
 - [[Simon-Willison-2026-LLM-三個轉折點]] — Willison 以三個轉折點回顧 2026：coding agent 日常化、給目標與工具就能長跑的「Fable 級」模型、生成遊戲變好玩；逐段回查 repo 與部落格，附可照做步驟與勿引用項
 - [[Kundel-Guo-Codex-的新工作方式]] — OpenAI 講者示範 Codex 的 plugin context、Ultrafast UI 迭代、Codex Cloud、Sites 與 Voice／Dots 委派；附官方文件與原始碼回查、可搬做法與勿引用項
-- [[Brandon-Thomas-用-agent-重做並開源桌面應用]] — Brandon Thomas 用 agent 以 Rust 重做 Photoshop 等應用並開源：大規格提示、每個動作都是命令、依可逆性分流 review；回查 star、下載、Autocraft 現況
+- [[Brandon-Thomas-用-agent-重做並開源桌面應用]] — Brandon Thomas 用 agent 以 Rust 重做 Photoshop 等應用並開源：大規格提示、每個動作都是命令、依可逆性分流 review；回查 star、下載數與 Autocraft 的安全設計
 - [[Diogo-Almeida-助理不等於自動化]] — Diogo Almeida（TypeSafe AI）主張助理不等於可無人值守的自動化：要先挑對任務，再把可靠的語意判斷放進程式；含完整脈絡、回查結果與勿引用清單
 - [[Claude-Code-放手運行的安全與驗證]] — 深讀 Lydia Hallie 整場逐字稿，依時序整理人退出迴圈後由 auto mode、deny、沙箱、cloud、hook、CI、Projects 接手的論證，附官方文件回查與 Claude Code／Codex 照做步驟
 - [[Rohan-Pandey-用貝氏最佳化找-serving-設定]] — DigitalOcean 線上場：依流量組合與 goodput 用 Optuna 迴圈調自架模型 serving 設定，附 vLLM 官方工具對照與證據限制

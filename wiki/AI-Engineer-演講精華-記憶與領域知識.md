@@ -52,13 +52,13 @@ tags:
 
 存什麼則有延伸。Alake 的 workflow memory 存的是執行軌跡：第三步失敗了，下次取回來讓模型換路。Tan 的 skillify 存的是改對之後的程序，而且要在結果滿意後才存。本頁推論：這是同一個需求的兩個階段，軌跡適合拿來避開已知的失敗，改好的程序才適合交給下一個人或下一個 agent 重用；Tan 另外補了 Alake 沒談的一步，用 trigger eval 測存下來的東西會不會在對的時候被載入。
 
-工具數量是被後來修正的一點：Alake 轉述 OpenAI 建議放 10 到 21 個工具，閱讀頁已加註不要當成 API 上限；2026 年 Coyle 把數量壓得更低，建議每個專職 agent 只配一兩個工具；Tan 不談數量，改談路由。Joshi 用的 Gemini 2.0 Flash Experimental 也已關閉，流程可以沿用，模型要換。
+工具數量是被後來修正的一點：Alake 轉述 OpenAI 建議放 10 到 21 個工具，閱讀頁已加註不要當成 API 上限；2026 年 Coyle 把數量壓得更低，建議每個專職 agent 只配一兩個工具；Tan 不談數量，改談路由。
 
 對照既有頁的分類（本頁推論）：Tan 的 knowledge wiki 屬於 [[Agent-記憶兩大路線-知識庫與-memory-bank]] 的路線 A，跨來源累積的知識庫；Alake 與 Joshi 的對話歷史、執行軌跡服務單一 agent 的連續性，目的接近那頁的路線 B，只是載體換成資料庫。
 
 ## 記憶誰來清
 
-- **Alake（2025）**把 deletion 從生命週期劃掉，主張做遺忘機制；演講當時只有方向和兩個實驗欄位。他的 Memorizz 後來做出[遺忘機制](https://github.com/RichmondAlake/memorizz/blob/main/docs/guides/forgetting-mechanism.md)：久未使用的記憶排名下沉，也能可復原地隱藏，都不刪資料（2026-12-24 查，官方文件，沒有效果量測）。
+- **Alake（2025）**把 deletion 從生命週期劃掉，主張做遺忘機制；演講當時只有方向和兩個實驗欄位。
 - **Tan（2026）**直接講後果：沒人整理的記憶庫是有好搜尋的垃圾場，檢索會很有把握地端出過期事實。他的對策是來源、矛盾檢查、指定由人加 agent 的館員負責刪修。
 - **Lovejoy（2025）**的知識條目當天就能上線，退役與互相衝突怎麼辦沒有談。
 - **Coyle 的 CCA 場**只處理單一 session 內的 compaction，而且講者說不清楚實作。

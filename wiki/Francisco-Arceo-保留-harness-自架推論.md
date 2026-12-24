@@ -41,6 +41,6 @@ Baseten 的 Francisco Javier Arceo 在 [[AI-Engineer-Arceo-Keep-the-Harness-Own-
 
 多人或多團隊先不要共用一套部署。講者說支援 multi-tenancy（[20:30](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1230s)），但到 2026-12-24，已存的對話仍未依使用者或租戶隔離，[追蹤 issue](https://github.com/vllm-project/agentic-api/issues/107) 還開著（官方 repo，未實測越權）。
 
-[28:07 的壓縮問題](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1687s)可以用同一張工單驗收。壓縮後另起一輪，確認模型仍知道兩條限制、策略來源、已完成的讀檔結果與尚未跑的測試。講者的投影片（[29:32](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1772s)）公布過一次自測：壓縮後 agent 仍說得出工單編號與兩條限制，但續接時沒有改檔或跑測試，不能推論壓縮普遍可靠。自動壓縮要自己開：請求得帶 `context_management` 並寫 `compact_threshold`，沒寫門檻就不會壓縮；token 是粗估，要留餘裕（[官方文件](https://github.com/vllm-project/agentic-api/blob/main/docs/guides/responses-compaction.md)）。另一次錄製示範在 [27:36](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1656s)指出 L1 和 L2 項對調，能從 diff 討論修法，口述未提供測試結果，投影片則顯示修補前測試失敗、修補後三項全過（修補前失敗幾項，圖說一處寫兩項、一處寫三項）。
+[28:07 的壓縮問題](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1687s)可以用同一張工單驗收。壓縮後另起一輪，確認模型仍知道兩條限制、策略來源、已完成的讀檔結果與尚未跑的測試。講者的投影片（[29:32](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1772s)）公布過一次自測：壓縮後 agent 仍說得出工單編號與兩條限制，但續接時沒有改檔或跑測試，不能推論壓縮普遍可靠。自動壓縮預設不會啟動，要自己設門檻（[官方文件](https://github.com/vllm-project/agentic-api/blob/main/docs/guides/responses-compaction.md)）。另一次錄製示範在 [27:36](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1656s)指出 L1 和 L2 項對調，能從 diff 討論修法，口述未提供測試結果，投影片則顯示修補前測試失敗、修補後三項全過（修補前失敗幾項，圖說一處寫兩項、一處寫三項）。
 
 與 [[AI-Engineer-演講精華-Harness-與委派實戰]] 的多 agent 協調相比，這裡只追一個工具呼叫就已經跨了多個執行端。把這些紀錄拿來判斷能否交付，見 [[AI-Engineer-演講精華-從審查到放權]]。同公司的 [[Philip-Kiely-coding-agent-的推論成本]] 接著談路由、快取與 GPU 最佳化怎麼算成本。

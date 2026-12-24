@@ -20,7 +20,7 @@ tags:
 
 ## 對話沒停，工作進行到哪裡
 
-- [16:24](https://www.youtube.com/watch?v=G1vNAkHrKIQ&t=984s) Live 可以一邊維持對話，一邊把需要較長推理的問題交出去。要驗收這種體驗，可以在等答案時插入一句更正，聽回覆有沒有採用。演講時這是 Gemini 3.8 Live Extended Thinking 的能力；2026-12-24 官方建議用 `gemini-live-1`，`thinking_level` 設到 `LOW` 以上才會背景推理，工具也須宣告成非同步（[官方文件](https://aistudio.google.com/docs/live-api/thinking)）。
+- [16:24](https://www.youtube.com/watch?v=G1vNAkHrKIQ&t=984s) Live 可以一邊維持對話，一邊把需要較長推理的問題交出去。要驗收這種體驗，可以在等答案時插入一句更正，聽回覆有沒有採用。演講時這是 Gemini 3.8 Live Extended Thinking 的能力，現行模型與設定見[官方文件](https://aistudio.google.com/docs/live-api/thinking)。
 - [24:36](https://www.youtube.com/watch?v=G1vNAkHrKIQ&t=1476s) 要啟動遠端 coding agent，應用程式需提供工具並處理呼叫，讓 agent 在 sandbox 做事，再把進度送回對話。第二場 [[Philipp-Schmid-用-Gemini-Managed-Agents-審查-PR]] 說明如何指定工作環境與帳號。
 - [26:51](https://www.youtube.com/watch?v=G1vNAkHrKIQ&t=1611s) 台上跑通的非同步例子是 DJ 點歌。Lyria 產歌時 DJ 還能接話。若拿來做工程介面，應把「已收到要求」「已啟動工作」「已取得結果」分開回報，避免把流暢的應答誤當成完工通知。Google 對 Gemini Live Duplex 1 也警告：工具超過 15 到 20 秒才回應，模型可能提前宣稱有結果，狀態要以 `function_call` 事件為準（[官方文件](https://aistudio.google.com/docs/live-api/duplex)）。coding agent 工具宜先回「已啟動」，完成後另送結果（推論）。
 

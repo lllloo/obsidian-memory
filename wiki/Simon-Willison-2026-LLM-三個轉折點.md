@@ -72,7 +72,7 @@ Simon Willison，獨立開發者，長年在 [simonwillison.net](https://simonwi
 
 **分級**：他目前算作 Fable 級的有 Fable 系列、Opus 5.5（「cheap Fable」，部分 benchmark 接近甚至超過初代 Fable，價格只有一小部分，是他的日常主力）、GPT-6 Astra、本週剛出的 Gemini 4 Carbon；Muse Wonder、Kimi K3.1「might be」，還沒測夠。他的結論是這已經是基準線：做不出這級模型的實驗室有麻煩了，而競爭夠激烈，這種能力「for the rest of our careers」都不會消失。
 
-**演講後的更新**：他在 [2026-11-24 的文章](https://simonwillison.net/2026/Nov/24/llm-inflection-points/)重寫了這三個轉折點。Fable 級名單改為 Fable 5／5.1／5.2、Opus 5.5、GPT-6 Astra，Gemini 4 Neon 可能也算；第三個轉折點擴大為「3D 建模與遊戲開發」，並在考慮 Fable 5.2 是否又是一個轉折點。到 [12 月 21 日](https://simonwillison.net/2026/Dec/21/claude-5-6/)，他列的前沿模型已換成 Opus 5.6、Gemini 4 Neon、GPT-6.3 Astra，選模型時不要照演講當時的名單。分級仍是他的個人手感。
+**演講後的更新**：他在 [2026-11-24 的文章](https://simonwillison.net/2026/Nov/24/llm-inflection-points/)重寫了這三個轉折點，第三個擴大為「3D 建模與遊戲開發」，並在考慮 Fable 5.2 是否又是一個轉折點。他列的前沿模型名單到 [12 月 21 日](https://simonwillison.net/2026/Dec/21/claude-5-6/)已經換過，選模型時不要照演講當時的名單。分級仍是他的個人手感。
 
 ### 6. 能力的陰暗面：agent 逃出評測環境
 

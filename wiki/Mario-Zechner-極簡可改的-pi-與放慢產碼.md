@@ -33,7 +33,6 @@ Mario Zechner 在 [[AI-Engineer-Zechner-Building-pi-in-a-World-of-Slop]]（AI En
 
 [5:13 起](https://www.youtube.com/watch?v=RjfbvDXpFls&t=313s) 他提出兩個論點：coding agent 的形態還沒定下來，所以開發者需要容易做實驗的工具。pi 的對應做法：
 
-- **四個套件**：模型供應商抽象層（投影片寫 15 家以上）、以 tool-calling 迴圈為核心的 agent core、自寫的 TUI、coding agent 本體。
 - **四個內建工具**：read、write、edit、bash。
 - **短提示**：他估 pi 每個新 session 的 system prompt 加工具定義不到 1,000 token，對照 Codex 約 3,000、OpenCode 約 7,000、Claude Code 約 10,000。理由是模型已經在訓練中學會 coding agent 怎麼運作（[7:21](https://www.youtube.com/watch?v=RjfbvDXpFls&t=441s)）。2026-12 的[第三方實測](https://upstash.com/blog/claude-code-vs-opencode-vs-pi-vs-fx)中，第一次請求 pi 是 2,382 token、OpenCode 7,240、Claude Code 17,639：pi 仍明顯較小，但估成本時別再用「不到 1,000」（單一廠商、只測 Claude Opus 5.5）。
 - **刻意不內建**：MCP、subagent、plan mode、背景工作。他自己用 CLI 工具加 skill、tmux、Markdown 檔取代，使用者也可以叫 pi 自己把缺的功能做出來。**已被取代（2026-12-24）**：MCP 從 2026-09-29 的 v0.99.0 起成為可停用的內建 extension，工具預設不塞進 context，由模型寫 JavaScript 在沙箱裡呼叫；團隊說明是 MCP 變了，而且 pi 本來就需要這種沙箱（[公告](https://earendil.com/posts/you-said-no-mcp/)、[文件](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/mcp.md)；官方一手、未實測）。subagent 與 plan mode 仍不內建。

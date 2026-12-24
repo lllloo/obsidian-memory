@@ -22,10 +22,10 @@ tags:
 | 要接續的工作 | 需要指明的東西 | 還要另行決定 |
 |---|---|---|
 | [讀前一輪的檔案或使用已安裝的 CLI](https://www.youtube.com/watch?v=8y9S9nh60zQ&t=312s) | `environment_id` 指向遠端工作環境 | 平行審不同 PR 時，是否分開工作目錄或環境，避免共用中的檔案互相覆寫 |
-| [繼續上次的追問](https://www.philschmid.de/managed-agents-gh) | `previous_interaction_id` 接續互動歷史 | 若還要用舊檔案，也要指定對應環境。左列文章範例用的 `antigravity-preview-05-2026` 已[停止服務](https://aistudio.google.com/docs/deprecations#managed-agents)，要改成 `antigravity-preview-09-2026` |
+| [繼續上次的追問](https://www.philschmid.de/managed-agents-gh) | `previous_interaction_id` 接續互動歷史 | 若還要用舊檔案，也要指定對應環境 |
 | [套用同一套審查規則](https://www.youtube.com/watch?v=8y9S9nh60zQ&t=1254s) | 儲存的 `pr-reviewer` 設定 | GitHub 看到哪個帳號，取決於實際授權的憑證 |
 
-兩種 ID 都會過期：託管環境閒置後[只保留 7 天](https://aistudio.google.com/docs/agent-environment#limitations)，互動紀錄[付費層預設留 55 天、免費層 1 天](https://aistudio.google.com/docs/interactions-overview)。隔更久才審一次時，不能只靠記下的 ID 接續（官方文件，2026-12-24 查，預覽期可能再變）。
+兩種 ID 都會過期，[託管環境](https://aistudio.google.com/docs/agent-environment#limitations)與[互動紀錄](https://aistudio.google.com/docs/interactions-overview)各有保留期限，隔很久才審一次時不能只靠記下的 ID 接續（官方文件，2026-12-24 查）。
 
 [第一個練習](https://www.youtube.com/watch?v=8y9S9nh60zQ&t=1104s)要求串流顯示審查公開 PR 的過程。第二個練習才將審查者存起來。任何 PR 內容都應視為不受信任的材料，這條規則放在每次都讀的 `AGENTS.md`。具體怎麼審查則放在需要時才載入的 skill。
 

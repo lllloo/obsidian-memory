@@ -81,22 +81,15 @@ Agent Skills 規範（agentskills.io）`skill-creation/using-scripts` L98 逐字
 
 差異方向是「**放棄自動解析、改用佔位符或絕對路徑**」，不是統一到某個變數：
 
-- **OpenCode** 的機制根因：同一 skill 可能從六個位置之一載入（專案 `.opencode/`／`.claude/`／`.agents/` 三處，加對應三個家目錄全域路徑），專案層從 cwd 往上走到 git worktree 為止逐層收集——**skill 目錄相對 cwd 的深度不固定**，所以 (a) 與 (d) 在跨工具情境都結構上不可保證，佔位符／絕對路徑成了唯一「一定對」的選項。它讀得懂 `.claude/skills/**` 與 `.agents/skills/**`，但只承認 `name`／`description`／`license`／`compatibility`／`metadata`，`allowed-tools`、`model` 等會被靜默忽略。**已被取代（2026-12-24）**：兩處細節已變。其一，專案層的收集範圍不再止於 git worktree，[OpenCode skills 文件](https://opencode.ai/docs/skills/)現寫「searches from the current directory to the filesystem root and includes matching directories at every level」；六個內建位置仍在（全域的原生位置是 `~/.config/opencode/skills`），另可用設定檔 `skills` 陣列、HTTP catalog 與 MCP server 追加來源。其二，frontmatter 不再是「只承認五欄」：文件現列 `name`、`description`、`metadata.opencode/autoinvoke`、`disable-model-invocation` 四項有行為，並寫明「accepts portability fields such as `license` and `compatibility` but does not interpret them」，未再逐一列出被忽略的欄位。同頁另載明 skill 內路徑相對於 `SKILL.md` 所在目錄，載入時會提供 skill 的 base directory 與至多十個支援檔路徑——即規範 client 端那套「暴露 location」的做法；但 `#6900` 留言區仍有人回報路徑解析未解，深度不固定的結構性推論不因此撤銷（證據強度：官方文件線上頁與 repo `dev` 分支原始檔一手核對，未實測載入行為）。
+- **OpenCode** 的機制根因：同一 skill 可能從專案與家目錄的多個位置載入，專案層還會從 cwd 往上逐層收集（[OpenCode skills 文件](https://opencode.ai/docs/skills/)）——**skill 目錄相對 cwd 的深度不固定**，所以 (a) 與 (d) 在跨工具情境都結構上不可保證，佔位符／絕對路徑成了唯一「一定對」的選項。文件現載明 skill 內路徑相對於 `SKILL.md` 所在目錄，載入時會提供 skill 的 base directory——即規範 client 端那套「暴露 location」的做法；但 `#6900` 留言區仍有人回報路徑解析未解，深度不固定的結構性推論不因此撤銷（證據強度：官方文件線上頁與 repo `dev` 分支原始檔一手核對，未實測載入行為）。
 - **MengTo/Skills**（同一份 SKILL.md 供 Codex／Claude Code／Cursor 手動載入）：10 個 `scripts/` 抽讀以佔位符為主（`<skill-root>`／`<skills-root>`／`/path/to/…`）。
 - **wshobson/agents** 走生成路線：source of truth 是 Claude-native `plugins/` 樹，其他 harness 收到 `make generate-all` 的轉換樹——其 `SKILL.md` 仍是 Claude 原生寫法，**靠轉換過關而非原生中立**。
 
 ## Claude Code 專屬機制（規範不認）
 
-官方文件記載的替換變數已擴為四個（2026-10-13 回查 [skills 文件](https://code.claude.com/docs/en/skills.md)「Available string substitutions」，官方文件一手、未實測替換行為；本頁 2026-08-13 初稿時僅記兩個，各變數加入時點見官方 CHANGELOG）〔**已被取代（2026-10-29）**：「四個」是總數算錯——同節現列六個 `${CLAUDE_*}` 變數（另有 `$ARGUMENTS` 系列），與路徑相關的是下表四個，另有 `${CLAUDE_SESSION_ID}`、`${CLAUDE_EFFORT}` 兩個非路徑變數。2026-10-29 回查同頁，官方文件一手；這兩個非路徑變數何時加入文件未查，無法確定 2026-10-13 當時是否已列〕，其中與 skill 腳本路徑直接相關的是 `${CLAUDE_SKILL_DIR}` 與 `${CLAUDE_PLUGIN_ROOT}`，社群滲透率為零（見上表；`${CLAUDE_PROJECT_DIR}`、`${CLAUDE_PLUGIN_DATA}` 未抽樣）：
+與 skill 腳本路徑直接相關的替換變數是 `${CLAUDE_SKILL_DIR}` 與 `${CLAUDE_PLUGIN_ROOT}`，社群滲透率為零（見上方抽樣表）；完整變數清單見官方 [skills 文件](https://code.claude.com/docs/en/skills.md)。
 
-| 變數 | 值 | 範圍 |
-|---|---|---|
-| `${CLAUDE_SKILL_DIR}` | `SKILL.md` 所在目錄；plugin skill 時指向 skill 在 plugin 內的**子目錄**，非 plugin 根 | personal／project／plugin 三層皆可用 |
-| `${CLAUDE_PLUGIN_ROOT}` | plugin 安裝目錄絕對路徑 | 文件明載「Substituted only in plugin skills」 |
-| `${CLAUDE_PROJECT_DIR}` | 專案根目錄，與 hooks／MCP server 收到的 `CLAUDE_PROJECT_DIR` 同值；用於引用專案本地腳本 | personal／project／plugin 三層皆可用 |
-| `${CLAUDE_PLUGIN_DATA}` | plugin 持久資料目錄（`~/.claude/plugins/data/<id>/`），跨 plugin 更新保留 | 文件明載「Substituted only in plugin skills」 |
-
-**關鍵限制：這是字串替換，不是 shell 環境變數。** 官方只保證兩個替換位置——skill 的 markdown 正文，與 frontmatter `allowed-tools` 內的 Bash 規則。bundled 腳本自己的 process 環境不保證看得到 `$CLAUDE_SKILL_DIR`（`plugins-reference` 的 export 條款只涵蓋 hook process 與 MCP／LSP subprocess）。該頁現已改名為 [plugin manifest-reference](https://code.claude.com/docs/en/plugins/manifest-reference)，並明載「The variables aren't present in the environment of commands Claude runs through the Bash tool, in the main session or in a subagent」（2026-10-13 回查，官方文件一手、未實測），直接證實 bundled 腳本 process 看不到這些變數。官方文件推薦寫法為 `python3 ${CLAUDE_SKILL_DIR}/scripts/visualize.py .`，理由是「不論安裝在 personal、project 或 plugin 層級都解析正確」，且只有這種寫法能讓 `allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/render.sh *)` 比對成功而免權限提示。**已被取代（2026-12-24）**：上句引的範例與理由原文已不在 [skills 文件](https://code.claude.com/docs/en/skills.md)——全頁 grep `visualize.py` 與「personal, project」零命中。現行範例是帶引號的 `"${CLAUDE_SKILL_DIR}/scripts/render.sh" <csv-file>`，對應 `allowed-tools: Bash("${CLAUDE_SKILL_DIR}/scripts/render.sh" *)`；理由改寫為變數表中的「regardless of the current working directory」。「文件推薦替換變數、正文與 `allowed-tools` 用同一變數可免權限提示」的結論不變（官方文件一手核對，未實測替換行為）。
+**關鍵限制：這是字串替換，不是 shell 環境變數。** 經 Bash 工具執行的 bundled 腳本，自己的 process 看不到這些變數，只有 hook process 與 MCP／LSP subprocess 才會收到 export（[plugin manifest-reference](https://code.claude.com/docs/en/plugins/manifest-reference)，2026-10-13 回查，官方文件一手、未實測）。官方文件推薦用替換變數寫腳本路徑，正文與 `allowed-tools` 用同一變數可免權限提示（官方文件一手核對，未實測替換行為）。
 
 **這與 Anthropic 自家 skills repo 的做法不一致**：官方文件推薦替換變數，官方 skills repo 一律裸相對路徑。「官方建議」取決於問的是 CLI 文件還是 skills repo。
 
@@ -105,11 +98,8 @@ Agent Skills 規範（agentskills.io）`skill-creation/using-scripts` L98 逐字
 排查此題時一併釐清的 Claude Code Bash 工具行為（官方 `tools-reference`「What persists between commands」）：
 
 - **讀取／載入 `SKILL.md` 不會切換 cwd**——文件對「路徑穩定性」開的處方是替換變數，不是 cd 進 skill 目錄
-- **cwd 跨呼叫會保留**：main session 中 `cd` 的新目錄延續到後續 Bash 指令，條件是落點仍在專案目錄或 `--add-dir`／`additionalDirectories` 加入的目錄內；越界則自動重置回專案目錄並附 `Shell cwd was reset to <dir>`（本頁撰寫過程實地觸發過）。**subagent session 永不延續**
-- **環境變數與臨場定義的 shell 函式不保留**（每次新 process）；但 startup file（`~/.zshrc` 等）的 alias／函式每個指令都可用——session 開始 source 一次後套用到每次呼叫，不是狀態延續
-- **`cd` 預設不觸發權限提示**（屬內建 read-only 指令集），`cd packages/api && ls` 各段合格時亦然。兩個例外：`cd` 後接 `git`（新目錄的 hooks 可能被執行）、`cd` 後接輸出重導向且無法判定重導向目標的解析基準（唯一目標為 `/dev/null` 則免）
-
-末項須標明是「文件如此規定」而非「實際永遠如此」：`#67947`、`#28240` 等回報實作與此規則有出入。
+- **main session 的 cwd 跨呼叫會保留，但落點越出專案目錄與額外加入的目錄就自動重置**，並附 `Shell cwd was reset to <dir>`（本頁撰寫過程實地觸發過）；**subagent session 永不延續**
+- **文件規定 `cd` 預設不觸發權限提示**（另有例外），但 `#67947`、`#28240` 等回報實作與此規則有出入
 
 ## 本 vault 的拍板（2026-08-13）
 

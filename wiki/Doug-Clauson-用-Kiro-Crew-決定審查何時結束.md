@@ -21,7 +21,7 @@ tags:
 
 [6:56](https://www.youtube.com/watch?v=dhlpFrzDyoU&t=416s) 開多個 session 後，工程師得記得哪一個已做完、誰在等回答、結果要交給誰。固定流程可以接手正常的交接，卻很難處理一張小 issue 做到一半才發現要改好幾個元件的情形。
 
-[8:26](https://www.youtube.com/watch?v=dhlpFrzDyoU&t=506s) 團隊再交給一個協調 agent 追進度、檢查結果，遇到卡關便判斷要重試或重新規劃。這個功能演講時叫 Ultra Mode，現已改名 [conductor mode](https://kiro.dev/changelog/crew/0-13/)，標準版可直接用，LTS 版沒有。要找下一個值得自動化的步驟，可以先記錄自己每次回到電腦前替工作做了什麼決定。
+[8:26](https://www.youtube.com/watch?v=dhlpFrzDyoU&t=506s) 團隊再交給一個協調 agent 追進度、檢查結果，遇到卡關便判斷要重試或重新規劃。這個功能演講時叫 Ultra Mode，現已改名 [conductor mode](https://kiro.dev/changelog/crew/0-13/)。要找下一個值得自動化的步驟，可以先記錄自己每次回到電腦前替工作做了什麼決定。
 
 ## 六票全綠，仍可留有建議
 

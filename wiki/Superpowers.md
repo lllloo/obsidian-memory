@@ -14,7 +14,7 @@ tags:
   - skill
 ---
 
-`obra/superpowers` 是一套 agentic skills 框架：brainstorming → spec → 實作計畫 → subagent-driven development，內建 TDD、systematic debugging 等紀律 skill。選型定位與 README 層描述見 [[長跑-Agent-的目標定義與計畫工具]]；本頁補的是該頁標為「未核實」的**機制實作**與**使用面的可調性**。
+`obra/superpowers` 是一套 agentic skills 框架：brainstorming → spec → 實作計畫 → subagent-driven development，內建 TDD、systematic debugging 等紀律 skill。選型定位見 [[長跑-Agent-的目標定義與計畫工具]]；本頁補的是該頁標為「未核實」的**機制實作**與**使用面的可調性**。
 
 > 證據強度：本頁主張除另標者外，皆為 2026-10-15 以 `gh` 直讀 GitHub 一手來源（repo 檔案、issue／PR 本文與維護者留言、release tag sha）＋本機外掛快取實查；未做跨 harness 實測。
 
@@ -51,10 +51,9 @@ tags:
 這是行為關鍵的版本差異，故保留版本號（來源：各版 tag 的 `skills/brainstorming/SKILL.md`）。
 
 - **v6.3.0–v6.4.x：三路分流仍要核准。** 來自 [#2063](https://github.com/obra/superpowers/issues/2063) 的 Spike／Bounded／Architectural 路由。小改動歸 Bounded：不寫 spec、不寫 plan 文件，但必須先在對話中給簡短設計並**停下等使用者說 yes**，檔案明寫「approval is as hard a gate as an architectural one」；加上「拿不準就走較重路徑」與「This is too simple to need a design」紅旗，小需求易被拖慢。三路路由前的極端案例見 [#2079](https://github.com/obra/superpowers/issues/2079)（一段規則修改產出 3,061 行、約 10 小時）。
-- **v7.0.0 起：需求完整就直接做。** brainstorming 第一步改為自問「我對對方要什麼知道多少」——需求本身已含所有要素（例：「把 icon 改成 cornflower blue」）即為 quick, clear task，「Do it, and say what you did」；缺要素才開始對話，且第一則訊息須告知「想跳過提問直接開工就說一聲」，對方說了 brainstorming 即結束。
-- **v7.0.1 起：有缺要素就要走到設計文件核准。** 需求完整即直接做的分支仍在；但只要缺非瑣碎要素，且對方沒有選擇跳過，實作前必須依序：提出做法讓使用者選、寫設計文件（小改動也要短版）、取得核准、進 writing-plans。v7.0.2 再改為：若寫第一則訊息時已無未決事項且只有一種合理做法，前三步合併在同一則訊息，核准後仍要寫短版設計文件並進 writing-plans。跳過提議改為只在 brainstorming 自行啟動時才附，使用者點名要 brainstorming 就不附。（[release notes](https://github.com/obra/superpowers/blob/main/RELEASE-NOTES.md) 與 v7.0.2 的 [SKILL.md](https://github.com/obra/superpowers/blob/v7.0.2/skills/brainstorming/SKILL.md) 一手，2026-11-30 讀，未實測）**已被取代（2026-12-24）**：這套要求只適用到 v7.0.2，v7.1.0 對小改動又放寬，見下條。
-- **v7.1.0 起：小改動核准一次就能做。** 整個改動放得進一則訊息時，agent 直接貼出要改的內容，使用者說 yes 就動手，不寫設計文件也不寫 plan；全新、單檔、缺的細節都有明顯預設值的獨立工具則直接做完，再說明選了哪些預設。放不進一則訊息的小改動仍要短版設計文件、核准、進 writing-plans。
-  - brainstorming 自行啟動時，第一則訊息不再提示可以跳過提問，改在問題後附上一份建議設計；回覆同意等於核准做法與設計，仍會寫短版設計文件並進 plan。想整個跳過，要自己說「跳過提問」或「直接做」。（[v7.1.0 SKILL.md](https://github.com/obra/superpowers/blob/v7.1.0/skills/brainstorming/SKILL.md) 與 [release notes](https://github.com/obra/superpowers/releases/tag/v7.1.0) 一手，未實測；官方 marketplace 供應的版本可能較舊，見下節）
+- **v7.0.0 起：需求完整就直接做。** 需求本身已含所有要素（例：「把 icon 改成 cornflower blue」）即為 quick, clear task，「Do it, and say what you did」；缺要素才開始對話，且第一則訊息須告知「想跳過提問直接開工就說一聲」，對方說了 brainstorming 即結束。
+- **v7.0.1–v7.0.2：有缺要素就要走到設計文件核准。** 只要缺非瑣碎要素，且對方沒有選擇跳過，實作前必須先提出做法、寫設計文件（小改動也要短版）、取得核准，再進 writing-plans。v7.0.2 再改為：若寫第一則訊息時已無未決事項且只有一種合理做法，前三步合併在同一則訊息，核准後仍要寫短版設計文件並進 writing-plans。（v7.0.2 的 [SKILL.md](https://github.com/obra/superpowers/blob/v7.0.2/skills/brainstorming/SKILL.md) 一手，未實測）
+- **v7.1.0 起：小改動核准一次就能做。** 整個改動放得進一則訊息時，agent 直接貼出要改的內容，使用者說 yes 就動手，不寫設計文件也不寫 plan；全新、單檔、缺的細節都有明顯預設值的獨立工具則直接做完，再說明選了哪些預設。放不進一則訊息的小改動仍要短版設計文件、核准、進 writing-plans。brainstorming 自行啟動時不再提示可以跳過提問，改在問題後附上一份建議設計；回覆同意等於核准做法與設計，仍會寫短版設計文件並進 plan。想整個跳過，要自己說「跳過提問」或「直接做」。（[v7.1.0 SKILL.md](https://github.com/obra/superpowers/blob/v7.1.0/skills/brainstorming/SKILL.md) 與 [release notes](https://github.com/obra/superpowers/releases/tag/v7.1.0) 一手，未實測；官方 marketplace 供應的版本可能較舊，見下節）
 - 注意：bootstrap 的 1% 規則到 v7.1.0 仍在（`using-superpowers/SKILL.md` 在 v7.0.0、v7.0.2、v7.1.0 內容完全相同），所以 brainstorming 仍會被叫起來，差別是叫起後對小需求放行。僅核對了 brainstorming 與 using-superpowers 兩檔，v7 其他 skill 的變動未查。
 
 ## 官方 marketplace 為何落後上游
@@ -63,7 +62,7 @@ tags:
 - 更新靠 `github-actions[bot]` 驗證（`claude plugin validate`）後開 bump PR，PR 說明明寫「not auto-merged by default」，需 Anthropic 人工審核合併。Superpowers 歷次 bump（如 [#5253](https://github.com/anthropics/claude-plugins-official/pull/5253)）都走此流程。
 - 該 repo 曾停用每夜 bump workflow，改由員工分批手動追版本（[#6284](https://github.com/anthropics/claude-plugins-official/pull/6284) 說明）；落後幅度因此可能拉長。**已被取代（2026-12-24）**：bump workflow 自 2026-12-07 起又被手動停用（GitHub API 狀態 `disabled_manually`），之後沒有新的 bump PR，上一條的更新流程目前停擺。該 repo 的 [README](https://github.com/anthropics/claude-plugins-official/blob/main/README.md) 也改寫為 `marketplace.json` 對第三方外掛逐步退場、最後只留 Anthropic 自家外掛，第三方外掛改在 claude.ai 提交並由那裡供應（官方一手）。README 沒給時程也沒點名 Superpowers，但據此推論，這個來源的 Superpowers 日後可能停更或被移除。
 - OpenAI 端同理：Codex 版落後時 obra 回「There's a manual review process on the OpenAI side」（[#1790](https://github.com/obra/superpowers/issues/1790)）——作者自己也只能等。
-- **狀態快照（2026-10-15）**：官方 marketplace 釘在 v6.4.1（sha `5bf4e78`），v6.4.2 未曾上架（推斷為手動追版空窗期被略過，無明確紀錄）；bump 到 v7.0.0 的 [#6565](https://github.com/anthropics/claude-plugins-official/pull/6565) 10/13 開出、`REVIEW_REQUIRED` 待審。Superpowers 作者在 [#6365](https://github.com/anthropics/claude-plugins-official/issues/6365)（2026-10-06）公開催更 v6.4.2，並說收到大量使用者抱怨。**已被取代（2026-10-29）**：#6565 已於 2026-10-16 合併，官方 marketplace 現釘在 v7.0.0（sha `bb92a77`，與 v7.0.0 tag 相符）；上游 2026-10-21 已發 v7.0.1，對應 bump PR [#6847](https://github.com/anthropics/claude-plugins-official/pull/6847)（`bb92a777` → `b739a8af`）仍待審——人工審核造成的落後模式依舊（`gh pr view`、`gh api` 直讀一手）。**已被取代（2026-11-30）**：#6847 於 2026-11-12 未合併關閉，同日改由 [#7097](https://github.com/anthropics/claude-plugins-official/pull/7097) 從 `bb92a777` 直接合併到 `22f0b463`（與 v7.0.2 tag 相符），跳過 v7.0.1；查核當日與上游最新 release 無落差（`gh pr view`、`gh api` 直讀一手）。**已被取代（2026-12-24）**：落差再現，上游 2026-12-12 發布 v7.1.0，官方 marketplace 仍釘 `22f0b463`（v7.0.2），也沒有對應的 bump PR（`gh api` 直讀一手）。[claude.com 外掛頁](https://claude.com/plugins/superpowers)標示 v7.1.0，但同頁的安裝指令裝的是這個 marketplace，別拿頁面版本判斷會裝到哪版。此快照會過期，自行確認方式：
+- **狀態快照（2026-12-24）**：上游 2026-12-12 發布 v7.1.0，官方 marketplace 仍釘 `22f0b463`（與 v7.0.2 tag 相符），也沒有對應的 bump PR。先前的落後也不只是晚到，會整版跳過：v6.4.2 未曾上架（推斷為手動追版空窗期被略過，無明確紀錄），v7.0.1 的 bump PR [#6847](https://github.com/anthropics/claude-plugins-official/pull/6847) 未合併關閉、改由 [#7097](https://github.com/anthropics/claude-plugins-official/pull/7097) 直接上 v7.0.2（`gh pr view`、`gh api` 直讀一手）。Superpowers 作者曾在 [#6365](https://github.com/anthropics/claude-plugins-official/issues/6365)（2026-10-06）公開催更 v6.4.2，並說收到大量使用者抱怨。[claude.com 外掛頁](https://claude.com/plugins/superpowers)標示 v7.1.0，但同頁的安裝指令裝的是這個 marketplace，別拿頁面版本判斷會裝到哪版。此快照會過期，自行確認方式：
 
 ```bash
 # 官方 marketplace 目前釘的 sha
@@ -75,7 +74,7 @@ gh api repos/obra/superpowers/commits/<tag> --jq .sha
 
 合併後才跑 `claude plugin marketplace update claude-plugins-official` → `claude plugin update superpowers@claude-plugins-official`；未合併前跑了不會有變化。
 
-不想等官方 marketplace，可改用作者自己的：`/plugin marketplace add obra/superpowers-marketplace`，再 `/plugin install superpowers@superpowers-marketplace`（[上游 README](https://github.com/obra/superpowers/blob/main/README.md)）。它的[條目](https://github.com/obra/superpowers-marketplace/blob/main/.claude-plugin/marketplace.json)沒有釘 sha，v7.1.0 發布當天就跟上。代價是 Anthropic 不審核、自動更新預設關閉；也要先停用 `@claude-plugins-official` 那份，因為兩份同名外掛同時啟用時只有一份的 hook 會註冊（[官方文件](https://code.claude.com/docs/en/plugins/loading.md)）。以上皆一手文件，未實際安裝驗證。
+不想等官方 marketplace，可改用作者自己的 `obra/superpowers-marketplace`（[上游 README](https://github.com/obra/superpowers/blob/main/README.md)）。它的[條目](https://github.com/obra/superpowers-marketplace/blob/main/.claude-plugin/marketplace.json)沒有釘 sha，v7.1.0 發布當天就跟上。代價是 Anthropic 不審核、自動更新預設關閉；也要先停用 `@claude-plugins-official` 那份，因為兩份同名外掛同時啟用時只有一份的 hook 會註冊（[官方文件](https://code.claude.com/docs/en/plugins/loading.md)）。以上皆一手文件，未實際安裝驗證。
 
 ## 其他
 

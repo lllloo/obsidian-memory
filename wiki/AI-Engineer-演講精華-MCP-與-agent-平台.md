@@ -32,25 +32,21 @@ Murag 的工作坊和 Soria Parra 的演講來自同一家公司，相隔一年�
 |---|---|---|
 | 工具定義塞滿 context | 模型大約應付得了 fifty or a hundred 個工具，Claude 依他的經驗到 a couple hundred；之後建議做搜尋工具的工具，或分組逐步揭露 | Soria Parra 把責任定在 client：協定只傳資訊，怎麼放進 context 是 harness 的事。tool search 已進 Anthropic 的產品與 API；投影片的 Claude Code 對照是 56,000+ 降到約 9,000 tokens |
 | 連線有沒有狀態 | 當時 server 偏 stateful，團隊在討論把基本請求改成短連線 | Soria Parra 說 Streamable HTTP 對大型雲端業者難擴展，Google 提了 stateless transport，預定 6 月 |
-| 怎麼找到 server | 官方 registry API 開發中；`.well-known` 是假想例子 | Soria Parra 當時說 well-known URL 的 server discovery 會隨 6 月的下一版規格推出（後來沒進核心規格，見表後）。registry 的現況這場沒提 |
+| 怎麼找到 server | 官方 registry API 開發中；`.well-known` 是假想例子 | Soria Parra 當時說 well-known URL 的 server discovery 會隨 6 月的下一版規格推出（後來沒進核心規格，改成獨立擴充）。registry 的現況這場沒提 |
 | 授權 | OAuth 剛進 draft；不支援權限提升；最小權限做法未定 | 已有集中授權；企業的 cross-app access 是計畫。權限提升與最小權限沒有再談 |
 | agent 之間互叫 | sampling 加 composability 的分層設想 | 改由非同步 tasks 承擔，仍是實驗版、少數 client 支援。sampling 沒出現在路線圖；Casas 把 reverse sampling 當成工具內產生 UI 的一種方式 |
 | server 主動問使用者 | elicitation 在中期清單 | Soria Parra 把它列為已加入的 primitive |
 | 沒有 API 的系統 | 設想 MCP 與 computer use 在同一個 agent 並存 | 變成 Soria Parra 的主軸：skills、MCP、CLI 或 computer use 三類並用 |
 | 信任陌生 server | 使用者自己挑；寄望 registry 的驗證 | 協定方沒有新說法。Steinberger 的例子顯示相鄰的問題：冒名套件、沒 pin 的依賴、被找到出口的沙箱 |
 
-2026-12-24 的現況（官方文件，未實測）：
-
-- **連線**：無狀態已寫進 2026-07-28 版規格，不再有 `initialize` 握手與協定層的 session（[changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)）。
-- **找 server**：server discovery 改成獨立擴充 [MCP Server Cards](https://modelcontextprotocol.io/seps/2127-mcp-server-cards)，目前是 Beta；網域可在 `/.well-known/ai-catalog.json` 列出自己的 Server Card。官方 registry 已上線但[仍是 preview](https://modelcontextprotocol.io/registry/about)，可能有不相容變更，也不收私有 server。
-- **企業授權、介面與 tasks**：企業統一授權（Enterprise-Managed Authorization，即 cross-app access 那條線）與 MCP Apps 已是 Stable 擴充；tasks 移出核心規格，改成輪詢式的擴充，仍是 Beta（[擴充總覽](https://modelcontextprotocol.io/extensions/overview)）。擴充要 client 與 server 都支援才有用，採用前先查 [client 支援表](https://modelcontextprotocol.io/extensions/client-matrix)。
+後來的結果（2026-12-24 查官方文件，未實測）：無狀態已寫進 2026-07-28 版規格（[changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)）；server discovery 改成獨立擴充 [MCP Server Cards](https://modelcontextprotocol.io/seps/2127-mcp-server-cards)，企業統一授權（即表中的 cross-app access）與 tasks 也都走核心以外的擴充（[擴充總覽](https://modelcontextprotocol.io/extensions/overview)）。擴充要 client 與 server 都支援才有用，採用前先查 [client 支援表](https://modelcontextprotocol.io/extensions/client-matrix)。
 
 本頁推論：
 
 - 2025 年被當成「協定之後會解」的工具過量問題，2026 年 4 月這場的答案落在 client 與 harness。這和 Murag 當時口頭建議的方向一致，差別是有了現成功能。之後協定方也要分擔：[官方路線圖](https://modelcontextprotocol.io/development/roadmap)已把 progressive discovery 列為工作項目，要定義由 server 端協助的實驗性探索機制（路線圖自稱不是承諾）。
 - Murag 的工具數是 2025 年的個人經驗，不能當門檻。Anthropic [現行文件](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)寫可用工具超過 30–50 個後，Claude 選對工具的能力就會下降，改用 tool search 按需載入則到數千個仍能維持（官方自述，未附測試條件，只針對 Claude）。
 - Murag 把 sampling 當成被低估的能力；一年多後協定方的路線圖沒有提它，談 agent 互通時改講 tasks。正式處置後來也定了：2026-07-28 版規格把 [Sampling 標為棄用](https://modelcontextprotocol.io/specification/2026-07-28/client/sampling)，新實作不應採用，官方建議直接接 LLM 供應商的 API。所以 Murag 的分層設想，以及 Casas 的 reverse sampling（若指 MCP Sampling，依上下文推定），都不宜再當新設計的基礎。規範層的其他結果見既有頁 [[MCP-無狀態化-2026-07-28]]，那頁也記錄了無狀態化寫進規範的版本。
-- 授權裡的權限提升與最小權限，在這批 2026 年的場次沒有人接著談，本頁無法判斷是否已解。**已被取代（2026-12-24）**：2026-07-28 版[授權規格](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)已有做法，權限不足時 server 回 `insufficient_scope`，client 再申請範圍較大的 token（step-up），並應依最小權限申請 scope（官方規格；用詞是 SHOULD，各 client 是否實作要另查）。
+- 授權裡的權限提升與最小權限，在這批 2026 年的場次沒有人接著談，本頁無法判斷是否已解。**已被取代（2026-12-24）**：2026-07-28 版[授權規格](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)兩者都已有做法（官方規格；用詞是 SHOULD，各 client 是否實作要另查）。
 
 ## 檔案加 bash 還是專用工具，看有沒有 sandbox
 

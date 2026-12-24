@@ -49,7 +49,7 @@ tags:
 
 他用最後一例說明趨勢：AI 工具找多段串接漏洞的能力變強，軟體的做法得跟著改。
 
-演講後 Trail of Bits 做了審計，24 件有評級的通報沒有 critical、2 件 high，都已修復；[最常見的問題是權限在步驟之間遺失](https://openclaw.ai/blog/openclaw-trail-of-bits-engagement-recap)（2026-09-21，OpenClaw 自己的摘要）。2026-11-19 又公告一個 high：[受限的 agent 可不經核准改設定，進而開啟主機指令執行](https://github.com/openclaw/openclaw/security/advisories/GHSA-pw3x-g8v8-fvj2)，修在 2026.11.4 與 2026.10.33。靠縮權限制 agent 的人要更新到修補版，別把它當成足夠的隔離。
+演講後 Trail of Bits 做了審計，24 件有評級的通報沒有 critical、2 件 high，都已修復；[最常見的問題是權限在步驟之間遺失](https://openclaw.ai/blog/openclaw-trail-of-bits-engagement-recap)（2026-09-21，OpenClaw 自己的摘要）。2026-11-19 又公告一個 high：[受限的 agent 可不經核准改設定，進而開啟主機指令執行](https://github.com/openclaw/openclaw/security/advisories/GHSA-pw3x-g8v8-fvj2)，已有修補版。靠縮權限制 agent 的人要更新到修補版，別把它當成足夠的隔離。
 
 ## 他承認的風險與他要求的前提
 

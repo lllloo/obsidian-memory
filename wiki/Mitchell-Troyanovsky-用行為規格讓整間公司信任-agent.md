@@ -52,13 +52,7 @@ Outcome eval 可能有一百或一千個案例，正式環境卻有幾十萬種�
 | Forking（[13:24](https://www.youtube.com/watch?v=JGtkTjn4120&t=804s)） | 找到 trajectory 中做出壞決定的那一點。在決定之後 fork，問 agent 為什麼這樣做；在決定之前 fork，改 context 讓它重新面對同一情況 | 雲端系統要連資料庫、當時的 prompt 與周邊環境一起重建，否則結果不同不能歸因到改動 |
 | Simulation（[15:15](https://www.youtube.com/watch?v=JGtkTjn4120&t=915s)） | 在 coding agent 裡開一個 sub-agent 扮演正式環境的 agent，給它當時會看到的 system prompt 與 skill，描述情境後問它會怎麼做。先確認能重現原本的錯誤，再改 context 重問 | Troyanovsky 自己說保真度遠不如 fork，好處是便宜、快、不用建任何系統 |
 
-Behavior spec 不必自己發明格式。Basis 與 Braintrust 在 2026-07-29（演講前約兩個半月）[公布了開放標準](https://www.braintrust.dev/blog/behavior-specs)，演講沒有提到：
-
-- **檔案**：每份 spec 放在 `.agents/behaviors/<name>/BEHAVIOR.md`，frontmatter 必填 `name` 與 `description`，內文是自由格式的 Markdown。[規格](https://www.agentbehavior.dev/)建議依序想清楚意圖、證據、決策、執行、補救與失敗樣態。
-- **判分**：spec 給審 trajectory 的人或 judge 看，不放進 agent 的 prompt。每份判成 true、false 或 NA，NA 代表該情境沒有出現，對應上表的兩個問題。
-- **退場**：模型不靠額外指引也能穩定做到的行為，就把那份 spec 拿掉。
-
-[Repo](https://github.com/braintrustdata/agentbehavior)（Apache-2.0）附撰寫 spec 的 skill、檢查檔案結構的 CLI 和可執行的 judge 範例。以上是發布方的官方文件，未實測；Braintrust 賣 eval 平台，文章也沒有給成效數據。
+Behavior spec 不必自己發明格式。Basis 與 Braintrust 在 2026-07-29（演講前約兩個半月）[公布了開放標準](https://www.braintrust.dev/blog/behavior-specs)，演講沒有提到；檔案格式與判分方式見[規格](https://www.agentbehavior.dev/)與 [repo](https://github.com/braintrustdata/agentbehavior)。以上是發布方的官方文件，未實測；Braintrust 賣 eval 平台，文章也沒有給成效數據。
 
 Fork 的價值在定位（[14:53](https://www.youtube.com/watch?v=JGtkTjn4120&t=893s)）：一段五小時、可能有一千次推論呼叫的 trajectory，只知道最後結果錯，很難找出是哪一步。投影片的示例把 $412.06 那個決定各重跑五次：改 skill 與改 prompt 都只是「有時」照做，改 review 工具（接受有來源依據或已標記待審的差異）後才每次照做。Troyanovsky 說 Basis 把 fork 做進內部系統之前，他靠 simulation 做了一年到一年半以上。
 

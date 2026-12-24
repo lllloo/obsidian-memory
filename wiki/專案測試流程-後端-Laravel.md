@@ -68,8 +68,6 @@ public function store(StoreOrderRequest $request, PricingService $pricing)
 
 Laravel 骨架預設就把這個分界做好了——`tests/Unit/ExampleTest.php` 繼承前者、`tests/Feature/ExampleTest.php` 繼承後者。問題是**放在 `tests/Unit/` 底下的檔案改成繼承 `Tests\TestCase` 也完全能跑**，測試照樣是綠的，只是每一條都悄悄付了啟動框架的成本。目錄名稱不構成保證。
 
-Laravel 13 起有一個方法層級的例外：類別繼承 `Tests\TestCase`，但標了 `#[UnitTest]`（`Illuminate\Foundation\Testing\Attributes\UnitTest`）的那條測試不會啟動應用程式。它適合「整個類別多半要框架、只有一兩條是純邏輯」的情況，省得拆檔；它只能標在方法上，純邏輯測試仍以放 `tests/Unit`、繼承 `PHPUnit\Framework\TestCase` 為主。（[官方文件](https://laravel.com/docs/13.x/testing#creating-tests)與 [framework 原始碼](https://github.com/laravel/framework/blob/13.x/src/Illuminate/Foundation/Testing/TestCase.php)一手，未實測；12.x 沒有這個 attribute。）
-
 真正的第一層測試長這樣，不繼承 Laravel 的東西、不加 `RefreshDatabase`：
 
 ```php
@@ -128,7 +126,7 @@ php artisan test --testsuite=Unit
 
 `phpunit.xml` 預設就把 `Unit` 與 `Feature` 分成兩個 testsuite，第一層只跑前者。
 
-由 AI agent 執行時，輸出可能不是平常看到的樣子：[Laravel 13 骨架](https://github.com/laravel/laravel/blob/13.x/composer.json)從 2026 年 4 月起預設帶 dev 依賴 [`laravel/pao`](https://github.com/laravel/pao)，偵測到在 agent 內執行就把 PHPUnit／Pest 的輸出換成精簡 JSON（失敗時仍附檔案、行號與訊息），人在終端直接跑則不變。既有專案可用 `composer require laravel/pao --dev` 加上，版本需求見其 README。它靠環境變數判斷，**測試跑在 Docker 容器裡時偵測不到**，要把 `AI_AGENT`、`CLAUDECODE` 等變數轉進容器，或在 agent 執行的指令上設 `PAO_FORCE=true`。（官方 repo 一手，未實測；README 的省 token 百分比是專案自報。）
+由 AI agent 在 Docker 容器裡跑測試有一個坑：Laravel 13 骨架預設帶的 [`laravel/pao`](https://github.com/laravel/pao) 會在 agent 內把測試輸出換成精簡 JSON，但它靠環境變數判斷，**測試跑在容器裡時偵測不到**，要把 `AI_AGENT`、`CLAUDECODE` 等變數轉進容器，或在 agent 執行的指令上設 `PAO_FORCE=true`（官方 repo 一手，未實測）。
 
 ```
 tests/

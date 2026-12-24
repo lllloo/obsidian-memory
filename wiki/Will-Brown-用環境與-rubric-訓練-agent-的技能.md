@@ -62,7 +62,7 @@ R1 發布後的那個週末，他用 Hugging Face 的 GRPO trainer 訓練 Llama 
 
 他接著做的 [verifiers](https://github.com/PrimeIntellect-ai/verifiers) 是多步環境裡做 RL 的框架（[14:37 起](https://www.youtube.com/watch?v=JIsgyk0Paic&t=877s)）。分工是：環境的作者只寫互動協定（模型怎麼行動、環境怎麼回應）與 rubric，不必碰權重與 token；環境再接到 trainer。他明說這是很新的研究用程式碼，不是叫大家明天拿去解所有問題。
 
-到 2026-12-24，多步訓練已經不必自建框架，但演講當時的 verifiers 寫法不能照抄。Hugging Face 的 [GRPO trainer](https://huggingface.co/docs/trl/grpo_trainer) 可用 `tools` 接無狀態工具，或用 `environment_factory` 替每次執行建一個有狀態、能自己給 reward 的環境。verifiers 改成由 Taskset（題目）與 Harness（模型怎麼跑）[組成環境](https://github.com/PrimeIntellect-ai/verifiers/releases/tag/v0.2.0)，[舊版 API 已移除](https://github.com/PrimeIntellect-ai/verifiers/releases/tag/v0.4.0)（皆為官方文件，未實測）。
+到 2026-12-24，多步訓練已經不必自建框架，但演講當時的 verifiers 寫法不能照抄。Hugging Face 的 [GRPO trainer](https://huggingface.co/docs/trl/grpo_trainer) 已能接工具與有狀態的環境，verifiers 則[改了環境的組成方式](https://github.com/PrimeIntellect-ai/verifiers/releases/tag/v0.2.0)並[移除舊版 API](https://github.com/PrimeIntellect-ai/verifiers/releases/tag/v0.4.0)（皆為官方文件，未實測）。
 
 ## 為什麼不只靠 prompt
 
@@ -78,6 +78,6 @@ R1 發布後的那個週末，他用 Hugging Face 的 GRPO trainer 訓練 Llama 
   - Deep Research「最多一百次工具呼叫」：口述加了 potentially，閱讀頁標明是他的說法，不是查證過的上限。
   - 成功率七成到九成：假設值。
   - Pre-training 報酬遞減：他的評估，沒有附數據。
-- **可能已過時的類別**（2025 年初的演講）：哪些產品算得上長時間自主、各家 reinforcement fine-tuning 服務是否支援多步工具呼叫（他當時說還不支援）、開源與閉源模型的差距、verifiers 與 GRPO trainer 的介面。閱讀頁註明 gist 的預設模型後來已改；verifiers 的 repo 連結現在掛在 PrimeIntellect-ai 之下。微調服務方面，OpenAI 這條路已經關閉：自助式 fine-tuning API 於 2026-12-15 停用，不能再開訓練工作，既有的微調模型可推論到其 base model 下線（[官方棄用頁](https://developers.openai.com/api/docs/deprecations.md)；其他廠商未逐家查）。
+- **可能已過時的類別**（2025 年初的演講）：哪些產品算得上長時間自主、各家 reinforcement fine-tuning 服務是否支援多步工具呼叫（他當時說還不支援）、開源與閉源模型的差距、verifiers 與 GRPO trainer 的介面。閱讀頁註明 gist 的預設模型後來已改；verifiers 的 repo 連結現在掛在 PrimeIntellect-ai 之下。OpenAI 的自助式 fine-tuning API 也已在 2026-12-15 停用，不能再開訓練工作（[官方棄用頁](https://developers.openai.com/api/docs/deprecations.md)；其他廠商未逐家查）。
 
 跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。用可機器驗證的獎勵做 RL 的一個實作例子見 [[Krishna-Prasad-Srinivasan-從零訓練印度語文件-OCR-模型]]；把 RL 看成訓練目標之爭、主張第三種目標的說法見 [[Diogo-Almeida-RLHF-為何讓模型離不開人]]。

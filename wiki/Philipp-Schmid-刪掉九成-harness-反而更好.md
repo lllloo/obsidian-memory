@@ -32,10 +32,7 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 
 ### 1. 開場產品發表：Gemini 4 Carbon 與 Decisions API（0:00–2:10）
 
-- 回顧 2026 年 5 月 Google I/O 到 11 月 11 日，DeepMind 幾乎每隔幾週就發新模型。
-- 宣布前一日開放 **Gemini 4 Carbon**（Google AI Ultra 訂閱者可在 Antigravity、Gemini app、AI Studio 使用），稱它在 CursorBench 與「Perplexity Benchmark」皆排第一（核對官方部落格，確切名稱為 CursorBench 4.0 與 Perplexity 的 WANDR，見回查）。
-- 宣布一小時前上線 **Gemini Decisions API**（模型 `gemini-decision-1`），明言是「和 Jev 類似的決策模型」：支援多模態輸入（文字、音訊、圖片、影片、PDF），單次請求可問最多 1,000 個封閉選項問題（yes/no、選擇、量表評分），端到端延遲 150–250 ms，輸入定價每百萬 token $0.10、輸出不計費。
-- 投影片對照表比較四個模型在 7 項共用基準上的表現：Gemini Decision 1 在校準誤差（Top-1 ECE 0.0250）優於 TypeSafe Jev 1.14（0.0494），但 7 項總花費 Jev 較低（$0.68 對 $0.88）；多模態音訊（MMAU）與影片（Video-MME）列只有 Gemini 有分數。
+- 前兩分鐘宣傳前一日全面開放的 **Gemini 4 Carbon** 與一小時前上線的 **Gemini Decisions API**（他明言是「和 Jev 類似的決策模型」）；後者規格見[官方文件](https://aistudio.google.com/docs/decisions-api)。
 
 ### 2. Post-training 機制與「同結果、十倍 token 差」（2:10–3:02）
 
@@ -84,7 +81,7 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 - **關鍵讀表落差（必須注意）**：
   - 演講口述「只看分數四套差不多，但換成 Bash 後 token 變低、cache hit 變高，以 `Bash + media` 當基準幾乎便宜兩倍」；**官方閱讀頁第 04 節更進一步寫成「The Bash-based runs used fewer tokens per task」**，完全沒指出表格中 **`Bash only` 其實是四套裡 token 最多（5.30M）、cache hit 最低（72%）、最貴（$5.33）的一組**，比兩套結構化工具都貴。
   - 演講沒有解釋為何 `Bash only` 的 cache hit 掉到 72%（可能來自讀圖片失敗重試、binary 污染或快取前綴實作差異）。同時，`$2.33` 便宜約兩倍只對 `Structured tools A`（$4.68）成立，對 `Structured tools B`（$3.01）差距僅約 1.29 倍。
-- **這張表現在無法照原條件重跑（2026-12-24 查）**：Gemini 4 Argon 已棄用，12 月 15 日起既有專案呼叫 `gemini-4-argon` 會自動改由 `gemini-4-carbon` 執行，新專案則不能呼叫；想重測哪套 harness 較省，要換模型重建基準。Argon 與 Carbon 的優惠價也在 11 月底結束，現為每百萬 token 輸入 $4、輸出 $20（Carbon 原本是 $2、$10），投影片又沒註明用哪個價格計算，所以表中美元數只適合看相對差距（[Gemini API 更新紀錄](https://aistudio.google.com/docs/changelog)，官方一手）。
+- **這張表現在無法照原條件重跑（2026-12-24 查）**：Gemini 4 Argon 已棄用，既有專案呼叫 `gemini-4-argon` 會自動改由 `gemini-4-carbon` 執行，新專案則不能呼叫；想重測哪套 harness 較省，要換模型重建基準。兩個模型的價格也已調整，投影片又沒註明用哪個價格計算，所以表中美元數只適合看相對差距（[Gemini API 更新紀錄](https://aistudio.google.com/docs/changelog)，官方一手）。
 
 ### 6. Pi 實機錄影對照：省不省 token 取決於模型會不會串指令（9:13–13:14）
 
@@ -134,8 +131,6 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
-| 2026-11-10 開放 Gemini 4 Carbon，在 CursorBench 與 Perplexity Benchmark 皆第一 | **成立，補齊確切名與日期**：Carbon 先於 2026-10-28 透過 Fairwind Program 對資安人員釋出，2026-11-10 全面開放；官方文列「CursorBench 4.0」與「Perplexity’s WANDR」皆為第一（均屬廠商發布文引用，未逐一核對排行榜原始頁面） | [Google 官方部落格](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/) |
-| Gemini Decisions API（`gemini-decision-1`）150–250 ms、最多 1,000 題、輸入 $0.10/M、輸出免費、ECE 0.0250 優於 Jev 1.14（0.0494）但 Jev 較便宜（$0.68 vs $0.88） | **成立（官方一手規格與自報基準）**：官方發布文與文件均逐字符合（多模態上限 256K tokens；3 種題型 `noul`、`choice`、`score`；模型計算中位 50–100 ms、端到端 150–250 ms）。基準數據為 Google 自測，與 Jev 第三方實測限制同類。Google 已在 2026-12-15 推出 `gemini-decision-2`，與第一版並存；兩版給出的機率不同，`score` 信心值的算法也改了，[官方文件](https://aistudio.google.com/docs/decisions-api#calibration-migration)要求換版時用自己的標註資料重調門檻，左列的 ECE 與花費也只屬於第一版 | [Gemini Decisions API 部落格](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/)、[Decisions API 文件](https://aistudio.google.com/docs/decisions-api) |
 | DeepSWE 1.1 `aiomonitor-task-snapshots-diff` 題目存在 | **成立**：DeepSWE 為 Datacurve 推出的原創長時軟體工程基準，確有 `aiomonitor-task-snapshots-diff` 任務（為 Python `aiomonitor` 補 snapshot 擷取、diff、CLI 與 web endpoint）；47 vs 18 次呼叫與 4.2M vs 1.7M tokens 為講者自報，未公開 trace | [DeepSWE 官方網站](https://deepswe.datacurve.ai/)、[題目原始檔](https://github.com/datacurve-ai/deep-swe/tree/main/tasks/aiomonitor-task-snapshots-diff) |
 | 350+ 題四套 harness 評測、四套 harness 名稱、自建 1-tool agent 與實驗 repo | **未公開、無法重現**：投影片四套 harness 均匿名（`Bash + media`、`Bash only`、`Structured tools A`、`Structured tools B`），未列出哪三個 benchmark；查 [github.com/philschmid](https://github.com/philschmid) 公開 repo（僅有 `mcp-cli`、`ai-agent-benchmark-compendium` 等）無對應 eval set 或 1-tool agent 原始碼 | 投影片 Slide 16/24、[GitHub](https://github.com/philschmid) |
 | 閱讀頁稱「Bash-based runs 用較少 token、cache hit 較高」，且總結投影片稱「heaviest vs leanest harness 差 +39% tokens」 | **與投影片表格數據衝突**：Slide 16 明確顯示 `Bash only` 耗 5.30M tokens（1.39x）、72% cache hit、$5.33/題，是四套最耗 token 且最貴的一組；+39% 其實是 `Bash only` 對 `Bash + media`（3.82M）的差，不是最重結構化工具（5.19M／1.36x）對最簡工具 | 投影片 Slide 16/24 與 Slide 22/24 比對 |

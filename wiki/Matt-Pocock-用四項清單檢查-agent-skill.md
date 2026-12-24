@@ -38,7 +38,7 @@ skill 到處都下載得到，裝了一堆卻拼不出一套能用的流程，Ma
 
 ## Structure：steps 與 reference
 
-[7:22 起](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=442s)。多數 skill 可以拆成兩種單位：steps 是程序，reference 是支援程序的資料。他的 `/to-prd` 有三步（找相關脈絡、和使用者確認 test seam、寫 PRD），兩份 reference（test seam 是什麼、PRD 範本）；第二步是人工檢查點。**已被取代（2026-12-24）**：`/to-prd` 已改名 `/to-spec`，產物改叫 spec，三步與 seam 確認不變；下文的 `CONTEXT.md` 也改名 `GLOSSARY.md`，skill 只讀新檔名，既有專案要自己改檔名（[CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md)；官方一手、未實測）。
+[7:22 起](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=442s)。多數 skill 可以拆成兩種單位：steps 是程序，reference 是支援程序的資料。他的 `/to-prd` 有三步（找相關脈絡、和使用者確認 test seam、寫 PRD），兩份 reference（test seam 是什麼、PRD 範本）；第二步是人工檢查點。`/to-prd` 現名 `/to-spec`，下文的 `CONTEXT.md` 現名 `GLOSSARY.md`（[CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md)）。
 
 主檔 `SKILL.md` 越小越好：好維護、好稽核，每刪一個字都省 token。判準是這份 reference 是否每次都用得到。
 
@@ -59,7 +59,7 @@ skill 到處都下載得到，裝了一堆卻拼不出一套能用的流程，Ma
 - **Sediment**：多人往同一份 Markdown 加東西，沒人敢刪改別人寫的，累積出一層和這個 skill 無關或沒整理的內容。處理從結構開始：這段是否每條分支都用得到，不是就移到對應的外部檔，過時的刪掉。
 - **No-op**：看起來有作用、實際不改變行為的指示，他說 agent 代寫的 skill 特別常見。例子是 implement skill 裡有一整段要求寫詳細的 commit message；deletion test 問的是刪掉這段會怎樣，他估計 agent 多半還是會寫出像樣的訊息（[18:38](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=1118s)）。
 
-他說這套檢查已寫成 repo 裡的 Writing Great Skills skill，可以拿去審自己的 skill，也能在採用社群 skill 前先跑一遍（[19:46](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=1186s)）。**已被取代（2026-12-24）**：這個 skill 已改名 `writing-for-agents`，舊名移除且沒有別名，要用新名重裝。範圍擴大到 `AGENTS.md`、`CLAUDE.md` 等給 agent 讀的文件，編輯 skill 或這兩種檔時 agent 會自動叫用（[CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md)；官方一手、未實測）。
+他說這套檢查已寫成 repo 裡的 Writing Great Skills skill，可以拿去審自己的 skill，也能在採用社群 skill 前先跑一遍（[19:46](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=1186s)）。這個 skill 現名 `writing-for-agents`（[CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md)）。
 
 ## 強度與限制
 

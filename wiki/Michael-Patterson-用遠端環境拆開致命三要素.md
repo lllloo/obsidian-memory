@@ -68,7 +68,7 @@ Coder 自家的 Agent Firewall 並不像講者描述的那樣審查指令，它�
 
 ## 強度與限制
 
-- **利益關係**：講者是 Coder 員工。三道防線對應被取消的 demo 標題「Coder Workspaces, AI Bridge, and Agent Boundaries」，都是自家產品；整場沒有任何實際攔截的示範或成效數據。產品功能以官方文件為準。到 2026-12-24，AI Bridge 已改名 [AI Gateway](https://coder.com/docs/ai-governance/ai-gateway)；Agent Boundaries 已改名 Agent Firewall，[官方文件](https://coder.com/docs/ai-governance/agent-firewall)並標明正逐步淘汰（未給終止日期），改建議組合 kernel、網路與憑證三種隔離的[沙箱做法](https://coder.com/docs/templates/extending-templates/sandbox-agents)。現在要建第三道防線，不宜從這個產品開始。
+- **利益關係**：講者是 Coder 員工。三道防線對應被取消的 demo 標題「Coder Workspaces, AI Bridge, and Agent Boundaries」，都是自家產品；整場沒有任何實際攔截的示範或成效數據。到 2026-12-24，Agent Boundaries 已改名 Agent Firewall，[官方文件](https://coder.com/docs/ai-governance/agent-firewall)並標明正逐步淘汰（未給終止日期），改建議組合 kernel、網路與憑證三種隔離的[沙箱做法](https://coder.com/docs/templates/extending-templates/sandbox-agents)。現在要建第三道防線，不宜從這個產品開始。
 - **開場軼事**：投影片寫 Jason Lemkin 稱讚 Replit 兩天後回報正式資料庫被刪，內含 1,206 位主管與 1,196+ 家公司的資料。閱讀頁註明這段只用來說明代價，沒有分析當時的權限、指令或防護；口述先說「不到二十四小時」再改口兩天。
 - **分級是經驗法則**：「一項可以、兩項不行」沒有資料支持。
 - **勿引用**（口述、閱讀頁未採用）：Coder 是 "eighty million dollar company"（未說明是估值或募資）；客戶含 "six of the top ten big banks"（講者自己加了 "I believe"）；Claude Code "came out last March"。

@@ -53,7 +53,6 @@ Harness 是包裹在 LLM 外圍、負責「模型推理以外一切」的軟體�
 ### 4. Claude Agent SDK（2025-09）——核心迴圈
 
 - 核心回饋迴圈：**gather context → take action → verify work → repeat**，與 Claude Code 共用 tools、agent loop、context 管理。
-- 由 Claude Code SDK 更名而來，反映用途從 coding 擴展到一般 agent。
 - context 管理主張檔案系統即可檢索 context（**agentic search**：grep／tail 選擇性載入）；建議先 agentic search、需要更快才加 semantic search。（強度：機制描述經官方文件與第三方教學佐證；社群有「grep-only 耗 token」的效率批評，但不否定機制本身。）
 
 來源：[Building agents with the Claude Agent SDK](https://claude.com/blog/building-agents-with-the-claude-agent-sdk)

@@ -26,7 +26,7 @@ tags:
 
 - **憑證不進沙箱**：金鑰放 vault，平台在請求離開時（egress）才注入。沙箱內的程式搜環境變數找不到東西，仍要另外限制哪些請求能打到服務。
 - **基準政策與人簽上限**：系統有一份最小權限的 base policy，人簽一份 ceiling policy 定最大權限；各 agent 的 session 政策介於兩者之間，可以申請擴權但不能超過上限，也不能自己提高上限。反覆被核准的權限升為該 agent 預設；兩週沒用的 GitHub 權限就收回（兩週是示例門檻）。這不是 Managed Agents 的內建設定，而是搭配 NVIDIA OpenShell 的[官方參考實作](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/self-hosted-sandboxes/openshell-policy/README.md)。被注入的 agent 可以要到上限內的任何權限，所以只簽能接受它全拿的範圍；`web_fetch` 和 MCP 不經過沙箱，要另外關掉。
-- **檢查的時機**：要讓信用卡號不進模型請求，檢查必須在推論前執行；工具核准來得太晚。Claude Enterprise 有推論前 hook，講者說演講當時 Managed Agents 還沒有，只能在工具呼叫層用 `always_ask` 接自己的分類器。到 2026-12-24，Managed Agents 仍用不到這個 hook：[官方文件](https://platform.claude.com/docs/en/manage-claude/inference-hooks)把走 API 的組織列在適用範圍外；工具層則建議多數工具用由伺服器判斷的 [`auto`](https://platform.claude.com/docs/en/managed-agents/permission-policies)。自訂工具不在權限政策範圍內，要由應用自己的 handler 檢查。**已被取代（2026-12-24）**：自訂工具現在也能設[權限政策](https://platform.claude.com/docs/en/managed-agents/permission-policies#custom-tools)，但執行仍在應用端，handler 要先確認 `evaluated_permission` 是 `allow` 才跑，否則被拒的呼叫照樣會執行（官方文件、beta、未實測）。[[Michael-Patterson-用遠端環境拆開致命三要素]] 把同一個檢查放在組織自管的 model proxy，例子同樣是 prompt 裡誤放的信用卡資料。
+- **檢查的時機**：要讓信用卡號不進模型請求，檢查必須在推論前執行；工具核准來得太晚。Claude Enterprise 有推論前 hook，講者說演講當時 Managed Agents 還沒有，只能在工具呼叫層用 `always_ask` 接自己的分類器。到 2026-12-24，Managed Agents 仍用不到這個 hook：[官方文件](https://platform.claude.com/docs/en/manage-claude/inference-hooks)把走 API 的組織列在適用範圍外。自訂工具能設權限政策，但執行仍在應用端，handler 要先確認 `evaluated_permission` 是 `allow` 才跑，否則被拒的呼叫照樣會執行（[官方文件](https://platform.claude.com/docs/en/managed-agents/permission-policies#custom-tools)、beta、未實測）。[[Michael-Patterson-用遠端環境拆開致命三要素]] 把同一個檢查放在組織自管的 model proxy，例子同樣是 prompt 裡誤放的信用卡資料。
 
 ## 事後稽核：別停在第一次被擋
 

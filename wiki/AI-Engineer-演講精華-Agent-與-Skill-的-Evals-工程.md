@@ -53,7 +53,7 @@ tags:
 |---|---|---|
 | Schmid（Skill Evals） | 「200–500 行最佳、>1,000 行無效」「50% 失敗來自觸發錯誤」「117 題評測集開源」「自生 skill 證明人寫不如不寫」 | 200–500 行混接 SkillsBench 字數百分位分桶（Comprehensive 僅 N=5）與 `agentskills.io` 經驗值；「50% 觸發失敗」無樣本分母且與 SkillsBench 1.1 Finding 4 有張力；117 題評測集未開源且與 ~20 題原型實驗混談；自生負增益測的是零人審即席生成。另閱讀頁自補程式範例。 |
 | Uber | 「Uber Eats 年營收近 $90B」「閉環自動調參完全不需人類」「實證提升轉換率」 | FY 2025 10-K 的 $90.9B 是 **Gross Bookings**，Delivery Revenue 實為 $17.25B；真值持續依賴人類抽樣標註與內測；全場與外部均無任何前後量化實證。 |
-| Langfuse | 「7 天省 1,400 次真人客服／<$7 成本」「89 次投資建議違規」「Langfuse 全開源無付費限制」 | 1,400 次／$7 全為虛構 Northwind Bank 示範資料；89 筆為 input guardrail 篩查提問數而非助手違規；自架版的 server-side masking、專案層級 RBAC、SCIM 與稽核日誌在 Enterprise 付費版，企業 SSO 與組織層級 RBAC 則在免費開源版內（[官方價目](https://langfuse.com/pricing-self-host)），且 ClickHouse 已於 2026-01 收購 Langfuse（台上與閱讀頁均未提）。 |
+| Langfuse | 「7 天省 1,400 次真人客服／<$7 成本」「89 次投資建議違規」「Langfuse 全開源無付費限制」 | 1,400 次／$7 全為虛構 Northwind Bank 示範資料；89 筆為 input guardrail 篩查提問數而非助手違規；自架版仍有部分安全與治理功能（如 server-side masking）只在 Enterprise 付費版（[官方價目](https://langfuse.com/pricing-self-host)），且 ClickHouse 已於 2026-01 收購 Langfuse（台上與閱讀頁均未提）。 |
 | Pesok（Vercel v0） | 「Fruit Letter Counter 是 GPT-4.1 實測」「閱讀頁 `scoreAnswer` 是 v0 原碼」「Pesok 推薦 Evalite」 | 水果數字母屬虛構教學故事；閱讀頁 `scoreAnswer` 為編者自造；全場示範的是 Braintrust 與 Vercel AI SDK middleware，完全沒提 Evalite；Q&A 追問單題多次重跑時影片截斷。 |
 
 ## 個人開發者最值得試的 5 招

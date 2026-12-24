@@ -42,7 +42,7 @@ Liu 對 RAG 的定位是 "RAG is just like retrieval and then one-shot synthesis
 
 PDF 這類文件是給人看的：內嵌表格、圖表、圖片、不規則版面、頁首頁尾。Liu 說文件沒處理對，後面的 LLM 再好也會失敗（[5:56](https://www.youtube.com/watch?v=jVGCulhBRZI&t=356s)）。
 
-把 PDF 截圖丟給 ChatGPT 或 Claude 是當時的基準做法，Liu 的評語是準確度不算好，但可以當起點（[6:56](https://www.youtube.com/watch?v=jVGCulhBRZI&t=416s)）。LlamaIndex 的做法是把 LLM、視覺模型與傳統解析技術交錯使用，再多花一些推論時的 token 做 agentic 的驗證與推理。雲端解析服務當時搭配的模型有 Claude Sonnet 3.5、Claude Sonnet 4、Gemini 2.5 Pro 與 GPT-4.1（[7:23](https://www.youtube.com/watch?v=jVGCulhBRZI&t=443s)）。投影片的長條圖裡，14 個標示出來的 LlamaParse 設定排在 Mistral OCR 與其他解析器之上，另有一些 LlamaParse 設定排名較後，所以結果取決於選哪個模式；閱讀頁指出這段沒有給 benchmark 的做法與數值。
+把 PDF 截圖丟給 ChatGPT 或 Claude 是當時的基準做法，Liu 的評語是準確度不算好，但可以當起點（[6:56](https://www.youtube.com/watch?v=jVGCulhBRZI&t=416s)）。LlamaIndex 的做法是把 LLM、視覺模型與傳統解析技術交錯使用，再多花一些推論時的 token 做 agentic 的驗證與推理。投影片的長條圖裡，14 個標示出來的 LlamaParse 設定排在 Mistral OCR 與其他解析器之上，另有一些 LlamaParse 設定排名較後，所以結果取決於選哪個模式；閱讀頁指出這段沒有給 benchmark 的做法與數值。
 
 ### 試算表不一定是表格
 
@@ -89,8 +89,7 @@ agent 的編排從明確定義控制流程，到給一組工具就放手跑（Re
 - 三個案例由供應商轉述，沒有客戶端的成效量測。
 - 強化學習那段只有一兩句，無法判斷實際機制。
 - **可能已過時**：點名的模型版本、截圖丟給通用模型的準確度評語、Excel agent 的預覽狀態、MCP 與 A2A 的定位，都是 2025 年年中的狀態。閱讀頁的「Updates since the talk」列了 Liu 同年 7 月談混合式文件解析的後續文章，產品功能以官方文件為準。
-  - 試算表：LlamaIndex 後來推出的試算表 API LlamaSheets [已退場](https://developers.llamaindex.ai/llamaparse/deprecated/sheets/index.md)，2026-08-28 起的 SDK 都不含它，只剩 REST 端點供既有整合使用、不再支援；官方沒有說明它與演講中 Excel agent 的關係。現行做法是用 [LlamaParse 的 Parse](https://developers.llamaindex.ai/llamaparse/parse/features/spreadsheets/) 把工作表轉成 markdown 表格，演講的 95% 不能套用到這個功能（2026-12-24 查，官方文件一手）。
-  - 通用模型：在 LlamaIndex 自家的 [ParseBench 2](https://github.com/run-llama/ParseBench) 上，Claude Opus 5.5 總分 87.81、每頁 6.49 美分，LlamaParse Agentic 是 90.29、每頁 1.00 美分。兩者總分接近，主要差在成本與圖表（74.24 對 83.60）（2026-12-24 讀取，廠商自評）。
+  - 通用模型：在 LlamaIndex 自家的 [ParseBench 2](https://github.com/run-llama/ParseBench) 上，Claude Opus 5.5 與 LlamaParse Agentic 總分接近（87.81 對 90.29），主要差在成本與圖表（2026-12-24 讀取，廠商自評）。
 
 **勿引用**：
 

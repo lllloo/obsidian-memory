@@ -18,7 +18,7 @@ tags:
 - **廠商比較文**：augmentcode、codeagentswarm、parallelcode、nimbalyst 相關作者都在賣同類產品，**排名與定位描述不可直接引用**，只採能回查 GitHub／官方文件的事實。
 - **主 agent 補查**：研究 harness 驗證名額用完，「第一手使用心得」與「值不值得」兩面向零條通過，由主 agent 以 HN Algolia API、arXiv 摘要、原文回讀補上。
 
-星數、commit 日期、價格、preview／實驗性狀態除另標日期者外都是 2026-09 的快照，變動快，引用前回查。
+維護狀態、commit 日期、preview／實驗性狀態除另標日期者外都是 2026-09 的快照，變動快，引用前回查。
 
 ## 四類方案總表
 
@@ -26,9 +26,9 @@ tags:
 |---|---|---|---|---|---|---|
 | Claude Code 內建 | harness 內建 | 原生 | ✗（worker 皆為 Claude） | ✗ | ✓ | 官方；agent view 為 research preview、agent teams 實驗性 |
 | [Claude Squad](https://github.com/smtg-ai/claude-squad) | 終端 TUI（tmux＋worktree） | 預設 | `-p` 啟動 | 推測可用 `-p`，未驗證 | ✓（有 Linux binary；原生 Windows 跑不起來） | 活躍，AGPL-3.0 |
-| [Emdash](https://github.com/generalaction/emdash) | GUI app | ✓ | ✓ | ✓（原始碼有 `antigravity` provider） | ✓（AppImage／DEB／RPM） | 活躍，Apache-2.0，YC W26。**已被取代（2026-11-30）**：此桌面 app 已改名 Emdash Classic，仍持續發版但只做修正，新開發移到 Emdash 2.0（[官網](https://emdash.com/)） |
-| [Nimbalyst](https://github.com/nimbalyst/nimbalyst) | GUI workspace | 正式 | 正式 | 未提。**已被取代（2026-12-24）**：alpha 支援，見第三節 | ✓（.deb／AppImage） | 活躍，MIT；承接已棄用的 Crystal |
-| [Conductor](https://www.conductor.build/docs/installation) | GUI app（閉源） | ✓ | ✓ | ✗。**已被取代（2026-12-24）**：[2026-12 起內建](https://www.conductor.build/changelog/0.103.0-antigravity-in-conductor) | ✗ 僅 macOS | 活躍，但 Linux 使用者不能用；2026-11 宣布併入 Meta，見第四節 |
+| [Emdash](https://github.com/generalaction/emdash) | GUI app | ✓ | ✓ | ✓（原始碼有 `antigravity` provider） | ✓（AppImage／DEB／RPM） | Apache-2.0；此桌面 app 已改名 Emdash Classic，仍持續發版但只做修正，新開發移到 Emdash 2.0（[官網](https://emdash.com/)，2026-11-30） |
+| [Nimbalyst](https://github.com/nimbalyst/nimbalyst) | GUI workspace | 正式 | 正式 | alpha 支援（2026-12-24），見第三節 | ✓（.deb／AppImage） | 活躍，MIT；承接已棄用的 Crystal |
+| [Conductor](https://www.conductor.build/docs/installation) | GUI app（閉源） | ✓ | ✓ | ✓（[2026-12 起內建](https://www.conductor.build/changelog/0.103.0-antigravity-in-conductor)） | ✗ 僅 macOS | 活躍，但 Linux 使用者不能用；2026-11 宣布併入 Meta，見第四節 |
 | [T3 Code](https://github.com/pingdotgg/t3code)（2026-12-24） | GUI app（桌面／網頁／手機） | ✓ | ✓ | ✓（[需 1.5.1 以上](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md)） | ✓（.deb／AppImage；Windows 版可[選 WSL distro 執行](https://github.com/pingdotgg/t3code/blob/main/docs/user/install.md)） | 活躍，MIT |
 | [Paseo](https://github.com/getpaseo/paseo)（2026-12-24） | GUI app＋CLI | ✓ | ✓ | ✓（[經 `agy acp`，需 1.5.1 以上](https://paseo.sh/docs/supported-providers/antigravity)） | ✓（.deb／.rpm／AppImage） | 活躍，Apache-2.0 |
 | [Paradev](https://github.com/ParadevAI/Paradev)（原名 Superset，2026-12-24） | GUI app | ✓ | ✓ | 部分（[不會回報「等待輸入」](https://docs.paradev.com/supported-agents)） | [x64 AppImage，實驗性](https://docs.paradev.com/install)；無 Windows 版 | 活躍，MIT |
@@ -43,39 +43,31 @@ tags:
 
 ## 一、Claude Code 內建（一手，3-0）
 
-依[官方文件](https://code.claude.com/docs/en/agents)，有五種平行方式（原為四種，2026-10-07 回讀時官方已改寫為「five ways」、新增 Projects；官方文件一手）：
-
-- **subagents**：結果摘要回主 context；每個 subagent 可選擇各開一個 worktree。
-- **agent view**（`claude agents`，research preview）：在單一畫面派工並監看背景 session，session 動手改檔前自動移進自己的 worktree。
-- **agent teams**（實驗性、預設關閉，需 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS`）：lead 管共享 task list，teammate 互傳訊息。**不做 worktree 隔離**，官方要求自行切分各人負責的檔案。
-- **dynamic workflows**：用腳本編排多個 subagent 並交叉比對。
-- **Projects**（public beta、Pro／Max 方案）：在 claude.ai/code 或桌面 app 開一個長期對話，由 Claude 啟動平行 thread；以雲端執行為主，也可經 Remote Control 跑在本機。（官方文件一手、未實測）方案範圍**已被取代（2026-12-24）**：仍是 public beta，但已擴大到 Pro、Max、Ultra、Team、Enterprise；個人方案逐步開放，看不到可登記候補，Team／Enterprise 看不到則要請組織 Owner 開啟（[官方文件](https://code.claude.com/docs/en/claude-projects)一手）。
+內建的平行方式（subagents、agent view、agent teams、dynamic workflows、Projects）見[官方文件](https://code.claude.com/docs/en/agents)。選用時要注意 agent teams **不做 worktree 隔離**，官方要求自行切分各人負責的檔案。
 
 **worker 限制（主 agent 補查）**：[agent teams 文件](https://code.claude.com/docs/en/agent-teams)寫明每個 teammate 是「a full, independent Claude Code session」。deep-research 以 0-3 否決了「非 Claude agent 只能經 MCP 接入」這條，否決點應在「只能經 MCP」過強（Claude session 本就能經 shell 呼叫 `codex`、`agy`），**「原生 worker 都是 Claude」這一半文件支持**，官方總覽頁也明寫「In every approach the workers are Claude sessions. To involve a different tool, expose it to Claude as an MCP server.」（官方文件一手）。要混派 Codex／agy，仍得靠外部工具或 shell 委派（如 [[Herdr-使用方法]] 的 `agent start／prompt`）。
 
 ## 二、Claude Squad：終端 TUI（一手，3-0）
 
-- tmux＋git worktree 架構，需 tmux 與 `gh`；約 8.5k 星，未封存，最後 commit 2026-08-20。
-- 有 Linux amd64／arm64 binary，WSL2 可用。Windows 雖有 binary，issue #275 回報 creack/pty 在原生 Windows 跑不起來。
+- Windows 雖有 binary，issue #275 回報 creack/pty 在原生 Windows 跑不起來。
 - Claude Code 是預設；Codex、Gemini CLI、Aider 用 `-p <program>` 啟動。OpenCode、Amp 也只是通用 `-p`。README 沒提 agy。
-- `--autoyes` 仍實驗性，只涵蓋 Claude Code 與 Aider。無共享記憶或 agent 間通訊。
+- 無共享記憶或 agent 間通訊。
 - 與 herdr 的差異在「每個 session 自動開 worktree」是預設流程；herdr 的 worktree 是另下指令。
 
 ## 三、跨平台 GUI app（一手，3-0）
 
-**Emdash**：開源平行 agent 開發環境，約 5.7k 星、2026-09-14 仍有 push。provider 約 37 個是固定清單（「支援任何 provider」是行銷用語），`packages/plugins/src/agents/impl/antigravity/index.ts` 證實原生支援 agy。（2026-11-30 補：repo 的 [README](https://github.com/generalaction/emdash) 標題已改為 Emdash Classic，antigravity provider 原始碼與 Linux 安裝檔仍在。）
+**Emdash**：provider 是固定清單（「支援任何 provider」是行銷用語），`packages/plugins/src/agents/impl/antigravity/index.ts` 證實原生支援 agy。（2026-11-30 補：repo 的 [README](https://github.com/generalaction/emdash) 標題已改為 Emdash Classic，antigravity provider 原始碼與 Linux 安裝檔仍在。）
 
-**Nimbalyst**：範圍比 Crystal 廣的視覺化 workspace，不只是改名。macOS／Windows／Linux，另有 iOS／Android companion（只能監看與回覆；**已被取代（2026-12-24）**：手機可直接開新 session 並選 agent 與模型，工作仍跑在桌機上，Android 還能建立 worktree，見[官方文件](https://nimbalyst.com/docs/llms-full.txt)，廠商自述、未實測）。約 1.7k 星。Claude Code、Codex 正式；OpenCode、Copilot alpha；有 Gemini provider 但未提 agy（**已被取代（2026-12-24）**：Gemini session 現在[只跑在 Antigravity CLI 上](https://github.com/nimbalyst/nimbalyst/releases/tag/v0.87.2)，仍屬 alpha，所以三種 agent 都能用；官方 release 說明一手，Linux 上的 agy 表現未實測）。個人免費，Teams $20／人／月（beta 期間免費）。「local-first」是廠商自述。
+**Nimbalyst**：範圍比 Crystal 廣的視覺化 workspace，不只是改名。2026-12-24 查證時，Gemini session [只跑在 Antigravity CLI 上](https://github.com/nimbalyst/nimbalyst/releases/tag/v0.87.2)，仍屬 alpha，所以三種 agent 都能用（官方 release 說明一手，Linux 上的 agy 表現未實測）。「local-first」是廠商自述。
 
 **Crystal 已棄用**：`stravu/crystal` 2026-02 宣告由 Nimbalyst 取代，最後 push 2026-02-26。**勿再當現役工具引用**（「Crystal 是讓 Codex、Claude Code 平行跑的 GUI app」0-3 否決，否決點在時態）。
 
 ## 四、僅限 macOS 或已停用
 
-- **Conductor**（Melty Labs，YC S24）：[安裝文件](https://www.conductor.build/docs/installation)明寫「not available for Windows or Linux yet」。支援 Claude Code、Codex、Cursor、OpenCode 四種 harness（**已被取代（2026-12-24）**：加上 Muse Code 與 Antigravity 共六種，見[官方文件](https://www.conductor.build/llms-full.txt)；agy 在雲端 workspace 要用 Gemini API key）。Free 只有 Mac 本機平行 workspace；Cloud workspace、協作、API、mobile 要 Pro $50／月或 Teams $60／人／月（**已被取代（2026-12-24）**：價格頁現在轉回首頁，兩個價格已無官方頁面可回查，勿引用；官方文件只說 cloud 限 Pro／Teams／Enterprise，Team 方案為邀請制）。「閉源」依據是找不到公開 repo，官方沒明講。
+- **Conductor**（Melty Labs，YC S24）：[安裝文件](https://www.conductor.build/docs/installation)明寫「not available for Windows or Linux yet」。Antigravity 在雲端 workspace 要用 Gemini API key（[官方文件](https://www.conductor.build/llms-full.txt)）。「閉源」依據是找不到公開 repo，官方沒明講。
   - **走向不穩**：Conductor 於 2026-11-04 [宣布併入 Meta](https://www.conductor.build/announcement)，當時說 Conductor Cloud 會在數週內關閉，後來把那段劃掉，改稱會繼續開發。2026-12 仍持續發版，但團隊同時預告明年初推出新產品，長期採用或付費前要把這點算進去（官方公告一手）。
 - **Terragon**：已停止服務（[開源快照](https://github.com/terragon-labs/terragon-oss)註明是停止服務時的版本，不保證維護）。
-- **Vibe Kanban**（約 28k 星）、**opcode**（約 22.4k 星）：高星但不建議採用。opcode 活動停滯，最後實質 commit 2025-10-16（之後僅 README 修改）（**已被取代（2026-11-30）**：2026-11-05～06 有一批實質修正，如桌面版串流輸出、專案路徑解析，見 [commit 紀錄](https://github.com/winfunc/opcode/commits/main)；但最新 release 仍停在 2025-08-31）；Vibe Kanban 已宣告 sunsetting，但 main 分支 2026-09 中仍有維護性 commit 與版本 bump（[commit 紀錄](https://github.com/BloopAI/vibe-kanban/commits/main)一手）。
-- 單一廠商快照（CodeAgentSwarm 2026-08-31，自揭利益衝突，數據經 GitHub API 核實）：T3 Code、Superset、Pane、Paseo 在 2026-08 下旬仍有 commit。**這幾個工具對三種 agent 與 Linux 的支援度沒有可靠結論**——同文相關主張 0-3 否決。**已被取代（2026-12-24）**：四者的官方 README 與文件都已列出三種 agent 與 Linux 版，差異見總表；Superset 已[改名 Paradev](https://github.com/ParadevAI/Paradev)，搜尋時用新名（官方一手、未實測）。
+- **Vibe Kanban**、**opcode**：高星但不建議採用。opcode 活動停滯，最後實質 commit 2025-10-16（之後僅 README 修改）（**已被取代（2026-11-30）**：2026-11-05～06 有一批實質修正，如桌面版串流輸出、專案路徑解析，見 [commit 紀錄](https://github.com/winfunc/opcode/commits/main)；但最新 release 仍停在 2025-08-31）；Vibe Kanban 已宣告 sunsetting，但 main 分支 2026-09 中仍有維護性 commit 與版本 bump（[commit 紀錄](https://github.com/BloopAI/vibe-kanban/commits/main)一手）。
 
 ## 值不值得平行跑：第一手經驗（主 agent 補查）
 

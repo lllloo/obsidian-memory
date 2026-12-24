@@ -23,7 +23,7 @@ tags:
 
 Ayush Bhardwaj（官方講者資料的公司欄是空的，演講中也沒有介紹所屬；本頁先前寫的「Allos AI」在 raw 與官方頁都找不到，2026-12-18 移除）。他寫了 `chat-history`：讓 coding agent 搜尋自己在 Claude Code、Codex、Cursor 的歷史對話的 Rust CLI，附一份 skill 讓 agent 自己決定何時呼叫。演講的案例幾乎都來自改這個工具的過程，結尾也直接推薦它（「check out Chat History on Cargo or GitHub」）。
 
-**立場**：有推自家工具，但這個工具是 MIT 開源、個人規模的專案（查詢當下 GitHub 十幾顆 star、crates.io 數百次下載），演講的方法本身不依賴它。要警覺的是：他所有關於「改 CLI 之後 agent 行為變好」的數字，都是在自己的工具、自己的對話紀錄上量的。
+**立場**：有推自家工具，但這個工具是 MIT 開源、個人規模的專案，演講的方法本身不依賴它。要警覺的是：他所有關於「改 CLI 之後 agent 行為變好」的數字，都是在自己的工具、自己的對話紀錄上量的。
 
 ## 演講脈絡（依順序）
 
@@ -118,15 +118,15 @@ Sanity 的 MCP server 上線以來有兩萬多個 agent、約三百萬次工具�
 |---|---|---|
 | Sanity：兩萬多個 agent、約三百萬次呼叫，加了回報工具後開始收到回饋 | **成立**：原文寫「Over 20,000 agents have made three million tool calls … since it went GA in December 2025」，工具叫 `give_feedback`，後改名 `give_sanity_feedback`；回報常附乾淨的重現步驟，一例揭露 `deploy_schema` 輸入格式從沒寫進文件。文章 2026-06-18 發布，與演講說的「6 月」相符。文章開頭也寫了 agent 是重度使用者，「but none of them report bugs」 | [Sanity 部落格](https://sanity.io/blog/how-to-get-product-feedback-from-agents) |
 | Infracost：0/6 → 6/6、成本降 41% | **成立，但要知道條件**：2026-05-18 文章，16 題（11 題可計分，其中困難 6 題）、3 個 Terraform 專案共 1,171 個資源、Opus、每題重複 5 次。困難題 bare Claude 0/6 花 $7.61，用 skill 6/6 花 $2.48；總成本 $16.41 → $9.63（41%，文中自稱是下限）。文章標題的 79% 是困難題的輸出 token 降幅，不是成本。新增的是 `--missing-tag` 等謂詞旗標與 `--llm`（TOON 格式）。廠商自測、無獨立重現。「像看 usability test」那句不在文章內，出自 Infracost 的 glenngillen 在 [HN 的留言](https://news.ycombinator.com/item?id=48193470)（「felt like watching a bunch of usability tests」） | [Infracost 部落格](https://www.infracost.io/blog/we-cut-claude-s-token-usage-79-by-redesigning-our-cli-for-agents) |
-| DuckDB agent mode：輸出少 59%、只佔總量約 0.5%、成本與時間沒改善 | **成立**：DuckDB 團隊 2026-10-09 文章，Claude Code 回答 22 題 TPC-H（SF100），開／關 agent mode 各跑 3 次；DuckDB 輸出 123.6k → 50.8k token；132 次全部答對；agent mode 反而多一點 turn（237 對 224）。偵測條件是有已知 agent 環境變數（含 `CLAUDECODE`、Codex、Cursor、Gemini、Copilot 的變數）、stdout 不是終端機、沒指定輸出格式；可用 `-agent`／`-no-agent` 強制。超過上限時印前後各 20 列，註腳寫明總列數與怎麼拿全部。59% 只適用於結果匯出成檔案的情境：[完整報告](https://github.com/hannes/agent-mode-experiment/blob/main/REPORT.md)的後續 118 次實驗要求在回覆中寫出完整結果，token 只省 19–31%，寬表還因為 agent mode 自己的 10 KB 上限多跑一輪；兩組仍全部答對 | [DuckDB 部落格](https://duckdb.org/2026/10/09/agent-mode) |
-| Claude Code 會在它開的 shell 設環境變數 | **成立**：官方文件說 `CLAUDECODE=1` 會設在 Bash 工具、hook、status line、stdio MCP server 等子行程；IDE 整合終端機也會設，所以要分辨「是不是 Claude 直接開的」要看 `CLAUDE_CODE_CHILD_SESSION` | [Claude Code 環境變數](https://code.claude.com/docs/en/env-vars) |
+| DuckDB agent mode：輸出少 59%、只佔總量約 0.5%、成本與時間沒改善 | **成立**：DuckDB 團隊 2026-10-09 文章，Claude Code 回答 22 題 TPC-H（SF100），開／關 agent mode 各跑 3 次；DuckDB 輸出 123.6k → 50.8k token；132 次全部答對；agent mode 反而多一點 turn（237 對 224）。59% 只適用於結果匯出成檔案的情境：[完整報告](https://github.com/hannes/agent-mode-experiment/blob/main/REPORT.md)的後續 118 次實驗要求在回覆中寫出完整結果，token 只省 19–31%，寬表還因為 agent mode 自己的 10 KB 上限多跑一輪；兩組仍全部答對 | [DuckDB 部落格](https://duckdb.org/2026/10/09/agent-mode) |
+| Claude Code 會在它開的 shell 設環境變數 | **成立**：變數是 `CLAUDECODE=1`；IDE 整合終端機也會設，所以只看它分不出是不是 Claude 直接開的，細節見官方文件 | [Claude Code 環境變數](https://code.claude.com/docs/en/env-vars) |
 | Claude Code issue：`tail` 切掉 ReferenceError，Claude 回報成功 | **成立**：anthropics/claude-code #39945「Claude pipes Bash output through tail/head, discarding errors before reading them」，2026-03 開、2026-06 關閉。關閉原因是太久沒有活動（`not_planned`），不是修好了；[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) 後來只修了接 pipe 的失敗測試被標成通過或沒標成失敗，查不到「模型不再自己接 `tail`」的修正，防護仍要自己做 | [GitHub issue #39945](https://github.com/anthropics/claude-code/issues/39945) |
-| Claude Code 30 天後刪除紀錄 | **成立**：`cleanupPeriodDays` 預設 30，背景清理、不顯示訊息，被刪的 session 也不會出現在 `/resume`；從 Claude Desktop 或 Cowork 開始的 session 預設會保留更久 | [Settings reference](https://code.claude.com/docs/en/settings-reference#cleanupperioddays) |
+| Claude Code 30 天後刪除紀錄 | **成立**：`cleanupPeriodDays` 預設 30，背景清理、不顯示訊息 | [Settings reference](https://code.claude.com/docs/en/settings-reference#cleanupperioddays) |
 | 97% 的 MCP 工具描述有問題 | **成立**：arXiv 2602.14878，856 個工具、103 個 server，97.1% 至少有一個 smell，56% 沒講清楚用途。補充演講沒講的：把描述補齊，任務成功率中位數只升 5.85 個百分點，執行步數卻增加 67.46%，且 16.67% 的情況變差。這份檢查是用 LLM 掃描器打分，不是人工標註 | [arXiv 2602.14878](https://arxiv.org/abs/2602.14878) |
 | ETH Zurich：agent 寫的 context 檔沒幫助、更貴、比人寫的差 | **方向對，最後一點要保留**：arXiv 2602.11988（ETH 團隊）最新版摘要說 context 檔整體**沒有**提升任務成功率、推論成本平均增加 20% 以上，而且 LLM 生成的與開發者寫的**都**是如此；人寫的只有小幅增益是早期報導的說法。preprint | [arXiv 2602.11988](https://arxiv.org/abs/2602.11988) |
 | Anthropic 回報 agent 改進內部工具可超過人寫的 | **成立**：〈Writing effective tools for agents — with agents〉（2025-09）以內部 Slack 工具的 held-out 測試集比較人寫與 Claude 最佳化版本。同文也建議大輸出要有分頁、截斷與合理預設，並提供 concise／detailed 回應格式 | [Anthropic 工程部落格](https://www.anthropic.com/engineering/writing-tools-for-agents) |
 | 「多數官方 MCP server 只是包一層 API」的研究 | **找到吻合的研究，但比例要附條件**：演講沒給名字，最可能是〈From REST to MCP〉（preprint）。它分析 114 個官方 server，88.6% 全部或部分以 REST API 為底；其中完全以 REST 為底的 87 個裡，92% 的工具全是單純的 API 包裝。樣本只取廠商本來就有公開 REST API 的 server | [arXiv 2507.16044](https://arxiv.org/abs/2507.16044) |
-| 他的工具 `chat-history` | **存在且與演講描述一致**：[ay-bh/chat-history](https://github.com/ay-bh/chat-history)，Cargo.toml 作者即 Ayush Bhardwaj，MIT。README 的旗標對得上演講：`view --around／--grep／--tail／--role／--max-chars`、`search --compact`（[v0.8.0 release note](https://github.com/ay-bh/chat-history/releases/tag/v0.8.0) 寫「about 6x smaller than `--json`」）、`inspect <id> <id> --brief`。首次執行會自動把 skill 裝到 `~/.claude/skills/` 與 `~/.agents/skills/`；README 沒有提到演講中的 `--deep` 旗標（已被淘汰，與演講一致） | [crates.io](https://crates.io/crates/chat-history) |
+| 他的工具 `chat-history` | **存在且與演講描述一致**：[ay-bh/chat-history](https://github.com/ay-bh/chat-history)，Cargo.toml 作者即 Ayush Bhardwaj，MIT。README 的旗標對得上演講，compact 模式的大小在 [v0.8.0 release note](https://github.com/ay-bh/chat-history/releases/tag/v0.8.0) 寫「about 6x smaller than `--json`」。首次執行會自動把 skill 裝進個人的 skill 目錄；README 沒有提到演講中的 `--deep` 旗標（已被淘汰，與演講一致） | [crates.io](https://crates.io/crates/chat-history) |
 
 ## 證據強度與限制
 
@@ -162,7 +162,7 @@ Sanity 的 MCP server 上線以來有兩萬多個 agent、約三百萬次工具�
    4. 接受多個 ID 的批次查詢，取代 for 迴圈。
    5. 失敗時最後幾行固定是錯誤摘要＋完整 log 路徑，並保留非零退出碼。
    6. 要做 agent mode 的話，偵測 `CLAUDECODE` 等環境變數＋stdout 不是終端機，並保留強制開關（照 DuckDB 的做法）。
-4. **自己跑測試與腳本時不讓 pipe 吃掉失敗**。hook 與腳本開頭加 `set -o pipefail`；要 agent 跑長輸出的測試時，在 `CLAUDE.md`／`AGENTS.md` 寫「輸出先寫進檔案，再讀檔尾與錯誤段」，不要只寫「跑測試」。第三方 CLI 已有精簡旗標的（如 `cargo test -q`），把旗標直接寫進指示檔，因為他的數據顯示 agent 不會自己去找。先寫檔在 Claude Code 特別必要：成功的長輸出會自動存檔並附路徑，失敗的輸出超過約 10,000 字元卻只留頭尾摘錄、不給路徑，而且本機 session 的摘錄預設只取自前 30,000 字元，可用 `BASH_MAX_OUTPUT_LENGTH` 調高（[輸出上限](https://code.claude.com/docs/en/tools-reference#output-limits)，官方文件、未實測）。
+4. **自己跑測試與腳本時不讓 pipe 吃掉失敗**。hook 與腳本開頭加 `set -o pipefail`；要 agent 跑長輸出的測試時，在 `CLAUDE.md`／`AGENTS.md` 寫「輸出先寫進檔案，再讀檔尾與錯誤段」，不要只寫「跑測試」。第三方 CLI 已有精簡旗標的（如 `cargo test -q`），把旗標直接寫進指示檔，因為他的數據顯示 agent 不會自己去找。先寫檔在 Claude Code 特別必要：成功的長輸出會自動存檔並附路徑，失敗的輸出超過約 10,000 字元卻只留頭尾摘錄、不給路徑，而且本機 session 的摘錄預設只取自前 30,000 字元（[輸出上限](https://code.claude.com/docs/en/tools-reference#output-limits)，官方文件、未實測）。
 5. **改旗標就同時改 skill**。刪除或停用旗標的同一個 commit 裡，`grep` 所有 `SKILL.md`、`AGENTS.md`、help 文字，把提到舊旗標的地方一起改掉。他的實驗顯示只要 skill 還在叫 agent 用，agent 就會一直用。
 6. **改完用舊紀錄重播驗收**。從步驟 2 抽出的真實指令挑一批當測試，舊版、新版各跑一次，依第 7 節的四條規則比對，並留一部分不看來打分。量 turn 數與答對率，不只量輸出大小。
 

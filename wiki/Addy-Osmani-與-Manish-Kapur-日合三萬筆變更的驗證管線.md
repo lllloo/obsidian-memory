@@ -22,8 +22,8 @@ tags:
 
 ## 講者與立場
 
-- **Addy Osmani**：Anthropic Member of Technical Staff，負責 **Claude Code** 開發者體驗（DX）。此前在 Google 任職逾 14 年（先帶 Chrome DevTools、Lighthouse 與 Gemini 的開發者體驗，離開前是 Google Cloud AI 的 Director），2026-09-08 宣布加入 Anthropic；著有〈Software Factories, Light and Dark〉與〈Own the Outer Loop〉等文章。場中順帶推廣 Claude Code 與 2026-10-15 剛 GA 的 Anthropic **Code Review** 產品。 他在同年 World's Fair 的單人演講是原則版，投影片寫 "Explain it or don't ship it."，見 [[Addy-Osmani-講不清楚就不出貨]]。
-- **Manish Kapur**：Sonar 產品行銷／解決方案與 DevRel 負責人。Sonar 於 2026 年 5 月收購 AI 原生 PR 審查與 CI 自動修復平台 **Gitar**，正將品牌定位從傳統靜態分析（SonarQube）轉向「agent 時代的驗證層」。
+- **Addy Osmani**：Anthropic Member of Technical Staff，負責 **Claude Code** 開發者體驗（DX）。此前在 Google 任職逾 14 年，2026-09-08 才[宣布加入 Anthropic](https://www.linkedin.com/posts/addyosmani_ai-programming-softwareengineering-activity-7502976877385527296-ahLZ)；場中引用的軟體工廠說法出自其個人文章〈[Software Factories, Light and Dark](https://addyosmani.com/blog/software-factories/)〉。場中順帶推廣 Claude Code 與 2026-10-15 [剛 GA](https://claude.com/changelog/code-review-generally-available) 的 Anthropic **Code Review** 產品。 他在同年 World's Fair 的單人演講是原則版，投影片寫 "Explain it or don't ship it."，見 [[Addy-Osmani-講不清楚就不出貨]]。
+- **Manish Kapur**：Sonar 產品行銷／解決方案與 DevRel 負責人。Sonar 於 2026 年 5 月[收購](https://www.sonarsource.com/company/press-releases/sonar-acquires-gitar/) AI 原生 PR 審查與 CI 自動修復平台 **Gitar**，正將品牌定位從傳統靜態分析（SonarQube）轉向「agent 時代的驗證層」。
 - **明確的贊助與商業對談框架**：逐字稿露出多處贊助線索——Kapur 提及自家廣告「code confidence is scarce」（5:23）、引用同日稍早 Sonar CEO Tariq Shaukat 的主題演講（10:59）、預告自家《2027 State of Code》調查、推廣 Sonar 術語「guide rails」與零信任三層驗證，結尾邀觀眾造訪會場「紅色 Sonar 展位」（18:37）。**官方閱讀頁濾除了這些贊助與展位線索**，使文章讀來比原場更像中立分享。
 - **可拆出獨立採用的工程實務 vs 推廣敘事**：瀏覽器實跑附影片／截圖證據、確定性＋語意＋供應鏈分層、作者與責任人分離、權限與沙箱控管屬於可獨立檢驗的工程實務；但「日合 30,000 筆」的標題光環、Sonar 調查的問卷切片與「guide rails」產品包裝應與之脫鉤。
 
@@ -97,7 +97,7 @@ tags:
 3. **區分「品味檔」與「硬護欄」**：把設計取捨、審查重點寫進 `CLAUDE.md`／`AGENTS.md` 供初審 agent 參照；但一定要執行的格式與測試改用 hook（例如 Claude Code 的 `PostToolUse`／`TaskCompleted`／`Stop` 失敗時 `exit 2` 打回，Codex 併入 `Stop` hook），不要把散文當保證（詳細設定與缺口見 [[Claude-Code-放手運行的安全與驗證]]）。審查規則與閘門設定要放在 PR 改不到的受保護分支，新閘門先只記錄會擋下什麼、看過誤擋再真的擋（Osmani 演講後的[驗證文章](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)，單一團隊經驗，沒有成效數據）。
 4. **把測試往 E2E 與 property-based 補齊**：除了單元測試，在純函式、parser、金額計算、序列化與狀態機補上 property-based test（Hypothesis／fast-check），並在關鍵使用者流程補 E2E。Osmani 在[同一篇文章](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)排了優先順序：只能選一種就先做 E2E；遷移或重寫則用 differential test，把同樣的輸入餵給新舊系統比對結果。切記測試標的先由人或規格定下，避免 agent 依現有實作反推同義反覆測試（見 [[用測試約束-AI-產碼]]）。
 5. **保留 agent 作者標記，但自己當責任人**：保留 commit 的 `Co-Authored-By` 或 PR 的 `agent-authored` 標籤，方便對 agent 產出觸發較嚴格的 CI 檢查或事後追蹤事故來源；但合併前發起人必須對行為與回滾負責。
-6. **擴大自主前先設權限與沙箱**：先列「出錯收不回來」的清單寫進 deny／rules，本機啟用 OS 沙箱並關閉沙箱外重試（`allowUnsandboxedCommands: false`），再決定哪些低風險路徑能自動合併（見 [[Claude-Code-放手運行的安全與驗證]]）。團隊要在 GitHub 上依風險分流，可看 [Claude Approvals](https://code.claude.com/docs/en/approvals.md)（2026-12-24 仍是 public beta，限 Team／Enterprise）：用 repo 內的政策檔規定各路徑要幾個人核准、Claude 能否核准。要注意 Claude 的核准可能就滿足「需一人核准」的分支規則，[搭配 auto-merge 時 PR 可能在沒有人動作下合併](https://code.claude.com/docs/en/claude-ship.md)；只觀察不擋的 observe 模式也會計費（官方文件，未實測）。
+6. **擴大自主前先設權限與沙箱**：先列「出錯收不回來」的清單寫進 deny／rules，本機啟用 OS 沙箱並關閉沙箱外重試（`allowUnsandboxedCommands: false`），再決定哪些低風險路徑能自動合併（見 [[Claude-Code-放手運行的安全與驗證]]）。團隊要在 GitHub 上依風險分流，可看 [Claude Approvals](https://code.claude.com/docs/en/approvals.md)。要注意 Claude 的核准可能就滿足「需一人核准」的分支規則，[搭配 auto-merge 時 PR 可能在沒有人動作下合併](https://code.claude.com/docs/en/claude-ship.md)（官方文件，未實測）。
 
 **不能直接搬的部分與原因**：
 
@@ -107,8 +107,6 @@ tags:
 
 ## 回查結果（2026-12-17）
 
-> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Osmani 在 Google 的年資與加入 Anthropic 的時間、Sonar 收購 Gitar 與 CEO 姓名、claude.ai 改版的 3.1 倍等細節、Opus 5.5 與 Code Review 的發布日期。**已被取代（2026-12-24）**：以上各項都已找到官方來源，連結補在下表。
-
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
 | Anthropic 從 5 月約 2,500 增至 9 月每日合併 >30,000 筆變更 | **數字成立，但口徑與演講框架落差大**：原文算的是內部 monorepo（版本控制為自研的 **Scion**）每日合併的變更，圖例把遷移前的 pull request 與遷移後的 Antique change request 疊在同一序列，所以單位接近 PR，不是 Scion 內部的 changeset。**30,401** 是 2026-09-09 的單日值，也是圖表的最後一天，圖上同日的 7 日平均只有約 18,000（目測，官方未標數字）；原文沒有公布這些變更的組成。系統甚至**放棄傳統全域鎖 merge queue**，改重 post-merge／pre-deploy 測試並由 Claude 解衝突，另在 **Antique** 做語意核准分流。原文明言 Anthropic 內部 token 預算非一般企業能比、Scion 不適合作為 Git 替代品 | [Redesigning source control at Anthropic](https://www.anthropic.com/research/redesigning-source-control)（2026-10-13） |
@@ -116,9 +114,6 @@ tags:
 | CircleCI 分析 2,800 萬 CI workflow，吞吐 +59%，近三成合併進生產的嘗試失敗 | **數字對得上，但隱藏嚴重偏態與資料期**：資料為 **2025 年 9 月** 28,738,317 個 workflow。+59% 是平均值，**前 5% 團隊 +97%，中位數團隊總吞吐只 +4%、main branch 吞吐反而 −7%**。main branch 成功率跌至 **70.8%**（逾五年新低），CircleCI 原文確實將其口語換算為「nearly 3 out of every 10 attempts to merge into production are failing」 | [CircleCI 2026 State of Software Delivery Takeaways](https://circleci.com/blog/five-takeaways-2026-software-delivery-report/) |
 | Faros AI：PR 變大 51%、多 31% 未審程式碼上線 | **數字接近但口徑微偏**：Faros AI 2026《The Acceleration Whiplash》（22,000 開發者、4,000+ 團隊兩年遙測）精確值為「無任何審查（人類或 agent）即合併的 **PR 成長 +31.3%**」（非「31% 程式碼未審」），完整報告寫的是**平均** PR 大小 **+51.3%**（平均會被少數巨大 PR 拉高）；同期事故對 PR 比 +242.7%、bugs/人 +54%、review 中位時間 +441.5%、code churn +861%。以上是 4 月版；2026-09-18 的續篇改看高採用之後繼續加深使用的影響，無審查合併的 PR +76.3%、平均 PR 大小 +71.8%、QA 時間 +300.6%，事故對 PR 比只剩 +14.5%。兩版比較基準不同，不能連成趨勢線 | [Faros AI Ten Takeaways](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways)、[完整報告](https://pages.faros.ai/hubfs/AI_Engineering_Report_2026_The_Acceleration_Whiplash_Faros.pdf)、[續篇摘要](https://www.faros.ai/blog/ai-speed-trap-takeaways) |
 | Sonar 2027 調查（1,026 人：85%、76%、53%、84%、5%→34%／金融 39%、28%） | **主幹數字吻合，85% 口徑有混用且全為廠商問卷**：2026-09 施測、2026-11 發布。76% 產碼快過驗證、53% 審查多於寫碼（18% 是受訪者回想採用 AI 之前的狀況，不是去年的調查值）、84% 加快上線（去年 72%）、5%→34%／金融 39% 皆見於報告與新聞稿；85% 在報告中分別對應「使用公司核准 AI 寫碼工具」與「每日使用」，逐字稿說「85% 組織用 coding agents」較鬆散；28%（少共享控制）是五階段自評中的第三階段，同一題有 52% 自評已有 token、權限與工具控管；5% 是自評「正在建置或使用」軟體工廠，不等於已在全自動運轉的比例 | [Sonar 2027 State of Code Developer Survey](https://www.sonarsource.com/developer-survey-report-2027.pdf) 與新聞稿 |
-| Sonar 推動三層驗證、guide rails 與 CEO keynote 關聯 | **成立，確認商業整合背景**：Sonar 於 2026-05 收購 AI PR 審查與 CI 自動修復平台 **Gitar**，CEO Tariq Shaukat 亦在 AI Engineer 發表「In the Land of AI Agents, the Verifiers Are King」主題演講 | [Sonar 收購公告](https://www.sonarsource.com/company/press-releases/sonar-acquires-gitar/)（2026-05-21）與活動公告 |
-| Addy Osmani 背景與「loops at scale」文章 | **成立**：在 Google 逾 14 年，離開前是 Google Cloud AI 的 Director，2026-09-08 宣布加入 Anthropic 任 MTS 負責 Claude Code DX；「harnessing loops at scale」與亮／關燈工廠出自其個人部落格文章 | [個人網站](https://addyosmani.com/)、[加入公告](https://www.linkedin.com/posts/addyosmani_ai-programming-softwareengineering-activity-7502976877385527296-ahLZ)、[Software Factories, Light and Dark](https://addyosmani.com/blog/software-factories/) |
-| Opus 5.5 與 Anthropic Code Review 產品 | **皆成立**：Claude Opus 5.5 於 2026-09-22 發布；Claude Code Review 於 2026-10-15 對 Team／Enterprise GA，採多 agent 平行分析 PR 與誤報過濾 | [Opus 5.5 公告](https://www.anthropic.com/news/claude-opus-5-5)、[Code Review GA 公告](https://claude.com/changelog/code-review-generally-available) |
 | 閱讀頁與逐字稿內容差異 | **確認有實質編修**：閱讀頁濾除 Sonar 廣告、CEO keynote 與展位宣傳，並刪去 Opus 5.5 及 Osmani 猜測「Anthropic 今明年走進 dark factory」的原話 | 比對 [[AI-Engineer-Osmani-Kapur-Anthropic-Merges-30000-Changes-Day]] 閱讀頁與逐字稿 |
 
 ## 證據強度與限制

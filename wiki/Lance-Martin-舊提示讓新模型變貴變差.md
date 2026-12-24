@@ -28,9 +28,9 @@ tags:
 | 加強語 | be maximally thorough | 第一個答案已經夠好時仍多做工作 |
 | 互相矛盾的規則 | — | 舊模型會忽略其中一條；新模型 "often get confused"。投影片：植入一組矛盾規則掉 9 個百分點 |
 
-表中「叫模型思考」那一列，現在的後果不只是多花錢：要求模型把推理寫進輸出（`<thinking>` 或 scratchpad 區段、JSON 的 `reasoning` 欄位）可能讓請求以 `reasoning_extraction` 被拒，Opus 5 以後的 Opus、Sonnet 5.5 以後的 Sonnet、Haiku 5.5 與 Fable 5 系列都可能發生。官方的處理方式是改提示，不是換模型重試（[官方文件](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/categories)，未公布觸發率，2026-12-24 查）。
+表中「叫模型思考」那一列，現在的後果不只是多花錢：要求模型把推理寫進輸出（`<thinking>` 或 scratchpad 區段、JSON 的 `reasoning` 欄位）在部分新模型上可能讓請求以 `reasoning_extraction` 被拒。官方的處理方式是改提示，不是換模型重試（[官方文件](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/categories)，未公布觸發率，2026-12-24 查）。
 
-Claude Code 有兩個入口跑同一份 prompt audit（[2:50](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=170s)）：`/checkup prompt-audit` 用在 Claude Code 自己的設定，`/claude-api prompt-audit` 用在呼叫 API 的應用程式碼，會檢查 skill、工具與 prompt。`prompt-audit` 不能省略：`/checkup` 是 `/doctor` 的別名，單打是一般健檢（安裝、設定、擴充與 `CLAUDE.md` 的問題），不會跑這份稽核。稽核先列出建議，使用者同意才改檔；`/doctor prompt-audit` 後面可加路徑縮小範圍（[官方文件](https://code.claude.com/docs/en/memory#audit-your-instruction-files)，未實測）。
+Claude Code 有兩個入口跑同一份 prompt audit（[2:50](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=170s)）：`/checkup prompt-audit` 用在 Claude Code 自己的設定，`/claude-api prompt-audit` 用在呼叫 API 的應用程式碼，會檢查 skill、工具與 prompt。`prompt-audit` 不能省略：單打 `/checkup` 是一般健檢，不會跑這份稽核（[官方文件](https://code.claude.com/docs/en/memory#audit-your-instruction-files)，未實測）。
 
 工單實驗模擬從 Opus 4.8 遷移到 Opus 5.5，逐一注入反模式再取平均當中間點（[3:49](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=229s)）。下表數字出自投影片圖說，講者口述只講方向：
 
@@ -48,7 +48,7 @@ Claude Code 有兩個入口跑同一份 prompt audit（[2:50](https://www.youtub
 
 ## 二、把不變的內容排在前面，讓快取命中
 
-agent 每一輪只多一點新內容，其餘都是重複。cache read 的價格約為基礎 token 的十分之一，他提醒各模型不同、要查定價頁（[5:54](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=354s)）。2026-12-24 查到的現況是新模型更低：Opus 與 Sonnet 的 5.5、5.6 版是基礎輸入價的 5%，Fable 5.1、5.2 是 2.5%，其餘仍是 10%（[官方模型總覽](https://platform.claude.com/docs/en/models/overview)）。命中與沒命中的單價因此差到 20 或 40 倍。快取是嚴格的前綴比對：投影片的例子是第 4 個位置的時間從 9:41am 變成 9:42am，可重用的前綴就從 8 個位置縮到 3 個，後面文字完全相同也沒用。
+agent 每一輪只多一點新內容，其餘都是重複。cache read 的價格約為基礎 token 的十分之一，他提醒各模型不同、要查定價頁（[5:54](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=354s)）。部分新模型的比例更低，見[官方模型總覽](https://platform.claude.com/docs/en/models/overview)。快取是嚴格的前綴比對：投影片的例子是第 4 個位置的時間從 9:41am 變成 9:42am，可重用的前綴就從 8 個位置縮到 3 個，後面文字完全相同也沒用。
 
 排序由不變到常變（[6:58](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=418s)）：system 指示與工具定義（跨 session 共用）→ `CLAUDE.md` 與 memory（每個專案）→ session state → 逐輪增加的 messages。Claude Console 看得到應用的 cache hit rate；`/claude-api cost-optimize` 會找出哪裡打斷了前綴，也順便檢查 effort 與 prompt。
 
@@ -90,7 +90,7 @@ headroom 要讀實際題目才知道。80 分的 eval 看起來還有 20 分，�
 - **多級量表可以用**（[33:44](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=2024s)），條件是人能依規則分辨相鄰等級、重複評分變異低、跨模型可重現。judge 每輪都跑，他通常希望便宜的小模型就能做。
 - **兩兩比較**（[31:55](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=1915s)）：兩個網頁選比較喜歡的一個，比給單一網頁打 0 到 5 分容易，對人和模型都是。
 - **別只收某個模型答錯的題**（[32:49](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=1969s)）：他稱為 adversarial sampling。只收 Sonnet 5 答錯的題，換 Opus 5 可能全對，因為模型能力 "jagged"。留題的理由要換模型後仍成立：從第一原理、自己的直覺或正式資料判斷它難或重要。
-- **人先定義什麼算失敗**（[24:25](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=1465s)、[41:53](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=2513s)）：Hamel 給 `build-eval` 的回饋是先帶人看原始資料。Martin 同意，演講當時 skill 仍直接分析並建 eval，他說有一個 PR 要加中間的檢視步驟。2026-12-24 的[公開版](https://github.com/anthropics/skills/blob/main/skills/claude-api/shared/evals/build-eval.md)有兩個必停的確認點：全部輸入要給人看過並同意，評分方式要讓人讀過幾個案例的完整對話才核准。流程裡沒看到「選題前先讀原始 trace」這一步，要自己做。
+- **人先定義什麼算失敗**（[24:25](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=1465s)、[41:53](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=2513s)）：Hamel 給 `build-eval` 的回饋是先帶人看原始資料。Martin 同意，演講當時 skill 仍直接分析並建 eval，他說有一個 PR 要加中間的檢視步驟。2026-12-24 的[公開版](https://github.com/anthropics/skills/blob/main/skills/claude-api/shared/evals/build-eval.md)有兩個必停的人工確認點，但流程裡沒看到「選題前先讀原始 trace」這一步，要自己做。
 - **飽和後補題**（[1:01:00](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=3660s)）：線上 evaluator 給正式 trace 打分，低分的成為離線 eval 候選，修好後轉成回歸測試。
 
 ## 長時 agent：session log 要活得比 sandbox 久

@@ -26,7 +26,7 @@ Hadsell 說自己在 DeepMind 將近 13 年。大學念宗教哲學，博士跟 
 
 [5:18 起](https://www.youtube.com/watch?v=zZsTVBXcbow&t=318s)。她用神經科學的「Jennifer Aniston cell」當類比：一小組神經元只對某個人或某個地方反應，聽到名字、看到照片或影片、聽到聲音都會啟動同一組，供大腦快速辨識、檢索與比較。embedding 模型要的是同一個性質，用 contrastive loss 訓練。她的定位是 embedding 是生成式 AI 的搭檔：有時要生成，有時要檢索。
 
-**Gemini Embedding 2**（[7:33](https://www.youtube.com/watch?v=zZsTVBXcbow&t=453s)）由 Gemini 衍生，文字、影像、影片、音訊與 PDF 進同一個語意空間，不必各自編碼後再對映，少了對映步驟的資訊損失。演講時在 Vertex 與 Gemini API 提供預覽；現況是 `gemini-embedding-2` 已於 2026-04-22 [正式推出](https://ai.google.dev/gemini-api/docs/changelog)。從預覽版改過來不必重建索引，從舊的 `gemini-embedding-001` 升級則向量不相容，要全部重新嵌入。品質她只說是 state of the art，沒有給 benchmark 數字。
+**Gemini Embedding 2**（[7:33](https://www.youtube.com/watch?v=zZsTVBXcbow&t=453s)）由 Gemini 衍生，文字、影像、影片、音訊與 PDF 進同一個語意空間，不必各自編碼後再對映，少了對映步驟的資訊損失。品質她只說是 state of the art，沒有給 benchmark 數字。
 
 單一向量能涵蓋多少輸入，口述與公告不同：
 
@@ -37,7 +37,7 @@ Hadsell 說自己在 DeepMind 將近 13 年。大學念宗教哲學，博士跟 
 | 音訊 | 80 秒 | 公告未能佐證這個上限 |
 | PDF | 整份 | 最多六頁 |
 
-閱讀頁的建議是準備輸入時以公告為準。[官方文件](https://ai.google.dev/gemini-api/docs/embeddings)現行上限（2026-12-24）是音訊 180 秒、影片 120 秒、PDF 六頁，所有模態共用 8,192 token，超過會靜默截斷；影片不處理檔內音軌，要檢索聲音得另外送音訊。
+閱讀頁的建議是準備輸入時以公告為準；現行上限見[官方文件](https://ai.google.dev/gemini-api/docs/embeddings)。
 
 **Matryoshka Representation Learning**（[9:00](https://www.youtube.com/watch?v=zZsTVBXcbow&t=540s)）讓同一個模型學出巢狀的表示：向量的前段就能用。她的例子是先用 256 維做檢索，再擴充到更多維度；投影片寫的是 256 維粗篩後以 3,072 維重排。閱讀頁附了一段示意程式並提醒兩點：要保留完整向量，短的那段只是取前 256 個座標；第一輪被排除的文件，第二輪救不回來，所以 shortlist 的大小會影響檢索品質。
 
@@ -55,8 +55,6 @@ Hadsell 說自己在 DeepMind 將近 13 年。大學念宗教哲學，博士跟 
 
 **NHC 怎麼用**：[NHC 官方說明](https://www.weather.gov/news/261102-AI-Hurricane-Forecasting)是 2025 年颶風季先實驗性使用，季中起當作業預報的參考指引之一，官方預報仍比任何單一模型準。這個用到 FGN 的模型叫 WeatherNext Cyclones，[2026 年的 Nature 論文](https://www.nature.com/articles/s41586-026-10953-2)說它的路徑、強度與風圈預報平均領先主要作業模型一天以上（同儕審查，依摘要；作者含開發方與 NHC，非獨立評測）。
 
-**現在能用什麼**（2026-12-24）：WeatherNext 2 與 WeatherNext Cyclones 的程式與權重已[開源](https://github.com/google-deepmind/weathernext)，Mini 版可在免費 Colab 跑。只要預報資料，可查更新的 [WeatherNext 3](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/introducing-weathernext-3/)，每小時更新、溫度與濕度達 5 公里解析度（廠商公告）。
-
 ## World model：從訓練 agent 到生成環境
 
 [14:33 起](https://www.youtube.com/watch?v=zZsTVBXcbow&t=873s)。這條線來自 DeepMind 在遊戲與模擬的累積。Hadsell 說重心逐漸從訓練 agent 移到製造數量不設限的環境。
@@ -67,7 +65,7 @@ Hadsell 說自己在 DeepMind 將近 13 年。大學念宗教哲學，博士跟 
 | Genie 2 | 可互動的 3D 環境 | 還不是即時，要操作得很慢；畫質達不到真實世界的水準 |
 | Genie 3 | 720p、可互動、持續數分鐘的環境 | 閱讀頁引發布文：一致性維持幾分鐘，不是無限期 |
 
-**演講之後**：後繼的 Genie 4 自 2026-11-19 起在 Gemini API 付費層[正式提供](https://ai.google.dev/gemini-api/docs/changelog)，每秒約 0.10 美元。但[每個 session 最長 120 秒](https://ai.google.dev/gemini-api/docs/models/genie-4)，且[轉身再轉回來，背景建築可能重新排列](https://ai.google.dev/gemini-api/docs/genie)，所以下面折返後起點不變的示範不能當成 API 的保證（官方文件一手、未實測）。
+**演講之後**：後繼的 Genie 4，官方文件寫明[轉身再轉回來，背景建築可能重新排列](https://ai.google.dev/gemini-api/docs/genie)，所以下面折返後起點不變的示範不能當成 API 的保證（官方文件一手、未實測）。
 
 她在 Genie 2 與 Genie 3 之間提到 Veo 3 的出現是轉折，但沒有說明兩者怎麼結合。Genie 3 的四段示範：
 

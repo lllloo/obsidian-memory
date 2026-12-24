@@ -45,14 +45,7 @@ Philipp Schmid 為 Google DeepMind 成員（在 `developers.googleblog.com` 署�
 
 ### 2. Skill 的三層漸進揭露與兩種壽命（2:27–5:38）
 
-- **漸進揭露（progressive disclosure）三層結構**：
-
-| 層級 | 內容 | 何時進 context |
-|---|---|---|
-| 探索層（Discovery） | YAML frontmatter 的 `name` 與 `description` | **每輪模型呼叫都常駐**（講者舉例約 100–200 tokens） |
-| 指示層（Instructions） | `SKILL.md` 正文 | 模型決定讀取該 skill 時載入 |
-| 支援層（References） | `references/`、`scripts/`、`assets/` | 依任務需要按需讀取 |
-
+- **漸進揭露（progressive disclosure）**：探索層是 frontmatter 的 `name` 與 `description`，每輪模型呼叫都常駐（講者舉例約 100–200 tokens）；指示層的 `SKILL.md` 正文與支援層的 `references/`、`scripts/` 等按需載入。
 - **按壽命分兩種 skill**：
   - **Capability skills（能力型）**：補模型還做不穩的事（例如追 log、寫 React app、用新發布的 API）。屬**暫時性**資產，隨基礎模型進步可以退場，靠 evals 判斷何時該刪。
   - **Preference skills（偏好型）**：編碼團隊專屬流程、風格慣例或公司內部規則。模型不會從公開訓練資料學會這些私有偏好，屬**長期性**資產，靠 evals 防止改動或換模型時退化。
@@ -89,7 +82,6 @@ Philipp Schmid 為 Google DeepMind 成員（在 `developers.googleblog.com` 署�
   - 117 題的三個來源寫得更細：真實使用者的程式碼生成請求、合成案例，以及關於模型選擇過時的回饋（例如已有 Gemini 3.0 可用，生成的程式碼仍選 Gemini 2.0）。
   - 閱讀頁對「幾乎 90%」加了保留：口述沒有給基準線，也沒有完整的計分定義，只能讀成這一次 skill 開發練習的結果。
   - harness 只需要兩個資產：一份案例 JSON 與一支基本 Python 腳本。把觸發預期（`should_trigger`）和輸出檢查分開記，評測者才能分辨是探索層沒找到 skill，還是找到之後程式碼寫錯。
-  - Resources 列了 [Gemini Interactions API 官方文件](https://ai.google.dev/gemini-api/docs/interactions-overview)，以及 Matt Pocock 的 [Writing for Agents](https://www.aihero.dev/skills-writing-for-agents) 指南（含原名 `writing-great-skills` 的 skill 的安裝說明）。
 
 ### 5. DeepMind 內部的 skill 評測流程（15:45–17:10）
 
@@ -117,13 +109,13 @@ Philipp Schmid 為 Google DeepMind 成員（在 `developers.googleblog.com` 署�
 
 1. **先盤點並分流既有 skill（model-invoked vs user-invoked、capability vs preference）**：把只供自己手動叫的固定流程（如開 PR、發版、定期健檢）改成顯式呼叫，減少常駐 frontmatter 的 context 開銷與誤觸發；把剩餘自動觸發的 skill 標出「補模型短板（會過期）」與「個人／團隊偏好（長期保護）」。
 2. **先做一次 no-op 與長度體檢**：翻開最常用的 `SKILL.md`，檢查是否超過 500 行、是否把可抽成 `references/` 的分支塞在主檔、以及有沒有「務必細心、寫乾淨程式碼」這類模型預設就會做的語句。刪除前先留舊版對照，**不要只憑直覺砍否定句或硬約束**（理由見 [[Nikolay-Petrov-量出-skill-裡模型已知的內容]] 的安全條款教訓）。
-3. **建一份最小 `evals.json`（先寫 5–10 題）**：每個 skill 至少放 3–5 題應觸發的真實口語請求（用自己平常會打的簡短說法，不要照抄 skill 標題）、3–5 題相近但不應觸發的負向案例，以及 1–2 題過去翻車的案例。`agentskills.io` 規範也建議直接放在 skill 目錄下的 `evals/evals.json`。
-4. **用「乾淨暫存目錄＋CLI headless 模式＋確定性斷言」跑迴圈**：寫一支不到百行的 Python 腳本，每題開一個新的 `mktemp -d` 空目錄（或乾淨 git worktree），用 `claude -p`／`codex exec`／`gemini -p` 跑完後解析 JSON 輸出與產出檔，先用 regex、AST、lint 或測試退出碼驗收具體要求；每題跑 **3 次**，同時把「有沒有讀 skill」記成獨立診斷欄，不拿它當唯一的 pass/fail 條件。
-   - `gemini -p` 這個選項**已被取代（2026-12-24）**：免費帳號與 Google AI Pro／Ultra 已不能用 Gemini CLI，要改用 Antigravity CLI 的 `agy -p`（支援 `--output-format json`，專案內的 skill 只讀 `.agents/skills/`）。Gemini CLI 留給 Code Assist Standard／Enterprise 與既有付費金鑰，官方也明說不要拿它評測 Gemini 模型，分數不具代表性。（[Gemini CLI README](https://github.com/google-gemini/gemini-cli/blob/main/README.md)、[遷移說明](https://antigravity.google/docs/cli/gcli-migration)；官方一手、未實測）
+3. **建一份最小 `evals.json`（先寫 5–10 題）**：每個 skill 至少放 3–5 題應觸發的真實口語請求（用自己平常會打的簡短說法，不要照抄 skill 標題）、3–5 題相近但不應觸發的負向案例，以及 1–2 題過去翻車的案例。[`agentskills.io`](https://agentskills.io/skill-creation/evaluating-skills.md) 也建議直接放在 skill 目錄下的 `evals/evals.json`。
+4. **用「乾淨暫存目錄＋CLI headless 模式＋確定性斷言」跑迴圈**：寫一支不到百行的 Python 腳本，每題開一個新的 `mktemp -d` 空目錄（或乾淨 git worktree），用 `claude -p`／`codex exec` 跑完後解析 JSON 輸出與產出檔，先用 regex、AST、lint 或測試退出碼驗收具體要求；每題跑 **3 次**，同時把「有沒有讀 skill」記成獨立診斷欄，不拿它當唯一的 pass/fail 條件。
    - 只換空目錄還不算乾淨：`claude -p` 預設仍會[載入 `~/.claude` 底下的設定](https://code.claude.com/docs/en/headless.md)，包括個人 skill、hooks、MCP、自動記憶與 `CLAUDE.md`；Codex 也會讀 [`$HOME/.agents/skills`](https://developers.openai.com/codex/skills)。受測 skill 若裝在個人目錄，「沒有 skill」那組其實還掛著它，差距會被低估（官方文件一手、未實測）。
-   - Claude Code 有內建工具可代替自寫腳本：放在 plugin 裡的 skill 用 [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals.md)，它在隔離環境裡對每題預設有、無 plugin 各跑 3 次並列出差距；單一 skill 用 [`skill-creator` plugin](https://code.claude.com/docs/en/skills.md#run-evals-with-skill-creator)，它讀 `evals/evals.json`。兩者題目格式不相容，`claude plugin eval` 每次執行都計入方案用量或 API 帳單（官方文件一手、未實測）。
+   - 不要照搬講者用 Gemini CLI 跑題的做法：免費帳號與 Google AI Pro／Ultra 已不能用它，官方也明說不要拿它評測 Gemini 模型，分數不具代表性（[Gemini CLI README](https://github.com/google-gemini/gemini-cli/blob/main/README.md)；官方一手、未實測，2026-12-24 查）。
+   - Claude Code 有內建工具可代替自寫腳本：放在 plugin 裡的 skill 用 [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals.md)，單一 skill 用 [`skill-creator` plugin](https://code.claude.com/docs/en/skills.md#run-evals-with-skill-creator)，兩者題目格式不相容（官方文件一手、未實測）。
 5. **每次主力模型升級，對能力型 skill 跑一次消融對照**：同一批題目分別在「掛 skill」與「拿掉 skill」的乾淨環境各跑 3 次。若沒載入 skill 也能穩定達標，就讓該 skill 退場省 context 與維護，但把 `evals.json` 留著定期回歸。
-   - 在 Claude Code 拿掉個人或專案 skill，官方建議是在 [`skillOverrides`](https://code.claude.com/docs/en/skills.md#override-skill-visibility-from-settings) 把它設為 `"off"`（對從 marketplace 安裝的 plugin skill 無效）。另一種做法是兩組都加 [`--bare`](https://code.claude.com/docs/en/headless.md) 跳過自動載入，只在「掛 skill」那組用 `--add-dir` 指向含 `.claude/skills/` 的目錄；`--bare` 不吃訂閱登入，直連 Anthropic 時要設 `ANTHROPIC_API_KEY`，等於改走 API 計費（官方文件一手、未實測）。
+   - 在 Claude Code 拿掉個人或專案 skill，用 [`skillOverrides`](https://code.claude.com/docs/en/skills.md#override-skill-visibility-from-settings) 關掉，對從 marketplace 安裝的 plugin skill 無效；兩組都加 [`--bare`](https://code.claude.com/docs/en/headless.md) 可跳過自動載入，但它不吃訂閱登入，等於改走 API 計費（官方文件一手、未實測）。
 6. **真的需要 LLM-as-judge 時，強制結構化 rubric 並先人工校對**：只對 regex 無法判定的質性要求加 judge，務必換不同模型或獨立 session 評分，並先拿 10–20 筆自己看過的樣本核對 judge 在「低分／失敗」側會不會誤判（參見 [[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]]）。
 
 **不能直接搬的部分與原因**：
@@ -145,7 +137,6 @@ Philipp Schmid 為 Google DeepMind 成員（在 `developers.googleblog.com` 署�
 | Gemini Interactions API skill 117 題評測從 6.8–28.2% 升至 89.7–96.6%（Slide 15） | **對應 Google 官方 `gemini-api-dev` 文章，但評測集未公開且獨立 skill 已整併**：2026-03-25 Google Developers Blog 以 **117 題**（Python／TypeScript，掛 Gemini CLI 系統提示＋`activate_skill` 與 `fetch_url` 工具）測的是 **`gemini-api-dev`**——基準為 Gemini 3.0 Pro／Flash **6.8%**、Gemini 3.1 Pro **28%**；repo README 報加上 skill 後 Gemini 3 Flash **87%**、Gemini 3.1 Pro **96%**（與 Slide 15 的 89.7–96.6% 略有小數與版本差異）。截至 2026-12-17，[`google-gemini/gemini-skills`](https://github.com/google-gemini/gemini-skills) 已無獨立 `gemini-interactions-api` 目錄（Interactions API 併入 `skills/gemini-api-dev/SKILL.md`），且 **117 題 eval 與腳本並未公開在該 repo 內**。官方文另坦承參考了 Vercel「`AGENTS.md` 勝過 skills」的評測，並指出目前缺乏 skill 自動更新機制、舊 skill 留在使用者工作區可能反害模型。**計分標準很窄**：官方文寫明一題只有在用了舊版 SDK 時才算失敗，所以 96% 是「沒用舊 SDK」的比例，不是程式碼正確率 | [Google Developers Blog](https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/)、[google-gemini/gemini-skills](https://github.com/google-gemini/gemini-skills) |
 | Matt Pocock 的 skill repo 與「kill no-ops」技巧 | **成立，skill 已更名**：[`mattpocock/skills`](https://github.com/mattpocock/skills) 確有該原則，原名 `write-a-skill`／`writing-great-skills`，現已收編為 [`skills/productivity/writing-for-agents/SKILL.md`](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md)，明載「Hunt no-ops sentence by sentence」與 deletion test（並提醒 no-op 與否取決於模型預設行為，須靠實跑決定而非口頭爭論） | `mattpocock/skills` 一手原文 |
 | 「50% 失敗來自觸發錯誤」與「94% vs 32%、96% vs 95%」退場卡 | **未提供樣本與實測來源**：50% 僅為講者口述（`agent-skills-tips` 則寫成「見過單改 description 就提升 50%」），無樣本數與任務分母；94%／32% 與 96%／95% 為投影片教學示意卡。且對照 SkillsBench 1.1 的 **Finding 4**：在基準環境下「Skill discovery 通常不是瓶頸」（失敗常發生在載入 skill 之後），兩者適用情境不同。但各配置的呼叫率落差很大，從 46% 到 99%：18 組裡只有 4 組約 89% 以上（Codex＋GPT-5.5 為 99.2%），其餘 14 組都低於 85%，Claude Code＋Opus 4.7 只有 68.2%，約三成試跑沒讀任務附帶的 skill（論文 Table 14），所以觸發仍要自己量 | 演講逐字稿、`philschmid.de/agent-skills-tips`、[arXiv:2602.12670](https://arxiv.org/html/2602.12670) Finding 4 |
-| Agent Skills 規格對 evals 的支援 | **成立**：[`agentskills.io`](https://agentskills.io/skill-creation/evaluating-skills.md) 現已將 `evals/evals.json`、輸出評測與 description 最佳化納入官方建立指南（另有 Anthropic `skill-creator` 與 OpenAI `eval-skills` 等生態工具） | [agentskills.io evaluating-skills](https://agentskills.io/skill-creation/evaluating-skills.md) |
 
 ## 證據強度與限制
 

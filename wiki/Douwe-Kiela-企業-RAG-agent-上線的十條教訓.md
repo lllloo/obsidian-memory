@@ -58,9 +58,7 @@ Kiela 先擺出落差：McKinsey 估計 AI 可為全球經濟增加 4.4 兆美�
 - **講者已離開這家平台公司**：Kiela 現為 Google DeepMind 研究員（[個人網站](https://douwekiela.github.io/)）。Reuters 2026-05-19 引一名知情人士報導，DeepMind 同意招攬二十多名 Contextual AI 研究員並取得技術授權（[報導](https://finance.yahoo.com/sectors/technology/articles/google-deepmind-hires-staff-contextual-194051475.html)，二手）。網站與定價頁在 2026-12-24 仍可開啟，但官方 [2026 年 release notes](https://docs.contextual.ai/release-notes/2026) 停在 2 月；要採用前先確認維護與支援。
 - 十條都是經驗歸納，沒有任何一條附專案數、成功率或對照。Qualcomm 是單一客戶的單一故事，演講只提到數千名客戶工程師；[官方案例頁](https://contextual.ai/case-study/qualcomm)補了規模（數百萬頁文件、每年數萬件支援案件），成效仍只說超過正式環境的準確門檻，沒有數字。
 - 語言模型占系統 20% 是講者的概略說法，不是量測值。
-- **可能已過時**：對當時模型能力的描述（寫程式與數學強、處理情境弱）、通用助理只能帶來方便的判斷、開源 RAG 工具的規模上限，都是 2025 年初的狀態。2026-12-24 查到的現況：
-  - 開源的 Onyx 在[部署文件](https://github.com/onyx-dot-app/onyx/blob/main/documentation/deployment/local/terraform.mdx)列出千名以上使用者、數百萬份文件的規格。這是專案自述，不是壓測，也沒說答案品質。
-  - 通用助理已能接公司資料並沿用既有權限，例如 ChatGPT 的 [Company Knowledge](https://help.openai.com/en/articles/12628342-company-knowledge-in-chatgpt)與 Claude 的 [enterprise search](https://support.claude.com/en/articles/12489464-use-enterprise-search)，採購專用 RAG 前可先拿來當比較基準。官方頁沒有與專用系統的對照。
+- **可能已過時**：對當時模型能力的描述（寫程式與數學強、處理情境弱）、通用助理只能帶來方便的判斷、開源 RAG 工具的規模上限，都是 2025 年初的狀態。2026-12-24 查到的現況：開源的 Onyx 在[部署文件](https://github.com/onyx-dot-app/onyx/blob/main/documentation/deployment/local/terraform.mdx)列出數百萬份文件的規格（專案自述，不是壓測，也沒說答案品質）；[ChatGPT](https://help.openai.com/en/articles/12628342-company-knowledge-in-chatgpt) 與 [Claude](https://support.claude.com/en/articles/12489464-use-enterprise-search) 這類通用助理已能接公司資料並沿用既有權限，採購專用 RAG 前可先拿來當比較基準（官方頁沒有與專用系統的對照）。
 - 閱讀頁標題寫「10 Lessons」，講者口頭沒有逐條編號；上表的編號是依演講順序排的。
 
 **勿引用**：

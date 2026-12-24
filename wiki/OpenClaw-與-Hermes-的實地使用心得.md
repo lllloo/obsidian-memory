@@ -21,7 +21,7 @@ tags:
 
 這是本頁最值得留下的一條，因為它是**兩套系統各自獨立長出來的同一個病**：
 
-- **OpenClaw 靠功能堆積壓垮自己**：`LaurensBER`（從發布用到現在）說「stuff breaking with every update... my primary usecase seems to be to use the CLI to fix whatever broke this week」——維護成本吃掉了工具本身的價值。[`vekker`](https://news.ycombinator.com/item?id=50377455) 獨立說了同一件事：每次更新都有東西壞，修理時間多過得到的價值，因此換到 Hermes。要留在 OpenClaw 又想少踩更新的坑，可改用官方的 `extended-stable` 通道（`openclaw update --channel extended-stable`，僅限 npm 安裝）：停在較早月份的受支援版本、只提示不自動更新，官方稱相當於 LTS（[通道說明](https://github.com/openclaw/openclaw/blob/main/docs/install/development-channels.md)、[release notes](https://github.com/openclaw/openclaw/releases/tag/v2026.11.34)；官方一手、未實測，也沒找到使用者證詞說換過去就不再壞）。
+- **OpenClaw 靠功能堆積壓垮自己**：`LaurensBER`（從發布用到現在）說「stuff breaking with every update... my primary usecase seems to be to use the CLI to fix whatever broke this week」——維護成本吃掉了工具本身的價值。[`vekker`](https://news.ycombinator.com/item?id=50377455) 獨立說了同一件事：每次更新都有東西壞，修理時間多過得到的價值，因此換到 Hermes。要留在 OpenClaw 又想少踩更新的坑，官方有停在較早月份受支援版本的 `extended-stable` 通道（[通道說明](https://github.com/openclaw/openclaw/blob/main/docs/install/development-channels.md)；官方一手、未實測，也沒找到使用者證詞說換過去就不再壞）。
 - **Hermes 靠 skill 累積壓垮自己**：[`iagooar`](https://news.ycombinator.com/item?id=49507654) 說「it tends to keep growing skills and overhead over time, **to the point it is becoming utterly slow and sluggish**」，同時明確區分「core 是紮實的，Desktop 那層像沒品味的 vibecode」。Hermes 之後收緊了 skill 的自動清理，見下「負面」一節。
 
 **這正是本 vault 給 [[MEMORY]] 訂 40 行上限、給 `vault-lint` 訂「只抓真的壞了、不抓能更好」的同一個問題**，只是載體不同——他們長的是 skill 與功能，本 vault 長的是筆記。差別在執行方式：本 vault 的 40 行上限只是文字規定，靠 agent 自己合併或刪除，沒有腳本會擋；[[Hermes-Agent]] 的有界核心記憶則由工具強制，[超過上限就回傳錯誤、不寫入](https://hermes-agent.nousresearch.com/docs/user-guide/features/memory)（官方文件一手、未實測）。相關失效機制見 [[Agent-維護知識庫的已知失效模式]]。

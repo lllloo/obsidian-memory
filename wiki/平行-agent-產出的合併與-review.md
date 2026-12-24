@@ -49,14 +49,10 @@ tags:
 - 有重疊時**指定先合一支，另一支 rebase 後重跑相關測試**。
 - 警告分 low、medium、high 標籤，不一律擋下。長壽的 agent 分支要常 rebase。
 
-**stacked PR 工具**（功能描述，verifier 已回查 [Graphite merge queue](https://graphite.com/docs/graphite-merge-queue) 與 GitHub stacked PR 官方文件；**不是成效證據**）：
+**stacked PR 工具**（官方文件描述，**不是成效證據**）：
 
-- Graphite 的 stack-aware merge queue 可以把整個 stack 平行批次驗證。
-- stack 部分合併後，Graphite 會自動 rebase 上層分支。
-- `gh stack sync` 會串接 rebase 剩下的分支，並以 `--force-with-lease` 推送。
-- GitHub 原生 stacked PR 已於 [2026-10-06 正式推出](https://github.blog/changelog/2026-10-06-stacked-pull-requests-generally-available)，github.com 各方案都能用：整個 stack 以單一 merge group 進出 merge queue，內容沒變時按網頁的 **Rebase stack** 會保留既有核准。所以要讓 stack 一起進 merge queue，不一定要另買 Graphite；Graphite 文件自稱「唯一 stack-aware 的 merge queue」，與 [GitHub 官方文件](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests)不符（官方文件一手，未實測）。
-- `gh stack` 自 [v0.2.0](https://github.com/github/gh-stack/releases/tag/v0.2.0) 起支援 git worktree：分支散在不同 worktree 的 stack 可以直接 rebase、sync，不必先集中到一個目錄，需 Git 2.36 以上（官方 release 說明，未實測）。
-- 已知問題（查核日 2026-10-13）：[#354](https://github.com/github/gh-stack/issues/354)（`gh stack sync` 每次 rebase 會破壞 PR review 歷史，仍開啟）、[#380](https://github.com/github/gh-stack/issues/380)（`gh stack push` fetch-then-lease 會讓 `--force-with-lease` 失效、無聲丟棄只存在遠端的 commit，仍開啟）。原列的 #118（推送失敗）已於 2026-06-15 由 [PR #124](https://github.com/github/gh-stack/pull/124) 修復並關閉，勿再引為現存問題。證據強度：GitHub issue／PR 原頁一手，未實測修復後行為。
+- 要讓整個 stack 一起進 merge queue，不一定要另買 Graphite：Graphite 的 stack-aware merge queue 可以把整個 stack 平行批次驗證，GitHub 原生 stacked PR 也以單一 merge group 進出 merge queue，內容沒變時按網頁的 **Rebase stack** 會保留既有核准。[Graphite 文件](https://graphite.com/docs/graphite-merge-queue)自稱「唯一 stack-aware 的 merge queue」，與 [GitHub 官方文件](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests)不符（官方文件一手，未實測）。
+- `gh stack`（GitHub 的 stacked PR 指令列工具）已知問題（查核日 2026-10-13）：[#354](https://github.com/github/gh-stack/issues/354)（`gh stack sync` 每次 rebase 會破壞 PR review 歷史，仍開啟）、[#380](https://github.com/github/gh-stack/issues/380)（`gh stack push` fetch-then-lease 會讓 `--force-with-lease` 失效、無聲丟棄只存在遠端的 commit，仍開啟）。證據強度：GitHub issue 原頁一手。
   - 2026-12-24 時 #354、#380 仍開啟，而且 #380 不只影響 `push`。有人 rebase 並 force-push 過同一個 stack 時，你的本機分支是分岔而非落後，此時 `gh stack sync`（遇到 trunk 也已前進、需要 rebase 時）、或先 `gh stack rebase` 再 `push`，都會無聲蓋掉對方的 commit；[使用者回報](https://github.com/github/gh-stack/issues/380)在 v0.3.0 仍可重現，該版改成 atomic push 沒有解決。
   - 因此（推論）同一個 stack 只讓一個人或一個 agent 推送；非得共用時，推送前先自行比對遠端有沒有本機缺少的 commit。強度：留言者不是專案成員，但附了重現腳本，`main` 分支原始碼也仍以剛 fetch 的 tracking ref 當 lease；未在本機重現。
 
@@ -119,7 +115,7 @@ tags:
 ## 勿引用與強度警示
 
 - **本輪沒有否決主張**，但研究問題第 (4) 項（Simon Willison、HN、Claude Squad、Conductor 作者的第一手經驗）與「agent 自我 review、跨模型互審、CI gate 先擋的成效」**零條通過驗證**。這些面向的空白是「未查到」，不是「已排除」（其中跨模型互審後來有了初步實證，見「未解問題」第二條）。第一手經驗改看 [[平行跑多個-coding-agent-的工具選型]] 由主 agent 核對過的那一節。
-- Emdash「把 diff review、PR、CI checks、merge 集中在同一介面」只是 [README](https://github.com/generalaction/emdash) 自述，沒有成效證據。（2026-11-30 補：README 現把這個桌面 app 稱為 Emdash Classic，功能自述仍在。）
+- Emdash「把 diff review、PR、CI checks、merge 集中在同一介面」只是 [README](https://github.com/generalaction/emdash) 自述，沒有成效證據。
 - 「stack 每層約 200 行」「hunk 或 symbol 重疊比檔案重疊準」都是廠商部落格的經驗值，不可當數據引用。
 
 ## 未解問題

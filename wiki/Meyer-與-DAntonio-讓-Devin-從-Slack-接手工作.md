@@ -36,9 +36,7 @@ Santiago 在預覽環境按不了 **Request Payment**，把問題貼進 Slack。
 | 個人記憶 | [Memory 文件](https://docs.devin.ai/product-guides/memory)明載自動化開出的 session 不讀寫個人記憶 | 講者提到 dreaming，不能據此推定個人筆記會自動傳給頻道內所有任務 |
 | Slack 原對話 | 取決於授權身分能讀哪些討論串 | Meyer 說有些私訊只有他能看到。把內容帶回多人頻道前還要判斷回覆對象，能取得內容不代表適合轉述 |
 
-Auto-triage 文件已把它列為舊功能，新通報流程導向 [Devin Oncall](https://docs.devin.ai/product-guides/devin-oncall)，但 Oncall 只供 Teams 與 Enterprise 方案，Free、Pro、Max 不含。
-
-要重做 Meyer 那種常駐隊友，現在可先看 [Devin Bots](https://docs.devin.ai/work-with-devin/bots)（2026-11-19 [推出](https://docs.devin.ai/release-notes/overview)）：Bot 有自己的身分、權限與 Slack app，可由排程或事件觸發。它的記憶與個人記憶分開，但所有能用這個 Bot 的人都讀得到，別讓共用的 Bot 記住私人內容（官方文件，未實測）。
+[Devin Bots](https://docs.devin.ai/work-with-devin/bots) 的記憶又是另一份：它與個人記憶分開，但所有能用這個 Bot 的人都讀得到，別讓共用的 Bot 記住私人內容（官方文件，未實測）。
 
 這場可用來理解狀態歸屬，安裝入口應另查現行文件。與 [[AI-Engineer-演講精華-Harness-與委派實戰]] 的長期記憶比較時，先問「這份記憶屬於哪一個人或哪一組工作」。
 

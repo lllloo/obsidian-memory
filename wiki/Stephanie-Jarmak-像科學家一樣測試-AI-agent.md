@@ -21,7 +21,7 @@ tags:
 
 ## 講者與立場
 
-Stephanie Jarmak 為 Omni Analytics 的 AI Engineer（演講時剛入職數週），負責建立該公司 BI 與 governed semantic layer 平台（旗下 agent 名為 Blobby）的評測框架。在此之前，她在 Sourcegraph 任職一年，先擔任 coding agent Amp 的 solutions engineer，後轉入評測基礎設施，並建置大型跨 repo 評測基準 [CodeScaleBench](https://www.sjarmak.ai/projects/codescalebench)。轉職軟體前她是行星科學與天文學研究員（UCF 物理／行星科學博士，曾參與 NASA 與哈佛史密松天體物理中心研究、現仍為 NASA SciX 研究協力）。
+Stephanie Jarmak 為 Omni Analytics 的 AI Engineer（演講時剛入職數週），負責建立該公司 BI 與 governed semantic layer 平台（旗下 agent 名為 Blobby）的評測框架。在此之前，她在 Sourcegraph 任職一年，先擔任 coding agent Amp 的 solutions engineer，後轉入評測基礎設施，並建置大型跨 repo 評測基準 [CodeScaleBench](https://www.sjarmak.ai/projects/codescalebench)。轉職軟體前她是行星科學與天文學研究員。
 
 **立場與商業脈絡**：本場幾乎沒有產品推銷，未推銷 Omni 付費方案，僅在談論實務分類時舉了 Omni 內部評測 Blobby 的例子，並於結尾分享她個人維護的開源技能庫 `sjarmak/coding-agent-workflows` 與 300 頁評測專論（arXiv 2608.13867）。整場偏向研究人員的方法論與防踩坑框架，反覆主動強調各項實驗的**未證明邊界**（例如「並未證明已修復」「未測正式環境影響」「非實測流量」）；不過多數內部數據（Sourcegraph MCP 實驗、個人軟體工廠稽核、28/28 hash 實驗細節）屬講者自報，外部僅能核對部分旁證（**已被取代（2026-12-24）**：28/28 出自 Dai 等人的論文，不是講者自報，見第 9 節；Sourcegraph 實驗仍屬自報，但計分紀錄已公開，見第 1 節）。
 
@@ -132,8 +132,8 @@ Stephanie Jarmak 為 Omni Analytics 的 AI Engineer（演講時剛入職數週�
 - 最後一關是風險承擔：在她的軟體工廠裡，較低風險的決定可以給 agent 一定自主權，但系統必須明寫三件事（Slide 13）：**新增哪個動作（additional action）、操作範圍（operating scope）、拿掉哪一道人工檢查（removed human check）**。
 - 依據證據、已驗證的評估器、程式碼執行控制與明確的「人類風險負責人（由人承擔可接受風險與互相衝突的商業價值）」，每次放權只能落進三條明確出口之一：**在測過的邊界內擴大自主**、**維持人審**、或**停下並升級給人**。
 - 結尾分享兩項公開資源，並建議直接讓 agent 讀進去當參考：
-  - GitHub 專案 `Coding Agent Workflows`（`sjarmak/coding-agent-workflows`），內含評估設計、harness 可追蹤性與可靠性程序等可重用 skills；
-  - 一份約 300 頁的長篇專論與書（`Engineering Reliable Coding Agents`，arXiv 2608.13867），主張該評估與操作的是「模型外圍的整個系統」。
+  - GitHub 專案 `Coding Agent Workflows`（[sjarmak/coding-agent-workflows](https://github.com/sjarmak/coding-agent-workflows)），內含評估設計、harness 可追蹤性與可靠性程序等可重用 skills；
+  - 一份約 300 頁的長篇專論與書（`Engineering Reliable Coding Agents`，[arXiv 2608.13867](https://arxiv.org/abs/2608.13867)），主張該評估與操作的是「模型外圍的整個系統」。
 
 ## 可以搬到個人 Claude Code／Codex 工作流程的做法
 
@@ -157,14 +157,11 @@ Stephanie Jarmak 為 Omni Analytics 的 AI Engineer（演講時剛入職數週�
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
-| 講者背景：前天文學家、Sourcegraph Amp 與評測平台（CodeScaleBench）、現任 Omni Analytics AI Engineer（agent Blobby） | **全部成立**：獲 UCF 物理／行星科學博士，曾任職行星科學研究並仍為 NASA SciX 研究協力；在 Sourcegraph 參與 Amp 與 CodeScaleBench；Omni 確為具 governed semantic layer 之 BI 平台，其內建 AI agent 確稱 Blobby，並支援 `ai_context` 與 MCP | [sjarmak.ai](https://www.sjarmak.ai/)、[CodeScaleBench](https://www.sjarmak.ai/projects/codescalebench)、Omni 公開文件與介紹 |
-| 場次日期與標題：AI Engineer NYC 2026-10-13，投影片〈Lies, Damned Lies, and Evals〉 | **成立**：演講於 2026-10-13 在 AI Engineer NYC 發表，YouTube 單場剪輯於 2026-10-23 上架並改題〈Don't Trust Your AI Agents. Test Them Like a Scientist〉 | `sjarmak.ai` 演講紀錄、AI Engineer 官方閱讀頁 |
 | Sourcegraph MCP 實驗：成本降 28%、主分數 +0.0048（t = 0.27）、耗時 +3.9%，仍未呼叫工具 | **僅能核對講者自述，無獨立重現資料**：`sjarmak.ai` 與專論脈絡中有相同實驗論述，但該次內部評測完整 trace 與樣本數未公開，屬講者自報。**已被取代（2026-12-24）**：樣本數與逐次計分已公開在 [codeprobe-2txc](https://github.com/sjarmak/codeprobe/tree/main/docs/investigations/codeprobe-2txc)，數字吻合，但書面紀錄不支持「未呼叫工具」（見第 1 節）；仍無第三方重現，逐步 trace 未公開 | Slide 2、`sjarmak.ai`、arXiv 2608.13867 |
 | Terminal-Bench 4 有 63 題 non-GPU 任務；OpenHands（36 vs 31，57.1% vs 49.2%）與 PI（19 vs 38，30.2% vs 60.3%）排名反轉 | **基準架構與算術成立，但第三方原始來源未公開定位**：Terminal-Bench 4（4.0/4.1）確有 66 題分為 63 題 non-GPU＋3 題 GPU，且 OpenHands 與 Pi 均為可用 harness；36/63=57.1%、31/63=49.2%、19/63=30.2%、38/63=60.3% 算術完全正確。演講未具名該第三方報告，網路回查未找到完全對應的原始 4 格跑分頁，且每題僅 1 次計分。**已被取代（2026-12-24）**：來源是 [arXiv 2610.00917](https://arxiv.org/html/2610.00917)，四格數字一致，計分軌跡已公開。論文用的是 4.0 版；[4.1 版](https://github.com/harbor-framework/terminal-bench/releases/tag/v4.1.0)改過全部 66 題，兩版分數不宜直接比 | Terminal-Bench 4 文件、[tbench.ai](https://www.tbench.ai/)、自行驗算 |
 | Claude grep 回傳 295 檔含 6 個標準答案，recall 1.0、precision 0.020339、F-beta（β=0.5）0.025295（逐字稿說成 F1） | **算術完全正確，但逐字稿指標名口誤且閱讀頁漏節**：6/295 = 0.020339，F0.5 = 1.25×(6/295)/(0.25×6/295+1) = 0.025295（F1 會是 0.0399）。官方閱讀頁正文編號 04 直接跳 06，遺漏此段細節（**已被取代（2026-12-18）**：現行官方閱讀頁這一節完整存在，是本 vault 的 raw 落地時漏抓，不是官方漏節）；實測本身為講者單次執行自報 | Slide 8、逐字稿 8:05–9:53、自行驗算 |
 | 1% 誤報率 × 100 萬合法動作 = 10,000 筆人工審查 | **純算術示例，非實測流量**：投影片 Slide 10 明寫「worked example — not measured traffic」；逐字稿稱源自另一系統稽核 LLM-as-a-judge 的經驗，閱讀頁第 06 節正文未帶「非實測流量」限定（投影片章節圖說有），易被誤讀為線上實測數字 | Slide 10、逐字稿 11:05、閱讀頁第 06 節比對 |
 | 28/28 植入變動：自檢 hash 全過（漏抓），獨立紀錄比對全抓 | **獨立文獻同向佐證風險，但 28/28 實測細節未找到獨立原始報告**：Jeremy Qin 等人 [arXiv 2609.30266](https://arxiv.org/abs/2609.30266)（2026-09，〈LLM Agents Can Easily Tamper With Their Own Traces〉）獨立證實多數本機 coding agent（Claude Code、Codex、OpenCode、Grok Build 等）可輕易修改或刪除自身執行紀錄，建議採用代理外獨立攔截紀錄；但「28/28 hash vs 獨立比對」此一具體實驗數值在公開網路僅見於 Jarmak 本場演講與 `sjarmak.ai` 相關脈絡，未能核對其 hash 覆蓋與注入細節。**已被取代（2026-12-24）**：原始報告是 [arXiv 2609.32495](https://arxiv.org/abs/2609.32495)，數字與手法都已核對，見第 9 節 | Slide 11、[arXiv 2609.30266](https://arxiv.org/abs/2609.30266) |
-| 結尾 GitHub repo `Coding Agent Workflows` 與約 300 頁專論／書 | **確實存在且規模對得上**：[sjarmak/coding-agent-workflows](https://github.com/sjarmak/coding-agent-workflows) 存在，提供跨 Claude Code／Codex／Amp 的標準、角色與 skills；專論《Engineering Reliable Coding Agents: Evaluating and Operating the System Around the Model》已於 2026-08-14 上架 [arXiv 2608.13867](https://arxiv.org/abs/2608.13867)（亦維護於 `sjarmak/engineering-reliable-coding-agents`），彙整 164 篇學術論文、100 筆實務紀錄、29 筆 benchmark 與 17 筆作者案例，含 206 條可靠性紀錄，擴展版約 300+ 頁（preprint，未經同儕審查） | [arXiv 2608.13867](https://arxiv.org/abs/2608.13867)、[github.com/sjarmak/coding-agent-workflows](https://github.com/sjarmak/coding-agent-workflows) |
 
 ## 證據強度與限制
 

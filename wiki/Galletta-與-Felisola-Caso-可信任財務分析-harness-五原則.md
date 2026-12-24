@@ -22,8 +22,8 @@ tags:
 
 ## 講者與立場
 
-- **Francesco Galletta**：官方講者頁寫他在 Monzo 帶 financial crime 的 analytics engineering，並共同主導資料部門的 AI 策略。他是 BI analyst 出身，委內瑞拉人，在英國住了約七年後搬到馬德里。
-- **Felippe Felisola Caso**：官方講者頁寫他是 Monzo 的 Lead Analytics Engineer，待過 Nubank 和 Loft。他負責內部 AI 生產力工具，也參與開發員工從 Slack 呼叫的內部 agent「Agent Chip」。
+- **Francesco Galletta**：[官方講者頁](https://ai.engineer/speakers/francesco-galletta)寫他在 Monzo 帶 financial crime 的 analytics engineering，並共同主導資料部門的 AI 策略。他是 BI analyst 出身，委內瑞拉人，在英國住了約七年後搬到馬德里。
+- **Felippe Felisola Caso**：[官方講者頁](https://ai.engineer/speakers/felippe-felisola-caso)寫他是 Monzo 的 Lead Analytics Engineer，待過 Nubank 和 Loft。他負責內部 AI 生產力工具，也參與開發員工從 Slack 呼叫的內部 agent「Agent Chip」。
 - **立場**：兩人明說這場是以個人身分講，**不代表 Monzo**。工作坊 repo 是 Galletta 的個人 repo，採 MIT 授權，沒有推銷任何產品。唯一的「廣告」是預告隔天另一場 Monzo 分享〈A Bank Built Its Own Coding Agent. It Took Off〉（官方講者頁有這場，影片 `adfw3xJBx1o`）。Monzo 的 AI 導入「效果很好」是**自報**，沒有給任何數字。
 - **形式**：這是 workshop，聽眾一邊跟著跑 repo 的 UI，一邊聽講。講者自己說 UI「不是好設計」「有些地方過度工程」，強調重點是讓人**感受**一個為信任而設計的 harness，不是拿出一個產品。
 
@@ -124,7 +124,7 @@ tags:
 
 | 項目 | 結果 | 依據 |
 |---|---|---|
-| 工作坊 repo 存在、內容對得上演講 | **成立**。repo 為 MIT 授權，2026-10-09 建立，最後 push 在 2026-10-21，查詢當下約 4 顆星。README 依五原則逐步帶練習，`workshop/BUILD_YOUR_OWN.md` 就是演講說的「IKEA 說明書」，`examples/wedding/` 有 6 個計算模組，每個都有 `spec.json`、`module.py`、`tests.py`、`golden.json` | [repo](https://github.com/francescogalletta/aienyc-harness-workshop)、[BUILD_YOUR_OWN.md](https://github.com/francescogalletta/aienyc-harness-workshop/blob/main/workshop/BUILD_YOUR_OWN.md) |
+| 工作坊 repo 存在、內容對得上演講 | **成立**。README 依五原則逐步帶練習，`workshop/BUILD_YOUR_OWN.md` 就是演講說的「IKEA 說明書」，`examples/wedding/` 有 6 個計算模組，每個都有 `spec.json`、`module.py`、`tests.py`、`golden.json` | [repo](https://github.com/francescogalletta/aienyc-harness-workshop)、[BUILD_YOUR_OWN.md](https://github.com/francescogalletta/aienyc-harness-workshop/blob/main/workshop/BUILD_YOUR_OWN.md) |
 | 「改掉乘法，存檔會成功，但分析會被擋」 | **成立，但機制和演講說法略有差異**。README 的練習是把 `wedding_total_cost/module.py` 第 9 行的 `*` 改成 `+`（原始碼第 9 行確實是 `total = Decimal(guest_count) * dinner_cost_per_guest`），結果是該步驟變成 `Stale · rebuild`。`gate.py` 會先比對檔案指紋，檔案在測試通過後被改過，就拒絕執行（`FILES_CHANGED`）；指紋相符時還會在**每次執行前**重跑測試（`TESTS_FAIL`）。所以擋下來的第一道關是「檔案變了」，不只是「測試失敗」 | [gate.py](https://github.com/francescogalletta/aienyc-harness-workshop/blob/main/harness/calc/gate.py)、README §4 |
 | 「記錄程式碼版本，函式名稱沒變也要標出來」 | **成立**。實作方式是檔案指紋加上步驟在計畫裡的 fingerprint，步驟定義變了，模組就會變成 stale | BUILD_YOUR_OWN §2、`SPEC.md` §1 |
 | 三種資訊要分開標記 | **成立**。計畫裡每一項都帶來源標記：`❝` 是本人原話、`✎` 是 assistant 提議、`↗` 是查到的。validator 會拒絕「引號裡的字不在使用者訊息中」的計畫 | README §3、BUILD_YOUR_OWN §1 |
@@ -133,16 +133,14 @@ tags:
 | Reviewer 怎麼運作 | **成立，且比演講講得更嚴**。reviewer 讀計畫、spec、假設、決策和最近的執行結果，但**不讀程式碼、不回答使用者**。每輪最多保留 3 個 challenge，依「可能翻轉結果」的程度分 high、medium、low。它可以用 `look_up` 查一般性名詞，每輪最多 4 次，查詢字串裡不能有數字，也不能帶任何個人資料。它不能做算術，challenge 裡出現沒有來源的數字就會被丟掉。Use 會記成一個決策，Dismiss 之後的 pass 會被告知、不會重提 | [reviewer.md](https://github.com/francescogalletta/aienyc-harness-workshop/blob/main/harness/review/reviewer.md)、BUILD_YOUR_OWN §5 |
 | 「外部參照」的實作 | **有限**。工作坊版的外部參照是一個 researcher，用 web 或 Wikipedia 查財務名詞的標準定義，也可以設定成只查本機的 `reference/terms.json`。演講裡「另一個團隊的人知道一年大概賣多少」這種**領域內的外部估計**，repo 沒有自動化，只能靠使用者在決策上加 note | README §9、`grounding/researcher.md` |
 | 20,000 入帳和第三筆付款同一天 | **對得上**。README 範例的家人贈款日和第三筆付款的到期日都是 2027-05-29 | README §5 |
-| 模型來源 | 支援三種：Claude Code 登入（用量算進你的方案額度）、Anthropic API key、OpenRouter。只有 `harness/model/` 會 import provider SDK，harness 本體只用標準函式庫 | README §1、`SPEC.md` §1 |
-| 講者身分與 Agent Chip | **成立**。官方講者頁有兩人的職稱；Felisola Caso 的頁面寫他參與開發 Agent Chip（從 Slack 呼叫的內部 agent），隔天的 Monzo 場次也列在講者頁上 | [Galletta](https://ai.engineer/speakers/francesco-galletta)、[Felisola Caso](https://ai.engineer/speakers/felippe-felisola-caso) |
-| 聽眾說「`/btw` 的側問題最後會變成 session 的一部分」 | **和現行官方文件不符**。文件寫明 `/btw` 是「without adding to the conversation history」：它可以讀整段對話但沒有工具，一次只回一則，要繼續可以 fork 成背景 subagent。不過側問題彼此不隔離：在終端機的 overlay 裡，新的 `/btw` 會看到最近 20 則 `/btw` 問答，直到清除或離開 Claude Code（2026-12-24 查閱，未實測）。聽眾的經驗可能來自早期版本，也可能是誤解，演講中沒有驗證 | [Claude Code interactive mode：Side questions with /btw](https://code.claude.com/docs/en/interactive-mode) |
+| 聽眾說「`/btw` 的側問題最後會變成 session 的一部分」 | **和現行官方文件不符**。文件寫明 `/btw` 是「without adding to the conversation history」。不過側問題彼此不隔離：在終端機的 overlay 裡，新的 `/btw` 會看到最近 20 則 `/btw` 問答，直到清除或離開 Claude Code（2026-12-24 查閱，未實測）。聽眾的經驗可能來自早期版本，也可能是誤解，演講中沒有驗證 | [Claude Code interactive mode：Side questions with /btw](https://code.claude.com/docs/en/interactive-mode) |
 
 ## 證據強度與限制
 
 - **全部是個人軼事，沒有對照**：月結預算第四次出錯、master file、簡報範例污染、BI dashboard 被外部利害關係人抓錯、開車時同一段對話重來三次，都是講者單方面的經驗，沒有量化資料。
 - **數字都是示意或自報**：「超過十輪對話」是現場舉手調查；「agent 99% 會照指示做」是口頭估計，**勿引用為量測值**；「50 位 credit analyst」是假設情境；1% 和 5% 是在說明錯誤的代價。閱讀頁也特別註明 1% 不是實測失敗率。
 - **Monzo 實務沒有公開**：講者說原則和 Monzo 的做法一樣，但 production 實作沒有展示，被問到也改為預告另一場，Galletta 還提到有些內容受 IP 限制不能講。所以「這套原則在銀行內部 production 有效」是**自報**。[隔天那場](https://ai.engineer/talks/adfw3xJBx1o-bank-built-its-own-coding-agent-it)給了數字：Agent Chip 每天執行超過 1,800 個任務，占技術團隊已合併 PR 的 10% 以上。但那是 coding agent 的採用量，同樣是講者自報，不能當成財務分析五原則有效的證據。
-- **工作坊 harness 是示範品**：講者自己說 UI 很粗糙、部分過度工程。repo 星數很少，最後 push 是 2026-10-21，看不出會持續維護。這次 push 在會期（2026-10-12 至 10-14）之後，[加入了情境分析與一次改多個值](https://github.com/francescogalletta/aienyc-harness-workshop/pull/33)，所以 `main` 比現場用的版本新；想接近現場版本，取 2026-10-12 的最後一個 commit `bd5bef4`。
+- **工作坊 harness 是示範品**：講者自己說 UI 很粗糙、部分過度工程。repo 最後 push 是 2026-10-21，看不出會持續維護。這次 push 在會期（2026-10-12 至 10-14）之後，[加入了情境分析與一次改多個值](https://github.com/francescogalletta/aienyc-harness-workshop/pull/33)，所以 `main` 比現場用的版本新；想接近現場版本，取 2026-10-12 的最後一個 commit `bd5bef4`。
 - **適用範圍**：講者自己說這是針對財務這種高風險、需要信任的場景；內容大量產出這類用途不適用。
 
 ### 勿引用
@@ -161,7 +159,6 @@ tags:
 6. **規則一定要成立時，從文字搬到程式**。判準和講者一樣：這個 skill 會不會給別人用、錯了代價多大、同一個錯有沒有一再發生。三項都中時，與其在 skill 裡多加一段「如果使用者這樣做就回答那樣」，不如把條件寫成腳本裡的檢查、讓它直接失敗，或用 hook 在檢查點強制執行。
 7. **另派 reviewer，而且給它限制**。用一個 subagent 只讀「計畫、假設、最近的輸出」，不讀程式碼。請它最多提 3 個 challenge，依「會不會翻轉結論」排序，並規定它不准自己算數。每一條由你決定採用或駁回，駁回的要記下來，下一輪就不會重提。
 8. **判斷要不要自建工具，先數手動交接的次數**。如果你一再複製上一個聊天的內容、重新解釋背景、開新 session，同一串動作重複三到五次，就是做成工具的訊號；還沒到這個程度，就繼續用 skill 和 command。
-9. **想親手體驗**：clone repo 之後跑 `uv run python -m harness check`，接著跑 `HARNESS_EXAMPLE=wedding uv run python -m harness ui`，依 README 一節一節練習。用 Claude Code 登入時，用量算在你的方案額度內，`ANTHROPIC_API_KEY` 要先 unset。
 
 **不適合照搬的部分**：決策圖 UI、主幹加分支的資料庫，以及每次執行前都重跑測試的 gate，對個人日常 coding 來說成本太高。這些是為「財務決策、多人共用、錯了很貴」的情境設計的。寫一般程式碼時，測試和 CI 已經扮演 gate 的角色。
 

@@ -81,7 +81,7 @@ coverage 問「這行有沒有被執行」，mutation 問「**把這行弄壞，
 
 > 「With AI-generated test cases now commonplace, mutation testing acts as a reinforcement layer for catching **'perpetually green' tests** — those that pass regardless of logic changes due to missing assertions or decoupled mocks.」
 
-~~同期並列 `Complacency with AI-generated code` blip，整期主題是「回歸工程基本功對抗 cognitive debt」。~~ **已被取代（2026-10-13）**：`Complacency with AI-generated code` 最後一次收錄是前一期 Vol.33（2025-11，Hold），Thoughtworks 官網[該 blip 頁](https://www.thoughtworks.com/radar/techniques/complacency-with-ai-generated-code)明示它不在 Vol.34 上；Vol.34 同期承接同一憂慮的是 Caution 環的 [`Codebase cognitive debt`](https://www.thoughtworks.com/radar/techniques/codebase-cognitive-debt)（其 Related blips 直接回指 Vol.33 的 Complacency）。Vol.34 四個官方 themes 中與此相關的是「Retaining principles, relinquishing patterns」與「Putting coding agents on a leash」，可概括為回歸工程原則以對抗 cognitive debt。（Thoughtworks 官網三個一手頁互相印證，未比對 Vol.34 PDF 全文。）**值得注意的是這一期並未把 property-based、metamorphic、differential 列為 AI 場景的答案**——下面幾項在業界權威層的地位遠不如 mutation。（**medium-high**：資深顧問群體的共識定位，非效果量測；環位與措辭會逐期變動，引用前回查當期 Radar。）
+**值得注意的是 Vol.34 並未把 property-based、metamorphic、differential 列為 AI 場景的答案**——下面幾項在業界權威層的地位遠不如 mutation。（**medium-high**：資深顧問群體的共識定位，非效果量測；環位與措辭會逐期變動，引用前回查當期 Radar。）
 
 > **已被取代（2026-11-30）**：以上環位是 Vol.34 的歷史紀錄。現行 Vol.35（2026-11）已把 [mutation testing](https://www.thoughtworks.com/radar/techniques/mutation-testing) 升到 **Adopt**，理由仍點名 AI 產碼：「This technique acts as a guardrail, helping ensure generated tests don't simply pass without catching logic changes.」「唯一押注」也不再精確：同期 [techniques 頁](https://www.thoughtworks.com/radar/techniques)的 Human-in-the-loop theater 條目，建議以 mutation testing、property-based testing、形式模型與 agent 輔助的語意審查來引導系統；但 property-based testing 只在該條目內文被提及。仍屬顧問群體共識，非效果量測。
 
@@ -96,9 +96,9 @@ coverage 問「這行有沒有被執行」，mutation 問「**把這行弄壞，
 
 工具與已知邊界：
 
-- **JS/TS**：Stryker（Jest、Mocha、Node 模式的 Vitest）。規模感：7 個檔、394 個 mutant、36 秒。⚠️ **不支援 Vitest 的 browser mode**——其 instrumentation 假設 Node 執行，而 browser mode 走真實 Chromium。（**medium**：單一作者實測，工具支援狀況會變，回查官方文件為準。）**已被取代（2026-10-07）**：[vitest-runner CHANGELOG](https://github.com/stryker-mutator/stryker-js/blob/master/packages/vitest-runner/CHANGELOG.md) 顯示經 [PR #4628](https://github.com/stryker-mutator/stryker-js/pull/4628) 起已支援 browser mode、後續跟進 Vitest 3；「instrumentation 假設 Node 執行」的機制解釋也不成立——runner [原始碼註解](https://github.com/stryker-mutator/stryker-js/blob/master/packages/vitest-runner/src/test-helpers.ts)明寫 setup 檔可能被載入瀏覽器（"when using vitest with browser mode"）。只有官方文件 Limitations 段還留著 "not supported" 舊句，以實測為準。（**medium-high**：CHANGELOG／PR／原始碼一手，未實測。）同項修正與選型影響見 [[測試手段的優先序與成本]]。
-- **PHP**：Pest 自 3.x 起內建 `--mutate`；PHPUnit 走 Infection。Infection 的分數門檻有 `--min-msi`，但 **`--min-covered-msi` 更可行動**——它只衡量「已經寫過測試的碼」的測試品質，不會被尚未測試的區塊稀釋。Pest 沒有這兩個旗標，只有 `--min`，要只算已覆蓋的碼就搭配 `--covered-only`（[Pest 文件](https://pestphp.com/docs/mutation-testing)；旗標為官方一手，兩者搭配的效果是推論，未實測）。
-- **Python**：mutmut、mutpy。**已被取代（2026-12-24）**：不要再選 mutpy，它[最後一版停在 2019 年](https://pypi.org/project/MutPy/)，有使用者回報[在 Python 3.12 直接崩潰](https://github.com/mutpy/mutpy/issues/85)且未處理。改用仍在發版的 [mutmut](https://pypi.org/project/mutmut/) 或 [cosmic-ray](https://pypi.org/project/cosmic-ray/)。
+- **JS/TS**：Stryker。規模感：7 個檔、394 個 mutant、36 秒（**medium**：單一作者實測）。⚠️ 官方文件 Limitations 段仍寫 Vitest 的 browser mode "not supported"，但 [vitest-runner CHANGELOG](https://github.com/stryker-mutator/stryker-js/blob/master/packages/vitest-runner/CHANGELOG.md) 顯示經 [PR #4628](https://github.com/stryker-mutator/stryker-js/pull/4628) 起已支援，runner [原始碼註解](https://github.com/stryker-mutator/stryker-js/blob/master/packages/vitest-runner/src/test-helpers.ts)也明寫 setup 檔可能被載入瀏覽器，以實測為準。（**medium-high**：CHANGELOG／PR／原始碼一手，未實測。）同項修正與選型影響見 [[測試手段的優先序與成本]]。
+- **PHP**：PHPUnit 走 Infection，分數門檻有 `--min-msi`，但 **`--min-covered-msi` 更可行動**——它只衡量「已經寫過測試的碼」的測試品質，不會被尚未測試的區塊稀釋。Pest 沒有這兩個旗標，對應寫法見 [[測試手段的優先序與成本]]。
+- **Python**：不要再選 mutpy，它[最後一版停在 2019 年](https://pypi.org/project/MutPy/)，有使用者回報[在 Python 3.12 直接崩潰](https://github.com/mutpy/mutpy/issues/85)且未處理。改用仍在發版的 [mutmut](https://pypi.org/project/mutmut/) 或 [cosmic-ray](https://pypi.org/project/cosmic-ray/)。
 - **降級方案**：mutation 演算法簡單到 agent 可以手工執行（讀碼 → 套一個變異 → 跑測試 → 記錄生死 → **立刻還原** → 下一個）。Stryker 不支援你的 stack 時可用，也已有人寫成 Claude Code skill。
 
 成本控制：mutation 對每個 mutant 重跑整套測試，天生慢。只掃高價值目錄（純函式、金額計算、權限判斷、parser），用執行緒平行，**掛 nightly 而非每次 push**。**已被取代（2026-12-24）**：主流工具多半只跑覆蓋該變異的測試，不會每次重跑整套（[Stryker 預設 `perTest`](https://github.com/stryker-mutator/stryker-js/blob/master/docs/configuration.md)，[mutmut](https://github.com/boxed/mutmut/blob/main/README.rst) 與 [Pest](https://github.com/pestphp/docs/blob/5.x/mutation-testing.md) 也是），也能只測改動的部分（Stryker 的 [`--incremental`](https://github.com/stryker-mutator/stryker-js/blob/master/docs/incremental.md)、Infection 的 [`--git-diff-lines`](https://infection.github.io/guide/using-with-ci.html)）。所以可以在 PR 上只變異改到的碼並回報存活變異，全量才掛 nightly；仍不拿分數擋合併，理由見第六節。（**high**：官方文件一手；實際耗時未實測。）
@@ -117,7 +117,7 @@ Meta 後來把同一思路用在程式碼變更上：[Catching JiTTests](https:/
 
 ### L3：property-based testing——回答「有沒有真的 bug」
 
-PBT 不寫「輸入 A 應得 B」，而寫「**對所有合法輸入，這個不變量都成立**」，框架自動生成大量輸入找反例（Python 用 Hypothesis，JS/TS 用 fast-check，預設約 100 組、可調到上千）。
+PBT 不寫「輸入 A 應得 B」，而寫「**對所有合法輸入，這個不變量都成立**」，框架自動生成大量輸入找反例（Python 用 Hypothesis，JS/TS 用 fast-check）。
 
 **這裡有本頁強度最高的一手實證。** Anthropic frontier red team 做了一個 Claude Code custom command，讓 agent 從**型別註解、docstring、函式名、被呼叫方式**推出「應該成立的性質」，寫成 Hypothesis 測試，跑完再自我反思確認，才產出 bug report。對 100+ 個熱門 PyPI 套件跑出 984 份報告（論文 [arXiv 2510.09907](https://arxiv.org/abs/2510.09907)，NeurIPS 2025 DL4C workshop）：
 

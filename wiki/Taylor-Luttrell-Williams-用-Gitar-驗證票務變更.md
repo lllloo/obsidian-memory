@@ -37,8 +37,6 @@ tags:
 2. **改分支。** 在單一發現下回覆 `gitar fix`，或在第三個練習授權該 PR 自動套用修補。回來檢查修補 commit 改了什麼，尤其注意是否只把失敗測試改綠。
 3. **合併。** [36:24](https://www.youtube.com/watch?v=d9EXwn1Eshs&t=2184s) 分開開啟自動套用與自動合併。練習還仰賴 Gitar 的自動核准權限、GitHub 允許自動合併，以及目標分支將 `test` 列為必要檢查。畫面中 Gitar 自己的檢查通過時，必要測試仍可失敗。必要檢查不能省：Gitar 的合併條件[不能引用 CI 狀態](https://docs.gitar.ai/features/code-review/auto-merge)，寫「測試要綠」會直接當成已滿足，自動核准也不看 CI 結果，測試沒過只能靠 GitHub 的規則擋下（官方文件一手、未實測）。
 
-**方案門檻。** 依 2026-12-24 的[定價頁](https://www.sonarsource.com/plans-and-pricing/gitar/)，審查與手動 `gitar fix` 用 Core 即可；自動核准、自動修到 CI 通過、自訂檢查要 Pro，所以試用期過後，第三個練習在 Core 上不能照跑。採 OSI 授權的非商業公開專案可免費使用 Pro 功能。
-
 **證據限制。** 講者在等待時展示過去的結果，也在第三次送出指令後先往下講。勿把範例流程當成現場三個 PR 都自動修好並合併的紀錄，更不能據此推估工具檢出率。值得留下的是「收票人還能不能進場」這種可重跑的問題。
 
 若票務 API 的呼叫端散布在其他 repo，還要查誰依賴舊行為，以及哪些未合併的 PR 也會受影響。[[Andrew-Finch-從-PR-審查追到發布與維護]] 從[跨專案檢查](https://www.youtube.com/watch?v=c3Zw3I_aowU&t=284s)延伸到發布後的觀察。

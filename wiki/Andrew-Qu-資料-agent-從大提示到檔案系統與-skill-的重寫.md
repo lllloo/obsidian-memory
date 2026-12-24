@@ -53,14 +53,7 @@ Qu 在[那篇文章](https://vercel.com/blog/we-removed-80-percent-of-our-agents
 
 做 Eve 的理由（[11:38](https://www.youtube.com/watch?v=9dYcwOkpCE8&t=698s)）：D0 每個階段都有同事拿去 fork，繼承的是當時那一版架構。Qu 想讓後來的人從最後一個心得起步。他拿 Next.js 類比（[12:09](https://www.youtube.com/watch?v=9dYcwOkpCE8&t=729s)）：開發者只要照慣例建 skills、tools、channels 三個資料夾，框架負責組成 agent。
 
-| runtime 的責任 | Vercel 託管時用什麼 |
-|---|---|
-| Durability | Vercel Workflows：記下進度，訊息之間可以暫停，收到新訊息再接續 |
-| 隔離執行 | Vercel Sandbox |
-| 模型存取 | 可換模型介面，含 OpenAI Responses API 的 adapter |
-| Connections | Vercel Connect 產生短效 token（閱讀頁寫 OAuth token，機器逐字稿作 "ODC tokens"） |
-
-Qu 說 Eve 以開源為前提設計，可以換上 Postgres、OpenAI Responses API、Docker 等 adapter，也能自架。Channels 由 Chat SDK 接到 Slack、GitHub。D0 用 Eve 重寫後只剩 system instructions、幾個 skill 和幾個工具。部署到 Vercel 會附觀測介面（[14:44](https://www.youtube.com/watch?v=9dYcwOkpCE8&t=884s)），可看每次 run、工具呼叫、每一步與估計成本。
+Qu 說 Eve 以開源為前提設計，可以換上 Postgres、OpenAI Responses API、Docker 等 adapter，也能自架。D0 用 Eve 重寫後只剩 system instructions、幾個 skill 和幾個工具。
 
 一家 beta 夥伴用 Eve 重做了測試網站服務的 agent。這段有幾個版本，數字**勿引用**：
 

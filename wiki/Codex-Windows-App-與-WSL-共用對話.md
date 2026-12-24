@@ -56,5 +56,5 @@ codex resume --all
 
 ## 延伸
 
-- [[四套-coding-agent-能力差異對照]] 提供 Codex CLI 與其他 client 的能力背景；本頁補充 Windows／WSL 本地 session 儲存的實測。
+- [[四套-coding-agent-能力差異對照]] 提供 Codex CLI 與其他三套 agent 的差異背景；本頁補充 Windows／WSL 本地 session 儲存的實測。
 - [[WSL-剪貼簿貼圖到-Claude-Code]] 是另一個 Windows／WSL 邊界案例：同一部電腦的兩個環境仍須處理不同的資料與介面。

@@ -34,11 +34,7 @@ tags:
 | 記下目的地 | `/write-a-prd` | 問題、解法、user stories、實作與測試決定、不做的範圍 | `issues/prd.md` |
 | 拆工 | `/prd-to-issues` | 拆成可獨立驗證的 issue，標出誰擋誰、哪些可 AFK | 依相依順序編號的 issue 檔 |
 
-**表中的 skill 名稱與問法已被取代（2026-12-24）**，照原名輸入後兩個會找不到：
-
-- `/write-a-prd` 現在是 `/to-spec`，只整理已談好的內容並發佈到 issue tracker，不再訪談；`/prd-to-issues` 的工作由 `/to-tickets` 接手（[CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md)）。
-- 有程式庫時，作者建議用 `/grill-with-docs` 取代 `/grill-me`，訪談相同，但會留下詞彙表與 ADR。拆完後每張 ticket 跑 `/implement`，或用 `/implement-spec` 平行做完整份 spec（[現行流程](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md)）。每個 repo 第一次使用前先跑 `/setup-matt-pocock-skills`。
-- 訪談改成一輪一輪問：前提已定的問題編號後一次問完，每題仍附建議答案。想維持一次一題，要在全域 `CLAUDE.md` [加一行](https://github.com/mattpocock/skills/blob/main/docs/productivity/grilling.md)。
+表中是演講當時的 skill 名稱與問法，後來改過，要照做請看[作者的現行流程](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md)。
 
 **對齊**。示範裡 Claude 先問哪些行為給分，並提案完成一課 10 分、通過測驗 25 分、分數達 90% 再加 10 分；看影片不給分，因為放著播就能刷。後面接著問舊紀錄要不要補發、連續天數用哪個時區算。為了趕進度，他請 Claude 一次回答剩下的設計題，圖說記為 22 題。問題超出開發者能答的範圍時，要把領域專家找進同一場對話。
 

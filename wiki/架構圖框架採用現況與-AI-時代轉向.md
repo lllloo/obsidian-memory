@@ -53,17 +53,17 @@ ECSA 2024（Migliorini、Verdecchia、Malavolta、Lago、Vicario，《Architectu
 
 > ⚠️ **2026-08-10 就地修正**：本節原標題與首句寫「工具鏈萎縮」，**不完整**。封存屬實，但當時只查 `archived` 欄位、未查繼任者，因而把「整併」誤述為「收縮」。修正如下，原始封存數據保留（它仍是 harness 誤殺案例的證據）。
 
-**`structurizr/cli`、`structurizr/java`、`structurizr/lite` 三個核心 repo 已全部 archived，最後 push 同為 2026-02-01**（**high**；本頁作者以 GitHub API 一手複驗，見下方「被誤殺的主張」）。stars 分別為 567、1,135、384。
+**`structurizr/cli`、`structurizr/java`、`structurizr/lite` 三個核心 repo 已全部 archived，最後 push 同為 2026-02-01**（**high**；本頁作者以 GitHub API 一手複驗，見下方「被誤殺的主張」）。
 
-**但它們是被整併，不是被放棄**（**high**，2026-08-10 補查，GitHub API 驗 `created_at` 與 release）：新 monorepo `structurizr/structurizr` 建立於 **2025-11-30**（早於舊 repo 封存約兩個月），未封存、Apache-2.0、~~最新 release `v2026.06.28`（2026-06-29）、332 stars~~（**已被取代（2026-10-29）**：之後仍持續發佈 release，2026-10 仍有新版、最後 push 在 2026-10 下旬，「整併不是收縮」的結論更站得住；確切版號與 stars 屬易變數字，回查 [GitHub releases](https://github.com/structurizr/structurizr/releases)），頂層模組含 `structurizr-dsl`／`structurizr-export`／`structurizr-inspection`／`structurizr-component`／`structurizr-annotation`／`structurizr-mcp`／`structurizr-autolayout`（**已被取代（2026-11-30）**：repo 頂層已無 `structurizr-mcp`，獨立 MCP server 併入 application 的 `mcp` 命令；[changelog](https://github.com/structurizr/structurizr/blob/main/changelog-application.md) 記在 unreleased 段，查詢時尚未隨版發佈）。封存 repo 的 README 掛有官方遷移公告，`structurizr/cli` 原句：「The Structurizr CLI will not receive any further updates - please migrate to the new consolidated tooling.」授權為 open core，只有 `server` 為閉源商業版。
+**但它們是被整併，不是被放棄**（**high**，2026-08-10 補查，GitHub API 驗 `created_at` 與 release）：新 monorepo `structurizr/structurizr` 建立於 **2025-11-30**（早於舊 repo 封存約兩個月），未封存，之後仍持續發佈 release（確切版號回查 [GitHub releases](https://github.com/structurizr/structurizr/releases)）。封存 repo 的 README 掛有官方遷移公告，`structurizr/cli` 原句：「The Structurizr CLI will not receive any further updates - please migrate to the new consolidated tooling.」
 
 **故正確命題是「工具鏈從多 repo 整併為單一 monorepo」，不是「C4 作為產品正在收縮」。** 引用舊 repo 連結會誤導；多數教學與整合仍指向已封存的舊 repo，遷移斷層是真實的，但那是文件滯後而非專案停擺。⚠️ 遷移的主要說明文只掛在 Patreon 貼文（付費牆），`docs.structurizr.com` 全站未出現 "vNext" 一詞，該詞的確切所指無法確認。
 
 **方法論教訓**：查「某專案是否還活著」時，`archived: true` 只證明**該 repo** 停止更新，不證明**該專案**停止維護。必須同時查同組織是否有新 repo、README 有無遷移公告。本頁前一版就是漏了這一步。
 
-同時方向相反的訊號是 C4 語法進入通用 diagram-as-code 工具：Mermaid 官方文件有 C4 專頁、npm registry keywords 含 `c4 diagram`。但它在 Mermaid 內長期是二等公民（**high，3-0**）——官方文件掛警語「This is an experimental diagram for now」（**已被取代（2026-11-30）**：這句警語已於 2026-10-30 由 [commit 0e805c70](https://github.com/mermaid-js/mermaid/commit/0e805c70) 刪除，理由是實驗性提示只留給 `-beta` 圖種；刪的只是警語，以下各項限制在[現行文件](https://github.com/mermaid-js/mermaid/blob/develop/packages/docs/syntax/c4.md)仍在），不使用全自動佈局（靠敘述順序調位置），`Lay_U/D/L/R` 永不支援，sprites／tags／links／legend 與自訂 stereotypes 皆不支援。GitHub issue #7849（2026-06-12 開，仍 OPEN）目標是「replace the legacy row-grid C4 renderer with the unified rendering pipeline」；至 2026-08 元素形狀遷移（#7842）已併入 develop，**邊線與佈局仍是 legacy**（2026-11-30 回查：邊線 [#7883](https://github.com/mermaid-js/mermaid/pull/7883) 與佈局 [#8042](https://github.com/mermaid-js/mermaid/pull/8042) 皆 OPEN 未合併，追蹤 issue #7849 仍 OPEN；**已被取代（2026-12-24）**：兩個 PR 在 2026-12-11 未合併就關閉，#7849 隨後也關閉，因為 Mermaid 13 整個重寫，C4 改用 v13 自己的繪圖與關係線路由，不再是舊 renderer。但這套語法[仍依敘述順序排格子，sprite、link、legend 也照舊不畫](https://github.com/mermaid-js/mermaid/blob/develop/v13/docs/migration/c4.md)，要自動佈局得改用下段的 `c4-beta`；依據為官方 repo 文件與 [PR 作者的關閉說明](https://github.com/mermaid-js/mermaid/pull/8042)，未實測）。
+同時方向相反的訊號是 C4 語法進入通用 diagram-as-code 工具：Mermaid 官方文件有 C4 專頁。但它在 Mermaid 內長期是二等公民（**high，3-0**）：不使用全自動佈局，靠敘述順序調位置，sprites、links、legend 也不支援。Mermaid 13 整個重寫後[這些限制仍在](https://github.com/mermaid-js/mermaid/blob/develop/v13/docs/migration/c4.md)，要自動佈局得改用下段的 `c4-beta`（依據為官方 repo 文件，未實測）。
 
-另有一份受 Structurizr 啟發的全新 `c4-beta` 語法 RFC 原型（PR #7843，作者 filipsajdak），**C4 model 作者 Simon Brown 本人參與 RFC 討論並對 `external` 關鍵字提出異議**（**high，3-0**）。但它至 2026-08-10 仍是 open draft、reviews 為空、已發布版本不含此語法（**2026-10-29 回查 [PR #7843](https://github.com/mermaid-js/mermaid/pull/7843)**：已轉為非 draft、進入實質審查，累積數十筆 review，但仍未 merge，已發布版本仍不含此語法；追蹤 issue #7849 仍 OPEN；**已被取代（2026-12-24）**：這個 PR 已關閉，原因不是被拒，而是 [Mermaid 13](https://github.com/mermaid-js/mermaid/releases/tag/mermaid%4013.0.0) 已[自行內建 `c4-beta`](https://github.com/mermaid-js/mermaid/pull/7843)，升到 13 就能用，支援 context、container、component、dynamic、deployment 五種圖（[語法](https://github.com/mermaid-js/mermaid/blob/develop/v13/docs/syntax/c4beta.md)），並有自動佈局與圖例。它仍帶 beta 名稱、官網還沒有專頁，GitHub、Obsidian 等平台內建的 Mermaid 是否已到 13 要自行確認；依據為官方 repo 與已發布的套件內容，未實測），且 issue 內文自陳「Prepared with assistance from Claude Code」——屬生態聲量，不入採用率。
+另有一份受 Structurizr 啟發的 `c4-beta` 語法，**C4 model 作者 Simon Brown 本人參與 RFC 討論並對 `external` 關鍵字提出異議**（**high，3-0**）。原本的 RFC 原型 [PR #7843](https://github.com/mermaid-js/mermaid/pull/7843) 已關閉，原因不是被拒，而是 Mermaid 13 已自行內建 `c4-beta`，並有自動佈局與圖例。它仍帶 beta 名稱，GitHub、Obsidian 等平台內建的 Mermaid 是否已到 13 要自行確認（依據為官方 repo 與已發布的套件內容，未實測）。該 RFC 的 issue 內文自陳「Prepared with assistance from Claude Code」——屬生態聲量，不入採用率。
 
 把兩邊放在一起看，這條線索指向一個值得追蹤的趨勢判斷：**C4 作為「規格」正在擴散（Mermaid 內建 C4，`c4-beta` 也已隨 Mermaid 13 發布）；作為「產品」則是工具鏈整併為 `structurizr/structurizr` monorepo、不是收縮**（原「產品正在收縮」判斷已被 2026-08-10 補查撤回，見 ① 節）。
 
@@ -71,7 +71,7 @@ ECSA 2024（Migliorini、Verdecchia、Malavolta、Lago、Vicario，《Architectu
 
 Thoughtworks Technology Radar **Vol 34（2026-04）** 收錄技術條目 `Architecture drift reduction with LLMs`，ring = **Assess**，做法是靜態分析工具結合 AI 評估，明確點名 **ArchUnit**、Spectral、Spring Modulith；問題定義正是「AI coding agents 複製劣化模式造成的漂移」，並記錄三項經驗：初次掃描會產生大量違規需分流、把 agent 產生的修正保持小而聚焦較易 review、需要額外驗證迴圈防止回歸（**medium-high**；本頁作者一手 WebFetch 該條目，但取得的是頁面摘要而非完整逐字正文，引用個別語句前應回讀原頁）。2026-11-30 回查：現行版已是 Vol 35（2026-11），[條目頁](https://www.thoughtworks.com/radar/techniques/architecture-drift-reduction-with-llms)標「NOT ON THE CURRENT EDITION」；官方說明近幾版的條目多半仍相關，不等於被否定，引用時寫明是 Vol 34 的歷史條目。
 
-Structurizr 官方 `/ai` 頁把 C4 模型定位為 AI 產出的**輸入驗證與一致性保障**：「Structurizr was designed to support the C4 model... can therefore enforce the hierarchy of abstractions... and enforce the rules」，並提供 MCP server 做 DSL 驗證、解析與 inspection（**medium-high**，同上為一手 fetch 摘要）。該頁未提及從架構模型產生程式碼或反向工程。
+Structurizr 官方 `/ai` 頁把 C4 模型定位為 AI 產出的**輸入驗證與一致性保障**：「Structurizr was designed to support the C4 model... can therefore enforce the hierarchy of abstractions... and enforce the rules」（**medium-high**，同上為一手 fetch 摘要）。該頁未提及從架構模型產生程式碼或反向工程。
 
 **但實證強度必須說清楚：目前為零。**（**已被取代（2026-12-24）**：已有初步量化數據，但都是預印本的實驗情境，還沒有企業專案的長期資料。[arXiv 2611.29162](https://arxiv.org/abs/2611.29162) 在 25 個 PR 植入 31 個缺陷，agent 拿到外部檢查器的回報後，整體修復率由 39% 升到 84%；架構規則類每個模型各跑 45 次，修好的次數由 5、19、13 升到 35、41、45。同篇也提醒要防 agent 靠刪功能消除違規：最大的模型單獨工作時，125 次有 44 次這樣做。強度 **medium-low**：單一作者、任職於被測檢查器的開發商，量的是修復植入的缺陷，不是 ArchUnit 在真實專案的攔截率。可執行檢查與純 prompt 的直接比較，見「本輪未查證」第 6 項。）Radar 的 Assess 意思是「值得探索以理解它會如何影響你的企業」，不是建議採用。Codesai（Manuel Rivero，2026-04-26）記述在 Java 客戶專案用 ArchUnit、在 TypeScript 練習用 ArchUnitTS 做 guardrail，核心論點是「while we cannot always prevent an agent from generating code that breaks a desired design rule, guardrails like architecture tests can certainly prevent that code from ever becoming a permanent part of our system」，並說明選架構測試而非 linter 是因為「architecture tests make the intent of design rules easier to read」——但**全文無任何量化數據**（無違規攔截率、無專案數、無成本數字），是純經驗論述（**high**，一手 fetch）。
 
@@ -99,24 +99,17 @@ ArchAgent（arXiv 2601.13007，Pan、Mao、Ma、Ling，2026-01-19）在 8 個 pr
 | Structurizr cli／java／lite 三 repo 已封存，最後 push 2026-02-01 | **high**（本頁 GitHub API 一手複驗，推翻原 0-3 否決） |
 | 上述封存為**整併**：新 monorepo `structurizr/structurizr` 建於 2025-11-30，2026-10 仍持續發佈 release（確切版號回查 GitHub releases） | **high**（2026-08-10 補查，驗 `created_at` 與 release；2026-10-29 以 GitHub releases API 回查仍有新版；封存 README 有官方遷移公告原文） |
 | 三大雲廠商（AWS／Azure／GCP）皆不採用 C4；Microsoft 唯一具名提及但明列為可選 | **high**（官方文件一手，含 Azure WAF 原句） |
-| arc42 9.0 於 2025-07 發布（章 10 拆分）；2026 年 commit 僅翻譯與建置修正（**已被取代（2026-11-30）**：2026-10-19 有內容更新，1.2 節改引 ISO 25010:2023 與 Q42、第 10 章品質需求[同步修訂](https://github.com/arc42/arc42-template/commit/d223058bbaabec4d89e8b59a398fd8a326955df0)，EN 升 9.1、DE 升 9.2，其他語系分別為 9.1 或 8.3；現行版號回查 [releases](https://github.com/arc42/arc42-template/releases)） | **high**（GitHub API ＋ `version.properties` 原文） |
 | component 層有可執行的圖—碼一致性檢查：ArchUnit `adhereToPlantUmlDiagram()` | **high**（官方 user guide） |
 | container 層的架構漂移偵測 2024–2026 仍無工具（**已被取代（2026-12-24）**：已有早期工具可試，但沒有採用紀錄或效果評測。[architecture-check](https://github.com/EnWithAI/architecture-check) 拿 Structurizr DSL 或 CALM 模型比對 compose、Dockerfile、Kubernetes 設定推出的 container，可放 CI，但預設只在模型無效或確認越界相依時擋下，漏畫 container 只會列進報告；[ArchScript](https://archscript.dev/guides/drift-code-and-traces) 則拿 trace 比對模型。前者 2026-10 才建立、自標 early release，兩者皆為官方文件一手、未實測） | **medium-high**（否定結論，見下方限制） |
-| Mermaid C4 為 experimental、仍跑 legacy renderer、多項功能不支援（**已被取代（2026-11-30）**：「experimental」警語已刪，見 ① 節；元素形狀已遷移，邊線與佈局仍是 legacy，多項功能不支援仍成立；**已被取代（2026-12-24）**：Mermaid 13 重寫後已不是 legacy renderer，但仍依敘述順序排格子、多項功能不支援） | **high，3-0** |
-| `c4-beta` RFC 原型在審、Simon Brown 參與討論、尚未採納（**已被取代（2026-12-24）**：`c4-beta` 已隨 Mermaid 13 發布，見 ① 節） | **high，3-0** |
+| Mermaid 的 C4 語法靠敘述順序排位置、多項功能不支援，Mermaid 13 重寫後仍是如此 | **high，3-0**（13 的現況依官方 repo 文件，未實測） |
+| Simon Brown 參與 `c4-beta` 的 RFC 討論；該語法已隨 Mermaid 13 發布 | **high，3-0**（發布狀態依官方 repo，未實測） |
 | Thoughtworks Radar Vol 34 收錄 architecture drift reduction with LLMs（Assess；2026-11 的 Vol 35 現行版未收） | **medium-high**（一手 fetch 摘要，非逐字全文） |
 | ArchAgent F1 0.966 vs DeepWiki 0.860 | **medium-high**（一手 fetch 全文複驗；論文無 Limitations 節） |
 | IcePanel 2024 的 AI 相關數字是「未來 5 年預期」而非已量測實務 | **high，3-0** |
 
 ## 被誤殺的主張（原 0-3 否決，經一手複驗為真）
 
-harness 的對抗查證把「Structurizr 官方工具鏈於 2026 年 2 月封存」整組三條主張以 **0-3 全票否決**，否決理由未隨結果傳回。以 GitHub API 直查 `archived` 欄位複驗（2026-08-10）：
-
-| repo | archived | 最後 push | stars |
-|---|---|---|---|
-| `structurizr/cli` | `true` | 2026-02-01T14:27:37Z | 567 |
-| `structurizr/java` | `true` | 2026-02-01T14:29:40Z | 1,135 |
-| `structurizr/lite` | `true` | 2026-02-01T14:25:09Z | 384 |
+harness 的對抗查證把「Structurizr 官方工具鏈於 2026 年 2 月封存」整組三條主張以 **0-3 全票否決**，否決理由未隨結果傳回。以 GitHub API 直查 `archived` 欄位複驗（2026-08-10）：`structurizr/cli`、`structurizr/java`、`structurizr/lite` 皆為 `true`，最後 push 都在 2026-02-01。
 
 **封存屬實，全票否決是誤判。** 此案例的方法論意義大於內容：N-0 否決不等於事實為假，核心事實可能被周邊細節（如「使用者被導向 Patreon 資助產品」這類無法複現的敘述）連坐。同輪另一個同型錯誤是最終 summary 宣稱「架構約束用於 AI 產碼在所有一手來源中命中為零」——實際上搜尋階段已抓到 Thoughtworks Radar 與 Codesai 兩個直接命中，只是其 claim 落在 `budgetDropped: 6` 未進驗證階段。**驗證取樣的缺席被寫成了事實的缺席**，這是本輪最需要記住的失效模式。
 
@@ -146,7 +139,7 @@ harness 的對抗查證把「Structurizr 官方工具鏈於 2026 年 2 月封存
 
 ### 已補查（2026-08-10）
 
-**ArchUnit／依賴規則工具生態**（**high**，當日 API 直查）：這條路線的採用量遠大於架構文件研究所呈現的。`dependency-cruiser` 週下載 3,205,203（★7,050，2026-08-08 push）、`deptrac/deptrac` 月安裝 891,172（★2,988，v4.7.1 於 2026-07-23）、`PHPArkitect` 月安裝 189,539、`ArchUnit` ★3,794（2026-08-10 push）、`ArchUnitNET` ★1,343、`import-linter` ★1,130；反之 `arch-unit-ts` 週下載僅 1,082，屬極小眾（但它不是 ② 節 Codesai 用的 ArchUnitTS：後者的 npm 套件名是 [`archunit`](https://www.npmjs.com/package/archunit)，[2026-08-02～08-08 週下載 58,456](https://api.npmjs.org/downloads/point/2026-08-02:2026-08-08/archunit)、2026-12 中旬已到約 12.7 萬，安裝時別裝錯；npm API 一手，下載量含 CI 重複安裝）。**四個主要工具當週皆有 push，生態全部活躍。** 故「架構文件研究側零命中」的正確解讀是**該領域研究不看工具生態**，不是沒人用。
+**ArchUnit／依賴規則工具生態**（**high**，當日 API 直查）：這條路線的採用量遠大於架構文件研究所呈現的。`dependency-cruiser` 週下載 3,205,203、`deptrac/deptrac` 月安裝 891,172、`PHPArkitect` 月安裝 189,539；反之 `arch-unit-ts` 週下載僅 1,082，屬極小眾（但它不是 ② 節 Codesai 用的 ArchUnitTS：後者的 npm 套件名是 [`archunit`](https://www.npmjs.com/package/archunit)，[2026-08-02～08-08 週下載 58,456](https://api.npmjs.org/downloads/point/2026-08-02:2026-08-08/archunit)，安裝時別裝錯；npm API 一手，下載量含 CI 重複安裝）。故「架構文件研究側零命中」的正確解讀是**該領域研究不看工具生態**，不是沒人用。
 ⚠️ **套件名陷阱**：`qossmic/deptrac` 已在 Packagist 標記 abandoned（最後穩定版 2.0.4，2024-11-21），官方接替者為 `deptrac/deptrac`；舊名仍有 64,230 月安裝，代表相當數量的專案在裝已棄用版本。
 ⚠️ **但下載量不是「用於約束 AI 產碼」的證據**。「用依賴規則 CI 檢查約束 AI 產碼」的效果（攔截率、違規數變化）**兩側查證皆零命中**——架構文件研究側與工具生態側都沒有。這條路線被廣泛使用，卻**從未被量測**（**已被取代（2026-12-24）**：已有預印本量測可執行檢查對 agent 的效果，見 ② 節；`dependency-cruiser`、ArchUnit 這類現成工具在真實專案的攔截率仍未見數據）。
 
@@ -156,11 +149,11 @@ harness 的對抗查證把「Structurizr 官方工具鏈於 2026 年 2 月封存
 
 ## 時效性
 
-本頁快照日為 2026-08-10（2026-10-29 回查並更新 structurizr monorepo release 狀態與 c4-beta PR 審查狀態）。Structurizr 封存狀態與 Mermaid C4 遷移進度都在移動中（#7842 已於 2026-07-30 併入 develop；2026-12 的 Mermaid 13 又整個重寫，舊的遷移計畫隨之結束），任何「截至 2026-06」的敘述兩個月內即已部分過時；引用前建議回查 GitHub 現況。ECSA 2024 的 373 份視圖採自 2023 年的挖掘窗口，早於 agentic coding 普及。C4 的分層哲學本身十年未變，時效風險最低。
+本頁快照日為 2026-08-10。Structurizr 封存狀態與 Mermaid C4 遷移進度都在移動中，任何「截至 2026-06」的敘述兩個月內即已部分過時；引用前建議回查 GitHub 現況。ECSA 2024 的 373 份視圖採自 2023 年的挖掘窗口，早於 agentic coding 普及。C4 的分層哲學本身十年未變，時效風險最低。
 
 ## 關聯
 
-- [[架構視圖體系完整對照]] — 本頁答「業界實際上選了什麼」，該頁答「有哪些選項」（六套體系與 UML 官方分類的完整清單）。兩頁合看的實務意涵：**體系清單很長，但本頁的 ECSA 2024 計數顯示 96% 的開源專案視圖用非正式的方框連線**；該研究量的是記法，沒有統計各框架的遵循率，但也沒有數據支持哪一套是主流，選框架不必當信仰問題。該頁另記一則本頁未涵蓋的版次事實：ISO/IEC/IEEE 42010 已於 2022-11-30 發布第二版，而其官網首頁仍寫 2011 為最新版。
+- [[架構視圖體系完整對照]] — 本頁答「業界實際上選了什麼」，該頁答「有哪些選項」（六套體系的對照與 UML 官方的兩大分類）。兩頁合看的實務意涵：**體系清單很長，但本頁的 ECSA 2024 計數顯示 96% 的開源專案視圖用非正式的方框連線**；該研究量的是記法，沒有統計各框架的遵循率，但也沒有數據支持哪一套是主流，選框架不必當信仰問題。該頁另記一則本頁未涵蓋的版次事實：ISO/IEC/IEEE 42010 已於 2022-11-30 發布第二版，而其官網首頁仍寫 2011 為最新版。
 - [[不讀碼時該看哪些圖]] — 本頁是它的**現況層**：該頁答「該看哪一層、畫哪三張」（規範性），本頁答「業界實際上在用什麼、有沒有數據支撐」（描述性）。兩頁在同一處交會——該頁第三張「圖」（依賴規則交給 CI）正是本頁 ② 節那條機構級趨勢的單專案落地形式，而本頁證明它目前**只有 Assess 級的機構背書與零量化實證**（**已被取代（2026-12-24）**：已有預印本等級的初步量化數據，見 ② 節），該頁把它列為建議做法時應一併知道這個強度。
 - [[AI-生成流程圖與架構圖]] — 工具選型層前作。本頁的 ArchAgent 數字補上該頁「無獨立 benchmark」的缺口，但要注意任務不同（架構恢復 vs 流程圖生成）；該頁的 Mermaid 實踐約定已撤銷，工具查證仍有效。
 - [[Uncle-Bob-的不讀碼約束閘門]] — 本頁 ② 節「架構約束當驗收界面」的最完整個案實作：那裡的 `dependency-checker` 與 CI 上的 acceptance-boundary-guard（只偵測、不阻擋，見 ② 節）正是 Thoughtworks 條目講的做法，只是出自單人專案而非企業實證。

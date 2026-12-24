@@ -48,7 +48,7 @@ Factory Missions 的分工（[12:03 起](https://www.youtube.com/watch?v=vGCJ7di
 - **Worker 依序接力**，不是平行的一群。每個 worker 做完一段交給下一個，下一個帶著乾淨的 context 接手；每個 worker 底下可以有平行的 subagent 做查資料、建檔這類小事。
 - **Validator 審的是別人寫的程式**，分兩種：scrutiny validator 跑 lint、型別與測試；user-testing validator 在自己的虛擬電腦裡實際點過應用，不管程式是怎麼寫出來的。
 
-以上是演講當時的產品。2026-12-24 的現況：Missions 正在淘汰，新的大型工作改開 [Workstreams](https://docs.factory.com/workstreams/overview)，由多個 agent 平行做，不再依序接力（官方文件）。
+以上是演講當時的產品；Missions 正在淘汰，由 [Workstreams](https://docs.factory.com/workstreams/overview) 接手，改由多個 agent 平行做，不再依序接力（官方文件，2026-12-24 查）。
 
 她舉的例子是一位工程師做程式庫遷移：別的產品交出看起來完成、實際上不能互動的假成品，要靠 agent 真的去點才看得出來。
 

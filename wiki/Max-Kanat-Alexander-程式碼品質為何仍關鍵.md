@@ -19,7 +19,7 @@ tags:
 
 ## 講者與立場
 
-- **背景核對**：Max Kanat-Alexander 現任 Capital One Executive Distinguished Engineer，專注開發者體驗（DevEx）、工程生產力與 AI 輔助開發。此前曾任 Bugzilla 開源專案首席架構師、Google Code Health 技術主管（並參與撰寫 *Software Engineering at Google* 的 Style Guides 與 Code Review 相關內容）、LinkedIn Developer Productivity & Happiness（DPH）團隊技術主管，著有 *Code Simplicity*（O'Reilly，2012）與 *Understanding Software*（Packt，2017）。
+- **背景**：Max Kanat-Alexander 現任 Capital One Executive Distinguished Engineer，曾任 Google Code Health 與 LinkedIn 開發者生產力團隊的技術主管，著有 *Code Simplicity*（[AI Engineer 講者頁](https://ai.engineer/speakers/max-kanat-alexander)）。
 - **立場與動機**：**整場沒有推銷任何自家或第三方產品**，也沒有揭露 Capital One 的內部工具名或成效數據。他延續自己十餘年來在 *Code Simplicity* 與 Google Code Health 的工程哲學（以「降低理解與維護複雜度」為核心），試圖把社群上「AI 時代程式碼品質到底重不重要」的極端口水戰，重構為可推理的決策框架。
 - **性質先講清楚**：這是一場**純概念框架與經驗論述**演講，沒有對照實驗、沒有量化數據，也沒有引用任何外部研究或 benchmark。可搬走的是拆題維度與工程實務方向，不是統計證據。
 
@@ -115,10 +115,8 @@ tags:
 
 | 演講說法或脈絡 | 回查結果 | 依據 |
 |---|---|---|
-| 講者身分：Capital One、長年做降低嚴謹成本的工作 | **對得上**：Max Kanat-Alexander 現任 Capital One Executive Distinguished Engineer；曾任 Bugzilla 首席架構師、Google Code Health 技術主管、LinkedIn Developer Productivity & Happiness 技術主管；著有 *Code Simplicity*（O'Reilly，2012）與 *Understanding Software*（Packt，2017），並為 *Software Engineering at Google*（O'Reilly，2020）Style Guides 與 Code Review 相關內容貢獻者 | [AI Engineer 講者頁](https://ai.engineer/speakers/max-kanat-alexander)、O'Reilly 與 codesimplicity.com 公開資料 |
 | 演講場次與發佈日期 | **需區分上傳日與錄製日**：YouTube `bU5gDVyu_28` 上傳日為 2026-10-21（長約 16:23）；raw 正文與逐字稿均未明說實際錄製場次（**已被取代（2026-12-18）**：現行官方網頁的場次欄寫明是 AI Engineer New York 2026，2026-10-12 至 14，講者所屬 Capital One；raw 漏抓這一欄。`aiecode2025` 只是素材站路徑前綴，2025 年的場次也用，不能據以判斷年份），不應把 2026-10-21 當成演講發生日 | [[AI-Engineer-Kanat-Alexander-Does-Code-Quality-Still-Matter]] |
 | 「理解＋執行」與複雜度複利框架 | **是講者既有著作脈絡的 AI 時代延伸**：他 2012 年 *Code Simplicity* 已提出軟體設計方程式 `D = V / (E + M)`（價值除以實作加維護投入）、Law of Change 與 Law of Defect Probability，核心皆是把維護與修改難度當一等問題；本場再補入「可拋棄 vs 耐用」光譜 | *Code Simplicity*（O'Reilly，2012）公開摘要與 codesimplicity.com |
-| Chromium 整體過於複雜，但 URL parser 可作為獨立可理解元件 | **對得上**：Chromium 整體規模約 3,500–4,300 萬行等級，其中 `url/` 目錄（含 `GURL`、`url_parse.*`、`url_canon*`）確為相對獨立、專責拆解與正規化 URL 各段的子元件，是貼切的舉例 | Chromium 原始碼目錄結構與公開行數估計 |
 | 每個服務提供 in-memory fake 讓測試快速且確定性 | **有成熟的業界前例**：這正是 Google 測試文化的核心做法之一（*Software Engineering at Google*「Test Doubles」章主張高保真 fake 優於 mock，且通常由真實服務擁有者維護）；但「用 coding agent 生成並大規模推廣 in-memory fake」在演講中沒有附成效或漂移率數據 | *Software Engineering at Google*（O'Reilly，2020） |
 | 流程內工具要低誤報、同時主張「maximum strictness」 | **兩句合起來需要但書**：Google 靜態分析平台 Tricorder 的公開論文（Sadowski et al., *Lessons from Building Static Analysis Tools at Google*, CACM 2018）指出，進入 code review 流程的分析器須將 effective false positive rate 壓在 **10% 以下**，且對大型既有碼庫採先清理既有違規再鎖緊（ratchet）或僅檢新改動，而非對舊碼庫硬開全部最嚴規則。講者強調的是「一開始就開（up front）」，落地既有專案時不可漏掉這個前提 | Sadowski et al., CACM 2018；*Software Engineering at Google* Static Analysis 章 |
 | 可拋棄軟體將「比任何其他軟體多十萬倍」（逐字稿 6:12 段） | **口頭誇飾，無依據**：閱讀頁改寫為「dramatically more common」，未保留十萬倍數字 | 逐字稿與閱讀頁比對 |

@@ -60,7 +60,7 @@ agent 可以花幾小時摸清楚怎麼做，把事情做完，明天的執行�
 
 他的建議順序：先自動收集 trace，再把**結果**記在 trace 旁邊，即使結果晚到（報價的出稿時間馬上知道，工程師的修正意見晚很多）；先修 harness、工具與 context，剩下的失敗才拿來決定要訓練什麼。
 
-真要動到權重，他點名的 Prime Intellect [Model Factory](https://www.primeintellect.ai/blog/introducing-model-factory) 已在 2026-11-18 推出，可自助提交 RL 或監督式微調、按 GPU 小時計費，不必自建訓練設施。它的 [checkpoint 預設關閉](https://docs.primeintellect.ai/hosted-training/getting-started)，不先開就沒有版本可回退（廠商文件，未實測）。
+真要動到權重，他點名的 Prime Intellect 有託管訓練服務，但 [checkpoint 預設關閉](https://docs.primeintellect.ai/hosted-training/getting-started)，不先開就沒有版本可回退（廠商文件，未實測）。
 
 ## 強度與限制
 

@@ -44,7 +44,7 @@ tags:
 
 風險評估與審查意見兩條輸入彙整到團隊政策。示例中兩個同為 Medium 的 PR，只有一個能核准；他說差別不在風險維度，但沒點名是哪一項檢查造成的，只舉例團隊可以另外要求所有審查意見都處理過（處理可以是說明 reviewer 為何錯）。
 
-Qodo 已能把這套政策寫成條件式，例如沒有高嚴重度意見且 merge risk 為 low 才核准（[官方文件](https://docs.qodo.ai/governance/manage-workflows-in-git)，Beta，2026-12-24 查）。另有演講沒提的 [approval guards](https://docs.qodo.ai/governance/set-up-approval-workflows)，自建流程時值得照抄：指定的 repo、路徑或作者永不自動核准，優先於任何條件式。
+演講沒提、但自建流程時值得照抄的是 Qodo 的 [approval guards](https://docs.qodo.ai/governance/set-up-approval-workflows)：指定的 repo、路徑或作者永不自動核准，優先於任何條件式（官方文件，2026-12-24 查）。
 
 ## Work package 與自評偏差
 

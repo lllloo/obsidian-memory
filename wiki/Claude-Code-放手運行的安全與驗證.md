@@ -49,23 +49,19 @@ Lydia Hallie 是 Anthropic Claude Code 團隊的 Member of Technical Staff（官
 | 預設只信任目前資料夾與 repo，可用白話設定信任範圍 | **成立**：寫在 `autoMode.environment`；分類器不讀 repo 內 `.claude/settings.json` 的 `autoMode`，避免 repo 替自己加白名單 | [Auto mode config](https://code.claude.com/docs/en/auto-mode-config) |
 | 真人只抓到約 14% 危險指令，auto mode 擋下 89% | **成立但情境受限**：1,053 位受測者在測試環境中各遇到一個植入的明顯危險指令（143 對 937），不是在自己的專案裡 | [Anthropic 部落格](https://claude.com/blog/auto-mode-default-in-claude-code) |
 | deny 規則先於分類器，連 `cat .env` 也擋 | **成立，有邊界**：擋得到 Claude Code 認得的檔案指令，擋不到腳本間接讀檔或未點名檔案的 `grep -r` | [Permissions](https://code.claude.com/docs/en/permissions) |
-| 沙箱由作業系統強制，只管 shell 指令 | **成立**：`~/.ssh` 預設可讀要另外擋；內建檔案工具、MCP 與 hook 都在沙箱外。前半句**已被取代（2026-12-24）**：v2.1.341 起，沙箱內的指令預設讀不到 `~/.ssh`（`known_hosts`、公鑰等除外）、`~/.aws`、`~/.config/gcloud` 等常見憑證，部分 Claude Desktop session 除外；沙箱外的 Read 工具、hook、MCP 仍讀得到（[官方清單](https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default)，未實測） | [Sandboxing](https://code.claude.com/docs/en/sandboxing) |
+| 沙箱由作業系統強制，只管 shell 指令 | **成立**：內建檔案工具、MCP 與 hook 都在沙箱外。演講說 SSH key 要另外加規則，這點**已被取代（2026-12-24）**：v2.1.341 起，沙箱內的指令預設讀不到 `~/.ssh`、`~/.aws` 等常見憑證，部分 Claude Desktop session 除外；沙箱外的 Read 工具、hook、MCP 仍讀得到（[官方清單](https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default)，未實測） | [Sandboxing](https://code.claude.com/docs/en/sandboxing) |
 | cloud session 沒有本機 `.env`、SSH key、GitHub token，network secret 不給模型看 | **成立**：network secret 限 Anthropic 託管環境；模型看不到金鑰，但仍能透過 proxy 使用它呼叫對應 host | [Cloud environments](https://code.claude.com/docs/en/cloud-environments) |
 | 測試失敗要用 exit 2，exit 1 不會擋 | **成立**：`TaskCompleted`、`Stop` 可被 exit 2 擋下，但 stdout 空白且 stderr 含 `No such file` 或 `can't open` 時仍會放行，見「怎麼落地」第 4 點；`PostToolUse` 只能把錯誤回給 Claude，因為工具已執行 | [Hooks](https://code.claude.com/docs/en/hooks) |
-| Projects 會拆任務、自動管理 context | **成立**：仍是 public beta，只開放 Pro、Max、Ultra 並逐步推出，消耗額度也比單一 session 快。方案範圍**已被取代（2026-12-24）**：Team 與 Enterprise 也能用，看不到入口就請組織 Owner 開啟；個人方案仍逐步推出，可登記候補 | [Projects](https://code.claude.com/docs/en/claude-projects) |
+| Projects 會拆任務、自動管理 context | **成立**：仍是 public beta，消耗額度也比單一 session 快 | [Projects](https://code.claude.com/docs/en/claude-projects) |
 
 ### 第二輪回查（2026-11-19，讀官方文件原文）
 
 | 演講主張 | 查證結果 | 依據 |
 |---|---|---|
-| `/doctor prompt-audit` 會檢查 `CLAUDE.md` 與 skills 中新模型不需要的內容 | **成立且範圍更廣**：預設涵蓋 `CLAUDE.md`、`CLAUDE.local.md`、`AGENTS.md`，以及 `.claude/` 與 `~/.claude/` 下的 rules、skills、commands、subagents、output styles；也抓指向不存在檔案的指令與互相矛盾的指令。只產出報告與建議修改，你同意才動檔；可傳路徑只審單一檔案或目錄。它透過內建的 `/claude-api` skill 執行，該 skill 被停用時無法使用 | [Memory：Audit your instruction files](https://code.claude.com/docs/en/memory)、[Best practices](https://code.claude.com/docs/en/best-practices) |
-| auto mode 八月起成為預設 | **成立**：Anthropic 部落格 2026-08-07 公告，自 08-14 起 Pro、Max、Team 的新 session 預設 auto mode；已自設其他預設者可能看到一次性切換提示 | [Anthropic 部落格](https://claude.com/blog/auto-mode-default-in-claude-code) |
-| deny 規則先於分類器，分類器看不到 | **成立**：官方決策順序第一步就是 allow／ask／deny 規則，命中即結案；其餘才送分類器 | [Permission modes：How the classifier evaluates actions](https://code.claude.com/docs/en/permission-modes) |
-| 開沙箱後 deny 規則會交給作業系統 | **成立，限 `Read`／`Edit` deny**：沙箱設定會吸收 `Read` 與 `Edit` 的 deny 規則；反過來，沙箱的 `denyRead` 擋不到內建 Read 工具，兩邊要各自設。另有 `sandbox.credentials` 可同時擋 `~/.ssh` 這類檔案，並在沙箱指令執行前移除 `GITHUB_TOKEN` 等環境變數 | [Sandboxing](https://code.claude.com/docs/en/sandboxing) |
-| cloud 預設網路只通套件 registry 與 GitHub | **成立**：新環境預設 Limited 並勾選 Allow package managers，可連預設 allowlist（套件 registry、GitHub、雲端 SDK）加上你列的 domain；環境也可設 setup script 與環境變數 | [Cloud environments](https://code.claude.com/docs/en/cloud-environments) |
-| CI auto-fix 讓 Claude 自動修失敗的檢查 | **成立**：需安裝 Claude GitHub App；可在 cloud session 的 PR 選單開、在終端對 PR 分支跑 `/autofix-pr`，或貼 PR URL 請它接手 | [Claude Code on the web：Auto-fix](https://code.claude.com/docs/en/claude-code-on-the-web) |
+| `/doctor prompt-audit` 會檢查 `CLAUDE.md` 與 skills 中新模型不需要的內容 | **成立且範圍更廣**：也涵蓋 `AGENTS.md`、rules、commands、subagents 等檔，並抓互相矛盾的指令；只產出報告與建議修改，你同意才動檔 | [Memory：Audit your instruction files](https://code.claude.com/docs/en/memory)、[Best practices](https://code.claude.com/docs/en/best-practices) |
+| 開沙箱後 deny 規則會交給作業系統 | **成立，限 `Read`／`Edit` deny**：沙箱設定會吸收 `Read` 與 `Edit` 的 deny 規則；反過來，沙箱的 `denyRead` 擋不到內建 Read 工具，兩邊要各自設 | [Sandboxing](https://code.claude.com/docs/en/sandboxing) |
 | merge when ready：檢查全過由 GitHub 自動合 | **成立，是 GitHub 自身功能**：auto-merge 在所有必要 review 與 status check 通過後合併，需 repo 先啟用；「Merge when ready」是 merge queue 分支上的變體。沒寫 required checks 的 repo 等於沒有閘門 | [GitHub Docs：Automatically merging a pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/automatically-merging-a-pull-request) |
-| orchestrator 與 thread 可設不同模型，context 自動管理 | **成立，但預設不是她的配置**：Projects 分 **Coordinator model／effort** 與 **Thread model／effort**；新專案預設全用 Opus，thread 高 effort、對話低 effort（**已被取代（2026-11-30）**：現行文件寫新專案仍全用 Opus，但 thread 為 medium effort、對話為 low；重視驗證的工作要自行在 Project settings > General 調高；**已被取代（2026-12-24）**：文件不再載明新專案的預設模型與 effort，設定項也改為 **Threads**（模型與 effort）和 **Coordinator**（只有模型），開工前要自己看 Threads 的值）。「主 session 用 Fable、thread 用 Opus」是她個人偏好。thread 會自動 compact，對話只依近期訊息、近期 thread 與 project memory 運作，絕不能遺失的要寫進 project memory | [Projects](https://code.claude.com/docs/en/claude-projects) |
+| orchestrator 與 thread 可設不同模型，context 自動管理 | **成立**：coordinator 與 thread 可分開設，開工前要自己看 Threads 的模型與 effort。「主 session 用 Fable、thread 用 Opus」是她個人偏好。thread 會自動 compact，對話只依近期訊息、近期 thread 與 project memory 運作，絕不能遺失的要寫進 project memory | [Projects](https://code.claude.com/docs/en/claude-projects) |
 
 ## 影片沒講清楚的缺口
 
@@ -74,8 +70,7 @@ Lydia Hallie 是 Anthropic Claude Code 團隊的 Member of Technical Staff（官
 - **cloud 不是零風險**。機器可丟棄，但 push、connector 訊息和 network secret 對應的 API 呼叫都會留下後果。無論網路層級怎麼設，GitHub、已啟用的 MCP connector 與 network secret 的 host 都仍可連到。
 - **auto mode 不能取代高風險審查**。部落格的受控實驗有利於 auto mode，但 Anthropic 較早的[工程文](https://www.anthropic.com/engineering/claude-code-auto-mode)在真實越權動作資料集上回報 17% 漏判，並說它不能直接取代高風險基礎設施的仔細人工審查。兩者資料集不同，數字不可相減。會讀外部內容的工作風險更高：安全研究者 Johann Rehberger 在 2026-08 [示範](https://embracethered.com/blog/posts/2026/breaking-claude-code-opus-5-and-automode/)，只請 Claude 摘要一個網頁，就能在 auto mode 下誘使它執行惡意程式，每種變體 5 次中成功 3 到 4 次（測的是 Opus 5、樣本小且攻擊經反覆調整，不可外推）。據他轉述，Anthropic 回覆 auto mode 只是盡力而為的分類器，真正的邊界是 OS 隔離與網路出口控制。
 - **無人值守也可能停下**。分類器連續擋 3 次或累計擋 20 次，auto mode 會暫停並改回詢問。但不一定會停住：終端出現倒數提示時，兩分鐘沒回答就擋下該動作、Claude 繼續做；沒有人能回應提示的 `-p` 執行也會繼續（[官方文件](https://code.claude.com/docs/en/permission-modes#repeated-block-thresholds)）。所以跑完要確認關鍵步驟沒有被擋掉，互動 session 可看 `/permissions` 的 Recently blocked。
-- **auto mode 有更新期限**。2027-02-16 起，需要 v2.1.345 以上，且 session 能用伺服器端分類器審查；否則原本由分類器檢查的動作會改成跳提示，`-p` 與背景 session 則直接拒絕。釘住舊版 CLI，或經 LLM gateway 連線的流程要先[照官方步驟檢查](https://code.claude.com/docs/en/auto-mode-classifier-billing#keep-auto-modes-checks)（官方預告，日期可能再改）。
-- **Auto-fix 有副作用**。它需要安裝 Claude GitHub App，回覆會以你的帳號發出並標示來自 Claude Code，可能觸發靠留言驅動的自動化；base branch 前進造成的衝突也不會自動處理。要連衝突一起處理，可在自己的 session 用 [`/ship` 或 `/steward`](https://code.claude.com/docs/en/ship-command) 監看 PR，但它會用你的憑證在本機執行 PR 分支與 base branch 的程式，只適合信任所有能推送者的 repo；Team／Enterprise 另有雲端的 [PR Steward](https://code.claude.com/docs/en/pr-steward)（public beta）。
+- **Auto-fix 有副作用**。它需要安裝 Claude GitHub App，回覆會以你的帳號發出並標示來自 Claude Code，可能觸發靠留言驅動的自動化；base branch 前進造成的衝突也不會自動處理。要連衝突一起處理，可在自己的 session 用 [`/ship` 或 `/steward`](https://code.claude.com/docs/en/ship-command) 監看 PR，但它會用你的憑證在本機執行 PR 分支與 base branch 的程式，只適合信任所有能推送者的 repo。
 - **在對話裡講的邊界會被 compact 掉**。官方文件說 auto mode 分類器每次檢查都從 transcript 重讀使用者講過的邊界，context compaction 若刪掉那則訊息，邊界就失效；要硬保證就寫 deny 規則（[Permission modes](https://code.claude.com/docs/en/permission-modes)）。這正好支持她「做不得錯的事要寫成規則」的準則，但她沒點出這條失效路徑。
 - **hook 壞掉時預設是放行**。她只講了 exit 2；官方文件另說明 hook 本身失敗（路徑打錯、腳本崩潰、逾時）在多數事件上算非阻擋錯誤，動作照常進行，等於政策 hook 失效時全部放行；要改成失敗即阻擋，需在 `command`／`http`／`mcp_tool` hook 設 [`"onFailure": "block"`](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)（`mcp_tool` 需 2.1.328 以上）。但 `onFailure` 對 `Stop`、`SubagentStop`、`TaskCompleted`、`TeammateIdle` 無效，這些完成閘門自己壞掉時會放行，只能靠 CI 兜底（[Hooks](https://code.claude.com/docs/en/hooks)）。
 - **驗證點的測試可能是 Claude 自己寫的**。演講的驗證點設計預設測試本身可信，但若測試也由同一 session 產出，就有循環驗證問題，見下方「張力」。
@@ -83,7 +78,7 @@ Lydia Hallie 是 Anthropic Claude Code 團隊的 Member of Technical Staff（官
 ## 怎麼落地
 
 1. 先分「做錯能不能收回」：寫錯程式可交給模型；讀到金鑰、丟掉未提交修改、資料外送要寫成規則或由環境限制。
-2. 本機長跑時開沙箱，加上金鑰路徑限制，並關閉沙箱外重試；完全沒人看著時，改在容器、VM 或 cloud session 裡跑整個 Claude Code。WSL2 需要 `bubblewrap` 與 `socat`。
+2. 本機長跑時開沙箱，加上金鑰路徑限制，並關閉沙箱外重試；完全沒人看著時，改在容器、VM 或 cloud session 裡跑整個 Claude Code。
 3. 需要離開本機環境時改用 cloud session，把外部 API 金鑰設成 network secret，網路維持最小範圍。
 4. 用測試、build、截圖等可判定的驗證點約束過程。一定要跑的放 hook，腳本失敗時明確 `exit 2`，並把原因寫到 stderr。`Stop` 與 `TaskCompleted` 有個陷阱：stdout 空白而 stderr 含 `No such file` 或 `can't open` 時，Claude Code 會當成腳本不存在而[放行](https://code.claude.com/docs/en/hooks#exit-code-output)，測試輸出很容易碰到；較穩的寫法是在 stdout 印 `{"decision":"block","reason":"..."}` 並 `exit 0`。`Stop` hook 要檢查 `stop_hook_active`，避免卡在永遠無法滿足的條件。
 5. CI 是所有 session 共用的最後關卡。Lydia 團隊的做法是由全新 context 的 Claude 先審 PR，再由另一組 agent 複查問題；文件類改動可不經人工，一般改動一人、高風險改動兩人。這是單一團隊經驗，不是通用標準。

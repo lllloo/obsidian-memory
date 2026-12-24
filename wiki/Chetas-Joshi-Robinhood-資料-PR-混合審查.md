@@ -152,8 +152,7 @@ agent 產出的形狀跟好的人類 reviewer 一樣：
 3. **依變更類型給搜尋目標**。例如「改欄位型別或欄位名稱時：搜尋 repo 中所有讀寫這個欄位的 job、query、export 與其他表」「改權限設定時：列出新增的可存取者」。改 DB 欄位型別這類情境可以直接要求 agent 回報下游寫入端的欄位型別，抓「上游加寬、下游仍窄」。
 4. **要求報告搜過哪裡**。在 review 指示中加一條：找不到消費者時，只能寫「在 X、Y、Z 沒找到」，不能寫「沒有消費者」。並請它列出 repo 外可能的讀者（排程 SQL、BI dashboard、其他 repo），交給你自己確認。
 5. **保護性類別寫成固定規則，不靠 agent 自評**。在 `AGENTS.md`／`CLAUDE.md` 或 review skill 中列出永遠要你親自看的類別：權限與敏感資料、改變資料語意的 migration、agent 自認沒把握的判決。agent 對這些只寫風險與理由，不給「可以合」的結論。
-   - 想讓規則真的擋住合併，Claude Team 與 Enterprise 方案可用 [Claude Approvals](https://code.claude.com/docs/en/approvals.md)（公開 beta，只支援 github.com）：在 `.claude/approvals.yml` 依路徑設定要幾個人核准、Claude 能不能核准，先用 observe mode 試跑（模型審查照樣計費）。
-   - 保護路徑要寫成不帶條件的規則，並用 `"!pr/authors"` 排除作者：`seats: 1` 作者自己就能滿足，PR 裡的文字也能影響 classifier 的判斷。規則讀不到 CI 結果，所以這項檢查和 CI 要在 GitHub 各自設成必要檢查才會擋（[規則說明](https://code.claude.com/docs/en/approvals-github-rules.md)；官方文件一手，未實測）。
+   - 想讓規則真的擋住合併，Claude Team 與 Enterprise 方案可用 [Claude Approvals](https://code.claude.com/docs/en/approvals.md)。保護路徑要寫成不帶條件的規則（PR 裡的文字能影響 classifier 的判斷），並排除作者自己核准（`seats: 1` 作者自己就能滿足）。規則讀不到 CI 結果，得和 CI 在 GitHub 各自設成必要檢查才會擋（[規則說明](https://code.claude.com/docs/en/approvals-github-rules.md)；官方文件一手，未實測）。
 6. **發現下游風險時改順序，不只是退回**。先改下游（加寬目的欄位、更新讀者），再合上游。
 7. **把每次不同意寫下原因，定期改規則**。不同意 review 結論時，回覆要附原因。累積幾次後（例如每週）手動整理成 review 規則；漏抓的案例改寫成「觸發條件＋搜尋目標」格式的新規則。能進一步變成腳本的，按第 1 步移到確定性層。
 8. **記兩種錯**。簡單記一份清單：agent 放過但其實有問題的（miss）、agent 擋下但其實沒事的（false escalation）。後者太多時，表示 review 指示缺 context，而不是要再加嚴。

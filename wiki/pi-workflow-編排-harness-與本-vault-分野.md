@@ -2,7 +2,7 @@
 title: pi-workflow 編排 harness 與本 vault 的分野
 description: 把命名工作流 CLI 定位為編排層，對照知識組織層的職責，評估既有工具覆蓋、可借鑑處與不引入理由
 created: 2026-07-15
-updated: 2026-10-07
+updated: 2026-12-24
 verified: 2026-12-24
 source: "https://github.com/AgwaB/pi-workflow"
 published: ""
@@ -21,9 +21,7 @@ tags:
 
 ## 它是什麼（編排層）
 
-- **6 種 stage pattern**（截至查核時 README 列舉，數量與命名以官方為準）：`single`（單步）／`foreach`（扇出）／`reduce`（綜合）／`loop`（有界重複）／`dag`（巢狀圖）／`dynamic`（自適應編排）。
-- **4 個內建命名流程**（同上，數量隨版本可增減）：deep-research（查證＋附引用建議）、deep-review（多視角 code/design 審查）、spec-review（需求可追溯）、impact-review（變更風險分析）。
-- run artifact 存 `.pi/workflows/`，可檢視可續跑；`workflow-guide` skill 供自建專案流程的 scaffold＋validate。安裝需 Node 22+（確切 minor/patch 版以官方 changelog 為準）。
+stage pattern 與內建流程清單見 [README](https://github.com/AgwaB/pi-workflow)；下文會用到的是 `foreach`（扇出）、`reduce`（綜合）、`dynamic`（自適應編排）三種 pattern，以及 deep-research、deep-review（多視角 code/design 審查）、spec-review（需求可追溯）、impact-review（變更風險分析）四個內建流程。
 
 用 [[Building-Effective-Agents-Anthropic]] 的二分法定位：pi-workflow 屬 **workflow**（LLM 與工具走**預先定義的程式碼路徑**、路徑固定可預測），不是動態自主的 agent。其 stage pattern 直接對應該文五種編排模式：`foreach`＋`reduce` 是**路徑固定**的 parallelization（stage graph 形狀預先定義；扇出項目則由上游 control artifact 於執行時給出 JSON 陣列，[README](https://github.com/AgwaB/pi-workflow) 稱 dynamic fan-out，官方一手；「路徑固定」指 stage 結構而非扇出項目），而 [[多智能體研究系統-Anthropic]] 的 orchestrator-worker 關鍵在**子任務非預先定義、由主控動態委派**，較貼近 pi-workflow 的 `dynamic`（自適應編排）pattern，不是 `foreach`＋`reduce`。
 

@@ -124,10 +124,8 @@ Evaluator 要不要留，也得按模型重測：配套文章說，任務超出�
 - 遊戲製作器與音樂 app 各是單次 run 的結果，沒有重複實驗，也沒有對照不同 harness 的受控比較；時間與金額是投影片上的自報值。
 - 勿引用：Sonnet 4.5 可連跑約 30 小時，閱讀頁註明講者沒有指明 benchmark；Boris Cherny 貼文的 30 天 259 個 PR、497 個 commit 是投影片轉述的自述。
 - context anxiety 在哪一代消失，演講說是 Opus 4.5 到 4.6，閱讀頁指出配套文章寫的是 Sonnet 4.5 到 Opus 4.5；[[Agent-Harness-Engineering-框架綜述]] 記的是文章的版本。
-- auto mode、Agent Teams、Playwright MCP 等功能的行為隨版本而變，以官方文件為準；閱讀頁特別提醒 auto mode 不是全面的安全保證。2026-12-24 查到的現況：
-  - 較新版 Claude Code 的互動式終端與 VS Code session，沒有另外設定時預設從 auto mode 開始（模型不支援或被設定關閉時退回 Manual）；`claude -p` 與 Agent SDK 仍從 `default` 開始，無人看管的腳本要自己指定（[權限模式文件](https://code.claude.com/docs/en/permission-modes)）。
-  - 只需要由另一個模型判定「做完了沒」時，可用內建的 [`/goal`](https://code.claude.com/docs/en/goal)；它只看對話內容，不會像這裡的 evaluator 去操作應用程式。
-  - Sonnet 4.5 已從 Claude API 退役，Opus 4.5 將於 2027-01-22 退役，沿用舊 harness 要換模型（[退役時程](https://platform.claude.com/docs/en/about-claude/model-deprecations)）。
+- auto mode、Agent Teams、Playwright MCP 等功能的行為隨版本而變，以官方文件為準；閱讀頁特別提醒 auto mode 不是全面的安全保證。
+- 只需要由另一個模型判定「做完了沒」時，可用內建的 [`/goal`](https://code.claude.com/docs/en/goal)；它只看對話內容，不會像這裡的 evaluator 去操作應用程式（2026-12-24 查）。
 
 ## 相關頁面
 

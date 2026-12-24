@@ -34,7 +34,7 @@ Simionescu 的說法是 dashboard 和查詢語言都是人與資料之間的翻�
 [3:26](https://www.youtube.com/watch?v=YiFqcu9YA38&t=206s) 列出三個問題：
 
 - **agent 不會記得**。每段對話從零開始，昨天在 Slack 把連結格式弄錯，今天照樣弄錯。skill 能補，但 skill 也占 context。
-- **工具定義太多**。接夠多 server 會把上千個工具定義倒進 context window，Composio 的 GitHub toolkit 一個就超過 200 個工具。投影片示例中 MCP 工具占了 1.0M context window 裡的 690.6k。模型會拿錯工具，或搞不清哪個呼叫要先做。這點取決於 client：Claude Code 現在[預設延後載入 MCP 工具](https://code.claude.com/docs/en/mcp.md)，開場只放工具名稱與 server 說明，用到才抓定義；較舊的模型、少數部署方式，以及被設定成預先載入的 server 例外（官方文件，2026-12-24 查閱；其他 client 未查）。
+- **工具定義太多**。接夠多 server 會把上千個工具定義倒進 context window，Composio 的 GitHub toolkit 一個就超過 200 個工具。投影片示例中 MCP 工具占了 1.0M context window 裡的 690.6k。模型會拿錯工具，或搞不清哪個呼叫要先做。這點取決於 client：Claude Code 現在[預設延後載入 MCP 工具](https://code.claude.com/docs/en/mcp.md)，用到才抓定義，有少數例外（官方文件，2026-12-24 查閱；其他 client 未查）。
 - **app 彼此隔離**。每個 MCP server 只認得自己，任務一跨兩個 app，串接的工作就回到人身上。
 
 Simionescu 的比喻：MCP 給了 agent 進每個 app 的門，卻讓它站在幾千個互不相通的房間裡，沒有地圖，也不記得來過。

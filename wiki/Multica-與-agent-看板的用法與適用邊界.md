@@ -32,25 +32,17 @@ Multica 迭代很快（patch 版常以數天為週期發佈），下文機制描
 
 multica-cli 的 `SKILL.md` 原文：「Status changes are not cosmetic」「Mention links are actions, not decoration」。（強度：官方 org 的操作指南，主 repo 的 `assigning-issues.mdx` 也有同樣的 `--no-start` 範例；原文用 can enqueue，是「可能」觸發）
 
-| 操作 | 實際效果 |
-|---|---|
-| 指派 agent 為 assignee | 沒有未完成 blocker 時，run 排入佇列就開始。有未完成 blocker（手動設的，或前面 stage 的 sub-issue）時，指派 agent／squad 或移出 `backlog` 都**不會**啟動 run；blocker 全部解除後才自動啟動，issue 仍在 `backlog` 則等它離開；直接 @mention 與留言回覆不受此限（[issues.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/issues.mdx)，2026-11-30 讀；[v0.13.0](https://github.com/multica-ai/multica/releases/tag/v0.13.0) 加入，#10279） |
-| 在留言 @agent | 排入該 agent 的 run，**不改 assignee**（`/docs/agents` 原句 "without changing the issue's assignee"） |
-| @squad | 排入 squad leader 的 run |
-| @member（人） | 只通知 |
-| `issue status`／`assign`／`update` | 預設可能排入新 run，例如 `backlog`→`todo` 會喚醒被指派者；只想記錄要加 `--no-start` |
-| 移到 `backlog` | 暫停已指派給 agent 的 issue（parks）。**已被取代（2026-12-24）**：`backlog` 是否暫停不再寫死，改由每個狀態的 **Auto-start** 開關決定（Settings → Workflows → Status library）。新 workspace 的 `backlog` 預設開啟 auto-start，指派後就會起 run；既有 workspace 沿用原設定；admin 可對 `backlog` 與非終態的自訂狀態切換，`todo` 一律 auto-start，`done`／`closed` 類永不自動起 run。上一列與本表提到的「`backlog`」暫停語意，現在都要讀成「parked status」（[assigning-issues.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/assigning-issues.mdx)、[PR #12992](https://github.com/multica-ai/multica/pull/12992)，2026-12-17 合併；強度：官方文件與 PR 說明一手核對，未實測；multica-cli 的 `SKILL.md` 仍寫「`backlog` parks an agent-assigned issue」，兩處文件尚未一致） |
-| 在回覆裡重複 @agent | 可能再觸發一個 run，形成迴圈並多花錢 |
+各操作的完整規則見官方 [issues.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/issues.mdx) 與 [assigning-issues.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/assigning-issues.mdx)，容易誤觸或誤判的是這幾點：
 
-agent 另外沒有 inbox，也收不到 `@all`；對 agent 的 @mention 是執行觸發，不是通知。
+- 指派 agent、在留言 @agent、改狀態都可能排入新 run。用 CLI 的 `issue status`／`assign`／`update` 時，只想記錄要加 `--no-start`。
+- 在回覆裡重複 @agent 可能再觸發一個 run，形成迴圈並多花錢。
+- `backlog` 不保證是暫停。是否自動起 run 由每個狀態的 Auto-start 開關決定，新 workspace 的 `backlog` 預設開啟，指派後就會起 run，既有 workspace 沿用原設定；multica-cli 的 `SKILL.md` 仍寫「`backlog` parks an agent-assigned issue」，兩處文件尚未一致（2026-12-24 核對；官方文件與 [PR #12992](https://github.com/multica-ai/multica/pull/12992) 一手，未實測）。
 
-**狀態模型**：內建 7 個狀態 `backlog | todo | in_progress | in_review | done | blocked | cancelled`，見 `SKILL.md` 與 `server/migrations/001_init.up.sql` 的 CHECK 約束。後來改成每個 workspace 可自訂狀態：每個自訂狀態對應 7 個 canonical category 之一，看板依 category 分欄，狀態目錄也會注入 agent brief（release notes #7065、#7306）。**已被取代（2026-10-13）**：#7065 的 7-category 模型已由 [PR #8261](https://github.com/multica-ai/multica/pull/8261)（2026-09-14 合併）收斂為 4 個 lifecycle category `unstarted | started | done | closed`，7 個內建狀態仍保留；看板、清單、swimlane、篩選、排序一律依**個別 status** 分欄（`Code Review` 與 `QA` 同屬 started 仍各自一欄），category 只是內部生命週期分類；API wire 層為相容既有 client 仍保留 7 值 category enum。狀態目錄注入 agent brief（#7306）未被推翻。自訂狀態**不繼承**內建 In Review 的 autopilot 完成行為（現行 issues.mdx 明列不繼承 Backlog parking、In Review autopilot completion、Blocked failure、In Progress recovery）。（強度：一手 PR #8261／#8438 與官方 issues.mdx 原句；看板實際 UX 仍未親眼看過）**已被取代（2026-12-24）**：issues.mdx 已不再逐項列舉，現行原句只說自訂狀態不會自動取得內建狀態的特殊行為（"does not automatically gain the special behavior of a built-in status"），並補上例外：admin 可把任何非終態自訂狀態的 Auto-start 關掉，使它成為 parked status。所以「不繼承 Backlog parking」已不成立（可手動設定）；In Review autopilot completion 等其餘三項不繼承的說法，現行文件只剩概括句、未逐項寫明（[issues.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/issues.mdx)，官方文件一手核對，未實測）。
-
-**人類把關點在 `in_review`**：agent 交付時自己把 issue 移到 `in_review`，不會移到 `done`。README 原句：「nothing ships without a human saying so」。這是預設行為；專案設了 workflow 時，agent 改依該 workflow 的步驟與交接指示，移入帶 handoff 的步驟可能換 assignee 並啟動下一個 agent（[issues.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/issues.mdx)，2026-11-30 讀），`in_review` 這個把關點就不一定存在。（強度：一手官方文件）
+**人類把關點在 `in_review`**：agent 交付時自己把 issue 移到 `in_review`，不會移到 `done`。README 原句：「nothing ships without a human saying so」。這是預設行為；專案設了 workflow 時，agent 改依該 workflow 的步驟與交接指示，移入帶 handoff 的步驟可能換 assignee 並啟動下一個 agent（[issues.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/issues.mdx)，2026-11-30 讀），`in_review` 這個把關點就不一定存在；自訂狀態也不會自動取得內建狀態的特殊行為。（強度：一手官方文件）
 
 ## Squad：Squad Instructions 只到 leader（已被取代（2026-11-30）：成員也會收到，見下）
 
-依官方文件，Multica 先喚醒 leader，leader 再用 @mention 把工作交給成員，每個被 mention 的成員各自觸發一次新 run。這是預設的「Leader assigns」模式。另有「Members hand off directly」：leader 派第一步並處理例外，成員可直接 @ 下一位而不喚醒 leader；同兩人來回滿 3 輪、一個 issue 24 小時內滿 20 次成員交接、成員 run 失敗，或回覆沒指名下一位時，交回 leader，上限為固定值（[squads.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/squads.mdx)，2026-11-30 讀）。
+依官方文件，Multica 先喚醒 leader，leader 再用 @mention 把工作交給成員，每個被 mention 的成員各自觸發一次新 run。這是預設模式，另有成員可直接交接、不喚醒 leader 的模式（[squads.mdx](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/squads.mdx)，2026-11-30 讀）。
 
 **原始碼顯示 Squad Instructions 只注入 leader**（強度：一手原始碼，2026-09-15 main）：
 
@@ -73,11 +65,7 @@ agent 另外沒有 inbox，也收不到 `@all`；對 agent 的 @mention 是執�
 
 ## Project resource：local_directory 是逃生口
 
-官方 `project-resources.mdx`（強度：一手官方文件）：
-
-- **`github_repo`** 預設 worktree 模式，同一 repo 可以無上限併發。
-- **`local_directory`** 官方原話是「an escape hatch, not a more convenient default」，給無法重新 clone 的情境用，例如幾十 GB 的遊戲專案。預設 `in_place`：agent 直接改你目前的分支與未提交檔案，而且一次只跑一個 run，後到的進 `waiting_local_directory`。
-- **`local_directory` + `worktree`**：每個 run 在 runtime 自己的目錄開一個 git worktree，未提交的修改會先重放進去，成果留在 `agent/<agent>/<issue>` 分支（一個 issue 一條，不是一個 run 一條）。同一 issue 的後續留言會接續這條分支，Multica 永遠不幫你合併。沒產生任何變更的 run 會刪掉自己的分支。這個模式靠 runtime 宣告 capability 開啟，不看版本號（release v0.4.25、2026-08-13、#6904）。
+`local_directory` 在官方 `project-resources.mdx` 的原話是「an escape hatch, not a more convenient default」，給無法重新 clone 的情境用。預設 `in_place`：agent 直接改你目前的分支與未提交檔案，而且一次只跑一個 run。它也有 worktree 模式，靠 runtime 宣告 capability 開啟，不看版本號。一般情況用預設 worktree 模式的 `github_repo`。（強度：一手官方文件）
 
 ## 續用判準：證據怎麼說
 
@@ -110,14 +98,14 @@ agent 另外沒有 inbox，也收不到 `@all`；對 agent 的 @mention 是執�
 |---|---|---|---|---|
 | Multica | 指派／@mention／狀態變更 | `github_repo` worktree；`local_directory` 預設 in_place | `in_review` → 人工合併（專案設了 workflow 時依其步驟） | 活躍 |
 | [Vibe Kanban](https://github.com/BloopAI/vibe-kanban) | 看板 issue → 建 workspace | 每個 workspace 給 agent 一條分支、一個 terminal、一個 dev server | UI 內看 diff、行內評論 → 開 PR | **README 首行宣告 sunsetting**（2026-09-15 回查，repo 未封存） |
-| [GitHub Copilot cloud agent](https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent) | 指派 issue 給 Copilot、PR 留言 @copilot | 雲端執行環境三選一：cloud sandbox、GitHub Actions runner、Remote 自訂環境（都不是本機 worktree）。**已被取代（2026-10-29）**：原寫「GitHub Actions 的暫時性環境」，官方文件現列三種環境 | PR review／merge | 一個 task 只開一個 PR、一次只在一條分支工作；跑在 GitHub Actions 上的 session 最長 59 分鐘（官方只對 Actions session 寫明此上限），cloud sandbox 可跨多個 repo 工作；ruleset／branch protection 擋住時可替 Copilot 設 bypass（2026-10-29 回查官方文件）。**已被取代（2026-10-29）**：原寫「每個 session 最長 59 分鐘硬上限」，現只適用 GitHub Actions session |
+| [GitHub Copilot cloud agent](https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent) | 指派 issue 給 Copilot、PR 留言 @copilot | 雲端執行環境（不是本機 worktree） | PR review／merge | 一個 task 只開一個 PR、一次只在一條分支工作（2026-10-29 回查官方文件） |
 | Kagan（OpenCode 外掛）、briefboard | Backlog → In Progress → Review → Done | 各自 worktree 的專屬分支 | 執行前 intake＋合併前 review | 個位數到十幾星的個人專案，**未回查**，只當模式參考 |
 
 共通模式：**一個 task 對應一條隔離分支，合併權永遠留在人手上**。Multica 與 Copilot 都把「指派＝喚醒」做成核心互動，Vibe Kanban 則是先建 workspace 再跑 agent。
 
 ## 勿引用與翻案紀錄
 
-- **deep-research 否決、回查後成立的 4 條**（2026-09-15）：①「@agent 喚醒不改 assignee」（1-2 否決）、②「worktree 模式以 capability 開啟、不看版本號」（0-3）、③「內建 7 狀態與 backlog parks 語意」（0-3），這三條都已在上文引用一手原句或原始碼成立；④「同質 workflow 單一 agent 準確度相當」核心成立，只是列舉的 benchmark 數量寫錯（寫 7 個、列了 8 個），**那份列舉勿引用**。又一次印證對抗驗證會被周邊細節連坐而過度否決。
+- **deep-research 否決、回查後成立的 4 條**（2026-09-15）：①「@agent 喚醒不改 assignee」（1-2 否決）、②「worktree 模式以 capability 開啟、不看版本號」（0-3）、③「內建 7 狀態與 backlog parks 語意」（0-3），這三條都已由一手原句或原始碼核對成立（③只指當時的版本，`backlog` 語意後來改了，見上文）；④「同質 workflow 單一 agent 準確度相當」核心成立，只是列舉的 benchmark 數量寫錯（寫 7 個、列了 8 個），**那份列舉勿引用**。又一次印證對抗驗證會被周邊細節連坐而過度否決。
 - **勿引用**：Vibe Kanban「讓 coding agent 產出提升 10 倍」，屬行銷文案、無數據。
 - **勿引用**：MindStudio 部落格「跨模型互審比同模型自審抓到更多 bug」，無 benchmark，作者同時在推銷自家多模型平台。
 - **時效存疑、勿直接引用**：[#2563](https://github.com/multica-ai/multica/issues/2563) 說「`claude -p` 用量自 2026-06-15 起移出 Pro/Max 訂閱」，後續留言指 Anthropic 已暫緩。訂閱與第三方工具的現況見 [[LLM-方案定價與-coding-agent-比較]]。

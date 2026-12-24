@@ -31,12 +31,12 @@ LLM 呼叫的瓶頸是模型回應延遲，語言本身跑多快幾乎無關；�
 |---|---|---|
 | **Python** | AI/ML 生態深度與廣度無對手，CrewAI、LlamaIndex、DSPy 等 agent／RAG 框架多以 Python 為先 | 中：主來源為廠商部落格（Blaxel，兩語言都託管、立場相對中立），「框架較多」屬定性共識非計量 |
 | **TypeScript** | OpenAI、Anthropic、Google 三家都有積極維護的官方 TS SDK；Vercel AI SDK、Mastra、LangGraph.js 已可上生產；串流與長連線是本行 | 中：SDK 部分有 npm 一手發版紀錄佐證 |
-| **Go** | Anthropic、OpenAI 都有**官方 Go client SDK**；微軟 Agent Framework for Go 2026-07 進 public preview（tool-calling、MCP、多 agent），到 2026-12 仍是預覽版；要正式版可用 Google 官方的 [ADK for Go](https://github.com/google/adk-go)，2026-03 發 1.0、2026-06 發 2.0，模型不限 Gemini（官方 repo 一手，未實測）。但 **Claude Agent SDK 與 OpenAI Agents SDK 都沒有官方 Go 版**，只有社群請求與非官方移植 | 高：微軟 devblog 一手公告＋ `gh api` 列 repo 核實。勿誤讀成「Go 沒有官方 LLM SDK」 |
-| **PHP（Laravel）** | 官方 `laravel/ai` 提供跨供應商統一 API（文字、圖像、音訊、embeddings），`stream` 走 SSE、`queue()` 丟背景，provider 受限流時自動 failover；2026-09 起已是 [1.x](https://github.com/laravel/ai/releases)。不用 Laravel 也能接 Claude：Anthropic 有[官方 PHP SDK](https://platform.claude.com/docs/en/api/sdks/php.md)（支援 SSE 串流，2026-10 發 1.0）；OpenAI 則沒有，[官方文件](https://developers.openai.com/api/docs/libraries)只把 PHP 列在社群函式庫。PHP 有**官方 MCP SDK**（PHP Foundation × Symfony） | Laravel AI SDK：高（官方文件＋部落格互證），但屬廠商自述、只證明功能存在、不證明生產效能。MCP SDK：中，見下 |
+| **Go** | Anthropic、OpenAI 都有**官方 Go client SDK**；微軟 Agent Framework for Go 到 2026-12 仍是預覽版；要正式版可用 Google 官方的 [ADK for Go](https://github.com/google/adk-go)，模型不限 Gemini（官方 repo 一手，未實測）。但 **Claude Agent SDK 與 OpenAI Agents SDK 都沒有官方 Go 版**，只有社群請求與非官方移植 | 高：微軟 devblog 一手公告＋ `gh api` 列 repo 核實。勿誤讀成「Go 沒有官方 LLM SDK」 |
+| **PHP（Laravel）** | 官方 `laravel/ai` 提供跨供應商統一 API，串流與背景佇列都有（[releases](https://github.com/laravel/ai/releases)）。不用 Laravel 也能接 Claude：Anthropic 有[官方 PHP SDK](https://platform.claude.com/docs/en/api/sdks/php.md)；OpenAI 則沒有，[官方文件](https://developers.openai.com/api/docs/libraries)只把 PHP 列在社群函式庫。PHP 有**官方 MCP SDK**（PHP Foundation × Symfony） | Laravel AI SDK：高（官方文件＋部落格互證），但屬廠商自述、只證明功能存在、不證明生產效能。MCP SDK：中，見下 |
 
 **PHP MCP SDK 的「GA」要兩者並陳**：MCP 官方部落格（2025-09）稱 generally available，首版只能建 server；repo 自述在 1.0 前屬 experimental，查證時仍在 0.x、README 已列 client。所以「GA」應理解成「已公開釋出」，**不可寫成「PHP 有穩定的官方 MCP SDK」**。
 
-**選 Laravel 不再等於選 PHP**：Laravel 官方在 2026-12 推出 [Laravel Rust](https://laravel.com/blog/introducing-laravel-for-rust) 與 [Laravel Go](https://laravel.com/blog/introducing-laravel-for-go)，等待 AI API 時不會佔住執行緒，兩者的文件也都列有 AI SDK（[Go 版](https://laravel.com/go/docs/ai)支援串流、工具與 agent）。兩者仍是 beta、版本在 0.x，而 Otwell [明言 Laravel PHP 會繼續開發、不進維護模式](https://laravel.com/blog/a-letter-to-the-laravel-community)，所以既有 PHP 專案不必因此搬家。強度：發布狀態為官方一手；效能與並發表現是廠商自述，未實測。
+**選 Laravel 不再等於選 PHP**：Laravel 官方在 2026-12 推出 [Laravel Rust](https://laravel.com/blog/introducing-laravel-for-rust) 與 [Laravel Go](https://laravel.com/blog/introducing-laravel-for-go)，等待 AI API 時不會佔住執行緒，兩者的文件也都列有 AI SDK（[Go 版](https://laravel.com/go/docs/ai)）。兩者仍是 beta，而 Otwell [明言 Laravel PHP 會繼續開發、不進維護模式](https://laravel.com/blog/a-letter-to-the-laravel-community)，所以既有 PHP 專案不必因此搬家。強度：發布狀態為官方一手；效能與並發表現是廠商自述，未實測。
 
 ### PHP-FPM 的核心限制
 
@@ -104,7 +104,7 @@ PHP-FPM 一個 worker 同時只處理一個同步請求，LLM 呼叫期間 worke
 - 「Octane＋Swoole 單一 worker 可用 coroutine 同時持有多條 LLM 連線」（0-3）
 - 「Multi-SWE-bench 呈 Python > Java > Go/Rust > C/C++、TS/JS 墊底並歸因於非同步範式」（0-3）——**已被取代（2026-10-13）**：一手回查 [arXiv 2504.02605 §6.1.1](https://arxiv.org/html/2504.02605)，論文原文確有此階層（high-level general-purpose > systems > low-level/HPC > web 最差；Java 第二、Go/Rust 勝 TS/JS 但輸 Java、TS/JS 一致最低）與「event-driven, asynchronous programming paradigms」歸因，可引用。但同節作者同時把跨語言差距歸因於 Multi-SWE-bench 難題比例較高、以及三種 agent 原為 Python 最佳化的 performance bias，引用時三因並陳，勿只引非同步一因。證據強度：論文一手原文逐句回讀（arXiv HTML v1，單一版本），排名為論文自述、未自行重跑評測。新結論見第二節 Multi-SWE-bench 列。
 - 「Boost 評測證明慣例＋官方 MCP 能明顯改善 AI 寫後端品質」（0-3，推論超出證據）
-- 「Laravel Boost 提供超過 15 個專用工具」（0-3，細節未回查）——**已被取代（2026-10-13）**：一手回查 [Laravel 官方文件 AI Assisted Development 頁](https://laravel.com/docs/12.x/ai)（12.x／13.x 同句）確有「over 15 specialized tools」原句，可引用但須標「廠商自述、反映 v1.x 時期」：[laravel/boost](https://github.com/laravel/boost) repo `src/Mcp/Tools/` 在 v1.0.0 有 16 個 tool class，v1.8.8 移除 ReportFeedback、v2.3.0 移除 Artisan wrapper 類工具後，v2.10.3（2026-10-07）只剩 11 個，[官方 Boost 文件](https://laravel.com/docs/12.x/boost)「Available MCP Tools」表列 9 個；引用時寫「官方文件自述超過 15 個，現行版本實際約 11 個」（**已被取代（2026-11-30）**：再移除 ApplicationInfo 後，[v2.10.4](https://github.com/laravel/boost/tree/v2.10.4/src/Mcp/Tools) 的 tool class 為 10 個；數字會隨版本變動，引用時寫「官方文件自述超過 15 個，實際數以 repo 目錄為準」）。證據強度：官方文件逐字回讀＋ repo 目錄與 release notes 一手，未實際安裝執行 MCP server 列 tool 清單。
+- 「Laravel Boost 提供超過 15 個專用工具」（0-3，細節未回查）——**已被取代（2026-10-13）**：一手回查 [Laravel 官方文件 AI Assisted Development 頁](https://laravel.com/docs/12.x/ai)確有「over 15 specialized tools」原句，可引用但須標「廠商自述、反映 v1.x 時期」；[repo 目錄](https://github.com/laravel/boost/tree/v2.10.4/src/Mcp/Tools)在 v2.10.4 的 tool class 只有 10 個。數字會隨版本變動，引用時寫「官方文件自述超過 15 個，實際數以 repo 目錄為準」。證據強度：官方文件逐字回讀＋ repo 目錄一手，未實際安裝執行 MCP server 列 tool 清單。
 - 「SWE-bench Multilingual 作者不把差異歸因於語言」（1-2，措辭問題）
 
 ## 開放問題
@@ -117,5 +117,5 @@ PHP-FPM 一個 worker 同時只處理一個同步請求，LLM 呼叫期間 worke
 
 - [[用測試約束-AI-產碼]] — 本頁第二節「語言不是關鍵、回饋迴圈才是」的延伸：該頁講這個回饋迴圈本身怎麼被 agent 繞過、怎麼加固，是本頁判讀第 1 條的具體做法。
 - [[專案測試流程-後端-Laravel]] — 留在 Laravel 時的落地面：那套分層測試就是讓 agent 在 PHP 端也有快速回饋的閘門。
-- [[MCP-無狀態化-2026-07-28]] — 本頁 PHP MCP SDK 的背景：協議本身剛經歷無狀態化改版（移除 `initialize` 握手）。PHP MCP SDK 自 [v0.8.0](https://github.com/modelcontextprotocol/php-sdk/releases/tag/v0.8.0)（2026-08-25）起支援 2026-07-28 規格（含無狀態 HTTP transport，舊版規格仍保留相容），v0.9.0 起 stdio 也兩種 protocol era 都接（2026-10-29 依 GitHub release notes 一手補，未實測）；仍是 0.x、release 多有 BC break，採用前要鎖版本，確切支援範圍以 [releases](https://github.com/modelcontextprotocol/php-sdk/releases) 回查。
+- [[MCP-無狀態化-2026-07-28]] — 本頁 PHP MCP SDK 的背景：協議本身剛經歷無狀態化改版（移除 `initialize` 握手）。PHP MCP SDK 已跟進 2026-07-28 規格（2026-10-29 依 GitHub release notes 一手補，未實測）；仍是 0.x、release 多有 BC break，採用前要鎖版本，確切支援範圍以 [releases](https://github.com/modelcontextprotocol/php-sdk/releases) 回查。
 - [[四套-coding-agent-能力差異對照]] — 本頁第二節談的「agentic 迴圈」在各家 harness 上的實際能力差異。

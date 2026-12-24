@@ -40,7 +40,7 @@ agent 要做對一件事，得知道三樣東西：這個領域允許什麼、�
 
 - **只有執行前的檢查擋得住動作。** 以 Coyle 舉的 Claude Code 為例，`PostToolUse` 回傳 `block` 只會在結果旁附上理由，Claude 仍看得到原始輸出，工具造成的變更也已經發生（[官方文件](https://code.claude.com/docs/en/hooks.md)）。會造成損失的規則要放在執行前。
 - **Blumenfeld 的 workshop 論文不能證明「規則移到模型外」有效。** 受測版本是 agent 把整份 YAML 讀進 context 自己照著走，[沒有機制強制](https://arxiv.org/html/2606.04781)。較直接的證據是之後公開的[貸款 benchmark](https://github.com/zach-blumenfeld/aip#research-and-evidence-so-far)：Haiku 5.5 走 AIP（Agent Instruction Protocol，Blumenfeld 的圖狀 skill 專案）對 150/150，只給 SOP 與政策對 141/150，每次成本則是 $0.0024 對 $0.0011；Sonnet 5.5 不用 AIP 也對 150/150，成本 $0.0112（作者自測，單一任務、30 份申請、低 effort 各跑五次）。
-- **YAML 圖狀 skill 是演講當時的格式。** AIP [0.9.0](https://github.com/zach-blumenfeld/aip/releases/tag/v0.9.0) 改用自己的小語言，由編譯器檢查後打包執行；舊的 YAML skill 載不進來，也沒有升級工具。
+- **YAML 圖狀 skill 是演講當時的格式。** AIP 後來[改用自己的小語言](https://github.com/zach-blumenfeld/aip/releases/tag/v0.9.0)，舊的 YAML skill 載不進來。
 
 兩者可以疊用（本頁推論）：Coyle 的 ontology 回答「什麼算合法的訂單與退款」，Blumenfeld 的 procedural graph 回答「審核要按什麼順序、哪一步交給誰」。分歧在規則的來源。從成功軌跡蒸餾比較省事，但 Blumenfeld 自己說那些成功的執行路徑並不一致，蒸餾出的規則是否忠於政策，演講沒有交代怎麼驗；Coyle 從定義開始，代價是先吵完熱狗算不算三明治這類問題。
 
@@ -54,7 +54,7 @@ Blumenfeld 把硬規則沒決定的案子交給 Jev 這類決策模型。[[Raymo
 
 - **輸入**。Liu 的混合路線會利用檔案本身的結構（PDF 內帶座標的文字、OOXML 標籤），談的是企業文件；Srinivasan 面對的是尚未數位化的印度語文文件，標註資料稀缺，所以重心在訓練配方與資料引擎。
 - **語言先驗的角色**。Srinivasan 靠語言能力讀出模糊的字，同時要求原文有錯就照抄；Liu 把「純文字頁也會幻覺」列為 VLM 路線的缺點。兩邊說的是同一個風險的兩面：語言能力越強，越可能把原文「修好」（本頁推論）。
-- **評測**。兩家都用自己的 benchmark。ParseBench 已公開，最高分是 LlamaIndex 自己的方案；Sarvam 的印度語文 benchmark 錄影時尚未釋出，2026-09-24 已[宣布公開](https://www.sarvam.ai/blogs/sarvam-vision-2-1)在 [Hugging Face](https://huggingface.co/datasets/sarvamai/indic-ocr-bench)（6,909 筆），可以自己重跑。公布的成績仍是出題廠商自測：Sarvam Vision 2.1 整體 87.39% 居首，但 Santhali、Bodo 輸給 Bodhan Indic-OCR，Odia 輸給 Gemini 3.6 Flash。兩邊的領先宣稱目前都只能當自報。
+- **評測**。兩家都用自己的 benchmark。ParseBench 已公開，最高分是 LlamaIndex 自己的方案；Sarvam 的印度語文 benchmark 錄影時尚未釋出，2026-09-24 已[宣布公開](https://www.sarvam.ai/blogs/sarvam-vision-2-1)在 [Hugging Face](https://huggingface.co/datasets/sarvamai/indic-ocr-bench)，可以自己重跑。公布的成績仍是出題廠商自測。兩邊的領先宣稱目前都只能當自報。
 
 Liu 較早幾場的說法怎麼一路變到這裡，見 [[AI-Engineer-演講精華-RAG-與文件處理的演進]]；其中 2025 年那場見 [[Jerry-Liu-文件-agent-要有工具箱與工作流]]。
 

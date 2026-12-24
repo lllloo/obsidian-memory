@@ -68,17 +68,14 @@ tags:
 
 ### Codex：sandbox × approval policy 兩層
 
-- sandbox 決定技術上能做什麼，approval policy 決定越界前要不要停下來問人。官方明說這是為了**降低審核疲勞**：在已核准的邊界內，讀檔、編輯和常規指令都不逐一確認。**3-0**，官方文件。
-- `approvals_reviewer = auto_review`：已經需要核准的請求（sandbox 越權、被擋的網路請求、有副作用的 app／MCP 呼叫）會先交給 reviewer agent 依風險分級審查。critical 一律拒絕，high 需要足夠的使用者授權。失敗時 fail closed。**3-0**。限制：文件沒定義風險等級怎麼判定；也沒有數據證明這樣真的降低了審核疲勞，還是只把風險移到 reviewer 身上。**已被取代（2026-12-24）**：風險分級與使用者授權程度的判準都公開在 [reviewer 範本](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/prompts/templates/guardian/policy_template.md)，預設的安全政策也可以整份換掉（[官方文件](https://learn.chatgpt.com/docs/sandboxing/auto-review.md)）。OpenAI 自測時，停下來等人核准的次數約為手動核准模式的 1/200，合成的越權案例攔下 90.3%；它同時承認紅隊能誤導 reviewer 放行，不能當成安全保證（[Auto-review](https://alignment.openai.com/auto-review/)，2026-04-30；廠商自評，量的是打斷次數，不是人的疲勞）。
-- ChatGPT 桌面版的 Codex 現在預設就由 reviewer agent 審（介面上叫 Approve for me），既有設定與組織政策優先（[官方文件](https://learn.chatgpt.com/docs/sandboxing/auto-review.md)）。CLI 自 0.180.0（2026-12-23）起，使用 OpenAI 端點、權限為 `workspace-write`、核准政策支援且沒有指定 reviewer 的 session 也預設如此，其餘仍由人審；想自己審要設 `approvals_reviewer = "user"`（[PR #68884](https://github.com/openai/codex/pull/68884)；官方文件尚未更新、仍寫 CLI 由人審。官方一手、未實測）。
-- 能力與預設值各版本會變，以當下官方文件為準。舊政策已陸續退場，官方文件也已轉址到 `learn.chatgpt.com`。
+- sandbox 決定技術上能做什麼，approval policy 決定越界前要不要停下來問人。官方明說這是為了**降低審核疲勞**。**3-0**，官方文件。
+- `approvals_reviewer = auto_review`：已經需要核准的請求會先交給 reviewer agent 依風險分級審查，失敗時 fail closed（[官方文件](https://learn.chatgpt.com/docs/sandboxing/auto-review.md)）。**3-0**。限制：沒有數據證明這樣真的降低了審核疲勞，還是只把風險移到 reviewer 身上。**已被取代（2026-12-24）**：OpenAI 自測時，停下來等人核准的次數約為手動核准模式的 1/200，合成的越權案例攔下 90.3%；它同時承認紅隊能誤導 reviewer 放行，不能當成安全保證（[Auto-review](https://alignment.openai.com/auto-review/)，2026-04-30；廠商自評，量的是打斷次數，不是人的疲勞）。
+- **官方文件還沒跟上 CLI 的新預設**：CLI 自 0.180.0（2026-12-23）起，使用 OpenAI 端點、權限為 `workspace-write`、核准政策支援且沒有指定 reviewer 的 session，預設就由 reviewer agent 審，官方文件仍寫 CLI 由人審；想自己審要設 `approvals_reviewer = "user"`（[PR #68884](https://github.com/openai/codex/pull/68884)；官方一手、未實測）。
 
 ### Claude Agent SDK：canUseTool＋hooks
 
-- 工具權限請求和 `AskUserQuestion` 澄清提問都走同一個 `canUseTool` callback，callback 回傳前執行暫停，可以無限期等待。**3-0**，官方文件。
-- **人可能晚回時的非同步核准**：`PreToolUse` hook 回傳 `defer`，讓 process 退出，之後用 `claude -p --resume` 從持久化 session 續跑。`PermissionRequest` hook 可以在等待核准時推送 Slack、email 或手機通知。**3-0**。限制：`defer` 只在非互動模式生效，同一 turn 有平行工具呼叫時也會被忽略。**已被取代（2026-12-24）**：只有後半句過時。自 v2.1.349 起，同一則回應有多個呼叫被 `defer` 時，第一個會保留等待核准，其餘被拒絕並要求 Claude 重新呼叫，hook 屆時會再跑一次，所以 hook 要能處理同一個呼叫重複出現（[Hooks](https://code.claude.com/docs/en/hooks#defer-a-tool-call-for-later)、[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)；官方一手、未實測）。
+- 工具權限請求和 `AskUserQuestion` 澄清提問都走同一個 `canUseTool` callback；人可能晚回時，改用 `PreToolUse` hook 的 `defer` 讓 process 退出、之後再續跑，只在非互動模式生效（[官方文件](https://code.claude.com/docs/en/hooks#defer-a-tool-call-for-later)）。**3-0**。
 - **陷阱**：已被 allow rule、`acceptEdits` 或 `bypassPermissions` 自動核准的工具，**不會觸發 `canUseTool`**。要攔下每一次工具呼叫，必須用 `PreToolUse` hook。**3-0**。
-- 核准點不只有 allow 和 deny 兩種選擇，還可以：改輸入後放行（Claude 不會被告知輸入被改過）、放行並記成規則、附理由拒絕、用 streaming input 整個轉向。**主 agent 未另核，抽取自官方文件**。
 - **多 agent 下的缺口**：`AskUserQuestion` 在 Agent tool 生出的 subagent 中不可用，所以 subagent 無法直接向人提問，只能回報給主 agent 轉問。**3-0**。
 
 ### approval gate 會退化成橡皮圖章

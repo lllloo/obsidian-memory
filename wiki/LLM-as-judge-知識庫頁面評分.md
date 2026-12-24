@@ -25,29 +25,25 @@ tags:
 
 *（強度：官方文件直讀，主張 3-0 通過查證；但三條較強版本的細節主張 0-3 遭否決，設定檔照抄前須回官方文件現場確認）*
 
-- 內建 `llm-rubric` 斷言，官方定位為「general-purpose grader，依自訂 criteria 評估輸出」，歸在 output-based 而非 context-based——`context-recall`／`context-relevance`／`faithfulness` 才是 RAG 專用，故 **`llm-rubric` 結構上不需檢索 context**，可用於單份文件評分。
-- 評分模型可三層覆寫：CLI `--grader`、`test`／`defaultTest` 的 `options.provider`、assertion 層的 `provider:`，優先序為 assertion > test > defaultTest。**這讓「judge ≠ 撰寫者」在設定層即可達成**，是它相對其他 harness 的實質優勢。
-- 另有 `select-best`，官方定義為「比較同一 TestCase row 內的多個輸出，選出最符合指定 criterion 的一個」。
+- 內建的 `llm-rubric` 斷言**結構上不需檢索 context**（RAG 專用的是 context 類指標），可用於單份文件評分。
+- 評分模型可在設定層覆寫，**讓「judge ≠ 撰寫者」在設定層即可達成**，是它相對其他 harness 的實質優勢。
 
 限制（全部來自官方文件的結構，不是猜測）：
 
-1. `llm-rubric` 原生輸出是 `{reason, score 0.0–1.0, pass}`，要 1–10 分需自訂 `rubricPrompt`。
-2. promptfoo 評的是 test case（prompt + provider + vars）的**輸出**，對既有 markdown 檔評分要靠 `file://` 變數或 passthrough provider 把檔案內容灌進去——可行，但不是一等公民用法。2026-05 起另有 [`agent-rubric`](https://github.com/promptfoo/promptfoo/blob/main/site/docs/configuration/expected-outputs/model-graded/agent-rubric.md)：judge 換成 coding agent（Codex、Claude Agent SDK、OpenCode），能自己讀目錄裡的檔案再打分，輸出格式與 `llm-rubric` 相同，評互相連結的檔案時不必先把內容灌進變數。預設的 Codex judge 在隔離的空目錄執行，要設 `working_dir` 才看得到專案檔案（官方文件一手、未實測）。
-3. `select-best` 是 n 選一的 winner selection，**不回傳排序、不給每項分數**；要排 21 頁得自己編排多輪比較，且它比較的是「同一 row 內的多個輸出」，與「21 份彼此獨立的文件」形狀不同。
-4. **陷阱**：預設 grader 依 API key 決定（有 Anthropic key 就落回 Claude 家族）。不明確設定 grader，開箱路徑反而會踩到同家族自評——正是下節要防的事。
-
-**精確度提醒**：三層覆寫中只有 assertion 層是裸 `provider:`，`test` 與 `defaultTest` 必須寫成 `options.provider`，照字面抄會設錯。
+1. promptfoo 評的是 test case（prompt + provider + vars）的**輸出**，對既有 markdown 檔評分要靠 `file://` 變數或 passthrough provider 把檔案內容灌進去——可行，但不是一等公民用法。2026-05 起另有 [`agent-rubric`](https://github.com/promptfoo/promptfoo/blob/main/site/docs/configuration/expected-outputs/model-graded/agent-rubric.md)：judge 換成 coding agent（Codex、Claude Agent SDK、OpenCode），能自己讀目錄裡的檔案再打分，評互相連結的檔案時不必先把內容灌進變數。預設的 Codex judge 在隔離的空目錄執行，要設 `working_dir` 才看得到專案檔案（官方文件一手、未實測）。
+2. `select-best` 是 n 選一的 winner selection，**不回傳排序、不給每項分數**；要排 21 頁得自己編排多輪比較，且它比較的是「同一 row 內的多個輸出」，與「21 份彼此獨立的文件」形狀不同。
+3. **陷阱**：預設 grader 依 API key 決定（有 Anthropic key 就落回 Claude 家族）。不明確設定 grader，開箱路徑反而會踩到同家族自評——正是下節要防的事。
 
 ### DeepEval G-Eval — 另一條，官方自承不穩
 
 *（強度：官方文件直讀，3-0 通過；「不決定性」為廠商自承對己不利的宣稱，可信度高，但無 test-retest 變異數或人類一致性數字支撐）*
 
-- G-Eval 需要 `name` + (`criteria` 或 `evaluation_steps`) + `evaluation_params`，criteria 明文可為任意自訂條件。官方 use case 中 Coherence／Tonality／PII 都**只用 `ACTUAL_OUTPUT`**，文件並說「coherence doesn't rely on an expected output」——這確實是文件級評分而非 RAG 評估。
+- 可以只用 `ACTUAL_OUTPUT` 搭配任意自訂條件，官方文件並說「coherence doesn't rely on an expected output」——這確實是文件級評分而非 RAG 評估。
 - 官方文件逐字寫：「Although GEval is great it many ways as a custom, task-specific metric, it is **NOT deterministic**. If you're looking for more fine-grained, deterministic control over your metric scores, you should be using the DAGMetric instead.」
 
 三項必須隨附的限定：
 
-1. 同一頁也給了三個穩定化槓桿——用固定 `evaluation_steps` 取代自由文字 criteria、加 `rubric`（`List[Rubric]`，每項 `score_range` + `expected_outcome`）分數帶、`strict_mode` 二元化。所以文件說的是「**原生**絕對評分不穩」，不是「絕對評分無法穩定」。
+1. 同一頁也給了三個穩定化槓桿——用固定 `evaluation_steps` 取代自由文字 criteria、加 `rubric` 分數帶、`strict_mode` 二元化。所以文件說的是「**原生**絕對評分不穩」，不是「絕對評分無法穩定」。
 2. DAGMetric 並非決定性逃生口：每個判斷節點仍由 LLM 下判，決定性的只是給定路徑後的分數聚合。
 3. 資料模型上 `LLMTestCase.input` 為必填，評一份 wiki 頁得塞占位字串到 `input` 再從 `evaluation_params` 排除——可行但是 shoehorn。
 
@@ -169,42 +165,11 @@ Zaveri 等人的系統性回顧整理出 **18 個品質維度、69 個指標**�
 
 ### 傳統二：Wikipedia 文章品質評估——證明了「不能搬」
 
-*（強度：官方 production model card；下表為 2026-09-09 前舊版快照，兩次獨立 fetch 數字一致、權重和 0.998）*
+*（強度：官方 [model card](https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language-agnostic_Wikipedia_article_quality) 一手（2026-09-09 改版後的版本）＋ [Lift Wing 生產程式碼](https://github.com/wikimedia/machinelearning-liftwing-inference-services/blob/main/src/models/articlequality/model_server/model.py) 交叉一致；未實際呼叫 API 驗證分數）*
 
-**已被取代（2026-10-13）：model card 於 2026-09-09 改版，新結論見下方「2026-09 改版後現況」**——Wikimedia 生產環境的 language-agnostic 文章品質模型只用 6 個結構特徵：
+Wikimedia 生產環境的 language-agnostic 文章品質模型只用頁長、引註、章節數、wikilink 這類結構特徵。其中 wikilinks 特徵**只是密度**（`# non-transcluded wikilinks (ns=0) / normalized-page-length`），不含雙向性、語意或指向正確性。
 
-| 特徵 | 權重 |
-|---|---|
-| page length | 0.395 |
-| references | 0.181 |
-| sections | 0.123 |
-| **wikilinks** | **0.115** |
-| media | 0.114 |
-| categories | 0.070 |
-
-**已被取代（2026-10-13）：model card 於 2026-09-09 改版，新結論見下方「2026-09 改版後現況」**——連結相關特徵僅約 11.5% 權重，且那個 wikilinks 特徵**只是密度**（`sqrt(# wikilinks) / normalized-page-length`），不含雙向性、語意或指向正確性。精確性提醒：若把 references(0.181) 與 categories(0.070) 也算成連結類結構，合計約 36%，**不宜簡化成「連結不重要」**。新版為 ordinal logistic regression 係數，不能像舊版權重那樣直接當比例解讀，「11.5%」「36%」「權重和 0.998」的推算一律勿再引用（[model card 現行版](https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language-agnostic_Wikipedia_article_quality)，官方一手）。
-
-#### 2026-09 改版後現況
-
-*（強度：官方 model card 一手（rev 31024888，Isaac (WMF)，2026-09-09，編輯摘要「updates to match newer HTML-based ordinal logistic regression model」）＋ Lift Wing 生產程式碼 `model.py` 的 `feature_order` 交叉一致；未實際呼叫 API 驗證分數，係數數字僅來自 model card）*
-
-[model card](https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language-agnostic_Wikipedia_article_quality) 已改為以文章 **HTML**（而非 wikitext）計算特徵的 **ordinal logistic regression**：Stub→FA 六級類別機率加權映射到 0–1；訓練資料為 2024-05 由編者評定的 2,542 篇（en/fr/hu/tr/zh/ar）。特徵由 6 個增為 9 個（新增 citations、messagebox、infobox），係數如下（[Lift Wing 生產程式碼](https://github.com/wikimedia/machinelearning-liftwing-inference-services/blob/main/src/models/articlequality/model_server/model.py) 的 `feature_order` 正是這 9 項）：
-
-| 特徵 | 係數 |
-|---|---|
-| page length | 6.28 |
-| citations | 1.16 |
-| messagebox | -0.95 |
-| media | 0.82 |
-| **wikilinks** | **0.70** |
-| infobox | 0.39 |
-| references | 0.24 |
-| sections | 0.23 |
-| categories | 0.08 |
-
-wikilinks 特徵仍只是密度（`# non-transcluded wikilinks (ns=0) / normalized-page-length`，不再開根號，頂標 0.45≈每節 5 個連結），仍不含雙向性、語意或指向正確性——本頁對該特徵的判讀不受改版影響。
-
-**最關鍵的是它為什麼搬不動**：這是無截距線性回歸映射到 0–1（**已被取代（2026-10-13）**：模型型態改為 ordinal logistic regression，見上節「2026-09 改版後現況」），各特徵以「**該 wiki 前 5% 文章**」為分母正規化。官方明載這使分數是相對於所在 wiki 族群分布的相對值——「在英文維基得 0.5 分的文章，若在簡明英文維基會得高得多的分數」。**22 頁的前 5% 只有 1 頁，校準步驟在此規模下數學上未定義。** model card 另自承不適用於 Wikipedia 以外專案，且「不評估行文品質，一篇塞滿假詞的長文章會被評為高品質」。上述限制在 2026-09 改版後 model card 仍原文保留，搬不動的結論不受改版影響。
+**最關鍵的是它為什麼搬不動**：各特徵以「**該 wiki 前 5% 文章**」為分母正規化。官方明載這使分數是相對於所在 wiki 族群分布的相對值——「在英文維基得 0.5 分的文章，若在簡明英文維基會得高得多的分數」。**22 頁的前 5% 只有 1 頁，校準步驟在此規模下數學上未定義。** model card 另自承不適用於 Wikipedia 以外專案，且「不評估行文品質，一篇塞滿假詞的長文章會被評為高品質」。上述限制在 2026-09 改版後 model card 仍原文保留，搬不動的結論不受改版影響。
 
 特徵空間本身倒是分類完整（*強度：ACM Computing Surveys 同儕審查系統性回顧，Moás & Lopes, FEUP, 2023*）：149 篇研究收集到 **321 個相異特徵**，分為 Content、Style、Readability、History、Network、Popularity 六族，Network 定義為「利用文章間連結量測影響力」。可攜限制同樣嚴重：History（版本史、多編者）與 Popularity（瀏覽量）在單人 vault 結構上不存在，Network 族是為百萬級語料設計的 centrality／PageRank 類量測，n=22 時統計基礎崩壞。**唯一可能有意義的是 Content／Style／Readability 三族**（單篇層級、不需大語料校準），但具體哪些特徵在繁中 22 頁上算得出來且有意義，未查（補充資料 Full Feature List.pdf 未取得）。
 
@@ -277,7 +242,7 @@ wikilinks 特徵仍只是密度（`# non-transcluded wikilinks (ns=0) / normaliz
 
 - 20 題裡 17 題來自 AI Engineer 演講，各有一頁深讀頁，51 個事實只缺 1 個。
 - 另外 3 題來自較早 ingest、被併進主題頁的來源（mise 與 Volta 兩份、OpenClaw release notes），9 個事實缺 5 個。缺口集中在「一份來源被濃縮成主題頁裡的一兩句」的情形。
-- 缺的 6 個事實已在同日補進對應頁面，所以下一輪這 6 項不算乾淨量測。
+- 缺的 6 個事實已在同日補進對應頁面，所以下一輪這 6 項不算乾淨量測。其中 OpenClaw release notes 的部分其後依收錄門檻刪除，第 19 題下一輪會因此失分，不代表 ingest 漏記。
 
 **強度與限制**：
 
@@ -292,7 +257,7 @@ wikilinks 特徵仍只是密度（`# non-transcluded wikilinks (ns=0) / normaliz
 
 - 215 個核心事實裡 wiki 有記的 142 個，約三分之二。涵蓋率最低的是工具文件與 skill 說明這類條列密集的來源（mise 官方文件三份各 3／8，Orca CLI skill 2／8）；部落格文章與 Anthropic 兩篇工程文多在 7／8 以上。
 - 沒有發現 wiki 記的內容與 raw 原句不符的情形。
-- 缺漏依目標頁分組補寫，共 11 頁、補上 85 項（部分缺漏拆成多項），1 項因寫得比原文多而未補。每頁只由一個 subagent 局部編輯，並回讀 raw 核對；會隨時間改變的事實標「依來源落地時的說法，未重測」。
+- 缺漏依目標頁分組補寫，共 11 頁、補上 85 項（部分缺漏拆成多項），1 項因寫得比原文多而未補。補寫內容中屬於一查官方文件就有的部分，其後依收錄門檻刪除。每頁只由一個 subagent 局部編輯，並回讀 raw 核對；會隨時間改變的事實標「依來源落地時的說法，未重測」。
 - 補寫時在 [[Node-版本管理-Volta-停止維護與-mise-遷移]] 發現兩份來源互相矛盾（2024 年的文章說 mise 釘不了舊版 npm，較新的官方文件說可以），已就地標記。
 
 **限制**：「核心事實」由 subagent 自行挑選，沒有人工核對；補上的內容只對照 raw，沒有查現況，工具行為類的事實可能已過時。涵蓋率偏低不全是缺陷：主題頁本來就是取捨後的綜合，不是來源的逐條轉錄。

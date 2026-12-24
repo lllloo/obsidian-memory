@@ -52,11 +52,11 @@ OCR 的正確性多半能自動檢查，所以適合 RLVR（reinforcement learni
 - **印度語文**：自述在 22 種語言上持續領先 frontier 模型。對應的公開 benchmark 錄影時尚未釋出，預計涵蓋 22 種語言、1800 年代到現代的文件，含散文、詩、表格與財務文件。**已被取代（2026-12-24）**：benchmark 已以 Apache-2.0 [公開在 Hugging Face](https://huggingface.co/datasets/sarvamai/indic-ocr-bench)，6,909 筆區塊級樣本，可以自己重跑。同時推出的 [Sarvam Vision 2.1](https://www.sarvam.ai/blogs/sarvam-vision-2-1) 自報整體準確率 87.39%（次高 Bodhan Indic-OCR 84.94%），但 Santhali、Bodo 輸給 Bodhan，Odia 輸給 Gemini 3.6 Flash，處理這些語言要另外比較。
 - **產品**：模型接在一個 human-in-the-loop 的文件工作台上，提供信心分數、區塊級 grounding 與 agentic proofreading。
 - **規模**：保險、銀行、政府與歷史保存機構正用它數位化超過 3,500 萬頁（[11:23](https://www.youtube.com/watch?v=T72nqdC92PM&t=683s)）。閱讀頁註明這是進行中的工作規模，不是已完成頁數。
-- **部署**：API、on-premises 與平台三種。政府單位要能控制文件送到哪裡、何時被使用，on-prem 是這項要求的具體選項。各邦的部署已開始回收使用回饋，拿回饋訓練是下一步。
+- **部署**：政府單位要能控制文件送到哪裡、何時被使用，on-prem 是這項要求的具體選項。各邦的部署已開始回收使用回饋，拿回饋訓練是下一步。
 
 ## 強度與限制
 
-講者是 Sarvam 員工，全場介紹自家模型。「贏過大 100 倍的模型」「22 種語言領先 frontier 模型」都是自報、限於文件任務，演講時沒有公開的評測資料可查；印度語文 benchmark 後來已釋出（見上），但成績仍是出題廠商自測，沒查到第三方重跑結果。四階段的資料量是講者陳述。區塊級設計把版面與閱讀順序的錯誤移到 harness，harness 的準確率這場沒有數字。價格只說「極具競爭力」，沒有金額；2026-12-24 的[官方價目](https://docs.sarvam.ai/api/getting-started/pricing)是隨用隨付每頁 Parse ₹0.50、Extract ₹1.00（進階模式 ₹2.50），未稅。問答中「22 種語言的能力讓英文也變好，且適用任何低資源語言」是口頭說法，沒有附數據。
+講者是 Sarvam 員工，全場介紹自家模型。「贏過大 100 倍的模型」「22 種語言領先 frontier 模型」都是自報、限於文件任務，演講時沒有公開的評測資料可查；印度語文 benchmark 後來已釋出（見上），但成績仍是出題廠商自測，沒查到第三方重跑結果。四階段的資料量是講者陳述。區塊級設計把版面與閱讀順序的錯誤移到 harness，harness 的準確率這場沒有數字。價格只說「極具競爭力」，沒有金額（見[官方價目](https://docs.sarvam.ai/api/getting-started/pricing)）。問答中「22 種語言的能力讓英文也變好，且適用任何低資源語言」是口頭說法，沒有附數據。
 
 **勿引用**：發布時的英文 benchmark 分數。Srinivasan 口述 84.3 與 93.2 兩個數字，機器逐字稿把 benchmark 名稱辨識得不清楚（記成「CRB bench」「omnidoc bench」），閱讀頁沒有採用這兩個數字，講者也說已被後來的模型超過。**已被取代（2026-12-24）**：出處已可確認，就是上面兩個英文子集；2.1 版改了題組，分數不能和初版相減。Sarvam 在 2.1 發布文也說這兩個 benchmark 可能已飽和，選型宜改看自己的文件。
 

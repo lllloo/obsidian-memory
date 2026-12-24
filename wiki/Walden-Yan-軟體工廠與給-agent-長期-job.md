@@ -107,7 +107,7 @@ Walden Yan 是 Cognition 共同創辦人兼產品長，Cognition 的產品是 De
 3. **交付附證據**：UI 改動要求 agent 用 Playwright 這類工具錄影或截圖，放進 PR 說明；先看預期行為再看影片。純後端改動附對最終提交跑的測試指令與退出碼。
 4. **讓環境定期從零重建**：個人沒有每小時重建的 VM 池，可用 CI 在預設分支上排程跑「從零起服務＋跑 smoke test」。失敗時再開 session 叫 agent 修。用 Devin 的話，產品本身就有 snapshot 定期重建與「每次 push 到預設分支就建置」的選項（見回查）。
 5. **定期回看執行紀錄找浪費**：每隔一段時間讓 agent 讀近期的 CI 時間、失敗紀錄和 session 紀錄，只產出「可以變成腳本或 lint 的重複動作」清單，由你挑要做哪幾條。這和 [[Matt-Pocock-的-PR-瓶頸解法]] 的 `retro` 是同一件事。
-6. **把任務改寫成 job 檔**：對真的能量化的目標（測試時間、bundle 大小、某 API 的 p99），寫一份目標檔：指標與量測指令、目前基準值、目標值、每輪最多改什麼、何時停、何時要找人。目標檔的寫法見 [[長跑-Agent-的目標定義與計畫工具]]。演講沒提預算，但也該寫進去：Cognition 在 2026-12-14 推出的 [Outcomes and Budgets](https://devin.ai/blog/outcomes-and-budgets) 讓一個 Devin Bot 負責一個指標，預算經管理員核准才動手改善，用完就暫停；官方理由是沒有預算的 Bot 不是開完第一個 PR 就停，就是一直燒用量。Max 與 Teams 方案可用，Enterprise 仍是 private beta（[官方文件](https://docs.devin.ai/work-with-devin/bots/outcomes)，未實測；公告中的成效數字為廠商自報）。
+6. **把任務改寫成 job 檔**：對真的能量化的目標（測試時間、bundle 大小、某 API 的 p99），寫一份目標檔：指標與量測指令、目前基準值、目標值、每輪最多改什麼、何時停、何時要找人。目標檔的寫法見 [[長跑-Agent-的目標定義與計畫工具]]。演講沒提預算，但也該寫進去：Cognition 後來推出 [Outcomes and Budgets](https://devin.ai/blog/outcomes-and-budgets) 時給的理由是，沒有預算的 Bot 不是開完第一個 PR 就停，就是一直燒用量（廠商說法）。
 
 **不能直接搬的部分與原因**：
 
@@ -127,7 +127,7 @@ Walden Yan 是 Cognition 共同創辦人兼產品長，Cognition 的產品是 De
 | 量化版面位移 | **對得上**：Bots 文的 Layout Bot 每 3 小時跑一次版面檢查，三週合併 159 個 PR、lag 降 70% | Bots 文 |
 | Vera Rubin 首批使用者 | **對得上**：CoreWeave 說 Cognition 是第一個在 Vera Rubin NVL72 跑生產負載的客戶，2026-09 初建置 | [CoreWeave 新聞稿](https://coreweave.com/news/coreweave-delivers-nvidia-vera-rubin-nvl72-performance-at-production-scale-starting-with-cognition)（2026-09-30） |
 | 從比 GB300 差推到明顯優於 GB300，靠 agent 找到 8–9 種做法 | **公開來源沒有這個說法**：新聞稿的數字是 SWE-2 推論總 token 吞吐**對 GB200 NVL72** 最高 4.8 倍、RL 輸出吞吐 3.8 倍，沒提 GB300，也沒提 agent 參與優化 | 同上 |
-| VM snapshot 每小時重建 | **是內部做法**：Devin 產品文件寫的是存檔 blueprint 時自動建置、約每 24 小時定期重建，可選「每次 commit 到預設分支就建置」；每個 session 都從 snapshot 的新複本開機，結束即丟棄；測試指令放 blueprint 的 `knowledge` 段，長篇慣例改用 Skills 功能 | [Devin environment blueprints](https://docs.devin.ai/onboard-devin/environment/blueprints) |
+| VM snapshot 每小時重建 | **是內部做法**：Devin 產品文件寫的是存檔 blueprint 時自動建置、約每 24 小時定期重建，可選「每次 commit 到預設分支就建置」 | [Devin environment blueprints](https://docs.devin.ai/onboard-devin/environment/blueprints) |
 | Devin 加入 Zoom 語音並用多帳號測試 | **查不到公開功能頁**：Devin 文件只有和 Devin 本身對話的 voice mode | 搜尋 docs.devin.ai，未找到 |
 
 ## 證據強度與限制

@@ -23,7 +23,7 @@ tags:
 
 Ara Khan 自稱 Cline 的 founding engineer。演講的核心案例是他用 Cline 自家 harness 跑的實驗，對應的 blog 結尾直接推銷 Cline 是「跑 Kimi K3 最好的 harness」和付費方案 ClinePass。所以 benchmark 數字有推銷自家產品的動機，下文的強度標註要一起看。演講本身的後半段是職涯建議，不賣產品。
 
-Cline 的現況（2026-12-24）：[2026-12-16 宣布併入 Replit](https://cline.bot/announcement)，帳號已停止註冊，ClinePass 不再續訂，既有額度只能用到 2027-01-15。原始碼仍以 Apache 2.0 公開，[Replit 也說會維持開源](https://replit.com/news/replit-acquires-cline)；要把 Cline 選為長期 harness，得把日後維護力道未知算進去。
+Cline 已[宣布併入 Replit](https://cline.bot/announcement)（2026-12-16）；[Replit 說會維持開源](https://replit.com/news/replit-acquires-cline)，但要把 Cline 選為長期 harness，得把日後維護力道未知算進去。
 
 官方閱讀頁的編者把話講得比講者保守：它把標題的「遞迴自我改進」和實際展示的 harness 實驗分開，說兩者之間「留有相當距離」，並說實際能帶走的東西比標題窄。
 

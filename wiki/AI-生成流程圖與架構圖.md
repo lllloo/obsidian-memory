@@ -16,37 +16,7 @@ tags:
 
 > 本頁為 2026-07-16 deep-research 回存（26 來源 → 123 主張 → 對抗查證 25 條，23 確認、2 否決）。每條主張就地標**證據強度**；被否決主張列於「六、勿引用」節。
 
-全景：三用途各有生圖路徑，幾乎全部收斂到 Mermaid，經 GitHub／Obsidian 原生渲染後仍需人眼把關。
-
-> ⚠️ **下方全景圖為 2026-07-16 撰寫時的做法產物，已被取代（2026-08-06）**：使用者當日表態全面停用 Mermaid（含語法與 fenced block，見下方「四、接進本 vault 的工作流」），本 vault 此後不再新增任何 mermaid 區塊，現行呈現載體為本地 HTML。原圖原樣保留供回看，其「以 Mermaid 文字碼直接落地、無需匯出圖片」的自我印證只對撤銷前的做法成立。本節談的**生態收斂事實**（工具幾乎全吐 Mermaid、GitHub／Obsidian 原生渲染）不受影響。
-
-```mermaid
-graph TD
-    A["AI 生流程圖／架構圖<br/>三種用途"]
-    A --> U1["① 理解程式專案"]
-    A --> U2["② 理解業務流程"]
-    A --> U3["③ 知識筆記視覺化"]
-
-    U1 --> T1["靜態 CLI（決定性）<br/>code2flow · Madge · dependency-cruiser"]
-    U1 --> T2["LLM coding-agent<br/>swark · oh-my-mermaid · walkthrough · Codex"]
-    U2 --> T3["流程文字丟 AI<br/>flowchart / sequence / state"]
-    U3 --> T4["obsidian-mermaid-flow<br/>AI 文字生圖"]
-
-    T1 --> M{{"Mermaid<br/>diagram-as-code 收斂格式"}}
-    T2 --> M
-    T3 --> M
-    T4 --> M
-
-    M --> R["GitHub／Obsidian 原生渲染<br/>文字碼直接落地、無需匯出圖片"]
-    R --> V["準確度把關<br/>AI／靜態生的圖一律當草稿驗證"]
-
-    classDef use fill:#e3f2fd,stroke:#1976d2,color:#0d47a1;
-    classDef conv fill:#fff3e0,stroke:#f57c00,color:#e65100;
-    classDef gate fill:#ffebee,stroke:#c62828,color:#b71c1c;
-    class U1,U2,U3 use;
-    class M conv;
-    class V gate;
-```
+> 使用者已於 2026-08-06 全面停用 Mermaid（見下方「四、接進本 vault 的工作流」），本 vault 現行呈現載體為本地 HTML。本頁談的**生態收斂事實**（工具幾乎全吐 Mermaid、GitHub／Obsidian 原生渲染）不受影響。
 
 ## 一、逆向掃 codebase 生架構圖（理解程式專案）
 
@@ -54,42 +24,24 @@ graph TD
 
 **A. 靜態分析 CLI（無 AI、決定性）**
 
-- `code2flow`：掃原始碼經 AST 生**呼叫圖**（call graph），輸出 Graphviz png/svg/dot；定位新人 onboarding、釐清 spaghetti code、找孤立函式。
-- `Madge`：JS/TS **依賴圖** SVG/DOT，`--circular` 偵測循環依賴。
+- `code2flow`：生**呼叫圖**（call graph）。
+- `Madge`：JS/TS **依賴圖**，可偵測循環依賴。
 - `dependency-cruiser`：依賴圖，可在 CI 用 `severity:error`＋非零 exit code **強制依賴規則**（守門違規依賴）。
 
 **B. LLM coding-agent 整合（幾乎全數輸出 Mermaid）**
 
-- `swark`（VS Code 擴充）：走 GitHub Copilot LLM 生 Mermaid 架構圖，**免 API key、Copilot 免費層可用＝零額外成本**（但受額度上限）。**已被取代（2026-12-24）**：不建議再採用。它自 2025-03 起沒有新版，仍相依舊的 `github.copilot` 擴充，而 VS Code 已[把該擴充的功能併入 Copilot Chat 並宣布淘汰](https://code.visualstudio.com/blogs/2025/11/04/openSourceAIEditorSecondMilestone)；多位使用者回報安裝後因相依擴充被停用而無法使用，[issue #35](https://github.com/swark-io/swark/issues/35) 仍開著、沒有維護者回應（停更與相依為 repo 一手；無法使用屬使用者回報，未實測）。
-- `oh-my-mermaid`（Claude Code）：`/omm-scan` 生 structure／data-flow／integrations **多視角** Mermaid。
-- `walkthrough` skill（Claude Code）：自然語言觸發、平行 subagent 探索、生**可點擊 HTML＋Mermaid** 走查。
-- `@mermaid-chart`（GitHub Copilot participant）：對 `#file`／`#selection` 生 flowchart/class diagram，可在 Mermaid 編輯器續改。這個 VS Code 擴充自 v2.7.7（2026-09）起改名 Mermaid，且必須登入 Mermaid 帳號（免費帳號即可）才能產圖與預覽；產圖仍跑在 GitHub Copilot Chat，修圖與重新產圖另扣 Mermaid 帳號的 AI credits。不想登入可改用同團隊的 Mermaid Preview，但它只做預覽與匯出、沒有 AI 產圖（[官方擴充頁](https://marketplace.visualstudio.com/items?itemName=MermaidChart.vscode-mermaid-chart)一手、未實測）。
-- Codex CLI：讀 compose/k8s/IaC/OpenAPI/import graph 生 Mermaid/PlantUML/C4（用法見[第三方部落格](https://codex.danielvaughan.com/2026/05/13/codex-cli-architecture-diagrams-mermaid-c4-plantuml-source-code-visualisation/)，二手，不是 OpenAI 官方文件）。
+- `swark`（VS Code 擴充）：走 GitHub Copilot LLM 生 Mermaid 架構圖，不建議再採用。它自 2025-03 起沒有新版，仍相依舊的 `github.copilot` 擴充，而 VS Code 已[把該擴充的功能併入 Copilot Chat 並宣布淘汰](https://code.visualstudio.com/blogs/2025/11/04/openSourceAIEditorSecondMilestone)；多位使用者回報安裝後因相依擴充被停用而無法使用，[issue #35](https://github.com/swark-io/swark/issues/35) 仍開著、沒有維護者回應（停更與相依為 repo 一手；無法使用屬使用者回報，未實測）。
+- `oh-my-mermaid`、`walkthrough` skill（皆 Claude Code）：前者生多視角 Mermaid，後者生可點擊的 HTML＋Mermaid 走查。
+- `@mermaid-chart`（VS Code 的 GitHub Copilot participant）：對 `#file`／`#selection` 指定的範圍生圖。
 
 ## 二、產出語法選型：Mermaid 是預設贏家
 
-高信心（比較表逐字＋GitHub 官方 blog 佐證）：
-
-| | Mermaid | PlantUML | Draw.io |
-|---|---|---|---|
-| 輸入模式 | 文字轉圖 | 文字轉圖 | 視覺拖拉、無需語法 |
-| 學習曲線 | **低** | 中高（需 Java 生態） | 低 |
-| AI 支援 | **Excellent**（比較表中唯一） | Good | Good |
-| 原生渲染面 | **最廣**：GitHub、GitLab、Notion、Obsidian | GitHub 需外部 proxy/預生圖 | 嵌圖非文字渲染 |
-| 最適場景 | Docs/GitHub/code review、Markdown 快速文件 | 需精確控制的複雜 UML | 非技術成員協作 |
-
-GitHub 自 **2022-02** 起原生渲染 Mermaid（涵蓋 README/issue/PR/comment/wiki，官方 blog 確認）。另有 Excalidraw（手繪白板草圖）、Lucidchart（付費團隊協作）補位。
-
-表中 PlantUML 的「需 Java 生態」與「GitHub 需外部 proxy/預生圖」**已被取代（2026-12-24）**：官方已把引擎編譯成 JavaScript，agent 可透過只需 Node.js 的 [`@plantuml/mcp-js`](https://www.npmjs.com/package/@plantuml/mcp-js) 檢查語法與產圖；GitHub 仍不原生渲染 PlantUML，但有[官方瀏覽器擴充](https://github.com/plantuml/plantuml-for-github)可在頁面上直接顯示，前提是每位讀者各自安裝（[官方 README](https://github.com/plantuml/plantuml) 一手、未實測；MCP 套件仍在 0.x）。
-
-> 版本註：Mermaid「modern syntax」隨版本演進，確切語法變更以官方 changelog 為準；此處只留「LLM 常吐舊語法」這個行為約束（見「五、準確度與 prompt 減錯」）。
+文件、GitHub 與 code review 用 Mermaid：學習曲線低、AI 支援最好、原生渲染面最廣（高信心，比較表逐字）。需要精確控制的複雜 UML 才用 PlantUML，非技術成員協作用 Draw.io。
 
 ## 三、Obsidian 端（知識筆記視覺化）
 
-高信心（Obsidian 官方 help＋外掛 README 逐字）：
-
-- **Mermaid 免外掛**，reading view 與 live preview **皆原生渲染**（僅特定複雜圖有 edge-case bug）。**已被取代（2026-12-24）**：仍免外掛，但 Obsidian 自 [1.15](https://obsidian.md/changelog/2026-11-02-desktop-v1.15.0/)（2026-11）起不再內建 Mermaid，改用自家的 Pele 函式庫畫 mermaid 區塊，相容目標是 Mermaid 12.1.0 語法。同一段碼的排版與連線會和 GitHub 不同，Mermaid theme、任意 HTML 標籤、JavaScript callback 與 ZenUML 等外部外掛圖型都不支援，所以圖要在實際發佈的平台上驗看（[Pele 官方相容性說明](https://pele.run/compatibility)一手、未實測）。
-- 想擺脫手寫語法：`obsidian-mermaid-flow` 這類 **WYSIWYG 拖拉編輯器**——在 SVG 畫布移動節點/連線/縮放/多選，**自動寫回 Mermaid code**；並自帶可選 **AI 文字生圖**（自帶 OpenAI/Gemini/Anthropic/Local CLI provider）。**已被取代（2026-12-24）**：現行版本只剩 Anthropic、Gemini 與 OpenAI 相容端點三類 HTTP API，沒有 Local CLI，因此不能借用已登入的 coding agent CLI，要有 API key 或用 Ollama、LM Studio 跑本機模型（[原始碼](https://github.com/THANSHEER/obsidian-mermaid-flow/blob/HEAD/src/ai/types.ts)與 README 一致，未實測）。
+- **Mermaid 免外掛**，但 Obsidian 自 [1.15](https://obsidian.md/changelog/2026-11-02-desktop-v1.15.0/) 起改用自家的 Pele 函式庫畫 mermaid 區塊。同一段碼的排版、連線與支援範圍會和 GitHub 不同，所以圖要在實際發佈的平台上驗看（[Pele 官方相容性說明](https://pele.run/compatibility)一手、未實測）。
+- 想擺脫手寫語法可用 `obsidian-mermaid-flow`（拖拉編輯、自動寫回 Mermaid code）；它的 AI 生圖不能借用已登入的 coding agent CLI，要有 API key 或跑本機模型（[原始碼](https://github.com/THANSHEER/obsidian-mermaid-flow/blob/HEAD/src/ai/types.ts)與 README 一致，未實測）。
 
 ## 四、接進本 vault 的工作流
 
@@ -107,18 +59,15 @@ GitHub 自 **2022-02** 起原生渲染 Mermaid（涵蓋 README/issue/PR/comment/
 
 
 
-上述管道**生出圖之後、還沒定稿落地時**，要先看渲染結果來討論——典型情境是**使用者要一張架構圖，agent 先生一版範例供討論迭代**——就用官方線上編輯器 [mermaid.live](https://mermaid.live) 呈現：它把整張圖的 state 以 pako（deflate＋base64）編進 URL fragment，連結**自包含、無需伺服器儲存、也無需本機 render 或匯出圖片**，貼 `mermaid.live/view#pako:…` 對方點開即見渲染（`view` 純檢視、`edit` 可續改）。這正落在 5 步 SOP 的 **Present（呈現）→ Iterate（迭代）**：生圖 → 貼連結看範例 → 據此討論修改 → 定稿後才用 `mermaid` fenced code block 落地進 Obsidian／GitHub 原生渲染（本頁開頭全景圖即走完此流程的成品）。此「做法」本身屬本 vault 實踐約定、非查證主張；mermaid.live **工具本身**的可用性與限制見下方 2026-07-17 deep-research 查證。
+上述管道**生出圖之後、還沒定稿落地時**，要先看渲染結果來討論——典型情境是**使用者要一張架構圖，agent 先生一版範例供討論迭代**——就用官方線上編輯器 [mermaid.live](https://mermaid.live) 呈現：它把整張圖的 state 以 pako（deflate＋base64）編進 URL fragment，連結**自包含、無需伺服器儲存、也無需本機 render 或匯出圖片**，貼 `mermaid.live/view#pako:…` 對方點開即見渲染（`view` 純檢視、`edit` 可續改）。這正落在 5 步 SOP 的 **Present（呈現）→ Iterate（迭代）**：生圖 → 貼連結看範例 → 據此討論修改 → 定稿後才用 `mermaid` fenced code block 落地進 Obsidian／GitHub 原生渲染。此「做法」本身屬本 vault 實踐約定、非查證主張；mermaid.live **工具本身**的隱私與限制見下方 2026-07-17 deep-research 查證。
 
-下方的 mermaid.live 工具查證**仍保留**：它記錄的是工具事實（pako fragment 不上伺服器、可自架、官方站辨識），與本 vault 用不用它無關，日後評估同類線上編輯器仍可回查。
+下方的 mermaid.live 工具查證**仍保留**：它記錄的是工具事實（pako fragment 不上伺服器、連結長度限制、官方站辨識），與本 vault 用不用它無關，日後評估同類線上編輯器仍可回查。
 
-**mermaid.live 可用性與限制（2026-07-17 deep-research 回存：5 搜尋角度、7 主張對抗查證——6 確認（含 1 條中信心）、1 條否決）**
+**mermaid.live 隱私與限制（2026-07-17 deep-research 回存：5 搜尋角度、7 主張對抗查證——6 確認（含 1 條中信心）、1 條否決）**
 
-- **可正常使用（高信心，官方 repo＋官網交叉確認）**：mermaid-js 官方團隊維護的 Live Editor，開源 **MIT**、**免費**、基本使用**免註冊登入**；官網 mermaid.js.org 首頁「Open Editor」直連，issue tracker 活躍至 2026-05。
-- **隱私＝這條做法的關鍵利多（高信心，官方原始碼 `serde.ts`＋維護者 discussion 確認）**：pako 把整張圖壓縮後編進 URL 的 **fragment（`#` 之後）**，依 HTTP 規範 **fragment 不送伺服器**、圖在瀏覽器本地渲染——貼 `view#pako:`／`edit#pako:` 連結時**圖內容不落任何遠端伺服器**，含專案內部資訊的架構圖可安心分享。**唯一外洩例外**：主動選「存成 GitHub gist」會落到 GitHub 基礎設施，敏感內容勿用此選項。**已被取代（2026-12-24）**：外洩途徑不只一個，[官方隱私說明](https://github.com/mermaid-js/mermaid-live-editor/blob/develop/src/lib/components/Privacy.svelte)寫明 PNG／SVG／Kroki 外部連結、「Save to Mermaid Chart」與「Repair with AI」等都會把圖送給第三方，含內部資訊的圖都不要用；gist 在現行主選單則只有「Open from Gist」（載入），沒看到存成 gist 的選項（讀官方原始碼，未實際抓封包）。
+- **隱私＝這條做法的關鍵利多（高信心，官方原始碼 `serde.ts`＋維護者 discussion 確認）**：pako 把整張圖壓縮後編進 URL 的 **fragment（`#` 之後）**，依 HTTP 規範 **fragment 不送伺服器**、圖在瀏覽器本地渲染——貼 `view#pako:`／`edit#pako:` 連結時**圖內容不落任何遠端伺服器**，含專案內部資訊的架構圖可安心分享。**唯一外洩例外**：主動選「存成 GitHub gist」會落到 GitHub 基礎設施，敏感內容勿用此選項。**已被取代（2026-12-24）**：外洩途徑不只一個，[官方隱私說明](https://github.com/mermaid-js/mermaid-live-editor/blob/develop/src/lib/components/Privacy.svelte)寫明 PNG／SVG／Kroki 外部連結、「Save to Mermaid Chart」與「Repair with AI」等都會把圖送給第三方，含內部資訊的圖都不要用；gist 在現行主選單則只有「Open from Gist」（載入），沒看到存成 gist 的選項。選單裡下載 PNG／SVG 與複製圖片是[在瀏覽器內產生](https://github.com/mermaid-js/mermaid-live-editor/blob/develop/src/lib/util/export.ts)，不經外部服務（讀官方原始碼，未實際抓封包）。
 - **主要限制＝URL 長度（中信心，官方 issue mermaid-live-editor [#52](https://github.com/mermaid-js/mermaid-live-editor/issues/52)／[#439](https://github.com/mermaid-js/mermaid-live-editor/issues/439)／[#1176](https://github.com/mermaid-js/mermaid-live-editor/issues/1176) 承認（#1176 原為 mermaid-js/mermaid#1348，2023-03 轉移至 live-editor repo；舊 URL 仍可轉址。注意 live-editor 自身的 #1348 是 renovate 相依升版 PR，與此無關、勿引用——2026-10-13 複核修正，GitHub issue 原頁一手）；長度數字部分為單一 blog，取保守值）**：整張圖編進 URL，**複雜大圖產生超長連結而失效**，實務安全門檻約 **2000 字元**（瓶頸多在中途 CDN/proxy 或聊天平台截斷，非瀏覽器本身——現代瀏覽器可承受 32K–64K+）。超限時改用 `mermaid` fenced code block 貼進 Obsidian／GitHub 原生渲染。
-- **可離線／自架（高信心）**：官方 Docker 映像 `ghcr.io/mermaid-js/mermaid-live-editor`，本質純靜態 SPA，核心作圖與渲染 100% client-side（PNG/SVG 匯出預設打 mermaid.ink，~~可用 `MERMAID_RENDERER_URL` 改指自架 renderer~~ **已被取代（2026-10-13）**：`MERMAID_RENDERER_URL` 是 Dockerfile 的 build argument，由 Vite `import.meta.env` 在 `pnpm build` 時烤進 bundle；官方發布的 ghcr.io 映像以預設值建置、`docker run -e` 無法覆寫，要改指自架 renderer 須自行 `docker build --build-arg MERMAID_RENDERER_URL=…`。設空字串可停用 Actions 下的 PNG/SVG 連結。依據[官方 README「Docker」節](https://github.com/mermaid-js/mermaid-live-editor#docker)與 Dockerfile `ARG` 宣告，三份一手來源交叉一致、未實際 docker run 驗證）。「匯出打 mermaid.ink」只指在外部服務開啟的圖片連結，以及選單「Markdown Image」複製出的圖片網址；選單裡下載 PNG／SVG 與複製圖片是[在瀏覽器內產生](https://github.com/mermaid-js/mermaid-live-editor/blob/develop/src/lib/util/export.ts)，不經外部服務（官方原始碼一手，未抓封包）。
-- **免費／付費界線（高信心）**：即時協作與版本歷史屬付費 **Mermaid Chart**（同團隊 SaaS），不在免費 Live Editor；免費作圖＋pako 分享已足本 vault 用途。
-- **⚠️ 認站（高信心）**：官方唯一為 **mermaid.live**（對應 repo `mermaid-js/mermaid-live-editor`）；`mermaidonline.org`、`mermaideditor.com` 等為**非官方第三方 clone**，其隱私政策不適用官方站。`mermaid.ai` 則是官方的：付費服務 Mermaid Chart 已改用這個網域，舊的 [mermaidchart.com/pricing](https://www.mermaidchart.com/pricing) 會轉址過去，但它是帳號制服務，不是免登入的 Live Editor。
+- **⚠️ 認站（高信心）**：官方唯一為 **mermaid.live**（對應 repo `mermaid-js/mermaid-live-editor`）；`mermaidonline.org`、`mermaideditor.com` 等為**非官方第三方 clone**，其隱私政策不適用官方站。`mermaid.ai` 則是官方的：付費服務 Mermaid Chart 已改用這個網域，但它是帳號制服務，不是免登入的 Live Editor。
 - **❌ 勿引用（本輪對抗查證否決 1-2）**：「Mermaid 不存在付費層」——核心函式庫確為 MIT 開源，但生態**有**付費 Mermaid Chart，兩者須分清。
 
 把生圖接進 vault/coding agent 的實作層，與 [[第二大腦整合的現成工具與做法]]（obsidian-claude-code-mcp、Quartz Syncer 等）同屬「餵知識給 agent、把產物落回 vault」的管道家族；本頁補足其中「生圖」這條。反方向的載體問題見 [[WSL-剪貼簿貼圖到-Claude-Code]]：本頁處理「怎麼把圖給人看」（呈現載體現行為本地 HTML，mermaid.live 固化做法已於 2026-08-06 撤銷，見上節），該頁處理「怎麼把圖給 agent 看」——WSL2 上手動 `Ctrl+V`／`Alt+V` 貼圖這條路徑會因剪貼簿解碼層只給 `image/bmp` 而無聲斷掉（舊版實測，2.1.332 實測已可直接貼；給檔案路徑不受影響）。
@@ -131,7 +80,7 @@ GitHub 自 **2022-02** 起原生渲染 Mermaid（涵蓋 README/issue/PR/comment/
 
 - ✅ **已實證**：用 `#file`／`#selection` 指定範圍、縮小上下文以減錯（@mermaid-chart，本輪唯一經對抗查證的減錯手法）。
 - ⚠️ **低強度（blog 級、未經本輪查證，當經驗法則）**：明確鎖定 diagram type 再描述內容（`Output ONLY valid Mermaid code, no explanation. Create a [type] for [desc]`）；要求 `use modern Mermaid syntax`（避免 LLM 吐舊訓練資料的 legacy 語法）；節點多時先讓 AI 列元件清單、再連線，分段生成。
-- **用指令驗語法，比只靠提示詞可靠**：Mermaid 13（2026-12-16 發布）的主套件內建 CLI，`npx mermaid render <檔> --format svg` 遇到語法錯誤會以 exit code 1 結束，可放進 agent 迴圈或 CI 自動重試（[官方文件](https://github.com/mermaid-js/mermaid/blob/develop/packages/docs/config/mermaidCLI.md)一手、未實測）。它只擋語法錯，擋不了「圖與程式不符」；各平台用的 Mermaid 版本也不同，通過 v13 檢查不代表在 Obsidian 或 GitHub 上一定能顯示。
+- **用指令驗語法，比只靠提示詞可靠**：Mermaid 13 起主套件內建 CLI，遇到語法錯誤會以 exit code 1 結束，可放進 agent 迴圈或 CI 自動重試（[官方文件](https://github.com/mermaid-js/mermaid/blob/develop/packages/docs/config/mermaidCLI.md)一手、未實測）。它只擋語法錯，擋不了「圖與程式不符」；各平台用的 Mermaid 版本也不同，通過 v13 檢查不代表在 Obsidian 或 GitHub 上一定能顯示。
 
 ## 六、勿引用（本輪對抗查證否決，各 0-3）
 
@@ -148,9 +97,9 @@ GitHub 自 **2022-02** 起原生渲染 Mermaid（涵蓋 README/issue/PR/comment/
 
 ## 關聯
 
-- [[架構圖框架採用現況與-AI-時代轉向]] — 補上本頁「無獨立 benchmark」缺口的另一半：ArchAgent（arXiv 2601.13007）在 8 個 1k–22k 檔的 production 專案上做**架構恢復**評測，元素層級 F1 0.966 對 DeepWiki 0.860（p=0.0036、30 位資深工程師人工核對）——這是本頁工具類別目前最硬的量化數字，但 ground truth 是「與人寫的架構文件多像」而非執行行為，且論文無 Limitations 章節。該頁另記本頁選型直接相關的生態變動：C4 專用工具鏈 structurizr cli／java／lite 已於 2026-02-01 全數封存，而 C4 語法反被 Mermaid 吸收（仍標 experimental、跑 legacy renderer——已被取代（2026-11-30）：官方文件自 [2026-10-30](https://github.com/mermaid-js/mermaid/commit/0e805c70) 起不再標 experimental，但該改動是統一 beta 標示，不是宣告 C4 語法已穩定；legacy 部分大致仍成立，[邊線](https://github.com/mermaid-js/mermaid/pull/7883)與[佈局](https://github.com/mermaid-js/mermaid/pull/8042)遷移 PR 仍未合併——**已被取代（2026-12-24）**：兩個 PR 已於 2026-12-11 關閉、不會合併，因為 Mermaid 13 [整個重寫](https://github.com/mermaid-js/mermaid/releases/tag/mermaid%4013.0.0)，C4 改用自己的關係線路由，但[仍依敘述順序排格子、不支援自動佈局](https://github.com/mermaid-js/mermaid/pull/8042)；受 Structurizr 啟發的 `c4-beta` 語法則[已隨 v13 發布](https://github.com/mermaid-js/mermaid/pull/7843)。依據為 PR 作者的關閉說明與 v13 套件內容，未實測）。
+- [[架構圖框架採用現況與-AI-時代轉向]] — 補上本頁「無獨立 benchmark」缺口的另一半：ArchAgent（arXiv 2601.13007）在 8 個 1k–22k 檔的 production 專案上做**架構恢復**評測，元素層級 F1 0.966 對 DeepWiki 0.860（p=0.0036、30 位資深工程師人工核對）——這是本頁工具類別目前最硬的量化數字，但 ground truth 是「與人寫的架構文件多像」而非執行行為，且論文無 Limitations 章節。該頁另記本頁選型直接相關的生態變動：C4 專用工具鏈 structurizr cli／java／lite 已於 2026-02-01 全數封存，而 C4 語法反被 Mermaid 吸收，但[仍依敘述順序排格子、不支援自動佈局](https://github.com/mermaid-js/mermaid/pull/8042)；受 Structurizr 啟發的 `c4-beta` 語法則[已隨 v13 發布](https://github.com/mermaid-js/mermaid/pull/7843)（依據為 PR 作者的關閉說明與 v13 套件內容，未實測）。
 - [[不讀碼時該看哪些圖]] — 本頁的**選層對照**：本頁答「用什麼工具生圖、產出什麼語法」，該頁答「該生哪一層、哪一層根本不該生」。兩者在準確度上收斂到同一結論但強度不同——本頁是工具自陳的警訊，該頁補上第三方量化實證，並據此把「自動產的呼叫圖」降級為只能探索、不能當依據。該頁另給出本頁沒有的落地面：從 DB metadata（而非原始碼）反向產 ER 圖這條不受靜態分析限制的路線，以及 `tbls doc` → CI `tbls diff` 的防過期循環。
 
-## 時效提醒
+## 證據限制
 
-AI coding-agent 生圖生態變動極快（swark、oh-my-mermaid、walkthrough 皆 2024–2025 新興 repo/skill），功能與 star 數會快速變動；swark「零成本」僅在 Copilot 免費額度內成立（該工具已停更，見第一節）。逆向工具與 Obsidian 外掛的功能宣稱多為各自 repo README（primary 但屬自陳），適合「工具有什麼功能」、非獨立效能背書。mermaid.live 的授權（MIT）與架構（pako fragment 不上伺服器、靜態 SPA）屬穩定事實，但免費／付費界線與 issue 數屬可能隨版本變動的浮動事實，確切以官方為準。
+逆向工具與 Obsidian 外掛的功能宣稱多為各自 repo README（primary 但屬自陳），適合「工具有什麼功能」、非獨立效能背書。

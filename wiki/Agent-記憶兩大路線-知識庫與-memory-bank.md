@@ -21,7 +21,7 @@ tags:
 
 ## 路線 A：LLM-wiki／編譯式知識庫
 
-**目的**：把知識**編譯一次、持續維護**成互聯 markdown wiki，取代 RAG 每次重檢索——「累積並複利」。三層（raw 只讀／wiki LLM 全權／schema）＋三動作（Ingest／Query／Lint），query-first、raw write-once、markdown 為事實來源。代表：Karpathy 原 gist、nvk、[[Hermes-Agent]] 官方內建的 llm-wiki skill（把 Karpathy 模式複刻成產品化實例；**已被取代（2026-12-24）**：「內建」已不成立——該 skill 於 2026-10-29 從 `skills/` 移到 `optional-skills/`，仍由官方維護、但屬選裝而非預設隨附，見[移動的 commit](https://github.com/NousResearch/hermes-agent/commit/183b5ddd)與[現行位置](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/research/llm-wiki/SKILL.md)。證據強度：官方 repo commit 與檔案樹一手核對、未實測安裝流程）、Astro-Han、本 vault。
+**目的**：把知識**編譯一次、持續維護**成互聯 markdown wiki，取代 RAG 每次重檢索——「累積並複利」。三層（raw 只讀／wiki LLM 全權／schema）＋三動作（Ingest／Query／Lint），query-first、raw write-once、markdown 為事實來源。代表：Karpathy 原 gist、nvk、[[Hermes-Agent]] 的官方 llm-wiki skill（把 Karpathy 模式複刻成產品化實例；2026-10-29 起改為[選裝](https://github.com/NousResearch/hermes-agent/commit/183b5ddd)，官方 repo 一手核對、未實測安裝流程）、Astro-Han、本 vault。
 
 細節見 [[LLM-Wiki-知識管理模式]]（原型）與 [[LLM-Wiki-生態實作比較]]（各實作＋實證與風險：多跳 QA 對 RAG 有 preprint 級優勢，但這是[對 HippoRAG 2、LightRAG、GraphRAG](https://arxiv.org/abs/2605.25480) 的自報結果；讓同一個 agent 逐檔查找時，[62 題多跳題](https://arxiv.org/abs/2612.35420)上 wiki 與原始文件的答案涵蓋率沒有顯著差異，wiki 只省下約一半查詢 token，且不含一次性的編譯成本（單一 preprint，合成企業文件、單一模型）。大規模盲目編譯有 53–60% 災難失敗率、錯誤複利是核心風險）。
 
@@ -35,7 +35,7 @@ tags:
 - **讀取契約相反**：每次任務開始**無條件讀全部**（Cline 明言 not optional），而非 A 的 query-first 省讀。賣點就是「不靠記憶、靠重讀全部檔恢復」。
 - **維護**：agent 在重大變更後自更新檔；使用者可下 `update memory bank` 強制全檔覆核。
 
-**進階變體（維護自動化）**：[ai-memory](https://github.com/akitaonrails/ai-memory)、[Letta](https://docs.letta.com/letta-agent/memory) 把維護從「agent 自覺」變成 **runtime hook／自我編輯**——~~DB/SQLite-backed~~（**已被取代（2026-10-13）**：ai-memory 以 git-versioned markdown wiki 為 source of truth，SQLite 只是可從檔案重建的衍生索引（FTS／entity／embedding），見其 [README](https://github.com/akitaonrails/ai-memory/blob/main/README.md) 與 [docs/ARCHITECTURE.md](https://github.com/akitaonrails/ai-memory/blob/main/docs/ARCHITECTURE.md)；Letta 的記憶同為 git-backed markdown 檔案系統（[MemFS](https://docs.letta.com/letta-code/memfs)，雲端 agent 由 Letta 代管 repo），兩者的記憶本體都是 markdown、不是資料庫。證據強度：官方 repo 文件與 Letta 官方文件一手、未實測）、SessionStart/SessionEnd hook 自動注入，Letta 甚至有 sleep-time「反思」子代理把教訓寫回並自動 git commit。
+**進階變體（維護自動化）**：[ai-memory](https://github.com/akitaonrails/ai-memory)、[Letta](https://docs.letta.com/letta-agent/memory) 把維護從「agent 自覺」變成 **runtime hook／自我編輯**：SessionStart/SessionEnd hook 自動注入，Letta 甚至有 sleep-time「反思」子代理把教訓寫回並自動 git commit。兩者的記憶本體都是 markdown，不是資料庫（[ai-memory 架構文件](https://github.com/akitaonrails/ai-memory/blob/main/docs/ARCHITECTURE.md)、[Letta MemFS](https://docs.letta.com/letta-code/memfs)；官方文件一手、未實測）。
 
 **定位**：服務**單一專案**的 agent 連續性，是「工作記憶」，不做跨來源知識累積。
 
@@ -52,7 +52,7 @@ tags:
 
 ## 交集傘與反方
 
-- **同屬「markdown + git as memory」大家族**：[Letta MemFS](https://docs.letta.com/letta-code/memfs)、[DiffMem](https://github.com/Growth-Kinetics/DiffMem) 橫跨兩條路線（git-backed markdown、每次編輯自動 commit），顯示兩路線在載體層收斂。〔**已被取代（2026-10-13）**：「每次編輯自動 commit」只適用 MemFS（[官方文件](https://docs.letta.com/letta-code/memfs)：「Every memory edit is committed to the MemFS git repository」）；DiffMem 的 writer agent 只把更新 stage 進 git working tree，commit 由 `process_and_commit_session()`／`POST /memory/{user_id}/process-and-commit` 顯式原子觸發（[README](https://github.com/Growth-Kinetics/DiffMem/blob/main/README.md)：「Commits are explicit and atomic」；`api.py` `process_session`：「No commit until commit_session() is called」）。兩者共同點僅為 git-backed markdown。證據強度：官方 README 與原始碼 docstring 一手、未實際執行驗證。〕
+- **同屬「markdown + git as memory」大家族**：[Letta MemFS](https://docs.letta.com/letta-code/memfs)、[DiffMem](https://github.com/Growth-Kinetics/DiffMem) 橫跨兩條路線，顯示兩路線在載體層收斂；兩者的共同點僅為 git-backed markdown，commit 的觸發方式並不相同：MemFS 每次編輯記憶都會 commit，DiffMem 的 writer agent 只把更新 stage 起來，要顯式觸發才 commit（[MemFS 文件](https://docs.letta.com/letta-code/memfs)、[DiffMem README](https://github.com/Growth-Kinetics/DiffMem/blob/main/README.md) 與原始碼 docstring 一手、未實際執行驗證）。
 - **反方觀點**：向量記憶廠商 Zep 主張「[Markdown is not agent memory](https://blog.getzep.com/markdown-is-not-agent-memory/)」——markdown 記憶在**規模、時間演進、多 agent 並發**下會崩。優劣仍有爭議、非定論（且屬廠商立場）。
 
 ## 對本 vault 的含意：什麼進 vault、什麼留專案

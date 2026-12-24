@@ -36,7 +36,7 @@ Zhang 先講他們想法的轉變（[1:20 起](https://www.youtube.com/watch?v=C
 | `SKILL.md` | agent 判斷需要時才讀 | 核心指示，加上資料夾其餘內容的目錄 |
 | 其餘檔案 | 依目錄按需取用 | 腳本、文件、素材 |
 
-metadata 也有上限（2026-12-24 查）：Claude Code 的 skill 清單[預算是 context window 的 1%](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)，超出時從最少叫用的 skill 開始拿掉描述，這些 skill 就較難自動觸發。裝很多時可用 `/skill-doctor` 找出該關掉的（官方文件）。
+metadata 也有上限：Claude Code 的 skill 清單[有 context 預算](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)，超出時從最少叫用的 skill 開始拿掉描述，這些 skill 就較難自動觸發（官方文件）。
 
 ## 生態與架構
 
@@ -57,11 +57,10 @@ Murag 說發表五週後已有數千個 skill（[4:59](https://www.youtube.com/w
 講者把以下三項列為要投入的方向，演講時都還不是成品（[10:54 起](https://www.youtube.com/watch?v=CEvIs9y1uog&t=654s)）：
 
 - **測試與評測**：agent 有沒有在對的時機載入對的 skill；裝上 skill 後的輸出品質有沒有達標。
-  - 現況（2026-12-24）：兩套官方工具都能比較有無 skill 的差別。[skill-creator plugin](https://code.claude.com/docs/en/skills#run-evals-with-skill-creator) 適合在對話中修改單一 skill；[`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals) 適合以 plugin 發佈的 skill，可擋 CI（官方文件，未實測）。
 - **版本管理**：skill 一改，agent 的行為跟著改，需要可追溯的沿革。
 - **明示相依**：讓 skill 能宣告它依賴哪些 skill、MCP server 與環境裡的套件，換環境時行為才可預期。
 
-版本與相依的現況（2026-12-24）：要鎖版本，Claude API 的 [Skills API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) 可釘住特定版本，不指定就跟著最新版走；要宣告相依，Claude Code 的 plugin 可[列出依賴的其他 plugin 與版本範圍](https://code.claude.com/docs/en/plugins/dependencies)。[Agent Skills 規格](https://agentskills.io/specification)本身仍沒有正式的版本欄位，`metadata` 裡可以自己寫版本，但規格沒有定義工具要怎麼處理；相依只有選填的 `compatibility`，用一段文字寫需要的系統套件或網路，不能宣告依賴哪些 skill。
+後兩項在 [Agent Skills 規格](https://agentskills.io/specification)裡仍沒有補上（2026-12-24 查）：沒有正式的版本欄位，也不能宣告依賴哪些 skill。
 
 ## 當成持續學習的一步
 

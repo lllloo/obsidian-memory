@@ -73,11 +73,8 @@ tags:
 
 - **範圍**：CAD、Flash、數位音訊工作站（DAW）、Microsoft Office 的核心應用、Google Docs；有些由他們做，有些來自社群。公司和大學都來詢問。
 - **PdfCraft**：他說這是目前最成熟、「ready to go」的一個，可以取代 Acrobat，能在 Linux 和 NetBSD 上跑。專案自己的 [README](https://github.com/storytold/pdfcraft)（2026-12-24 讀取）保守得多：標為 alpha，日常使用就緒度約 55%。看、註解、填表、整理頁面可用；編輯既有文字（尤其中日韓文）、非拉丁文字 OCR 與 Office 轉檔還很弱，處理中文 PDF 的人不宜直接換掉 Acrobat（專案自評，未實測）。
-- **Figma 對應版**：連伺服器端也做了，可以多人協作（逐字稿寫「wrapped Paxos multi-user setup」，原意不確定）。他說基礎設施和資料模型全部開源，沒有保留任何專有部分。
-- **SolidCraft**：社群工程師主導的 3D CAD，有開放的工程核心，可以透過 MCP 很快做 3D 列印專案。
 - **他給的規模數字**：超過 30 萬 GitHub star、4,000 位貢獻者、每天約 170 萬次下載且還在加速、四分之一使用者在 Linux、社群在開發 300 多個應用。
-- **其他**：有一個 launcher 統一管理所有應用；所有應用都把 MCP 與 CLI 當一級介面，可以看著 agent 組出創作專案；做了 Adobe、Microsoft 沒正式支援的語言（他說 InDesign 不支援阿拉伯文）；接手 Adobe Animate 這類進入維護末期的產品，因為有動畫工作室說他們靠它吃飯。
-- **元件化**：做了一個讓非技術人員也能貢獻的應用，並把 UI／UX 函式庫拆成可重用的 2D、3D 元件與基礎單元。
+- **其他**：做了 Adobe、Microsoft 沒正式支援的語言（他說 InDesign 不支援阿拉伯文）；接手 Adobe Animate 這類進入維護末期的產品，因為有動畫工作室說他們靠它吃飯。
 
 閱讀頁的提醒：應用清單很長，不代表每一個都能用在所有專業流程上；隨著範圍擴大，他自己劃的「近似 vs 對等」界線更重要。
 
@@ -105,8 +102,8 @@ tags:
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
-| 超過 30 萬 GitHub star | **成立，但是全組織加總**：`storytold` 組織所有 repo 的 star 合計約 30.3 萬。單一 repo 最高是 PhotoCraft 約 8 萬，其次 ArtCraft 本體約 4.2 萬、Craft Anything 約 3.7 萬、PdfCraft 約 2.1 萬。另外 SolidCraft 在別的組織（`tangency-labs`），約 1.7 萬 | GitHub API |
-| 爆紅一個月 | **時間對得上**：PhotoCraft、PdfCraft、FilmCraft 等主要 repo 建立於 2026-09-30，WordCraft、GridCraft、CADCraft 等在 10 月上中旬陸續建立，距演講約 6 週 | GitHub API |
+| 超過 30 萬 GitHub star | **成立，但是全組織加總**：`storytold` 組織所有 repo 的 star 合計約 30.3 萬。單一 repo 最高是 PhotoCraft 約 8 萬。社群工程師主導的 3D CAD 應用 SolidCraft 在別的組織（`tangency-labs`），不含在內 | GitHub API |
+| 爆紅一個月 | **時間對得上**：PhotoCraft 等主要 repo 建立於 2026-09-30，距演講約 6 週 | GitHub API |
 | 重做 Photoshop，功能對等約 60% | **repo 存在，對等百分比查不到**：PhotoCraft README 寫明是「clean-room reimplementation of Adobe Photoshop, rebuilt in pure Rust」，狀態標「early alpha」，支援 macOS、Windows、Linux、FreeBSD 與 Web。README 沒有對等百分比，也沒交代「該做的事」清單怎麼定。**已被取代（2026-11-30）：**「對等百分比查不到」是當時漏查。README 連到的 [parity assessment](https://github.com/storytold/photocraft/blob/main/docs/target-app-parity.md) 公開了百分比與權重方法：功能廣度約 76%、可真正工作約 45%、核心功能使用者約 61%（該檔標 2026-10-10）。這是專案自評，部分量測、部分估計，未經第三方驗證；演講的 60% 對應哪個口徑仍無法確認。同一份文件（2026-12-12 更新）的功能廣度已升到約 79%，另兩項沒有重估；它也承認 10 月 3 日的 82% 估計「far too optimistic」，因為只數功能有沒有出現，而首版後約 1,230 個 issue 多半針對已算「有」的功能。照清單重做軟體時，完成率會高估可用度 | [PhotoCraft README](https://github.com/storytold/photocraft) |
 | 所有東西 MCP 與 CLI 可操作 | **成立（以 PhotoCraft 為例）**：README 說每個選單、工具和對話框都執行同一個 500 多個命令的 registry，UI、CLI、JSON control channel 和 MCP server 共用；有 `photocraft-cli run`、`batch` 和 `mcp` 子命令 | 同上 |
 | 4,000 位貢獻者 | **無法核實**：PhotoCraft 單一 repo 的 contributors 清單（含匿名）約 600 筆，全組織不重複人數沒有現成數據 | GitHub API |
@@ -120,11 +117,9 @@ tags:
 
 README 把它定位為「維護 backlog 很大的 GitHub repo 的 model harness」，比演講的「完全自主軟體工廠」保守很多：
 
-- **流程**：把所有 issue、PR 和留言每分鐘同步到本地 SQLite，再依序跑 Sync → Duplicates → Classify → Priority → Decide → Label → Review → Fix → Fix-up → Verify → Merge queue → Act → Post-merge review。**已被取代（2026-11-30）：**現行 [README](https://github.com/storytold/autocraft) 的同步改為 GitHub App webhook 數秒內送達，另有備援輪詢；階段表的 Decide 換成 Conversations，Fix 換成 Implement，其餘階段名與順序不變（僅讀文件，未安裝）。**已被取代（2026-12-24）：**現行 [README](https://github.com/storytold/autocraft) 不再是一條線性 pipeline。便宜的分類、排序、找重複之後，review、修正、CI 修復、衝突處理、實作與 merge queue 都併進 Item work：每個項目只有一個狀態，由它決定下一個任務，所有 push 過同一道 gate，遇到硬性阻礙才問維護者一個問題（僅讀文件，未安裝）。
-- **模型分工**：分類、排序、找重複用一個叫 Jev 的分類模型（README 寫是 TypeSafe 的 Jev，沒有它就由 Haiku 代替）加 Claude Haiku 第二意見、Sonnet／Opus 當仲裁；review 由 Opus 讀整個 repo 給判定和完整修正清單；修 bug 由 Sonnet／Opus 寫 patch、在沙箱測、開 PR。合併前 Opus 會用對抗方式、獨立於第一輪再 review 一次 head commit；合併後 Opus 再做一次 post-merge review，把缺陷開成後續 issue。**已被取代（2026-11-30）：**現行 [README](https://github.com/storytold/autocraft) 的 Implement 只做 maintainer 排入的 issue，由 Opus 規劃並在 workspace session 寫改動與測試；經人核准合併的 PR 不再做 post-merge review，只審沒人核准的合併，或核准後 pipeline 又改過程式碼的合併。後續 issue 也只在開了自動工作的 repo 開，且有安全修正例外。
-- **人在哪裡**：README 明說「pipeline 是圍繞維護者的判斷建的，那才是稀缺資源，不是 token 成本」。每個階段都有「停下來等人」的條件：重複判定、範圍爭議、不符規則的合併、每個 repo 的寫入權限都要 operator 核准，而且核准只能在 dashboard 上給，不能從 CLI 設。**已被取代（2026-11-30）：**依現行 [README](https://github.com/storytold/autocraft)，人對單項下的指令本身就是該項的核准；沒人啟動的項目要該 repo 的自動工作開關為 On，operator 或有寫入權的 maintainer 可從網頁、HTTP API、CLI 或 MCP 工具切換。重複判定只是訊號，不再停下等人。README 並未完全一致：部署步驟仍寫要在 Repos page 逐 repo 核准寫入，「Fix red main」也仍是獨立的 per-repo 核准。**已被取代（2026-12-24）：**[README](https://github.com/storytold/autocraft) 把單一的自動工作開關拆成 Review、Fix、Merge、Fix red main 四個，新 repo 全部預設關閉，Fix 與 Merge 要先開 Review。Fix red main 的 PR 視同由開啟者核准合併，所以 CLI 只能關、不能開。
+- **人在哪裡**：README 明說「pipeline 是圍繞維護者的判斷建的，那才是稀缺資源，不是 token 成本」。新 repo 的 Review、Fix、Merge、Fix red main 四個自動工作開關全部預設關閉，Fix 與 Merge 要先開 Review；遇到硬性阻礙才問維護者一個問題（2026-12-24 讀 [README](https://github.com/storytold/autocraft)，未安裝）。
 - **信任邊界**：不可信的程式碼只在另一個 OS 使用者的 rootless Podman 裡跑；會用工具的模型呼叫跑在 bubblewrap 沙箱裡，只拿到唯讀 checkout 和唯讀查詢工具；所有 GitHub 寫入集中在單一檔案 `src/github/write.ts`，有稽核表，而且有測試在別的檔案也寫入時會失敗；有全域與每個 repo 的開關、每一步有每日上限。
-- **依賴**：Node、`gh`、Claude Code CLI（所有 Claude 呼叫都走它）、bubblewrap，Podman 可選。**已被取代（2026-12-24）：**Claude 呼叫[不再由伺服器執行](https://github.com/storytold/autocraft#model-calls-on-maintainers-machines)，改排進佇列，由維護者自己機器上的 Task Runner 用各自的 Claude Code 或 Codex 訂閱跑；伺服器保留狀態、gate、GitHub 寫入與 build。成本與信任因此落在維護者個人的帳號和機器上。
+- **模型呼叫在誰的機器上**：Claude 呼叫[不由伺服器執行](https://github.com/storytold/autocraft#model-calls-on-maintainers-machines)，而是由維護者自己機器上的 Task Runner 用各自的訂閱跑（2026-12-24 讀取）。成本與信任因此落在維護者個人的帳號和機器上。
 - 演講提到的「用決策做 post-training」在公開的 README 與 [pipeline 文件](https://github.com/storytold/autocraft/blob/main/docs/pipeline.md)都沒有出現（2026-12-24），**未確認**。
 
 ## 可以搬到個人 Claude Code／Codex 流程的做法
@@ -160,7 +155,7 @@ agent 產改動的速度一上去，CI 先倒。編譯慢的語言（Rust、C++�
 整套 Autocraft 是為「backlog 很大、有大量外部貢獻者」的開源專案設計的，要跑 dashboard、OAuth App、多個模型帳號，**個人專案用不上**。值得抄的是它的安全設計：
 
 - 所有對外寫入（GitHub comment、label、merge）集中在一個模組，用測試保證沒有別的檔案在寫；
-- 每個 repo 的寫入權限要人在 UI 上開，不能從 CLI 自己打開（已被取代（2026-11-30）：Autocraft 的開關現在也能從 CLI、API 與 MCP 切換，只有會直接合併的 Fix red main 不能從 CLI 打開，見上節。要抄的是這個較嚴的原則，它已不是 Autocraft 的現況）；
+- 每個 repo 的寫入權限要人在 UI 上開，不能從 CLI 自己打開（已被取代（2026-11-30）：Autocraft 的開關現在也能從 CLI、API 與 MCP 切換，只有會直接合併的 Fix red main 不能從 CLI 打開。要抄的是這個較嚴的原則，它已不是 Autocraft 的現況）；
 - 會用工具的模型呼叫在唯讀沙箱裡跑；
 - 合併前由另一個模型呼叫「獨立、對抗式」再看一次。
 

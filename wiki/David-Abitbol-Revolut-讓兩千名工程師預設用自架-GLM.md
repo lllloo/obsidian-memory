@@ -63,7 +63,7 @@ Revolut 早期推 coding agent 時，有工程師每月花掉一千甚至一萬�
 
 [8:14](https://www.youtube.com/watch?v=Ok6QdZHCcI8&t=494s)：這套 GLM 部署只吃文字。他的取捨是主任務選較強的文字模型，圖片辨識用本機 router 分給有視覺能力的模型（點名 Gemini）。這是按能力分支，不是每個請求都過兩個模型。
 
-2026-12-24 查到的現況：演講用的是 GLM-5.3，後繼的 GLM-5.4 已放出開放權重，[官方文件](https://docs.z.ai/guides/llm/glm-5.4.md)列的輸入包含圖片與影片。新部署可以先評估單一模型夠不夠用，再決定要不要分流（官方文件一手，未實測）。
+演講用的是 GLM-5.3；後繼的 GLM-5.4 已放出開放權重，[也能輸入圖片](https://docs.z.ai/guides/llm/glm-5.4.md)，新部署可以先評估單一模型夠不夠用，再決定要不要分流（官方文件一手，未實測）。
 
 端點是 OpenAI 相容 API 並支援 Responses API，所以 OpenCode、Claude Code、Codex（含 Codex app）都能接（[9:00](https://www.youtube.com/watch?v=Ok6QdZHCcI8&t=540s)）。推論搬到自架權重，工程師慣用的介面不必換。
 

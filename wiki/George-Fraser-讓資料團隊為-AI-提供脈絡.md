@@ -29,7 +29,7 @@ tags:
 
 ## 中繼資料也放進資料庫
 
-直接給 agent 資料庫存取讓它自己逛，結果令人失望。原話："Metadata is a kind of data. … Also in your database." Fivetran 提議的 [Agents Schema](https://fivetran.com/docs/context-layer/agents-schema) 類似 repo 裡的 `AGENTS.md`：建一個 `AGENTS` schema，`AGENTS.ROOT` 用 Markdown 描述其他中繼資料表在哪。agent 的系統指令只要一句「從 `AGENTS.ROOT` 開始」，倉儲演變時更新目錄就好，不必改 prompt。要自己填這套 schema，可用開源的 [agents_schema](https://github.com/dbt-labs/agents_schema) 匯入 dbt、Looker 等工具的中繼資料。Fivetran 文件現在[推薦改接自家的 Agent Context MCP](https://fivetran.com/docs/context-layer)，並說 agent 直連倉儲[可能多耗 token、降低準確率](https://fivetran.com/docs/context-layer/setup-faq)（廠商說法，沒附評估方法）。
+直接給 agent 資料庫存取讓它自己逛，結果令人失望。原話："Metadata is a kind of data. … Also in your database." Fivetran 提議的 [Agents Schema](https://fivetran.com/docs/context-layer/agents-schema) 類似 repo 裡的 `AGENTS.md`：建一個 `AGENTS` schema，`AGENTS.ROOT` 用 Markdown 描述其他中繼資料表在哪。agent 的系統指令只要一句「從 `AGENTS.ROOT` 開始」，倉儲演變時更新目錄就好，不必改 prompt。Fivetran 文件現在[推薦改接自家的 Agent Context MCP](https://fivetran.com/docs/context-layer)，並說 agent 直連倉儲[可能多耗 token、降低準確率](https://fivetran.com/docs/context-layer/setup-faq)（廠商說法，沒附評估方法）。
 
 agent 像《記憶拼圖》的主角一直寫筆記給自己，不適合存公司的長期記憶。但他舉例的 OpenAI 並非只靠倉儲：其[內部資料 agent](https://openai.com/index/inside-our-in-house-data-agent/) 還讀 Slack、Google Docs、Notion，並把使用者的修正存成記憶，留住難以從別處推出的過濾條件（官方自述，無對照數據）。
 

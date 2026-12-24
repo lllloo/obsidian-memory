@@ -14,7 +14,7 @@ tags:
 
 # Owen Kephart 用 eve 打造公司共用的 Slack agent
 
-在 Vercel，公司 Slack bot 回得慢就可能開事故。Owen Kephart 在 [[AI-Engineer-Kephart-Build-Your-Own-Agent-Harness-with-eve]] 介紹 Vercel 開源的 agent framework [eve](https://github.com/vercel/eve)（演講時是 1.0 候選版，[正式版](https://github.com/vercel/eve/releases/tag/eve%401.0.0)已於 2026-11-15 發布，`experimental` 介面仍不保證相容），現場做了溫度轉換、多人國旗問答與人工核准。本機 agent 只服務坐在前面的人；放進全公司共用的 Slack，就多出下面幾個問題。 Vercel 內部資料 agent D0 幾次重寫、最後走到 Eve 的經過，見 [[Andrew-Qu-資料-agent-從大提示到檔案系統與-skill-的重寫]]。
+在 Vercel，公司 Slack bot 回得慢就可能開事故。Owen Kephart 在 [[AI-Engineer-Kephart-Build-Your-Own-Agent-Harness-with-eve]] 介紹 Vercel 開源的 agent framework [eve](https://github.com/vercel/eve)（演講時是 1.0 候選版），現場做了溫度轉換、多人國旗問答與人工核准。本機 agent 只服務坐在前面的人；放進全公司共用的 Slack，就多出下面幾個問題。 Vercel 內部資料 agent D0 幾次重寫、最後走到 Eve 的經過，見 [[Andrew-Qu-資料-agent-從大提示到檔案系統與-skill-的重寫]]。
 
 ## 誰在問，用誰的權限
 
@@ -40,4 +40,4 @@ tags:
 
 ## 強度與限制
 
-講者是 eve 開發者。現場最後一段（討論串內不必 @ 也能回應）因搜尋工具故障沒做出來，現在[官方 Slack 文件](https://eve.dev/docs/channels/slack)有完整寫法，前提是 Slack app 訂閱 `message.channels` 並有 `channels:history` 權限；Slack 模擬器當時是內部工具。對外產品的建議是用應用程式碼包住 agent 回應，在轉送前攔下失敗，不要讓模型自己說「出錯了」。跨場對照見 [[AI-Engineer-演講精華-agent-的工作環境與成本]]。
+講者是 eve 開發者。現場最後一段（討論串內不必 @ 也能回應）因搜尋工具故障沒做出來，現在[官方 Slack 文件](https://eve.dev/docs/channels/slack)有完整寫法；Slack 模擬器當時是內部工具。對外產品的建議是用應用程式碼包住 agent 回應，在轉送前攔下失敗，不要讓模型自己說「出錯了」。跨場對照見 [[AI-Engineer-演講精華-agent-的工作環境與成本]]。

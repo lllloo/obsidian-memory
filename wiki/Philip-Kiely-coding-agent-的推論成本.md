@@ -28,11 +28,11 @@ Baseten 的實驗配 Opus 與 GLM Flash，資料九成以上來自 SWE-bench 類
 
 路由本身的延遲，口述是 P95 最多 429 毫秒；官方文章寫明這是單張 B200、4 個並發請求時的數字，投影片圖上 8 個並發時約 675 毫秒，所以不能把 429 毫秒當上限。
 
-這個 router 已隨 Baseten Grid 預覽，但[目前只開放企業組織](https://docs.baseten.co/grid/overview.md)；正式流量上的成效官方仍在驗證（2026-12-24 查）。
+這個 router 在正式流量上的成效，[官方](https://docs.baseten.co/grid/overview.md)仍在驗證（2026-12-24 查）。
 
 ## 簡單的追問也許該給貴模型
 
-剛讓前沿模型實作完複雜功能，接著要它把 `div` 置中。單看這句應該給便宜模型，但貴模型的 KV cache 裡幾乎有整段對話，換模型就要重新處理長歷史。client 可在各輪送一致的 session ID 給供應商的 affinity header，讓請求有機會落在有快取的機器；header 只是提示，能重用的是相同的前綴 token。以 Baseten 為例，[Claude Code、Codex、OpenCode 會自動帶它認得的 session ID](https://docs.baseten.co/inference/model-apis/pricing-and-limits.md)，自寫的 client 才要加 `x-session-affinity`（官方文件，未實測）。
+剛讓前沿模型實作完複雜功能，接著要它把 `div` 置中。單看這句應該給便宜模型，但貴模型的 KV cache 裡幾乎有整段對話，換模型就要重新處理長歷史。client 可在各輪送一致的 session ID 給供應商的 affinity header，讓請求有機會落在有快取的機器；header 只是提示，能重用的是相同的前綴 token。
 
 子 agent 的選擇：
 

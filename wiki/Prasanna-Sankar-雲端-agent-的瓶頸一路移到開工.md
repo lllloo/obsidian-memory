@@ -23,7 +23,7 @@ tags:
 
 ## 講者與立場
 
-- Prasanna Sankar，Rippling 共同創辦人，Inc42 報導他 2016 年與 Parker Conrad 共同創辦 Rippling、任 CTO 到 2020 年。演講自述：18 歲是印度排名第一的競程選手、TopCoder 第一、Google Code Jam 與 ACM ICPC 兩度世界決賽；在 Microsoft 待一年後覺得大團隊限制了個人槓桿，受 Paul Graham 文章影響，約 2009 年到矽谷創業，三次 YC founder。
+- Prasanna Sankar，Rippling 共同創辦人，[Inc42 報導](https://inc42.com/buzz/former-rippling-cofounder-prasanna-sankar-raises-15-mn-for-vorflux-after-0xppl-shutdown/)他 2016 年與 Parker Conrad 共同創辦 Rippling、任 CTO 到 2020 年。演講自述：18 歲是印度排名第一的競程選手、TopCoder 第一、Google Code Jam 與 ACM ICPC 兩度世界決賽；在 Microsoft 待一年後覺得大團隊限制了個人槓桿，受 Paul Graham 文章影響，約 2009 年到矽谷創業，三次 YC founder。
 - 現在的公司是 [Vorflux](https://vorflux.com/)，產品就是本場講的雲端 coding agent（1.0）與常駐 Autobot（2.0）。**整場是自家產品的發展史與功能介紹**，例子全是 Vorflux 內部或客戶情境，數字沒有一個有外部量測。
 - 他的方法論是「profiling」：觀察人（包括他自己）把時間花在哪裡，哪裡卡人就往那裡砸 token。結尾用 Tesla 自駕類比：一次一個 intervention 地找出模型在哪些情境出錯。
 
@@ -134,7 +134,7 @@ tags:
 4. **讓 agent 能在自己的環境把整個 app 跑起來**。本機就是寫一支一鍵啟動腳本（相依服務、seed data、測試帳號）；用 Claude Code 雲端 session 或 Codex cloud 時，把同樣的東西寫進環境的 setup script。secret 不要寫進 repo。
 5. **完成要附證據**。要求 agent 用 Playwright 之類跑過主要流程，附截圖或錄影；有 preview 部署就附連結讓你自己點。只有「測試通過」四個字不算。
 6. **換一家模型做 review**。用 Claude 寫、Codex 審（或反過來），各給一個角度（正確性、安全、跟需求對不對得上）。但演講沒有證明交叉審比同模型審更好，當成多一道便宜的檢查，不是品質保證。
-7. **merge queue 個人多半不需要**。同時開的 PR 只有幾個時，一次合一個、其餘 rebase 後重跑測試就夠。團隊真的需要時，GitHub merge queue 的做法和 Vorflux 描述的不同：它不 rebase 你的分支，而是把 base 加上排在前面的 PR 組成暫時分支跑 CI，失敗就踢出佇列（見回查）。
+7. **merge queue 個人多半不需要**。同時開的 PR 只有幾個時，一次合一個、其餘 rebase 後重跑測試就夠。團隊真的需要時，[GitHub merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) 的做法和 Vorflux 描述的不同：它不 rebase 你的分支，而是把 base 加上排在前面的 PR 組成暫時分支跑 CI，失敗就踢出佇列。
 8. **常駐或排程 agent 先寫三件事再開**：觸發訊號是什麼、結果歸誰（誰要看、誰核准）、預算與停止條件（每天多少、連續失敗幾次停）。範圍從窄開始：例如告警 bot 先只「調查並回報」，不開 PR；表現穩了才放寬。這就是演講的新人比喻。
 
 **不能直接搬的**：
@@ -147,14 +147,8 @@ tags:
 
 | 主張 | 結果 | 來源 |
 |---|---|---|
-| Rippling 共同創辦人；Vorflux 募資約 1,500 萬美元 | **成立**：Inc42 報導 2026-07-16 種子輪 1,500 萬美元，投資方含 Y Combinator、Peak XV 等；Sankar 2016 年共同創辦 Rippling、任 CTO 到 2020 年。該報導寫 YC 領投，其他報導寫 Peak XV 領投，領投方說法不一 | [Inc42](https://inc42.com/buzz/former-rippling-cofounder-prasanna-sankar-raises-15-mn-for-vorflux-after-0xppl-shutdown/) |
-| Vorflux 在最新一期 YC | **成立**：YC 公司頁標示 Fall 2026 批次，創辦人列 Prasanna S | [YC 公司頁](https://www.ycombinator.com/companies/vorflux) |
 | 競程戰績（印度第一、TopCoder 第一、Code Jam 與 ICPC 世界決賽） | **部分佐證**：只找到二手資料稱他曾是 TopCoder 印度排名第一；Code Jam 與 ICPC 世界決賽未找到一手紀錄，**未核實** | 搜尋結果（Latka 個人頁、SingleStore 部落格），非一手 |
 | Opus 4.5 是約一年前的轉折 | **時間對得上**：Anthropic 公告日 2025-11-24。「從此 agent 能自己跑幾分鐘」是他的主觀感受 | [Anthropic 公告](https://www.anthropic.com/news/claude-opus-4-5) |
-| Autobot 有目標、預算、Slack 家頻道，有現成 bot 目錄；可每個角色選模型、帶 Claude／Codex 方案 | **成立**（產品頁）：官網寫「A goal and tools」「A budget（每日花費、每個任務指定模型）」「A home in Slack」，自建 Autobot 要設角色、Slack 頻道、觸發條件與**每週**預算；目錄有 on-call（Bolt）、CI（Sage）、PR 安全審查等；Harness 設定可分 Plan／Build／Review 各用一家模型並帶 Claude 或 Codex 方案。**已被取代（2026-12-24）**：預算與目錄已改版，現在有每日與每週兩種預算，18 種範本一律預設每天 100 美元、每週 1,000 美元，碰到上限就停，雇用時可先調低；角色人名也換過（例如 Sage 現在是產品分析師，不是 CI bot），找範本請看職能（[Autobots 文件](https://vorflux.com/docs/autobots)；官方文件一手，數字可能再變） | [vorflux.com](https://vorflux.com/) |
-| Vorflux 的 merge queue 持續 rebase 並自動合併 | **未核實**：官網首頁只看得到 PR review 與「merge risk 評分」，沒有 merge queue；文件頁是前端動態載入，抓不到內容。**已被取代（2026-12-24）**：功能成立，官方文件有專頁。它只處理 Vorflux session 自己開的 GitHub PR，逐筆 rebase 到最新 base、對 rebase 後的程式跑測試，通過才合併；衝突由 agent 處理，真的失敗就移出佇列等人修。要先在設定裡開啟（廠商文件，只證明功能與設計，不證明成效） | [Merge Queue 文件](https://vorflux.com/docs/merge-queue) |
-| （對照）GitHub merge queue 的機制 | 官方文件：不需要作者更新分支；每個排隊的 PR 和最新 base 及排在前面的 PR 組成 `merge_group` 暫時分支跑 CI，失敗就移出佇列並重建後面的暫時分支 | [GitHub Docs](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) |
-| （對照）Claude Code 能平行開探索 subagent、subagent 可指定不同模型 | **成立**：Explore、Plan 為內建 subagent，沒有 Edit／Write 工具但有 Bash 與 MCP，plan mode 期間可用 Plan 設計實作；文件示範平行用多個 subagent 調查不同模組；subagent 可設 `model` 欄位；預設有同時執行數上限 | [Claude Code subagents 文件](https://code.claude.com/docs/en/sub-agents) |
 
 ## 證據強度與限制
 

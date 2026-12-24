@@ -25,7 +25,7 @@ tags:
 
 三場對「要不要規定 agent 的做法」給了不同答案：
 
-- **Dey**：為弱模型設的佇列，會扣住強模型安排工作所需的資訊；swarm 也是放寬協作規定後才可行。佇列這項只是提議；2026-12-24 的現況是 Antigravity 讓使用者自選排隊或立即送出，CLI 預設仍是排隊（[官方文件](https://antigravity.google/docs/settings/?tab=cli)，未實測）。
+- **Dey**：為弱模型設的佇列，會扣住強模型安排工作所需的資訊；swarm 也是放寬協作規定後才可行。佇列這項只是提議。
 - **Fraser**：每一步都規定好檢索流程的中介層，會限制好模型的收益；只給一個 `AGENTS.ROOT` 入口，其餘讓 agent 自己查。這場不能當成「直連自己查一定較好」的依據：2026-12-24 的現況是 Fivetran 文件[推薦改接自家的 Agent Context MCP](https://fivetran.com/docs/context-layer)，並說 agent 直連倉儲[可能多耗 token、降低準確率](https://fivetran.com/docs/context-layer/setup-faq)；從 `AGENTS.ROOT` 直連仍支援（廠商說法，沒附評估數據）。
 - **Mahdid**：報價與剪輯都靠固定的多階段 harness，因為固定階段讓 agent 知道下一步可以做什麼、出錯時回哪一步。他還得自己插入一道專家審查，agent 不知道何時需要檢查。
 

@@ -77,6 +77,6 @@ Lovejoy 說投入大量 pipeline 工作後，核准照護申請這個主要任�
 - 不要把「KLAS 驗證 99.24%」當成獨立評測引用。這是 Anterior [新聞稿](https://www.prnewswire.com/news-releases/anterior-partners-with-stellarus-to-allow-health-plans-to-deliver-real-time-ai-driven-prior-authorization-302832592.html)的說法；KLAS 的[公開摘要](https://klasresearch.com/report/points-of-light-2025-case-study-25-removing-inefficiencies-during-prior-authorization-using-an-ai-enabled-clinical-reasoning-engine/3785)只寫核准所需時間減少 99%、臨床準確率高，沒有準確率數字或評測方法（完整報告要登入，未讀到）。
 - 「同一天修好」沒有統計，不知道多常發生；知識條目越加越多之後怎麼處理彼此衝突或退役，這場沒有談。
 - 本頁判讀：這裡的 failure-mode ontology 是一張錯誤分類表，用來標記與排序，沒有可推論的形式語意，和 Coyle 談的 RDFS、OWL 是同詞不同物。
-- 可能已過時（2025 年的演講）：模型做到約 95% 就飽和的基線觀察、Anterior 的客戶規模與成效數字、Florence 的產品狀態。2026-12-24 查到的現況：[官網](https://www.anterior.com/)仍以 Florence 為主力，只在條件明確符合時自動完成，其餘附上證據交給合格人員；上述 2026-07 的新聞稿仍寫客戶涵蓋逾 5 千萬人、準確率 99.24%，官網則另列客戶 MedWatch 的臨床準確率 97%，兩個數字都沒附評測方法（皆為公司自述）。
+- 可能已過時（2025 年的演講）：模型做到約 95% 就飽和的基線觀察、Anterior 的客戶規模與成效數字、Florence 的產品狀態。
 
 [[Doneyli-De-Jesus-與-Annabell-Schafer-高風險-agent-的-evals]] 同樣在受監管領域靠專家審閱建評測，分工卻不同：那頁記的建議是不要叫領域專家發明分類學，只收簡短評語，再由 LLM 聚類成失敗類別；Lovejoy 讓臨床專家主導分類，並在審閱當下選標籤。[[Dmitry-Buykin-每週小幅修剪取代大重寫]] 支持同一個方向，判斷什麼該留下的是真實任務與領域專家；那頁談的每週修剪，正是本場沒處理的「知識加多之後」。跨場對照見 [[AI-Engineer-演講精華-記憶與領域知識]]。

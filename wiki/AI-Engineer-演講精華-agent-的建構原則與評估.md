@@ -88,7 +88,7 @@ Kapoor 把這個差距講得最清楚：能力接近 k 很大時的 pass@k，可
 7. 會自動觸發後果的步驟另外標出來，不拿「使用者看了滿意」當它可靠的證據（Almeida 的二分）。
 8. prompt 真的調不動時再考慮訓練：把現有的 eval 規則改寫成 rubric，並先檢查有沒有不解題也能拿分的路（Brown）。
 
-這是本頁依六場整理的建議順序，未經實測。第 8 步在來源裡仍是研究階段。2026-12-24 的現況：多步 RL 已有現成工具，例如 Hugging Face TRL 的 [GRPO trainer](https://huggingface.co/docs/trl/grpo_trainer)，以及 Brown 創建、現與 Prime Intellect 代管訓練平台整合的 [verifiers](https://github.com/PrimeIntellect-ai/verifiers)（官方文件，未實測）。OpenAI 的自助 fine-tuning API 則已於 2026-12-15 關閉（[棄用頁](https://developers.openai.com/api/docs/deprecations)），走這步要先確認模型與平台還能訓練。
+這是本頁依六場整理的建議順序，未經實測。第 8 步在來源裡仍是研究階段，2026-12-24 時多步 RL 已有現成工具，見 [[Will-Brown-用環境與-rubric-訓練-agent-的技能]]。走這步要先確認模型與平台還能訓練，例如 OpenAI 的自助 fine-tuning API 已於 2026-12-15 關閉（[棄用頁](https://developers.openai.com/api/docs/deprecations)）。
 
 ## 相鄰主題
 

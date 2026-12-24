@@ -80,8 +80,7 @@ Agentic RAG 的意思是 LLM 不只在最後合成答案，也參與查詢的理
 - 多 agent 的三個好處，講者自己用的是「潛在」的措辭，閱讀頁也註明不是保證的結果。示範沒有比較單一 agent 與多 agent 的成效。
 - Llama Agents 在演講時是 alpha。Liu 說通訊協定該長什麼樣、怎麼和社群其他框架整合，都還在徵求回饋。
 - **可能已過時**：一千個工具會失敗的判斷（講者自己加了「以目前模型能力」的條件）、最穩定的推理迴圈是哪一種、agent 多半寫在 notebook 的現況、Llama Agents 的架構與名稱、LlamaCloud 的開放狀態，都是 2024 年年中的狀態，產品以官方文件為準。2026-12-24 查到的現況（皆為官方一手、未實測）：
-  - **Llama Agents 同名不同物**：演講發布的版本後來[改名 `llama_deploy`](https://pypi.org/project/llama-deploy/0.1.2/)，[已棄用並封存](https://github.com/run-llama/llama_deploy)。現在的 [LlamaAgents](https://github.com/run-llama/llama-agents) 以事件驅動的工作流函式庫為核心，用 `pip install llama-index-workflows` 安裝；PyPI 上的 `llama-agents` 仍是 2024 年的舊架構。
-  - **LlamaCloud 已改名 [LlamaParse](https://developers.llamaindex.ai/python/framework/llama_cloud/index.md)**，開放註冊，不再只指解析器；`llama-parse` 與 `llama-cloud-services` 套件已棄用，改用 `llama-cloud` 2.x。
+  - **Llama Agents 同名不同物**：演講發布的版本後來改名 `llama_deploy`，[已棄用並封存](https://github.com/run-llama/llama_deploy)；現在的 [LlamaAgents](https://github.com/run-llama/llama-agents) 是另一套架構，要裝的是 `llama-index-workflows`；PyPI 上的 `llama-agents` 仍是 2024 年的舊架構。
   - **工具過多仍會失準，但不必因此拆 agent**：[Anthropic 文件](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md)寫可用工具超過 30 到 50 個後 Claude 選對的能力會下降，改用 tool search 按需載入，數千個工具仍能維持準確度（單一供應商自述，未附數據）。
 
 **勿引用**：

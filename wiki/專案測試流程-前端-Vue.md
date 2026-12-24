@@ -141,8 +141,6 @@ it('items 變動時 total 跟著重算', () => {
 npm run test:unit
 ```
 
-用 Vitest（Vue 官方測試指南推薦的 runner，與 Vite 共用同一份設定，不必再維護第二套 transform 設定）。專案若用 `create-vue` 建立並勾選單元測試，這個指令與設定檔已經備妥。
-
 檔案落點把第一層與第二層的分界畫出來，值得刻意維持：
 
 ```
@@ -201,7 +199,7 @@ it('點擊送出會 emit 訂單內容', async () => {
 上面的 `mount()` 範例跑在 jsdom 這類模擬 DOM 上，但這不是唯一選項：
 
 - **Vue 官方測試指南**推薦以 Vitest 加 `@vue/test-utils` 測可無頭渲染的元件；行為取決於樣式或原生 DOM 事件時，才改用真瀏覽器的 runner，它舉的是 Cypress Component Testing（[來源](https://vuejs.org/guide/scaling-up/testing.html#component-testing)）。[`create-vue` 的單元測試模板](https://github.com/vuejs/create-vue/blob/main/template/config/vitest/package.json)預設也是 jsdom 加 `@vue/test-utils`。
-- **Vitest 官方**則把 [Browser Mode](https://vitest.dev/guide/browser/component-testing) 列為元件測試的推薦做法：由 Playwright 或 WebdriverIO 開真瀏覽器，Vue 端套件是 `vitest-browser-vue`。它的 `render()` 現在回傳 promise，要寫 `const screen = await render(Component)`，舊範例沒有 `await`（[Vitest 5 遷移指南](https://vitest.dev/guide/migration)）。
+- **Vitest 官方**則把 [Browser Mode](https://vitest.dev/guide/browser/component-testing) 列為元件測試的推薦做法：由 Playwright 或 WebdriverIO 開真瀏覽器，Vue 端套件是 `vitest-browser-vue`。
 
 取捨：模擬 DOM 快、不必裝瀏覽器，但抓不到樣式、版面與原生事件的問題；真瀏覽器較準，Vue 指南稱這類 runner 比 Vitest 的 Node 執行慢上幾個數量級（該句以 Cypress 為例，不是對 Browser Mode 的量測）。以互動與狀態流轉為主的元件，先用 `create-vue` 的預設即可，遇到依賴樣式或原生事件的元件再加真瀏覽器。（強度：兩邊建議皆為官方文件一手；最後一句的選型順序是依此推論，未實測。）
 

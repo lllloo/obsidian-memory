@@ -42,7 +42,7 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
 
 ### 3. 三層管線與「報告本身才是主產品」（7:42–11:40）
 
-- PostHog 可接約 **40 種**產品與外部資料源（實驗、分析、Session Replay、Error Tracking、Slack、Linear、GitHub、pganalyze、LLM analytics 等）。
+- PostHog 可接約 **40 種**產品與外部資料源。
 - 管線分三層：
   1. **觸發器**：事件型來源（新 issue、錯誤）＋排程型 **Scout**（不用等報錯，定時主動查特定問題）。
   2. **清理與聚類**：資料進資料倉儲 → 去噪 → 安全檢查 → **語意分群**（把 100 則不同措辭的同源回報聚成 1 份調查，避免產出 100 個互撞 PR）。
@@ -60,7 +60,7 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
 
 - 排程 Scout 原本每次醒來都直接起完整沙箱＋呼叫 LLM。16:33 報告統計 14 天內約 **439,000 次**完成的 Scout 執行，僅約 **13,000 次**真的產出報告（15:37 長條圖為 13 天 403,335 次執行、19,482 報告事件），絕大多數在空燒錢。
 - 團隊成員 Andy 提了一張 GitHub issue，要求先做便宜檢查再決定要不要起沙箱。Self-driving 自行拆出四步計畫：允許為排程 Scout 設定 **HogQL pre-check**，查詢沒回傳資料列就直接跳過沙箱與 LLM，查詢失敗才退回照常執行，並自己實作完 PR 堆疊。
-- 他另外提到不少客戶甚至把 Linear 當成主要 IDE，只寫 issue 全交給 Self-driving 實作；並順帶介紹安裝 wizard（掃 repo 推薦要開的產品與整合，約 20–30 分鐘）。
+- 他另外提到不少客戶甚至把 Linear 當成主要 IDE，只寫 issue 全交給 Self-driving 實作。
 
 ### 6. 排程 Scout 與長期記憶（17:40–26:08）
 
@@ -138,17 +138,13 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
 
 | 演講說法／數字 | 回查結果 | 依據 |
 |---|---|---|
-| 講者 Alex Lebedev（`sortafreel`）為 PostHog AI research／Self-driving 團隊成員 | **成立**：PostHog AI Product Engineer，負責 Session Summaries、Replay Vision 與 Self-driving 相關工程 | [GitHub `sortafreel`](https://github.com/sortafreel)、PostHog 作者與演講介紹 |
 | 標題「6,000 PRs」、投影片「66,000+ PRs」、內部「up to 10,000 PRs/mo」、審查系統「15,000+ merged PRs」 | **口徑混雜，不可互代**：PostHog 2026-07 部落格記自家月 PR 從 1 月 1,441 升至 6 月 4,725，[後續文章](https://posthog.com/blog/self-driving-ci)提到 2026 年 10 月當時已超過 6,500 個，並訂「10,000 PRs a month is easy」為北極星。演講標題的 6,000 與自家月量或舊里程碑接近，但投影片 66,000+ 是平台跨客戶累計、15,000+ 是內部審查系統累計；皆無外部第三方核對，全屬廠商自報 | [10,000 PRs a month is easy](https://posthog.com/blog/10k-prs-a-month) |
-| PostHog Self-driving 產品與免費額度（口述「前幾份／前 10 份免費」） | **產品存在，免費額度口徑不同**：官方文件採 AI credits 用量計費（1 credit = $0.01），首月贈 1,000 credits（$10），文件寫約涵蓋**最多 5 份報告**（非口述 10 份）；PR 生成預設關閉，預設有帳單上限（如 $150），達上限暫停研究。[2026-11-09 結束 beta](https://posthog.com/blog/self-driving-ga) 時計價也改了：beta 每個 PR 收 $15、報告免費，現在 Scout、報告研究與 PR 每次執行都計費，beta 用戶自 2026-12-09 起適用 | [Self-driving pricing](https://posthog.com/docs/self-driving/pricing) |
-| 相關產品命名（PostHog Code／PostHog Desktop／Twig） | **已釐清**：2026-05 推出的 [PostHog Code](https://posthog.com/blog/self-driving-product) 桌面 app 後更名為 **PostHog Desktop**，用來讓 coding agent 接上產品資料與 MCP。**已被取代（2026-12-24）**：[PostHog Desktop 將於 2026-12-31 停止服務](https://posthog.com/desktop)，官方改推網頁版 PostHog AI 與 Slack app，不要再導入（官方產品頁一手）。**Twig** 是 PostHog 預先埋點的示範用度假屋網站（`PostHog/twig-components`），供測試分析與 AI 觀測，**不是** coding agent 產品。**後半句已被取代（2026-12-24）**：Twig 也是這個桌面 app 的舊名，2026-01 由 Array 改名而來，[2026-03 再改成 PostHog Code](https://github.com/PostHog/code/pull/1156)，讀那段期間的資料要看上下文分辨（官方 repo 一手） | [PostHog Code and the self-driving product](https://posthog.com/blog/self-driving-product)、[What is a Scout](https://posthog.com/blog/what-is-a-scout) |
 | 「所有程式碼都開源，可以直接複製」 | **半真，需看目錄授權**：`PostHog/posthog` 主 repo 確有 `products/signals/` 與 `products/replay_vision/`（`ee/` 以外核心目錄為 MIT），但 repo 採雙授權，`ee/` 下的企業／商業功能受 `ee/LICENSE` 限制，不得任意作商業託管複製 | [PostHog/posthog](https://github.com/PostHog/posthog)（`LICENSE` 與 `ee/LICENSE`） |
 | 33 起真實事故 benchmark 測 ReviewHog | **成立（廠商自報）**：2026-10-28 部落格詳述同一批 33 起事故，自報 ReviewHog 抓到 62% 致錯 PR、47% 僅它抓到、9% 標記已知；並揭露必須隔離舊 PR 分支與斷網防 agent 查公開 commit 作弊。**62% 不宜當成實際命中率（2026-12-24）**：部落格連結的[原始實驗報告](https://github.com/PostHog/posthog/blob/master/products/review_hog/eval/experiments/2026-09-incident-golden-set/FINAL_REPORT.md)寫，明確指出事故根因的只有 13 起（39%），把 9 起沾到邊的算半分後是 53%；62% 是假設其他審查 bot 沒先留言的推估值。判定全由 LLM judge 做，沒有人讀完 33 份判決 | [How we evaluate agents at scale](https://posthog.com/blog/how-to-benchmark-ai-agents) |
 | StampHog 內部自動核准與月費 | **成立（廠商自報）**：2026-07 部落格記 StampHog 先跑所有權、PR 大小、風險分級等確定性檢查再做 LLM 審查，處理約 20% PR 核准、月耗約 $300 token；但演講自揭的「意外批准另一個 agent 開的 PR」屬新揭露 | [10,000 PRs a month is easy](https://posthog.com/blog/10k-prs-a-month) |
-| Modal 長駐沙箱跑 Scout 與雲端 agent | **成立**：2026-10-08 部落格確認以 Modal 跑真 Linux kernel＋Docker 容器、warming pool 降冷啟動、網路 allowlist 限最多 100 網域且禁裸 IP | [PostHog Cloud Agents Runtime](https://posthog.com/blog/cloud-agents-runtime) |
 | Replay Vision 視覺編碼器（自報產出 67,000 份報告） | **產品成立；「自訓視覺編碼器」與官方資料不符，67K 數字未見他處核對**：官方文件寫把錄影轉成加速影片交給 Google Gemini 判讀，可選的模型也[都是 Gemini](https://posthog.com/docs/replay-vision/quota-and-limits)；自訓模型在研究頁仍列為開發中（見第 9 節）。2026-09 部落格另分享前 40 萬次掃描經驗 | [Replay Vision 文件](https://posthog.com/docs/replay-vision)、[400k 掃描心得](https://posthog.com/blog/a-scanner-that-watches-everything-sees-nothing) |
 | 月耗 2–2.5 兆 tokens、300 萬次沙箱、10,000 組織、315K 報告、66K PR、top-20 命中 58%、丟掉 >90% review 發現 | **無法獨立核對**：皆為演講口述或投影片自報，無第三方量測 | 演講原文 |
-| 現場模型名 `Sol`／`Luna`／`Astra`／`Fable`／`GLM-5.3-Flash` | **確為 2026 年公開模型名稱**：Sol／Luna／Astra 是 OpenAI 的模型名（附 reasoning effort 如 `medium`/`xhigh`），同名模型跨多個版本（例如 GPT-5.6 Sol、GPT-6 Sol），演講沒說是哪一版，引用時別自行補上；另有 Anthropic Claude Fable 5.x，以及 Z.ai 2026-08-26 發布的多模態模型 GLM-5.3-Flash；講者對其優劣評價屬內部實測自報 | [OpenAI 模型頁](https://developers.openai.com/api/docs/models)、[Z.ai 發布紀錄](https://docs.z.ai/release-notes/new-released) |
+| 現場模型名 `Sol`／`Luna`／`Astra`／`Fable`／`GLM-5.3-Flash` | **確為 2026 年公開模型名稱**：Sol／Luna／Astra 是 OpenAI 的模型名，同名模型跨多個版本（例如 GPT-5.6 Sol、GPT-6 Sol），演講沒說是哪一版，引用時別自行補上；講者對其優劣評價屬內部實測自報 | [OpenAI 模型頁](https://developers.openai.com/api/docs/models)、[Z.ai 發布紀錄](https://docs.z.ai/release-notes/new-released) |
 | BeatWombat（`beatwombat.com`）現場專案 | **未見獨立公開索引**：講者個人示範網站，演講內效果與預算限制（~$100/月）皆為口述 | 演講原文 |
 
 ## 證據強度與限制
@@ -175,7 +171,7 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
 - **「單一用戶合併 3,099 個 PR」或「只開了 66 個 PR／3,000 份報告」**：皆為講者現場口誤，投影片原數分別為 399+ PR、66,000+ PR 與 315,000+ 報告。
 - **「PostHog 內部只有超過 19 個 Scout」**：逐字稿辨識錯誤，正確數字為超過 90 個。
 - **「PostHog 的競品 Scout 修正了 LogRocket 的 server support 說法」**：AI Engineer 官方閱讀頁誤轉述，對照 22:54 投影片原文，修正對象是 **surveys**。
-- **「PostHog Self-driving 免費送前 10 份報告」**：講者口述版本；官方文件現行口徑為首月 1,000 AI credits（$10），約涵蓋最多 5 份報告。
+- **「PostHog Self-driving 免費送前 10 份報告」**：講者口述版本；[官方文件](https://posthog.com/docs/self-driving/pricing)現行口徑為首月 1,000 AI credits（$10），約涵蓋最多 5 份報告。
 - **「PostHog Self-driving 全部開源、可任意複製商用」**：`PostHog/posthog` 為 MIT＋`ee/LICENSE` 雙授權，企業與商業雲端模組受 `ee/LICENSE` 約束。
 - **「BeatWombat 現場沒有惡意提交，證明安全防線完全擋住攻擊」**：Q&A 證實至少有一筆隱蔽 debug mode 請求因疑似預算限流而無聲未進入處理，系統當場無法分辨是安全攔截還是限流。
 - **「Replay Vision 的影片是 agent 自己去網站重現錄下來的」**：講者於 Q&A 明確否認，全數來自真實訪客的 Session Replay。

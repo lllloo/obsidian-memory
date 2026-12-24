@@ -63,7 +63,7 @@ Litt 的規則（[11:03](https://www.youtube.com/watch?v=WkBPX-oDMnA&t=663s)）�
 
 ## 強度與限制
 
-- **利益關係**：講者任職 Notion，互動圖、討論串與計畫留言都用 Notion 示範。HTML block 他說是「當天早上」上線，把 Claude 與 Cursor 帶進 Notion 是「上週」；這些是演講當時的說法，功能現況以 Notion 官方文件為準。2026-12-24 查到的現況：兩個入口都還是 beta，限 Business 與 Enterprise 方案；[Claude agents](https://www.notion.com/help/use-claude-agents-in-notion) 每次執行扣 Notion credits，不能接自己的 Anthropic 帳號；[Cursor 那一個](https://www.notion.com/help/connect-cursor-to-notion)現在叫 Grok Build，費用走自己的 Cursor 帳號（官方說明頁，未實測）。skill 本身有 HTML 與 Notion 兩個版本，做法不綁 Notion。
+- **利益關係**：講者任職 Notion，互動圖、討論串與計畫留言都用 Notion 示範。HTML block 他說是「當天早上」上線，把 Claude 與 Cursor 帶進 Notion 是「上週」；這些是演講當時的說法，功能現況以 Notion 官方文件為準。skill 本身有 HTML 與 Notion 兩個版本，做法不綁 Notion。
 - **數據性質**：全場是個人做法，沒有成效量測。「測驗一再抓到漏洞」是講者自述；現場舉手多數同意「人要懂程式碼」，他自己說有 selection bias。
 - **勿引用**：討論串示範畫面裡的 71% 與 18%（客服對話中兩類意見的比例）是示範內容，不是研究數據。
 - **場次標示**：raw 檔頭的 2025 是錯的，引用時用 2026 年，依據見開頭。

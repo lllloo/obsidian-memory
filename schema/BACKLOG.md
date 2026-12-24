@@ -25,7 +25,7 @@ vault 健檢的**待處理清單**,由 `vault-lint` skill 每輪讀寫(手動或
 
 ## 待你決定(真正需要使用者,其餘見 `Agent 已判`)
 
-(目前沒有項目)
+- SKILL | `.agents/skills/vault-lint/evals/query-eval.json` 的 OpenClaw 2.0 release notes 那題(第 19 題) | 所問內容屬一查官方文件就有,2026-12-24 已依收錄門檻從 wiki 刪除,下一輪必失分;建議換成一題問實測或跨來源判斷的題目。動 skill 目錄需使用者同意
 
 ## Agent 已判(維持現狀／待觸發,不再每輪問)
 
@@ -42,19 +42,19 @@ vault 健檢的**待處理清單**,由 `vault-lint` skill 每輪讀寫(手動或
 
 **frontmatter／一致性——agent 判維持現狀**(動既有 raw 反違反 write-once;此註記為錨點,防機械層重複洗版):
 
-- FRONTMATTER | `sha256`(白名單外,見兩個 `raw/fetched/` cookbook 檔)、fetched 檔 `tags: clippings`(語意與資料夾矛盾)、clippings 回連不對稱(6 clippings 僅 1 有 wiki 回連)——三者同受 raw write-once 約束,正解是接受現狀;唯 `sha256` 若要正式納 `AGENTS.md` 白名單(當內容指紋)才需使用者動憲法檔,不納亦無妨
+- FRONTMATTER | `sha256`(白名單外,見兩個 `raw/fetched/` cookbook 檔)、fetched 檔 `tags: clippings`(語意與資料夾矛盾)——兩者同受 raw write-once 約束,正解是接受現狀;唯 `sha256` 若要正式納 `AGENTS.md` 白名單(當內容指紋)才需使用者動憲法檔,不納亦無妨
 
 **其餘 agent 判斷不動**:
 
 - LINT-RULE | 數值／日期跨頁一致性檢查 | 2026-07-21 提出後**當日自行撤回**,不新增 lint 規則。外部依據(WikiCollide:真實 wiki 矛盾 54.7% 為數值類、邏輯僅 17.5%)看似強,但**就地實測後判定優先度不可遷移**:日期漂移查無實例(散亂日期經比對皆為不同事件);數字確有跨頁重述(`90.2` 見 4 頁、`1,642` 見 3 頁、「25 條」見 6 頁)故機制成立,但零實際不一致。Wikipedia 的漂移機制是「同一事實被大量獨立條目各自重述」,本 vault 有交叉引用紀律、不走該模式。**重開條件**:實際出現 2 次以上跨頁數值不一致。詳見 `wiki/Agent-維護知識庫的已知失效模式.md` 第 3 條。**看到那份 54.7% 數據時勿再直接據以重提**
 
 - VERIFIER 誤報錨點 | 2026-07-21 該輪 verifier 曾誤報「54.7%／AUROC 75.1% 來源不明」,實為查錯論文(其出處 arXiv 2509.23233 不在其查核範圍),`wiki/Agent-維護知識庫的已知失效模式.md` 的引用不受影響,**勿據該誤報改動該頁**(該輪的另一半「內建品質評分第三題重跑」已於 2026-08-03 婉拒,見下節)
-- STALE | `wiki/LLM-方案定價與-coding-agent-比較.md` | 2026-12-24 使用者要求全庫核對時已更新到當日;平時仍**不值得例行 re-fetch**(11+ 廠商即時價、月月再過期)——要新快照再指示
+- STALE-NO | `wiki/LLM-方案定價與-coding-agent-比較.md` | 2026-12-24 價格表已依收錄門檻刪除,只留選購判斷與第三方工具限制;價格一律回官網查,不再補快照
 - 維持現狀:無 in-vault 全文搜尋(索引加 Grep 夠用)、evals 覆蓋不均(邊際價值低)
 
 **整理輪裁決(2026-11-09 第 1 輪試跑)**——判定不動的項,防下輪重提;只有所依據的頁實際變動才重新評估:
 
-- DEDUP-KEEP | `wiki/Herdr-使用方法.md` × `wiki/Herdr-按鍵設定.md` | 一頁是工具用法參考、一頁是個人按鍵設定與踩雷,用途不同,合併無查詢收益。重開條件:按鍵頁內容被用法頁吸收或廢止
+- DEDUP-KEEP | `wiki/Herdr-使用方法.md` × `wiki/Herdr-按鍵設定.md` | 一頁是持久化邊界與委派踩雷、一頁是個人按鍵設定與踩雷,用途不同,合併無查詢收益。重開條件:按鍵頁內容被用法頁吸收或廢止
 - DEDUP-KEEP | `wiki/OpenClaw-與-Hermes-Agent-比較.md` × `wiki/OpenClaw-與-Hermes-的實地使用心得.md` | 架構比較 vs 未實測的 HN 證詞,刻意隔離證據等級,合併會稀釋強度標註
 - DEDUP-KEEP | `wiki/專案測試流程.md` 與前端／後端兩子頁、`wiki/LLM-Wiki-知識管理模式.md` × `wiki/LLM-Wiki-生態實作比較.md` | 刻意的母子分層與模式／實作分工,標題相近但非重複
 - SPLIT-NO | 超過 200 行的 11 頁(最大 `wiki/Uncle-Bob-的不讀碼約束閘門.md` 384 行) | 逐頁看章節皆單一主題,長度來自深度而非混題;行數不作拆頁觸發,判準改為「一頁混了多個可獨立查詢的主題」。重開條件:頁面長出第二個獨立主題

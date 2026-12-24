@@ -31,7 +31,6 @@ tags:
 
 Neo4j 執行長 Emil Eifrem 在 2024 年談的是把知識圖譜放進 RAG 的檢索路徑，見 [[Emil-Eifrem-GraphRAG-在檢索路徑加上知識圖譜]]；本場把圖的用途從檢索延伸到記憶與 skill。
 
-
 ## 兩條產生 skill 的路
 
 **把寫好的 skill 編譯成圖**（[6:32](https://www.youtube.com/watch?v=g_NgCLTibiM&t=392s)）。Agent Instruction Protocol（AIP）把 `SKILL.md` 連同 scripts、references、assets 轉成由決策點、路由點與可執行步驟組成的圖，部分散文指示改寫成確定性腳本。投影片的 SkillsBench 結果：27 個任務各跑五次，Claude Sonnet 的通過率從人寫 skill 的 53.3% 升到 67.4%，平均 reward 從 0.599 升到 0.705，AIP 贏 12 題、平 13 題、輸 2 題。數字出自團隊的 [workshop 論文](https://vldb.org/2026/Workshops/VLDB-Workshops-2026/Agents%2BGraphs/AgentGraph26-4.pdf)；Blumenfeld 說這是較早的結果，新模型的實驗還在做，模型名口頭只說「I think it was Sonnet」。
@@ -55,7 +54,7 @@ Neo4j 執行長 Emil Eifrem 在 2024 年談的是把知識圖譜放進 RAG 的�
 3. **路由器決定是否轉人**。投影片說明：低於信心門檻的問題由人回答。另有一條保護規則：往來五年以上的客戶被拒，送出前先給人看。
 4. 不轉人的案子由 agent 寫報告，再跑 check-and-lint 迴圈。
 
-這是演講當時的格式，照著寫在現行 AIP 上跑不起來。[2026-11-19 的 0.9.0](https://github.com/zach-blumenfeld/aip/releases/tag/v0.9.0) 把 YAML 換成自己的小語言（`procedure.aip`），由編譯器檢查後打包執行，舊 skill 載不進來，也沒有升級工具；台上這類 [loan-demo](https://github.com/zach-blumenfeld/graph-memory-system-one-demo) 要另裝舊版 0.5a0。專案仍未到 1.0。
+這是演講當時的格式，照著寫在現行 AIP 上跑不起來：[0.9.0](https://github.com/zach-blumenfeld/aip/releases/tag/v0.9.0) 把 YAML 換成自己的小語言，舊 skill 載不進來，也沒有升級工具；台上這類 [loan-demo](https://github.com/zach-blumenfeld/graph-memory-system-one-demo) 要另裝舊版 0.5a0。
 
 每次執行與各步驟都存回圖裡。檢視器能看一筆申請是被政策直接決定還是用到模型；跨多次執行還能問哪些分支從來沒被走過（[18:12](https://www.youtube.com/watch?v=g_NgCLTibiM&t=1092s)）。只看一疊核貸結果看不出這件事。
 

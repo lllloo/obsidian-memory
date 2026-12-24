@@ -56,7 +56,7 @@ tags:
 
 照做時別把時間花在逐行審長計畫。Horthy 在 2026 年 3 月的[演講](https://www.youtube.com/watch?v=YwZR6tc7qYg&t=529s)已修正自己的說法："don't read the plans. Please, read the code."，因為一千行計畫大約對應一千行程式碼，實作還會偏離計畫。他改成先審約 200 行的設計討論與只列簽名、型別的大綱，長計畫抽查即可，深入審查留給程式碼；11 月他又補充，模型變強後可能不再讀大部分程式碼，人改審計畫、設計或成果，但[目前仍依風險挑一部分審](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=1100s)（都是個人經驗，依機器字幕，沒有對照數據）。
 
-實作階段他把本機的 Git 檢視當成第一輪 PR review，之後才送真正的 PR 給同事（[16:21](https://www.youtube.com/watch?v=BEKc4P87XKo&t=981s)）。閱讀頁把這個習慣整理成一串指令：`git status --short`、`git diff --stat`、`git diff`，看完用 `git add -p` 只挑要的片段，再用 `git diff --cached` 確認下一個 commit 的內容。這串指令是編輯補充的具體化，不是投影片原文。
+實作階段他把本機的 Git 檢視當成第一輪 PR review，之後才送真正的 PR 給同事（[16:21](https://www.youtube.com/watch?v=BEKc4P87XKo&t=981s)）。
 
 ## 設定：模式、指示檔、skill、MCP
 
@@ -65,10 +65,6 @@ tags:
 | Modes | 決定目前的角色 | Ask 對應研究、Architect 對應規劃、Code 對應實作 |
 | `AGENTS.md` | 每次都要的專案指引 | 怎麼 build 與測試、慣例、commit 前要檢查什麼；保持精簡 |
 | Skills | 需要時才載入的流程 | 例如做 changelog 這類重複性的程序 |
-
-現行 Kilo 把 modes 改稱 [agents](https://kilo.ai/docs/code-with-ai/agents/using-agents)，Architect 對應現在的 plan，只能編輯 `.kilo/plans/` 裡的計畫檔，正好符合規劃階段不改碼的要求（官方文件，2026-12-24）。
-
-他口頭把 skill 的檔名說成 `SKILLS.md`（[19:35](https://www.youtube.com/watch?v=BEKc4P87XKo&t=1175s)）；閱讀頁的編輯補充指出 Agent Skills 規格用的是單數的 `SKILL.md`。
 
 自動核准要分開決定：讀工作區內與工作區外、讀檔與跑測試或其他工具，各自放多寬。他建議從自己看得懂的權限開始，再依經驗調整。
 
@@ -92,7 +88,7 @@ MCP 的取捨（[24:13](https://www.youtube.com/watch?v=BEKc4P87XKo&t=1453s)）�
 - 開場的「九成工程師用過 AI 工具、約一半固定使用」：閱讀頁寫明講者沒有指出調查來源。投影片另引 Google DORA 報告的 90%，對象是在工作中使用 AI 的 tech workers，和口述的對象不同，兩個數字不要混用。
 - 勿引用為量測：他轉述 Armin Ronacher 靠機器協助每天多出超過 30% 的時間（[4:01](https://www.youtube.com/watch?v=BEKc4P87XKo&t=241s)），閱讀頁註明沒有量法與任務拆解。
 - 50% 是他用的警戒點，閱讀頁註明未經證實、也不保證跨模型適用。成本數字是投影片示例，不是任何模型的報價。
-- 產品資訊會變：閱讀頁的編輯補充記錄，他在結尾提到的 KiloClaw 在 2026-08-28 查核時文件已標為 end of life、不收新用戶；之後 Kilo [以產品已停止為由](https://github.com/Kilo-Org/kilocode/pull/14658)把它移出公開文件，舊連結會轉到入門頁。Kilo 的模式名稱與功能以官方文件為準。
+- 產品資訊會變：Kilo 的模式名稱與功能以[官方文件](https://kilo.ai/docs/code-with-ai/agents/using-agents)為準。
 
 ## 相關頁面
 

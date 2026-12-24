@@ -23,7 +23,7 @@ tags:
 
 他回顧約 18 個月前的 MCP（[1:34](https://www.youtube.com/watch?v=v3Fr2JR47KA&t=94s)）：一份規格文件、幾個 SDK、只能本機、除了 tools 沒多少東西。之後陸續加上遠端連線、集中授權、elicitation、tasks，以及實驗性的 MCP applications。
 
-採用量他報的是每月約 110 million 次下載，並說明這個數字包含 OpenAI Agents SDK、Google ADK、LangChain 等框架把 MCP 當依賴拉進來的量。官方在 2026-07-28 改報四個 Tier 1 SDK 合計每月接近 5 億次（[官方部落格](https://blog.modelcontextprotocol.io/posts/2026-07-28/)自述），兩個數字的口徑未必相同，不能直接相除算成長。他也說多數 MCP server 在公司內部，"behind closed doors"。
+採用量他報的是每月約 110 million 次下載，並說明這個數字包含 OpenAI Agents SDK、Google ADK、LangChain 等框架把 MCP 當依賴拉進來的量。他也說多數 MCP server 在公司內部，"behind closed doors"。
 
 ## 連接方式有三類，看情境選
 
@@ -60,13 +60,13 @@ Soria Parra 的前提（[3:59](https://www.youtube.com/watch?v=v3Fr2JR47KA&t=239
 |---|---|
 | 無狀態傳輸 | 當時的 Streamable HTTP 對大型雲端業者很難擴展。Google 提了 stateless transport 提案，讓 MCP server 可以像一般無狀態 REST 服務那樣部署到 Cloud Run 或 Kubernetes，預定 6 月 |
 | 非同步 tasks | 他說這其實就是 agent 對 agent 的通訊；當時是實驗版，支援的 client 很少 |
-| SDK | TypeScript 與 Python SDK 都要出第 2 版。他說社群的 FastMCP 比官方 Python SDK 好得多，並說那是他的責任。**已被取代（2026-12-24）**：兩者的第 2 版都在 2026 年 7 月底轉為穩定版。Python 直接 `pip install mcp` 會裝到 2.x，內建的 `FastMCP` 類別改名 `MCPServer`，舊的 import 會失效，還沒遷移就要鎖 `<2`（[官方 release](https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.0.0)，未實測）；TypeScript 第 2 版拆成 `@modelcontextprotocol/server`、`client` 等[新套件](https://github.com/modelcontextprotocol/typescript-sdk/releases)，舊的 `sdk` 套件仍停在 1.x |
+| SDK | TypeScript 與 Python SDK 都要出第 2 版（兩者都在 2026 年 7 月底[轉為穩定版](https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.0.0)）。他說社群的 FastMCP 比官方 Python SDK 好得多，並說那是他的責任 |
 | Cross-app access | 企業用：在公司的 identity provider（Google、Okta）登入一次，就能用各個 MCP server |
-| Server discovery | 規定怎麼從 well-known URL 找到網站的 MCP server，給 crawler、瀏覽器與 agent 用；隨 6 月的下一版規格推出。**已被取代（2026-12-24）**：沒有進 2026-07-28 版核心規格，改成獨立擴充 [MCP Server Cards](https://modelcontextprotocol.io/seps/2127-mcp-server-cards.md)，10 月才定案，階段為 Beta；網站要自己發布 Server Card，並用 `/.well-known/ai-catalog.json` 指過去。核心規格裡的 `server/discover` 是另一回事，要先知道端點才能呼叫（官方文件一手） |
+| Server discovery | 規定怎麼從 well-known URL 找到網站的 MCP server，給 crawler、瀏覽器與 agent 用；隨 6 月的下一版規格推出。**已被取代（2026-12-24）**：沒有進 2026-07-28 版核心規格，改成獨立擴充 [MCP Server Cards](https://modelcontextprotocol.io/seps/2127-mcp-server-cards.md)。核心規格裡的 `server/discover` 是另一回事，要先知道端點才能呼叫（官方文件一手） |
 | Extensions | 有些功能只有部分 client 支援，例如 MCP applications 只有 web 介面能做，CLI 很難呈現 HTML |
 | Skills over MCP | server 作者把「這些工具該怎麼用」的領域知識跟著 server 一起出貨、持續更新，不必靠 plugin 機制或 registry。當時可以先給模型一個 load skills 的工具做出陽春版 |
 
-2026-12-24 查到的現況：無狀態傳輸已寫進 2026-07-28 版規格；其餘多半走[官方擴充](https://modelcontextprotocol.io/extensions/overview.md)，要 client 與 server 都宣告支援才生效。MCP Apps 與處理企業單一登入的 Enterprise-Managed Authorization 已是 Stable；tasks 移出核心、改成輪詢，與 skills over MCP 同為 Beta，仍可能有破壞性變更，動手前先查 [client 支援表](https://modelcontextprotocol.io/extensions/client-matrix)。[官方路線圖](https://modelcontextprotocol.io/development/roadmap)把下一版規格訂在 2027 年 3 月 30 日，並開始研究由 server 端協助的 progressive discovery，也就是他在這場歸給 client 的工作；路線圖自稱不是承諾。
+2026-12-24 查到的現況：無狀態傳輸已寫進 2026-07-28 版規格，其餘多半走[官方擴充](https://modelcontextprotocol.io/extensions/overview.md)，要 client 與 server 都宣告支援才生效，動手前先查 [client 支援表](https://modelcontextprotocol.io/extensions/client-matrix)。[官方路線圖](https://modelcontextprotocol.io/development/roadmap)已開始研究由 server 端協助的 progressive discovery，也就是他在這場歸給 client 的工作；路線圖自稱不是承諾。
 
 ## 強度與限制
 

@@ -39,7 +39,7 @@ Alake 拿人類記憶當動機：除了短期與長期，還有 semantic、episo
 | Agent registry | agent 的 persona、工具、指示與設定 | 示例文件記了 Monday persona、天氣與股價工具、步數上限 20 |
 | Working memory | LLM 的 context window | 投影片標 8K–128K token，每次補全都要挑內容 |
 
-Toolbox 的理由：Alake 轉述 OpenAI 的建議是 context 裡只放 10 到 21 個工具的 schema。閱讀頁編輯補充：把這當成講者的歷史說法，不是 API 上限；閱讀頁撰寫時 OpenAI 的 function-calling 指南建議一開始提供少於 20 個函式，並自行評估工具數量。「先搜尋、只載入相關工具」現在是 OpenAI API 的內建功能 `tool_search`，不一定要自建 toolbox，但只有 gpt-5.4 及之後的模型支援（2026-12-24，[官方指南](https://developers.openai.com/api/docs/guides/function-calling)，未實測）。
+Toolbox 的理由：Alake 轉述 OpenAI 的建議是 context 裡只放 10 到 21 個工具的 schema。閱讀頁編輯補充：把這當成講者的歷史說法，不是 API 上限；閱讀頁撰寫時 OpenAI 的 function-calling 指南建議一開始提供少於 20 個函式，並自行評估工具數量。「先搜尋、只載入相關工具」現在是 OpenAI API 的內建功能，不一定要自建 toolbox，但只有 gpt-5.4 及之後的模型支援（2026-12-24，[官方指南](https://developers.openai.com/api/docs/guides/function-calling)，未實測）。
 
 Workflow memory 的邊界，閱讀頁寫得比講者清楚：適應靠的是取回的 context，沒有更新模型權重；保留失敗紀錄能影響下一次嘗試，不保證下一次成功。
 
@@ -54,11 +54,7 @@ Workflow memory 的邊界，閱讀頁寫得比講者清楚：適應靠的是取�
 
 理由是 "there is not one way to solve memory"（[13:33](https://www.youtube.com/watch?v=W2HVdB4Jbjs&t=813s)）：每個應用的記憶政策不同，需要能自訂的底層。Memorizz 收了上表各型態的設計模式，他自述 "very experimental and educational"。
 
-想自架時別照舊名找 repo（2026-12-24，依各 repo 的 README）：MemGPT 已改名 [Letta](https://github.com/letta-ai/letta)，現行原始碼移到 `letta-ai/letta-code`；[`getzep/zep`](https://github.com/getzep/zep) 只剩範例與整合，開源的是底層框架 Graphiti。
-
-當時的產品預告：MongoDB 在 2025 年初收購 Voyage AI，Alake 說幾個月內會把 embedding 模型與 reranker 併進 Atlas，開發者不必再自己寫 chunking 策略（[14:41](https://www.youtube.com/watch?v=W2HVdB4Jbjs&t=881s)）。閱讀頁註明這是錄影時的預告，不是部署示範。
-
-2026-12-24 的現況：Atlas 已能在寫入與查詢時自動用 Voyage 模型產生向量，也有原生重排序，但長文件仍要自己切塊。欄位超過模型的 context window（32,000 token）會被[自動截斷](https://www.mongodb.com/docs/vector-search/crud-embeddings/automated-embedding/models/)，後段不會進向量，文件也沒有提到自動切塊（官方文件，未實測）。
+當時的產品預告：MongoDB 在 2025 年初收購 Voyage AI，Alake 說幾個月內會把 embedding 模型與 reranker 併進 Atlas，開發者不必再自己寫 chunking 策略（[14:41](https://www.youtube.com/watch?v=W2HVdB4Jbjs&t=881s)）。閱讀頁註明這是錄影時的預告，不是部署示範。2026-12-24 查到的結果是長文件仍要自己切塊：欄位超過模型的 context window 會被[自動截斷](https://www.mongodb.com/docs/vector-search/crud-embeddings/automated-embedding/models/)，後段不會進向量，文件也沒有提到自動切塊（官方文件，未實測）。
 
 結尾（[15:37](https://www.youtube.com/watch?v=W2HVdB4Jbjs&t=937s)）用 Hubel 與 Wiesel 的視覺皮質研究啟發卷積神經網路為例，主張研究記憶的人和做 agent 的人該合作；他提到自己與 Tengyu Ma、幾位神經科學家及 MemGPT 作者 Charles Packer 的一次聚會。
 
@@ -66,9 +62,9 @@ Workflow memory 的邊界，閱讀頁寫得比講者清楚：適應靠的是取�
 
 - 講者是 MongoDB 員工，全場例子用 MongoDB 與自己的 Memorizz；「memory provider」這個分層把 MongoDB 放在底座的位置。閱讀頁提醒 MongoDB 是他提議的供應者，不是做 RAG 的前提。他在 2026 年[加入 Oracle](https://ai.engineer/speakers/richmond-alake)，改以 Oracle Database 談 agent 記憶，前後都是資料庫廠商的立場。
 - 沒有任何量測。他稱 Voyage AI 的 embedding 是市場上最好的、能減少幻覺；閱讀頁註明沒有 benchmark 任務、模型版本或幻覺下降的數字，屬廠商說法。
-- 遺忘只有方向與兩個實驗欄位，沒有完成的政策。這是演講當時；Memorizz 後來做出了[遺忘機制](https://github.com/RichmondAlake/memorizz/blob/main/docs/guides/forgetting-mechanism.md)：久未使用的記憶在檢索排名中下沉，保留分數過低的經人核准後隱藏、可復原，都不刪資料（2026-12-24，官方文件，沒有效果量測）。現行授權是 PolyForm Noncommercial，不能直接商用。
+- 遺忘只有方向與兩個實驗欄位，沒有完成的政策。這是演講當時；Memorizz 後來做出了[遺忘機制](https://github.com/RichmondAlake/memorizz/blob/main/docs/guides/forgetting-mechanism.md)：久未使用的記憶在檢索排名中下沉，保留分數過低的經人核准後隱藏、可復原，都不刪資料（2026-12-24，官方文件，沒有效果量測）。
 - 勿引用為限制值：「OpenAI 建議 10 到 21 個工具」是講者轉述，演講沒有附出處。
-- 可能已過時（2025 年的演講）：context window 大小、對 ChatGPT 個性調整的評語。工具數量的建議、Atlas 與 Voyage 的整合、點名的記憶工具，現況已寫在上面各節。
+- 可能已過時（2025 年的演講）：context window 大小、點名的記憶工具、對 ChatGPT 個性調整的評語。工具數量的建議、Atlas 與 Voyage 的整合，後來的情況已寫在上面各節。
 
 [[Mem0]] 記錄了 Mem0 在「決定抽取與保留什麼」這一層的失效案例，那正是 Alake 劃給 memory management 的責任，可當管理層沒做好的反面材料。[[Agent-維護知識庫的已知失效模式]] 第 5 條引的 preprint 指出反覆把經驗改寫成抽象記憶會讓記憶變差，建議保留原始紀錄；Alake 的「不刪、但要能淡出」同樣保留原始紀錄，不過他的遺忘機制沒有對應的實驗。[[Sarah-Simionescu-讓-agent-找得到工具並跨-app-帶資料]] 是 2026 年的同類做法：搜尋後回傳相關工具與使用順序，可視為 toolbox memory 的延伸。
 

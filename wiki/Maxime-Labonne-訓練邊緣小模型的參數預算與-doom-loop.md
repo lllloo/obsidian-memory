@@ -48,7 +48,7 @@ tags:
 
 Labonne 自己說各模型大小不同，只能看個大概（[5:42](https://www.youtube.com/watch?v=fLUtUkqYHnQ&t=342s)）。閱讀頁也註明這是部署比較，沒有在相同參數量下隔離架構的效果；GPU 那組量的是總吞吐，和單一請求的延遲是兩回事。
 
-下一代改了配方：2026-10-27 發表的 [LFM3](https://www.liquid.ai/blog/lfm3.md) 把 24 層中的 5 層換成 sliding-window attention（另有 13 層卷積、6 層 global attention），理由是它在長 context 下的品質與速度取捨最好；所以 operator 不能只比單價。詞彙表也從 65,536 加大到 128,000；模型有 1.73B 參數，依[設定檔](https://huggingface.co/LiquidAI/LFM3-1.7B/raw/main/config.json)換算 embedding 只佔約 15%（官方一手，效能為廠商自測）。
+下一代 [LFM3](https://www.liquid.ai/blog/lfm3.md) 又把部分層換成 sliding-window attention，理由是它在長 context 下的品質與速度取捨最好；所以 operator 不能只比單價。詞彙表也從 65,536 加大到 128,000；模型有 1.73B 參數，依[設定檔](https://huggingface.co/LiquidAI/LFM3-1.7B/raw/main/config.json)換算 embedding 只佔約 15%（官方一手，效能為廠商自測）。
 
 ## 350M 的模型吃 28 兆 token
 
@@ -86,7 +86,7 @@ Liquid 在 2026-07-07 發表了更窄的後續做法 [Antidoom](https://www.liqu
 
 ## 把知識與長 context 交給工具
 
-[15:28](https://www.youtube.com/watch?v=fLUtUkqYHnQ&t=928s)：記憶體受限代表知識容量低，他的說法是因此更容易幻覺。給模型 web search，任務就從背答案變成查答案。他的經驗是小模型做 agentic 任務表現不錯，需要的是夠好的推理來可靠地用工具。長 context 能力弱則可以用 recursive language model 環境繞過，讓模型用 Python 處理 context 之外的輸入；閱讀頁註明這是他提出的方向，這場沒有 Liquid 的實測。演講當時團隊在做 LFM3；2026-12-24 查到的現況是 LFM3-1.7B 已支援 256K context，[模型卡](https://huggingface.co/LiquidAI/LFM3-1.7B)仍建議知識密集的任務搭配檢索，並不建議用於 agentic coding。
+[15:28](https://www.youtube.com/watch?v=fLUtUkqYHnQ&t=928s)：記憶體受限代表知識容量低，他的說法是因此更容易幻覺。給模型 web search，任務就從背答案變成查答案。他的經驗是小模型做 agentic 任務表現不錯，需要的是夠好的推理來可靠地用工具。長 context 能力弱則可以用 recursive language model 環境繞過，讓模型用 Python 處理 context 之外的輸入；閱讀頁註明這是他提出的方向，這場沒有 Liquid 的實測。演講當時團隊在做 LFM3；後來發表的 LFM3-1.7B，[模型卡](https://huggingface.co/LiquidAI/LFM3-1.7B)仍建議知識密集的任務搭配檢索，並不建議用於 agentic coding。
 
 何時用本機小模型，他在問答給了三個理由：沒有穩定網路（例如車內）、延遲敏感、隱私與受監管的環境。被追問自己的工作流程時，他說他是替別人做模型的人，自己不一定用。
 

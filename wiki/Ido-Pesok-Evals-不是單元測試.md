@@ -15,7 +15,7 @@ tags:
 
 # Ido Pesok Evals 不是單元測試
 
-來源：AI Engineer World's Fair 2025（2025-06-05，舊金山）演講〈Evals Are Not Unit Tests〉（開場投影片題為〈An introduction to evals, at the application layer〉）的官方閱讀頁與精確時間碼機器逐字稿，落地於 [[AI-Engineer-Pesok-Evals-Are-Not-Unit-Tests]]。YouTube 影片 ID `L8OoYeDI_ls`，片長約 15 分鐘（15:21），2025-08-06 上架。講者背景、Vercel v0 里程碑、AI SDK middleware 與 Braintrust GitHub Action 另以官方部落格、文件與 `ai.engineer` 公開資料回查（2026-12-17）。
+來源：AI Engineer World's Fair 2025（2025-06-05，舊金山）演講〈Evals Are Not Unit Tests〉（開場投影片題為〈An introduction to evals, at the application layer〉）的官方閱讀頁與精確時間碼機器逐字稿，落地於 [[AI-Engineer-Pesok-Evals-Are-Not-Unit-Tests]]。YouTube 影片 ID `L8OoYeDI_ls`，片長約 15 分鐘（15:21），2025-08-06 上架。講者背景、AI SDK middleware 與 Braintrust GitHub Action 另以官方部落格、文件與 `ai.engineer` 公開資料回查（2026-12-17）。
 
 **時間脈絡**：本場為 **2025 年中**的入門布道場（錄於 2025-06-05、2025-08-06 上架，正值 GPT-4.1 剛推出、Vercel AI SDK 仍在 4.x 的時期），早於本 vault 收錄的 2026 年底測試與驗證演講約一年多。重心在說服產品工程師「別靠 demo 試兩次就上線」，尚未觸及 2026 年多步 coding agent 的 harness 交互作用、trace 竄改或破壞性閘門測試。
 
@@ -25,16 +25,15 @@ tags:
 
 演講當下，Ido Pesok 是 Vercel 工程師，負責全端生成平台 **v0** 的 AI 系統，並於演講前數日（2025-06-01）與團隊共同發表 Vercel 工程文〈Introducing the v0 composite model family〉（將 RAG、前沿基礎模型與自訓 streaming AutoFixer 組成複合架構）。演講之後他轉任 **Cognition** 工程師，投入 Devin 的自主軟體驗證系統。
 
-**立場與商業脈絡**：本場有明顯的自家產品暖場（開場前 50 秒介紹 v0、剛上線的 GitHub Sync 與破 1 億則訊息，片尾展示用 v0 做出來的籃球場互動小工具，中段示範 Vercel AI SDK middleware 與 Fluid Compute），評測工具範例則採用與 Vercel 有深度整合的 **Braintrust**（`data`／`task`／`scores` 與 GitHub Actions PR 報表）。主軸屬應用層 eval 入門教學，全場沒有公開 v0 內部真實評測分數或前後轉換率實測數據。
+**立場與商業脈絡**：本場有明顯的自家產品暖場（開場前 50 秒介紹 v0、剛上線的 GitHub Sync 與廠商自報的破 1 億則訊息，片尾展示用 v0 做出來的籃球場互動小工具，中段示範 Vercel AI SDK middleware 與 Fluid Compute），評測工具範例則採用與 Vercel 有深度整合的 **Braintrust**（`data`／`task`／`scores` 與 GitHub Actions PR 報表）。主軸屬應用層 eval 入門教學，全場沒有公開 v0 內部真實評測分數或前後轉換率實測數據。
 
 ## 演講脈絡（依順序）
 
 > 註：YouTube 與官方閱讀頁標題為〈Evals Are Not Unit Tests〉，但投影片開場實題為〈An introduction to evals, at the application layer〉，逐字稿中「unit tests」僅出現一次（4:34）。此外，官方閱讀頁第 06 節附了一段編者自行構造的 TypeScript `<answer>` 正規表達式計分程式，並略去 Slide 18 的正規化 prompt 細節與 Slide 35 的具體 Levenshtein 數字；以下對照投影片摘要、閱讀頁與逐字稿原話還原，出入處就地標明。
 
-### 1. v0 脈絡與應用層 eval 的起點（0:00–1:36）
+### 1. 應用層 eval 的起點（0:00–1:36）
 
-- 開場介紹 v0 剛推出雙向 **GitHub Sync**（推碼、拉回 chat、切分支、開 PR），並宣布累積發送訊息突破 **1 億則**（投影片圖表由 2024-07 近零成長至 2025-05 破 100M）。
-- 切分兩層評測：
+- 介紹完 v0 後切分兩層評測：
   - **模型層 eval**：研究實驗室發佈模型時附的基準分數；
   - **應用層 eval**：模型離開實驗室進入真實環境後，針對**你的使用者、你的應用與你的資料**是否能穩定運作。
 
@@ -114,7 +113,7 @@ Pesok 用一個虛構的嘲諷小應用 **Fruit Letter Counter**（玩「strawbe
 2. **固定輸入、只換 task 設定跑對照**：比較兩個系統提示、兩種 RAG 切塊法或兩個模型時，鎖住同一批輸入檔案，只改 `task` 裡的 prompt／模型／前處理，並讓 eval 直接 `import` 正式程式碼的組裝函式（如 middleware 或 prompt builder），不要在測試腳本裡複製貼上另一份簡化版 prompt。
 3. **計分先寫最笨的確定性 pass/fail，寫不出來就老實人工抽看**：能驗證程式能不能編譯、JSON schema 合不合、關鍵值對不對，就用程式碼寫死 `0/1` 檢查；對語氣、寫作或設計品味等主觀維度，小規模下直接人工快速過目 20 筆，比花三天調一個未校準的複雜 LLM judge 更有訊號。
 4. **PR 或改動對照看「逐題翻轉（改善 vs 退步）」，不只看平均分**：平均分升 1% 往往掩蓋了「修好 6 題但弄壞另外 6 題」。改 prompt 或 skill 時，印出「舊過新錯」與「舊錯新過」清單，特別檢查原本的藍點有沒有變紅，把它當 PR review 輔助而非無腦硬擋。
-5. **把「每日／定期排程回歸」與「單題重複跑多次」分開排**：若依賴外部雲端模型 API，上游靜默更新或溫度隨機性會讓昨日通過的題今天偶發失手；用排程（如 GitHub Actions cron）定期跑整套題集抓漂移，而對高風險關鍵題另補多次重跑（如 3–5 次）觀察波動（補上本場 Q&A 沒講完的那一半）。用 Braintrust 的話不必自己寫重跑：`Eval()` 設 `trialCount`，同一輸入的多次結果會歸在一起彙總，也能只替個別題目調高次數（[官方文件](https://www.braintrust.dev/docs/evaluate/advanced-evaluations)，未實測；範例用 10 次，但沒說明該跑幾次才夠）。
+5. **把「每日／定期排程回歸」與「單題重複跑多次」分開排**：若依賴外部雲端模型 API，上游靜默更新或溫度隨機性會讓昨日通過的題今天偶發失手；用排程（如 GitHub Actions cron）定期跑整套題集抓漂移，而對高風險關鍵題另補多次重跑（如 3–5 次）觀察波動（補上本場 Q&A 沒講完的那一半）。
 
 **不能直接搬的部分與原因**：
 
@@ -126,11 +125,10 @@ Pesok 用一個虛構的嘲諷小應用 **Fruit Letter Counter**（玩「strawbe
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
-| 講者背景：Vercel v0 工程師 | **當時成立，後續已轉職**：2025-06 時確任 Vercel v0 工程師，並為〈Introducing the v0 composite model family〉（2025-06-01）共同作者之一（亦為開源 Next.js server actions 套件 ZSA 作者）；後續已轉任 **Cognition** 工程師，負責 Devin 的自主軟體驗證系統 | [ai.engineer 講者頁](https://ai.engineer/speakers/ido-pesok)、Vercel Blog（2025-06-01） |
+| 講者背景：Vercel v0 工程師 | **當時成立，後續已轉職**：2025-06 時確任 Vercel v0 工程師，並為〈Introducing the v0 composite model family〉（2025-06-01）共同作者之一；後續已轉任 **Cognition** 工程師，負責 Devin 的自主軟體驗證系統 | [ai.engineer 講者頁](https://ai.engineer/speakers/ido-pesok)、Vercel Blog（2025-06-01） |
 | 場次與時間脈絡：2025-08-06 上架、現場稱「NBA Finals 第一天」 | **完全吻合**：2025 NBA Finals Game 1 為 **2025-06-05**，正值 AI Engineer World's Fair 2025（2025-06-03 至 06-05，舊金山）；YouTube 單場影片於 2025-08-06 上架。同場提到的 GPT-4.1（2025-04-14 發佈）與 Vercel Fluid Compute（2025-04-23 起成新專案預設）皆與 2025 年中時點吻合 | NBA 賽事紀錄、OpenAI／Vercel 發佈紀錄、AI Engineer 官方頁 |
-| v0 剛推雙向 GitHub Sync、累積破 1 億則訊息 | **GitHub Sync 時點成立；100M 訊息為廠商自報里程碑**：Vercel 確於 **2025-05** 推出 v0 雙向 Git／GitHub 同步（支援分支、chat fork 與 PR 流程）；「100M messages」見於演講投影片（2024-07 至 2025-05 曲線）與後續二手轉述，屬 Vercel 自報數據，未找到獨立第三方查核 | Vercel 官方更新、Slide 4 |
-| AI SDK middleware 可共用 RAG 與系統提示前處理 | **成立**：Vercel AI SDK 提供 `wrapLanguageModel` 與 language model middleware（含 `transformParams`、`wrapGenerate`、`wrapStream`），官方文件明確列為 RAG 與提示前處理抽象；閱讀頁所附連結為 AI SDK 4（`v4.ai-sdk.dev`），現行版本仍延續此介面並隨版本更新 spec | [AI SDK 4 Middleware 文件](https://v4.ai-sdk.dev/docs/ai-sdk-core/middleware)、`ai-sdk.dev` 現行文件 |
-| Braintrust 的 `data`/`task`/`scores`、Levenshtein 與 CI GitHub Actions PR 報表 | **機制成立，但投影片 85%／6 改善／6 退步未由講者口述且非實測成果**：Braintrust 確採 `Eval(name, { data, task, scores })` 結構、內建 `autoevals`（含 `Levenshtein` 編輯距離計分器），並提供官方 GitHub Action `braintrustdata/eval-action` 在 PR 貼出平均分／改善數／退步數摘要表（官方文件亦有同版型範例，如 Levenshtein 83%、8 改善、4 退步）；且 Braintrust 與 Vercel 具 Marketplace 與 OpenTelemetry 原生整合。演講未提及 Evalite | [Braintrust Eval 文件](https://www.braintrust.dev/docs/evaluate/run-evaluations)、`braintrustdata/eval-action`、Vercel 整合文件 |
+| AI SDK middleware 可共用 RAG 與系統提示前處理 | **成立**：官方文件明確把 middleware 列為 RAG 與提示前處理的抽象 | [AI SDK 4 Middleware 文件](https://v4.ai-sdk.dev/docs/ai-sdk-core/middleware)、`ai-sdk.dev` 現行文件 |
+| Braintrust 的 `data`/`task`/`scores`、Levenshtein 與 CI GitHub Actions PR 報表 | **機制成立，但投影片 85%／6 改善／6 退步未由講者口述且非實測成果**：Braintrust 確採此結構，並有官方 GitHub Action 在 PR 貼出平均分／改善數／退步數摘要表（官方文件亦有同版型範例，如 Levenshtein 83%、8 改善、4 退步）；且 Braintrust 與 Vercel 具 Marketplace 與 OpenTelemetry 原生整合。演講未提及 Evalite | [Braintrust Eval 文件](https://www.braintrust.dev/docs/evaluate/run-evaluations)、`braintrustdata/eval-action`、Vercel 整合文件 |
 | 閱讀頁第 06 節 TypeScript `<answer>` 正規表達式範例 | **非演講原碼**：官方閱讀頁正文明寫為編者依 `<answer>` 概念自行構造之示範碼與假輸出，演講投影片原例為較簡單的字串包含檢查 | 閱讀頁第 06 節、Slide 33–34 核對 |
 | 8 種水果名單含 8 個 `r`（應用答 5） | **算術正確，但屬虛構教學情境**：`strawberry`(3) + `dragon fruit`(2) + `raspberry`(3) = 8 個 `r`，其餘 5 種為 0；但整段 Fruit Letter Counter、連試 2 次／10 次與 John 推文皆為講者編寫的教學故事，非對 GPT-4.1 的受控基準測試 | Slide 19、逐字稿 3:55 驗算 |
 
