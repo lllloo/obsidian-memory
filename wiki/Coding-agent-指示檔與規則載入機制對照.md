@@ -2,7 +2,7 @@
 title: Coding agent 指示檔與規則載入機制對照
 description: Claude Code、Codex、OpenCode、pi、agy、Cursor、Copilot 的指示檔階層、多規則檔與 glob 條件載入支援度及替代做法
 created: 2026-09-22
-updated: 2026-12-04
+updated: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -80,6 +80,20 @@ IDE 隨時知道使用者開著哪個檔，路徑條件是自然的觸發點；�
 ## Plugin 分發層的對應現象
 
 大多數 plugin 只做 `.claude-plugin/`＋`.codex-plugin/` 兩份 manifest 就收手，因為 pi 與 OpenCode 各用自己的機制：pi 是 `package.json` 宣告 `"pi": { "extensions": [...], "skills": [...] }`、`pi install git:...` 安裝；OpenCode 是 `opencode.json` 的 `plugin`（v2 改名 `plugins`）陣列接 npm／git spec，且 v1 plugin 在 v2 不相容。Codex 端 2026-09 文件已改推 agent-plugins.org 的可攜 `plugin.json`（舊 `.codex-plugin/` 仍相容），並有 `.agents/plugins/marketplace.json` 目錄格式。本機實查（2026-09-22）：superpowers 6.3.0 做了 `.claude-plugin`、`.codex-plugin`、`.cursor-plugin`、`.devin-plugin`、`.hermes-plugin`、`.kimi-plugin`、`.opencode`、`.pi` 全套；diagram-design 只有 claude＋codex；`openai-codex` 的 codex plugin 只有 `.claude-plugin`。純 skill 型 plugin 把 `skills/` 目錄丟進 pi／OpenCode 的 skills 路徑即可用，前提是 skill 內不用 `${CLAUDE_PLUGIN_ROOT}` 這類 Claude 專屬替換字串（見 [[Agent-Skill-腳本路徑的規範與實況]]）；有 hook 的 plugin 則要各自改寫，沒有自動轉換。
+
+## 長度、寫法與遵循率的實測（2026-12-24）
+
+上面各節比的是「檔案怎麼載入」。載入之後 agent 照不照做，2026 年有幾篇實測，來源是同日第二輪 deep-research（25 條主張三票查證全數通過；下列數字除另註者外，已回讀 arXiv HTML 全文核對）。這些研究測的幾乎都是 Python 或 TypeScript 編碼任務，遵循率研究都只測一條「加標記註解」的規則，沒有一篇測過中文規範檔或 wiki 維護。
+
+- **長度與架構沒有測到影響。** [McMillan 的因子實驗](https://arxiv.org/abs/2605.10039)（1,650 個 Claude Code session）操弄檔案大小、指示位置、檔案架構與相鄰檔的矛盾，四個變數在多重檢定校正後都沒有可偵測的差異；大小與矛盾兩項有貝氏證據支持「無影響」，位置與架構只是未能拒絕虛無假設。**強度**：單一作者 preprint，只測一條規則；摘要已核對，各長度的遵循率數字（25 到 500 行約 60% 到 68%）只經 deep-research 查證者核對，未親讀。**含意**：沒有依據為了遵循率去縮短或拆分規範檔；但該實驗改變的是填充內容而不是規則條數，不能反推「規則再多也沒差」。
+- **同一 session 內產出越多，遵循越差。** 同一篇量到的最大效應：每多產生一個函式，遵循的勝算約降 5.6%（OR=0.944），且關係不是單調的。這一項是分析時才發現、非預先設定。把「函式」類推成「wiki 頁」沒有實測。
+- **寫法有差：直接指令句優於條件句。** [Do Coding Agents Follow AGENTS.md?](https://arxiv.org/abs/2611.04367) 把同一條規則寫成四種句式放進 86 個任務。Claude Code 配 claude-opus-5 的遵循率：直接指令 78.0%、附理由 77.2%、條件句 64.2%、禁止句 70.7%；配 claude-sonnet-5 依序為 71.6%、49.4%、35.6%、17.3%。**強度**：4 頁 preprint；每種句式只有一句文本，句式與措辭、長度混在一起；測試裡的條件幾乎每次都成立，所以結論只適用於「其實每次都該做，卻寫成條件句」的規則，不適用於真正少數情境才觸發的規則。
+- **寫在檔裡不等於會執行。** 同一篇裡最簡單、可機械檢查的單一規則，最佳組合也只有 78.0% 的 session 完全遵循。沒有研究直接比較「寫在文件」與「腳本或 hook 強制」的遵循率；官方文件只說規範檔是 context、不是強制設定。
+- **有沒有規範檔，對成功率沒有顯著影響。** [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988)：LLM 生成的規範檔沒有提高成功率，推論成本平均增加兩成以上；人寫的優於生成的（p=0.038）。[另一篇](https://arxiv.org/abs/2601.20404)只比較有無、沒有評估正確率，不能用來支持成功率或拆檔的主張。
+- **漸進揭露的增益未確立。** [SkillJuror](https://arxiv.org/abs/2606.11543)：知識內容固定時，精簡主檔加按需載入支援檔的通過率 46.1%，扁平單檔 42.0%，無 skill 29.0%；agent 確實會多開支援檔（每條軌跡觸及的資源從 1.18 升到 3.85），但通過率差距在誤差範圍內（信賴區間只經查證者核對）。對象是 skill，不是常駐規範檔。
+- **用 `@` 匯入拆檔不省 context。** 見上方 Claude Code 一節引用的官方 memory 文件：被匯入的檔會一起載入。
+
+**對本 vault 的處理（2026-12-24）**：`AGENTS.md` 不拆、不縮；把兩句其實每次都該做卻寫得含糊的規則改成直接句；可機械檢查的規則繼續移進 pre-commit（同日加了 wiki 檔名不含空格）。這與 [[Claude-5-世代的指示精簡原則]] 談的「少寫模型已會做的事」是不同問題：那頁管寫什麼，這裡的實測管怎麼寫與靠什麼執行。
 
 ## 關聯
 

@@ -1,0 +1,408 @@
+{
+  "name": "query-eval",
+  "description": "固定題組：題目與必答事實取自 raw 原文，用來量測「照 Query 流程只讀 wiki 能不能答出來源裡的事實」。只作手動量測，不是 commit gate。",
+  "how_to_run": [
+    "每題開一個 subagent，只給 question，要求照 AGENTS.md 的 Query 流程作答；只能讀 wiki/，不可讀 raw/、.agents/、schema/，不可上網。",
+    "另開評分 subagent，給 question、facts（含 quote）與答案，逐一判 present／absent／contradicted；非 present 的再查 wiki 分成 wiki-missing、wiki-has-not-found、wiki-wrong、wiki-superseded。",
+    "評分偏寬：首輪評分者在備註裡自承多題從寬。要比較輪次，只比 absent／contradicted 的題數與原因分布。",
+    "題目不可寫進 wiki/，否則作答時會被 Grep 到。"
+  ],
+  "created": "2026-12-24",
+  "items": [
+    {
+      "id": 1,
+      "source": "raw/fetched/AI-Engineer-Alake-Architecting-Agent-Memory.md",
+      "question": "Richmond Alake 在 AI Engineer World's Fair 的演講「Architecting Agent Memory」裡，認為 agent 的記憶管理該怎麼做？請說明他對 context window 該放什麼的主張、他提出的 toolbox memory 做法，以及 workflow memory 如何處理執行失敗的步驟。",
+      "facts": [
+        {
+          "fact": "他主張大的 context window 不是用來把所有資料塞進去，而是要拉進相關的記憶並加以結構化，讓回應切題（記憶管理的重點在挑選與組織，而非只是儲存）。",
+          "quote": "Yes, we have, like, large context window, but that's not for you to stuff all your data in."
+        },
+        {
+          "fact": "Toolbox memory：把工具的 JSON schema 存在資料庫（MongoDB），在呼叫 LLM 之前先用搜尋取出與當前請求相關的工具，只把這些定義放進 context，藉此突破工具數量的限制。",
+          "quote": "Because just before you hit the LLM, you can just get the relevant tools using any form of search."
+        },
+        {
+          "fact": "Workflow memory：把執行失敗的步驟當成經驗存進資料庫，下一次執行時取回，告訴 LLM 不要再走該步驟或改探索其他路徑。",
+          "quote": "you can then pull that in in the next execution to inform the LLM to not take this step or explore other paths."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "source": "raw/fetched/AI-Engineer-Bhardwaj-Your-Agent-Hates-Your-CLI.md",
+      "question": "Ayush Bhardwaj 在 AI Engineer 的演講「Your Agent Hates Your CLI」裡，為什麼主張 agent 在 CLI 指令後面接 pipe（head、tail、grep 等）的做法值得工具作者注意？他提到 pipe 會造成什麼正確性問題、針對失敗輸出給了什麼建議，又建議用什麼指標衡量 CLI 改進是否有效？",
+      "facts": [
+        {
+          "fact": "講者主張重複出現的 pipe 繞路（workaround）就是 agent 沒有提交的 bug report／產品回饋：同一個裁切指令反覆出現，代表工具缺少一種取得所需資訊的方式，所以應該去讀 agent transcript。",
+          "quote": "The same cut-down command appearing repeatedly suggests that the underlying tool is missing a useful way to request the information."
+        },
+        {
+          "fact": "pipe 的正確性問題：Bash 在沒有 pipefail 時，pipeline 回報的是最後一個指令的狀態，所以把失敗的測試指令 pipe 進成功的過濾器會得到成功狀態；講者因此建議讓失敗難以被忽略（fail loudly）：把簡短錯誤摘要放在輸出最末、保留失敗狀態，並指向完整 log。",
+          "quote": "Put a concise error summary at the end of the output, preserve the failure status, and point to a full log."
+        },
+        {
+          "fact": "講者區分「輸出變小」與「任務表現變好」：衡量 CLI 改進應看答對的有用答案與達成所需的 turn 數，而不是單看 token 減少量。",
+          "quote": "The important measurements are useful answers and the turns needed to reach them, not an isolated token reduction."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "source": "raw/fetched/AI-Engineer-Cefalu-Horthy-Stop-Prompting-Start-Delegating.md",
+      "question": "Ross Cefalu 與 Dex Horthy 在 AI Engineer 的演講「Stop Prompting, Start Delegating」裡介紹 Factory 的 Workstreams：orchestrator 在其中被定位成什麼角色、該不該自己動手實作？多個 agent 之間靠什麼機制共享脈絡？大量 agent 並行時，講者認為 git worktree 的限制是什麼？",
+      "facts": [
+        {
+          "fact": "orchestrator 被比作工程經理，負責委派與協調；Factory 刻意不讓它做冗長的實作工作，好讓它隨時能回答開發者的問題而不打斷正在寫程式的 agent。",
+          "quote": "Factory keeps the orchestrator out of lengthy implementation work so developers can ask questions without interrupting the agents writing code."
+        },
+        {
+          "fact": "脈絡共享靠 shared folder（共享資料夾／共享檔案系統）：orchestrator 與各 worker 把計畫、規格、發現、交接寫進去並互相讀取；程式碼本身則留在 repo、以 pull request 產出。",
+          "quote": "The orchestrator and workers can write plans, specifications, findings, images and handoffs, then read one another’s updates."
+        },
+        {
+          "fact": "git worktree 只隔離檔案、不隔離 port：曾發生 agent 為了釋出 port 而互相砍掉對方的服務，所以改讓每個 agent 在各自獨立的 sandbox 裡測試完整服務堆疊。",
+          "quote": "Git worktrees isolate files, not ports. Kyle saw agents kill each other’s services to free up ports. Separate sandboxes let each agent test the full stack independently."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "source": "raw/fetched/AI-Engineer-Crepezzi-AI-Developer-Tools-at-Jane-Street.md",
+      "question": "John Crepezzi 在 AI Engineer Summit 講 Jane Street 如何打造 AI 開發工具的那場演講裡，他們是怎麼取得訓練模型所需的範例資料、怎麼在強化學習階段判定模型產出的程式碼好壞，以及用什麼架構把模型接進多個編輯器？",
+      "facts": [
+        {
+          "fact": "訓練範例來自 workspace snapshotting：在工作日中定期對開發者工作站拍快照（講者舉例約每 20 秒一次），並同時記錄 build 狀態；利用 green→red→green 的轉變辨識出獨立的小改動，red→green 則可配上 build 錯誤當作修復錯誤的訓練資料。",
+          "quote": "If you have a green to red to green, that often corresponds to a place where a developer has made an isolated change, right?"
+        },
+        {
+          "fact": "強化學習階段用自建的 Code Evaluation Service（CES）判定好壞：先預熱一個處於綠燈狀態的 build，worker 把模型產生的 diff 套用上去，看 build 變紅或維持綠，再把成功或錯誤回報給 reward function。",
+          "quote": "Workers take model-generated diffs, apply them, and determine whether the build stays green or turns red. They send success or error information back to the reward function."
+        },
+        {
+          "fact": "編輯器整合採用 AIDE（AI development environment）：它以 sidecar 應用程式的形式跑在開發者機器上，集中負責組 prompt、組 context 與讀取 build 狀態，各編輯器（Neovim、VS Code、Emacs）只在其上寫一層很薄的整合。",
+          "quote": "AIDE runs as a sidecar on the developer’s machine, handling prompts, context, and build status between LLMs and thin layers for each editor."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "source": "raw/fetched/AI-Engineer-Fraser-Data-Team-Provides-Context-to-AI.md",
+      "question": "George Fraser（Fivetran）在 AI Engineer 那場談「資料團隊的新工作是提供 context 給 AI」的演講裡，主張分析型 agent 應該接到哪裡取得資料？他為什麼反對替每個應用程式各接一個 MCP server，又提出用什麼做法讓 agent 知道資料庫裡有哪些表、該怎麼查？",
+      "facts": [
+        {
+          "fact": "Fraser 主張把 AI agent 接到原本為商業智慧（BI）建置的同一套資料堆疊／已建模的資料倉儲，AI 只是這套資料堆疊的新消費者，而不是另建一套。",
+          "quote": "what all of these have in common is that they are connecting their AIs to the same data stack that they built for serving business intelligence."
+        },
+        {
+          "fact": "他反對「每個 app 各接一個 MCP server」（MCP web）的理由：agent 仍得用各應用程式自己的查詢語言去查雜亂的原始資料，而且無法跨來源做 join。",
+          "quote": "The assistant still has to query messy data in each app’s own language and can’t join records across sources."
+        },
+        {
+          "fact": "他提出的做法是把 metadata 放進資料庫本身：建立名為 AGENTS 的 schema，其中的 Root 表（AGENTS.ROOT）存放 Markdown，描述該 schema 內其他 metadata 表，作為 agent 的起點（類似資料庫版的 AGENTS.md）。",
+          "quote": "you make a special schema in your database called AGENTS, and then you put in it a table called Root, which literally has a column of Markdown blobs, uh, that describe the rest of the tables"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "source": "raw/fetched/AI-Engineer-Hallie-Rethinking-Claude-Code-Best-Practices.md",
+      "question": "Lydia Hallie 在 AI Engineer 的演講「Rethinking Claude Code Best Practices」裡談到，人退出迴圈、改用 auto mode 之後要怎麼確保安全與驗證？具體來說：她引用的研究中 auto mode 攔截危險指令的成效如何、她建議用什麼機制保證 Claude 絕對不會做某件事，以及用 hooks 強制跑檢查時，腳本的結束碼要注意什麼？",
+      "facts": [
+        {
+          "fact": "她引用的研究顯示 auto mode 擋下約 89% 的明顯危險指令（仍有約一成會通過），所以 auto mode 不是保證。",
+          "quote": "command. Auto mode blocked 89% of them,"
+        },
+        {
+          "fact": "對於絕對不能發生的動作，她建議寫明確的 deny rule，而不是靠模型記住警告或靠分類器辨識出每一種危險。",
+          "quote": "Hallie recommends explicit deny rules for actions that must not occur, rather than relying on the model to remember a warning or the classifier to recognize every danger."
+        },
+        {
+          "fact": "hook 腳本在檢查失敗時要以 exit code 2 結束，才會把 Claude 送回去修；以 exit code 1 結束的話，任務仍會被標成完成。",
+          "quote": "exit with a two exit code because that's"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "source": "raw/fetched/AI-Engineer-Jain-Self-Hosted-LLM-Needs-to-Say-No.md",
+      "question": "Harshul Jain 和 Parv Khatri 在 AI Engineer 的演講「Your Self-Hosted LLM Needs to Say No」裡，主張自架 LLM 被 coding agent 的爆量請求壓垮時，admission control 應該放在服務堆疊的哪個位置、為什麼選那裡？這一層可以對請求做出哪幾種決定？他們又建議用什麼指標來評分一個 admission 政策，才不會讓大量拒絕請求的政策看起來很漂亮？",
+      "facts": [
+        {
+          "fact": "講者選擇把 admission 政策放在 ingress（引擎前的 proxy），理由是這樣可以搭配未經修改的原版引擎運作；在 queue boundary 或 decode 階段介入雖然資訊更多，但要改 scheduler、得長期維護引擎 fork。",
+          "quote": "Those later interventions have more information, but changing the scheduler can leave the team maintaining an engine fork through upstream releases. Jain and Khatri choose ingress so the policy can run against a stock engine."
+        },
+        {
+          "fact": "admission 層在請求佔用 GPU 記憶體之前做決定，只有三種結果：admit（立即開始）、defer（延後、請 client 稍後再試）、reject（拒絕）；只有 admit 會把請求送進引擎。",
+          "quote": "Before a request takes GPU memory, an admission layer can start it, defer it or refuse it."
+        },
+        {
+          "fact": "建議的評分指標是 goodput under admission：符合 SLO 的請求數除以所有到達的請求數，被拒絕的請求也算進分母（例如拒絕 100 個中的 95 個、其餘 5 個完美服務，分數是 5% 而非 100%）。",
+          "quote": "Khatri's **goodput under admission** divides the number of requests meeting the SLO by the number of requests that arrived."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "source": "raw/fetched/AI-Engineer-Kiela-Specialized-RAG-Agents.md",
+      "question": "Douwe Kiela 在 AI Engineer Summit 談 production RAG agents 的那場演講裡，對「語言模型在企業 AI 系統中的角色」、「pilot 到 production 的落差該怎麼處理」，以及「系統準確率達到一定門檻之後該把重點放在哪裡」分別提出了什麼主張？",
+      "facts": [
+        {
+          "fact": "Kiela 主張語言模型往往只佔整個系統的 20%，應該以系統而非模型為思考單位：平庸的模型配上優秀的 RAG pipeline，會勝過優秀的模型配上糟糕的 RAG pipeline。",
+          "quote": "So the first observation i-is really that language models are awesome, but often they're only twenty percent of a much bigger system."
+        },
+        {
+          "fact": "Kiela 主張從第一天就要為 production 設計，而不是為 pilot 設計，因為 pilot 很容易做，但擴展到大量文件、使用者、use case 與資安合規要求的 production 難得多。",
+          "quote": "So don't design for the pilot, design for production, uh, and that can save you a lot of time."
+        },
+        {
+          "fact": "Kiela 主張準確率只是基本門檻（table stakes），達到最低要求後重點在如何處理剩下的錯誤，做法是 observability：謹慎評估、audit trail、把答案歸因到來源文件並檢查生成的主張。",
+          "quote": "So there's a minimum requirement for accuracy, but beyond that, it's really about inaccuracy, and the way to deal with that is through observability."
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "source": "raw/fetched/AI-Engineer-Lebedev-Agents-Shipped-6000-PRs.md",
+      "question": "PostHog 的 Alex Lebedev 在 AI Engineer 那場談 Self-driving（agent 自動產出 PR 與功能）的演講裡，說他們怎麼避免 agent 對同一個問題重複開一堆 PR、是什麼改動讓排程執行的 scout 真正變得有用，以及自動 code review 找出的疑似 bug 最後留下多少？",
+      "facts": [
+        {
+          "fact": "PostHog 在 issue 送出後先留約 15 分鐘緩衝再產生 PR，讓同一事件的多筆回報先到齊並歸併成一份報告／一次調查，而不是為同一問題產出數百個互相競爭的修補。",
+          "quote": "PostHog’s 15-minute buffer gave multiple reports of one incident time to arrive, so one investigation could replace hundreds of competing fixes."
+        },
+        {
+          "fact": "scout 的轉捩點是加上長期記憶：每個 scout 能保留學到的東西並調整之後的執行；在此之前第一版只是照排程跑，Lebedev 覺得效果平平。",
+          "quote": "The turning point was giving each scout long-term memory so it could keep what it learned and adjust future runs."
+        },
+        {
+          "fact": "PostHog 內部只保留模型回報的疑似 bug 中不到 10%；流程把審查、驗證、實作拆成三個彼此隔離的工作，寫程式的模型不能審自己的產出。",
+          "quote": "Lebedev said PostHog kept fewer than 10% of the candidate bugs its models reported internally."
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "source": "raw/fetched/AI-Engineer-Liu-The-Future-of-Knowledge-Assistants.md",
+      "question": "Jerry Liu 在 AI Engineer World's Fair 的演講「The Future of Knowledge Assistants」裡，主張要從 naive RAG 走向真正的知識助理需要哪三個步驟？他對文件解析（parsing）與幻覺的關係有什麼說法？他又為什麼認為單一 agent 不夠、需要多個專精 agent？",
+      "facts": [
+        {
+          "fact": "三個步驟（三層）依序是：進階的資料與檢索模組、進階的單一 agent 查詢流程（agentic RAG）、多 agent 協作的任務求解。",
+          "quote": "The proposed progression has three layers: stronger data and retrieval modules, more capable single-agent query flows, and coordinated multi-agent task solving."
+        },
+        {
+          "fact": "Liu 主張光是把解析做好（保留文件結構，如表格、時刻表的版面）就能減少幻覺，即使還沒加上進階的索引或檢索。",
+          "quote": "Even without advanced indexing retrieval, good parsing helps to re- reduce hallucinations."
+        },
+        {
+          "fact": "Liu 指出單一 agent 若被塞給約一千個工具，以當時的模型能力會吃力且通常失敗，所以聚焦於特定任務的專精 agent 表現較好。",
+          "quote": "if anyone's tried to give, like, a thousand tools to an agent, the agent is going to struggle and generally fail, at least with current model capabilities."
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "source": "raw/fetched/AI-Engineer-Mathur-Rise-of-the-Agent-Workforce.md",
+      "question": "Databricks 的 Ankit Mathur 在 AI Engineer 演講「The Rise of the Agent Workforce」裡，主張要怎麼讓一組 agent 安全地平行嘗試不同解法？他以修復壞掉的資料管線為例時具體分支了哪些東西，底層的資料庫分支又是靠什麼機制做到的？",
+      "facts": [
+        {
+          "fact": "Mathur 主張不要靠寫成百上千個單元測試，而是「模擬現實」：給 agent 一份忠實重現正式環境的副本，讓它在上面嘗試（Don't test. Simulate.）。",
+          "quote": "I don't think we should try to write hundreds or thousands of unit tests. Instead, I want to explore this idea of simulating reality."
+        },
+        {
+          "fact": "在壞掉的資料管線例子中，Databricks 把資料平台的 tables、compute、governance 一起分支，讓 agent 在隔離環境中改上游程式碼並重跑。",
+          "quote": "Databricks branched the **tables, compute and governance** of the data platform."
+        },
+        {
+          "fact": "資料庫分支靠 Neon 把 Postgres 的 compute 與 storage 分離，並用 copy-on-write：各分支共用分叉前的歷史，之後的寫入彼此隔離。",
+          "quote": "Neon keeps their shared history in a separate storage layer and uses copy-on-write so changes on one branch leave the other untouched."
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "source": "raw/fetched/AI-Engineer-OLeary-Agentic-Engineering-Working-With-AI.md",
+      "question": "Brendan O'Leary 在 AI Engineer 的演講「Agentic Engineering: Working With AI, Not Just Using It」裡，建議工程師怎麼管理 coding agent 的 context，又主張用什麼工作流程來避免「直接叫 agent 寫程式」的錯誤？他認為人的時間該花在哪個階段？",
+      "facts": [
+        {
+          "fact": "他以 context window 用量約 50% 作為品質開始下降的警訊（超過約一半滿時品質可能退化），到這個點就該收尾或重開 session。",
+          "quote": "The quality can degrade as you get over about fifty percent full."
+        },
+        {
+          "fact": "他主張的工作流程是 research → plan → implement 三階段：先確實理解問題、再列出明確步驟，最後才進入寫程式的實作階段。",
+          "quote": "But one I think I keep coming back to is, is maybe one of the simpler ones, and that's the research, plan, implement loop, right?"
+        },
+        {
+          "fact": "他主張人力投入槓桿最高的地方是 research 與 planning 階段，困難的思考要在實作前完成。",
+          "quote": "**The highest-leverage human work happens during research and planning.** By implementation time, the difficult decisions should already be explicit."
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "source": "raw/fetched/AI-Engineer-Pinner-What-Your-AI-Doesnt-Know.md",
+      "question": "Exa 的 Jeffrey Pinner 在 AI Engineer 演講〈What Your AI Doesn't Know〉裡介紹的 ATLAS benchmark 是怎麼替 agent 的答案計分的？他報告 agent 完全不用網路搜尋時，以及加上關鍵字搜尋後，各拿到大約多少分？",
+      "facts": [
+        {
+          "fact": "ATLAS 以整列計分、不給部分分數：一列中所有被評分的欄位都正確，該列才算對（單一屬性錯就整列不計）。",
+          "quote": "A row counts only if every graded cell is correct."
+        },
+        {
+          "fact": "agent 不用網路搜尋、只靠模型訓練記憶（closed-book）時，ATLAS 分數約 9%。",
+          "quote": "Pinner reported an ATLAS score of about **9%** for agents running without web search."
+        },
+        {
+          "fact": "加上關鍵字搜尋後，ATLAS 分數從約 9% 升到約 28%，但多數列仍有缺漏或錯誤值。",
+          "quote": "Adding keyword search gave the agents access to newer facts and raised Pinner’s reported ATLAS score from about 9% to **28%**."
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "source": "raw/fetched/AI-Engineer-Ronacher-Build-the-Workshop-Before-the-Software-Factory.md",
+      "question": "Armin Ronacher 在 AI Engineer 的演講「Build the Workshop Before the Software Factory」裡，用自己 Pi session 的數據說明了什麼落差——模型變強後 agent 能做的事怎麼變、他實際持續維護的專案數又如何？面對這個落差，他用什麼做法讓自己在 agent 跑完之前還能理解並質疑它的做法？",
+      "facts": [
+        {
+          "fact": "在同一套 Pi 核心工具下，單一 prompt 的 agent 執行時間第 90 百分位數從 Opus 4.6 的約 2.4（約兩分半）分鐘拉長到 Opus 5.5 的 14 分鐘。",
+          "quote": "90th-percentile work time per prompt ranged from 2.4 minutes on Opus 4.6 to 14 minutes on Opus 5.5."
+        },
+        {
+          "fact": "他一年內開了 141 個專案（Git repository），但持續定期 commit 的只有約 10 到 15 個，顯示人的注意力才是限制。",
+          "quote": "As his agents worked longer, Ronacher started 141 projects in a year but kept committing regularly to about 10 to 15."
+        },
+        {
+          "fact": "他要求 agent 在進入驗證之前（約執行到 70% 處）產出一份排版好的 HTML 簡短 executive summary，讓他在 agent 繼續驗證時閱讀並質疑實作決策。",
+          "quote": "He now prompts the agent to produce a short executive summary on a typeset HTML page just before verification, typically about 70% of the way through the run."
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "source": "raw/fetched/AI-Engineer-Simionescu-Dashboards-Are-Dead.md",
+      "question": "Composio 的 Sarah Simionescu 在 AI Engineer 演講「Dashboards Are Dead」裡說，光是接上一堆 MCP server 還不夠、現實是一團亂。她指出了哪三個問題？Composio 又是用什麼做法處理工具相依順序，以及跨 app 搬資料時不塞滿 context 的問題？",
+      "facts": [
+        {
+          "fact": "她指出接上多個 MCP server 後的三個問題：agent 不會學習（每次對話從零開始、重複犯同樣的錯）、工具定義太多塞滿 context（Composio 的 GitHub toolkit 就有超過 200 個工具，模型會選錯工具或搞不清先後相依）、每個 app 彼此孤立（各 MCP server 只知道自己，跨 app 的任務要使用者自己拼接）。",
+          "quote": "Agents don't learn. Every conversation starts from zero."
+        },
+        {
+          "fact": "Composio Search 的做法是：agent 先陳述要達成的目標，Search 回傳的不只是相關工具，還有一份如何使用它們的計畫，藉此解決相依順序；例子是 Slack 必須先找到 channel ID 才能查詢訊息。",
+          "quote": "Composio returns not only the correct tools it needs, but actually a plan of how to use them. So for example, for Slack, you actually have to find the Slack channel ID before you can start querying for messages."
+        },
+        {
+          "fact": "跨 app 資料的做法是把中間結果存在模型 context 之外：從 PostHog 查出的 e-commerce 使用者 ID 先存起來而不載入完整結果，再由 Composio Remote Workbench 動態產生含 regex 字串的 SQL 去 Metabase 查這些 ID，全程不把整份清單放進 context window。",
+          "quote": "it actually uses a very cool tool called Composio Remote Workbench to dynamically generate an SQL query with a regex string to search for all those user IDs, again, without ever loading the entire thing into its context window."
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "source": "raw/fetched/AI-Engineer-Vaidya-Run-a-Company-on-Agent-Swarms.md",
+      "question": "Karan Vaidya 在 AI Engineer 那場談 Composio 用 agent swarm 經營公司的演講裡，資安 swarm 是怎麼排程與分工的？發現異常後如何決定要不要半夜叫醒人？另外在權限上，他對 agent 存取 production 系統的主張是什麼？",
+      "facts": [
+        {
+          "fact": "資安 swarm 採兩種排程：每三小時掃描外部公告／advisory（向外看），每 30 分鐘檢查內部 log 活動（向內看）。",
+          "quote": "Composio scans advisories every three hours and inspects internal logs every 30 minutes, paging on suspicious activity and queuing lower-urgency findings for morning review."
+        },
+        {
+          "fact": "分級處理：可疑活動立即 page 人類；值得看但較不緊急的發現放進佇列，隔天早上發布給人審閱，由人決定是否行動。",
+          "quote": "Suspicious activity gets an immediate page. Something unusual enough to deserve a look, but less concerning, goes into a queue the swarm publishes the next morning."
+        },
+        {
+          "fact": "Vaidya 主張不給 agent production 寫入權限（只給範圍受限的 scoped 存取），因為再聰明的 swarm 也會出錯或被 prompt injection；agent 只能建議 rollback，不能自己執行。",
+          "quote": "Vaidya recommends withholding production write access because even a smart swarm can make mistakes."
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "source": "raw/fetched/AI-Engineer-Zechner-Building-pi-in-a-World-of-Slop.md",
+      "question": "Mario Zechner 在 AI Engineer Europe 的演講「Building pi in a World of Slop」裡，說明他做出的 coding agent pi 核心有多精簡（內建哪些工具）、pi 靠什麼機制讓 agent 能修改自己，以及他主張團隊對 agent 產出的程式碼該怎麼審查？",
+      "facts": [
+        {
+          "fact": "pi 的內建工具只有四個：read、write、edit、bash。",
+          "quote": "It comes with four tools. That's all it has. Read, write, edit, bash."
+        },
+        {
+          "fact": "pi 能自我修改的機制是隨附文件與 extension 範例程式碼，讓 agent 讀了之後自己寫 extension（TypeScript 模組）來擴充自己。",
+          "quote": "Here's some code that shows you how to modify yourself by writing extensions."
+        },
+        {
+          "fact": "他主張把 agent 產生的程式碼量限制在人能實際審查的範圍內，而且關鍵程式碼必須逐行讀過。",
+          "quote": "Limit generated code to what you can actually review. For critical code, that means reading every line."
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "source": "raw/fetched/Can-Mise-Replace-Volta.md",
+      "question": "Rico Sta. Cruz 在比較 mise 與 Volta 的那篇文章裡，對「mise 能不能取代 Volta」的結論是什麼？他認為哪些情況不該從 Volta 換到 mise，又建議在 mise 上怎麼管理 pnpm 與 Yarn？",
+      "facts": [
+        {
+          "fact": "結論是「大致可以」取代，但有兩個不該換的情況：專案依賴舊版 npm，或需要（非 WSL 的）Windows 支援。",
+          "quote": "Mostly yes—if you don't have projects that rely on outdated npm versions or need Windows support"
+        },
+        {
+          "fact": "作者建議在 mise 上用 Node.js 內建的 Corepack 管理 pnpm 與 Yarn，而不是用 asdf-yarn、asdf-pnpm 這類 plugin。",
+          "quote": "Consider Corepack instead of asdf-yarn and asdf-pnpm"
+        },
+        {
+          "fact": "作者認為 mise 唯一的缺口是 npm：Corepack 在 mise 上能管 Yarn 與 pnpm 但管不了 npm，因此舊專案無法釘選舊版 npm。",
+          "quote": "**The only thing missing from Mise is npm.** Corepack on Mise already allows for seamless Yarn and pnpm management… but not npm."
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "source": "raw/fetched/OpenClaw-2.0-Release-Notes.md",
+      "question": "OpenClaw 2.0（v2026.8.1）的官方 release notes 裡，對 session 與 transcript 的儲存方式、內建 Memory 取代 QMD 的遷移做法，以及 skill 自動學習（self-learning）的模式設定，各是怎麼說的？",
+      "facts": [
+        {
+          "fact": "這一版把 session 與 transcript 的儲存改為搬進 SQLite；因此降級回舊的檔案式版本前要先用現行 CLI 還原封存的舊 transcript，遷移後建立的 session 在舊版中看不到。",
+          "quote": "This release changes how sessions and transcripts are stored by moving them into SQLite."
+        },
+        {
+          "fact": "內建 Memory 接手核心的搜尋與回憶路徑；QMD 使用者要跑 openclaw doctor --fix 遷移，而 QMD 獨有的 reranking、query expansion 與跨 agent transcript 搜尋被淘汰。",
+          "quote": "The migration carries supported data into a different core, so QMD-only reranking, query expansion, and cross-agent transcript search are retired."
+        },
+        {
+          "fact": "skill 自動學習有 off／propose／auto 三種模式：off 停用自動修補，propose 把變更排入審查，auto 可直接建立或更新 Workshop 擁有的 skill；新安裝與未設定的安裝預設為 auto，升級則保留原設定。",
+          "quote": "`off` disables automatic repair, `propose` queues changes for review, and `auto` can create or update Workshop-owned skills with targeted patches or a same-turn repair."
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "source": "raw/fetched/mise-Docs-Node.md",
+      "question": "mise 官方文件的 Node.js 章節裡，對於 .nvmrc、.node-version 與 package.json 這類既有版本檔的支援是怎麼說的？預設會不會讀、要怎麼開啟？另外 package.json 裡哪個欄位會被拿來決定 Node 版本、哪個不會，理由是什麼？",
+      "facts": [
+        {
+          "fact": "慣用版本檔（.nvmrc、.node-version、package.json 的 devEngines 欄位）預設停用，必須明確啟用才會被 mise 讀取。",
+          "quote": "Idiomatic version files (`.nvmrc`, `.node-version`, `devEngines` field in `package.json`) are disabled by default and must be explicitly enabled:"
+        },
+        {
+          "fact": "啟用方式是把 node 加進 idiomatic_version_file_enable_tools 設定（指令 mise settings add idiomatic_version_file_enable_tools node，或在 config.toml 的 [settings] 設定同名欄位）。",
+          "quote": "mise settings add idiomatic_version_file_enable_tools node"
+        },
+        {
+          "fact": "啟用後 mise 讀的是 package.json 的 devEngines.runtime（name 為 node 時）；不讀 engines.node，因為 engines.node 描述的是相容的版本範圍，而非開發時要用的版本。",
+          "quote": "mise does not read `engines.node`: it describes compatible Node.js versions, not the version to use for development."
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "date": "2026-12-24",
+      "facts_total": 60,
+      "present": 54,
+      "absent": 6,
+      "contradicted": 0,
+      "causes": {
+        "wiki-missing": 6
+      },
+      "avg_pages_read": 1.2,
+      "avg_searches": 3.3,
+      "note": "6 項缺漏已於同日補進對應 wiki 頁，下一輪這 6 項不算乾淨量測。"
+    }
+  ]
+}

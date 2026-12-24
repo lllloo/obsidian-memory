@@ -2,7 +2,7 @@
 title: Brendan OLeary 先審研究與計畫再讓 agent 寫碼
 description: 把 agent 當成博學但常自信犯錯的新人，整理 context 的四種處理、研究計畫實作三階段，以及模式、指示檔、skill 與 MCP 的取捨
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 source: https://ai.engineer/talks/BEKc4P87XKo-agentic-engineering-working-ai-not-just-using
 published: 2026-04-08
 parent: "[[wiki/01.index]]"
@@ -50,6 +50,8 @@ tags:
 | Research | 找出現有行為、相關檔案、既有寫法、資料流、edge case，產出研究文件給人審 | 用不能寫檔的模式做。Kilo 叫 Ask mode，只能聊天與讀允許的檔案（[13:45](https://www.youtube.com/watch?v=BEKc4P87XKo&t=825s)） |
 | Plan | 列出要建或改的檔案、步驟與預期影響、範圍內外、要加的測試與驗證指令，寫成 plan file | 投影片還列了 rollback strategy。程式片段可放可不放 |
 | Implement | 開新 session，只帶審過的計畫；逐步看變更、常 commit | 計畫夠清楚時，可以交給較小、較快或較便宜的模型（[15:54](https://www.youtube.com/watch?v=BEKc4P87XKo&t=954s)） |
+
+他對三階段的分工有一句明確的排序：人的時間花在研究與規劃階段槓桿最高，困難的決定要在動手實作之前就寫明（閱讀頁原句 "The highest-leverage human work happens during research and planning."，講者口述見 [16:55](https://www.youtube.com/watch?v=BEKc4P87XKo&t=1015s)）。
 
 實作階段他把本機的 Git 檢視當成第一輪 PR review，之後才送真正的 PR 給同事（[16:21](https://www.youtube.com/watch?v=BEKc4P87XKo&t=981s)）。閱讀頁把這個習慣整理成一串指令：`git status --short`、`git diff --stat`、`git diff`，看完用 `git add -p` 只挑要的片段，再用 `git diff --cached` 確認下一個 commit 的內容。這串指令是編輯補充的具體化，不是投影片原文。
 

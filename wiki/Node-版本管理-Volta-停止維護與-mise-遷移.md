@@ -2,7 +2,7 @@
 title: Node 版本管理：Volta 停止維護與 mise 遷移
 description: Volta 停止維護後的替代方案盤點（mise、proto、fnm、nvm 等），以及從 Volta 遷到 mise 的機制差異、限制與隱藏依賴
 created: 2026-09-24
-updated: 2026-11-30
+updated: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - nodejs
@@ -67,7 +67,8 @@ Volta 好用的地方與它難除錯的地方是同一件事（一手＋本機�
 **3. 專案版本檔不相容（一手：官方 Node 文件）**
 
 - mise **不讀** `package.json` 的 `volta` 欄位。
-- `.nvmrc`、`.node-version`、`devEngines` 這類「慣用版本檔」**預設停用**，要先 `mise settings add idiomatic_version_file_enable_tools node`。
+- `.nvmrc`、`.node-version`、`devEngines` 這類「慣用版本檔」**預設停用**，要先 `mise settings add idiomatic_version_file_enable_tools node`。啟用後 mise 讀的是 `package.json` 的 `devEngines.runtime`（`name` 為 `node` 時），不讀 `engines.node`；官方文件的理由是 `engines.node` 描述相容的版本範圍，不是開發時要用的版本（依 2026-09-24 落地的 [[mise-Docs-Node]]）。
+- 套件管理器：Rico Sta. Cruz 2024 年的比較（[[Can-Mise-Replace-Volta]]）建議在 mise 上用 Node.js 內建的 Corepack 管 pnpm 與 Yarn，不用 asdf-yarn、asdf-pnpm 這類 plugin。他認為 mise 唯一的缺口是 npm：Corepack 在 mise 上管不了 npm，舊專案沒辦法釘選舊版 npm，只能用 `corepack npm` 或 `npx npm@<版本>` 繞過。所以他的結論「大致可以取代」附兩個不該換的條件：專案依賴舊版 npm，或需要 Windows 支援（後者本頁另有說明：該文的 Windows 說法已過時）。**強度**：單一作者 2024 年的經驗，未重測。
 - 不想動團隊共用的 repo 時，可放不進版控的 `mise.local.toml`。#2080 也有使用者用 `exec` 模板以 `jq` 讀 `volta` 欄位當過渡（單一使用者做法，未驗證）。
 
 **4. pnpm 走內建 registry 較穩（本機實測）**

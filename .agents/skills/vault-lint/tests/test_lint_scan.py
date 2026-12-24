@@ -352,6 +352,18 @@ class LintScanTests(unittest.TestCase):
         self.assertNotIn("FM:wiki/核對頁.md:", result.stdout)
         self.assertIn("FM:wiki/壞日期頁.md:verified-invalid", result.stdout)
 
+    def test_wiki_filename_with_space_is_reported(self) -> None:
+        self.write_note("wiki/01.index.md", "索引", "[[有 空格]] [[沒空格]]")
+        self.write_note("wiki/有 空格.md", "有空格", "[[沒空格]]")
+        self.write_note("wiki/沒空格.md", "沒空格", "[[有 空格]]")
+        self.write_note("raw/fetched/Has Space.md", "raw 檔名不管")
+
+        result = self.run_scan()
+
+        self.assertIn("FM:wiki/有 空格.md:filename-space", result.stdout)
+        self.assertNotIn("FM:wiki/沒空格.md:filename-space", result.stdout)
+        self.assertNotIn("Has Space.md:filename-space", result.stdout)
+
     def test_unquoted_parent_is_invalid_yaml_link_property(self) -> None:
         self.write_note("wiki/01.index.md", "索引", "[[未引號頁]]")
         self.write_custom_note(

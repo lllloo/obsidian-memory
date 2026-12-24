@@ -2,7 +2,7 @@
 title: OpenClaw 與 Hermes Agent 比較
 description: 兩套自架常駐 personal agent 的對照：OpenClaw 的 Gateway 分離與可選審查的 skill 演進，對上 Hermes 的放手式進化
 created: 2026-09-02
-updated: 2026-12-22
+updated: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -36,7 +36,7 @@ Steinberger 在 2026 年 4 月對安全通報量（投影片寫 69 天 1,142 件
 原訂只做「簡化安裝 + 重寫瀏覽器 App」兩件小事，因為兩者都動到同一批程式碼而滾成全面改版，官方自嘲為「accidentally」——這是團隊公開承認 scope creep，不是行銷話術。此前 230 天出過 106 個版本（幾乎每日），這次沉寂七週。
 
 - **記憶換核心**：built-in Memory 接管搜尋與召回路徑，**QMD 退場**（`openclaw doctor --fix` 遷移）。代價明確：QMD 專屬的 reranking、query expansion、跨 agent transcript 搜尋**一併廢除**。同一 agent 的其他私人對話**預設可召回**，含 session reset 前那段；召回不跨群組、頻道、其他 agent，明確的 DM 隔離設定優先。另新增 `openclaw memory forget`，依 provenance 清除可歸因的衍生記憶（原始 transcript 與無血緣的舊筆記不受影響）。`MEMORY.md`／`USER.md`／Memory Wiki／LanceDB 仍各有角色。
-- **session 進 SQLite**：可 rewind 到某則使用者訊息並 fork 分支切換。**rewind 只改 transcript 分支，不回溯檔案、已送出訊息或其他工具副作用**。降版會看不見遷移後建立的 session，升級前需備份。
+- **session 進 SQLite**：可 rewind 到某則使用者訊息並 fork 分支切換。**rewind 只改 transcript 分支，不回溯檔案、已送出訊息或其他工具副作用**。降版會看不見遷移後建立的 session，升級前需備份。搬進 SQLite 的不只 session，transcript 也是；release notes 要求降回舊的檔案式版本之前，先用現行 CLI 把封存的舊 transcript 還原出來（[[OpenClaw-2.0-Release-Notes]]）。
 - **Skill Workshop**：把提案、檢查、決策、套用歷史收進同一流程。自我學習產出的是**待審提案**，不直接改 live skill；有 plugin 提供的 scanner／benchmark／grader，**critical prompt-injection findings 會直接擋下套用**。模式分 `off`／`propose`／`auto`（新裝預設 `auto`，升級沿用原設定），但 `auto` 也只能建立或更新 **Workshop 自己擁有的** skill；使用者自寫與他人擁有的 skill，自動學習只能建議、不能自行改寫或刪除。**已被取代（2026-10-13）**：現行官方文件（[skills-config](https://docs.openclaw.ai/tools/skills-config)、[skill-workshop](https://docs.openclaw.ai/tools/skill-workshop)、[self-learning](https://docs.openclaw.ai/tools/self-learning)）已移除 `propose` 模式，`skills.workshop.autonomous.mode` 只剩 `off`／`auto`（預設 `auto`）；self-learning 變更**立即套用、先存舊版、可 Undo**（Control UI／對話說 "undo"／`openclaw skills workshop restore <name>`），不再是「待審提案」，舊 `skills.proposals.*` 方法與 `skill_proposal_*` hooks 已廢。既有 `propose` 設定由 `openclaw doctor --fix` 轉為 `off`，需手動改回 `auto`。此變更來自主線 [PR #161057](https://github.com/openclaw/openclaw/pull/161057)（2026-10-08 合入），目前只在 v2026.10.5 beta 與 main、最新穩定版 v2026.10.2 尚未含，確切發版版本回查官方 changelog——**已被取代（2026-10-29）**：已隨穩定版 v2026.10.5（2026-10-18）正式發佈，[官方 changelog](https://raw.githubusercontent.com/openclaw/openclaw/main/CHANGELOG/2026.10.5.md) 記為「Skill Workshop saves learned procedures directly, with change history, saved versions and Undo」。「只能動 Workshop 自己擁有的 skill」一句仍成立。證據強度：三個官方文件頁與 PR 描述一手交叉一致、已回讀原句，未實測。**已被取代（2026-11-30）**：`propose` 已由 [PR #181747](https://github.com/openclaw/openclaw/pull/181747)（2026-10-27 合入）恢復，自穩定版 v2026.11.5（2026-11-17）起可選 `off`／`propose`／`auto`（預設仍 `auto`）；「立即套用」只適用 `auto`，`propose` 下背景學習不改 skill，只存待審草稿，由人 Apply／Discard。設定鍵自 v2026.11.10 起改為 `plugins.entries.skill-workshop.config.autonomous.mode`，舊 `skills.workshop` 由 `openclaw doctor --fix` 搬移（[skills-config](https://github.com/openclaw/openclaw/blob/main/docs/tools/skills-config.md)、[self-learning](https://github.com/openclaw/openclaw/blob/v2026.11.12/docs/tools/self-learning.md)）。Doctor 也不再把 `propose` 改成 `off`（先前已被轉成 `off` 的仍要自行改回），舊 `autonomous.enabled: true` 現映射為 `propose`。證據：官方文件與 PR 描述一手，未實測。
 - **multiplayer 共享雲端 session**：同事可中途走進進行中的 session 而 context 不蒸發。Steinberger 稱自家團隊已改用共享環境，把本機 harness 叫作「relics of the past」——此為其公開表態，非中立評估。
 - **Control UI 重寫**：以對話為中心（過去是獨立 Overview 頁），檔案、Git diff、PR 狀態、瀏覽器面板、終端機都圍著對話。

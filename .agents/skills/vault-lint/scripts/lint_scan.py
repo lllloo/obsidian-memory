@@ -5,7 +5,7 @@
 
   DEADLINK:<file>:<target>   wikilink 或 markdown 式內部連結指向不存在的檔案
   ORPHAN:<file>              wiki 內容頁無其他 wiki 內容頁入連（index/raw/schema/自連不算）
-  FM:<file>:<問題>           frontmatter 缺欄、wiki metadata 約束或 tags 格式錯誤
+  FM:<file>:<問題>           frontmatter 缺欄、wiki metadata 約束、tags 格式錯誤，或 wiki 檔名含空格
   TAG:<tag>:<count>          tag 盤點（同義異寫漂移由主 agent 判讀）
   RAWGAP:<file>              raw 檔未被任何 wiki 頁引用（待消化原料）
   INDEXGAP:<dir>:<file>      index 漏登（wiki 索引缺失時另列 INDEXGAP:wiki:01.index.md；
@@ -232,6 +232,9 @@ def main() -> int:
         if top_of(p) not in ("wiki", "raw"):
             continue
         fm = fms[p]
+        # 檔名規則只管 agent 自己命名的 wiki 頁；raw 的檔名可能來自 Web Clipper，且 write-once 不能改名。
+        if top_of(p) == "wiki" and any(ch.isspace() for ch in p.name):
+            findings["FM"].append(f"FM:{rel[p]}:filename-space")
         if top_of(p) == "raw" and fm.get("draft") == "true":
             continue
         required = WIKI_REQUIRED_FIELDS if is_wiki_content_page(p) else REQUIRED_FIELDS

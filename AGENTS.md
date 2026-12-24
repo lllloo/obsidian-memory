@@ -91,14 +91,14 @@ wiki 的維護就是這三個動作，只在 `raw/` + `wiki/` 上進行；不涵
 
 | 規則 | 執行機制 |
 |---|---|
-| wiki 頁 `description` 30–80 字、必填欄位齊全、`tags` 為 YAML list；`verified` 有寫就必須是 `YYYY-MM-DD` | pre-commit（`FM`） |
+| wiki 頁 `description` 30–80 字、必填欄位齊全、`tags` 為 YAML list；`verified` 有寫就必須是 `YYYY-MM-DD`；wiki 檔名不含空格 | pre-commit（`FM`） |
 | wikilink 目標必須存在 | pre-commit（`DEADLINK`） |
 | 新頁至少有 1 個 wiki 頁連入 | pre-commit（`ORPHAN`） |
 | 新頁登進 `wiki/01.index.md` 或子索引；子索引本身要被主索引連到 | pre-commit（`INDEXGAP`） |
 | 索引行（主索引與子索引）摘要逐字等於該頁 `description`（description 是唯一來源，改 description 要同步改索引行） | pre-commit（`INDEXDRIFT`） |
 | 新落地的 `raw/fetched/` 檔要被 wiki 用 wikilink 引用（反引號路徑不算） | pre-commit（`RAWGAP`，只擋本次新增的 raw） |
 | 貼 URL 落地 `raw/fetched/` 前確認沒有漏節 | `fetch_check.mjs`（agent 落地前手動跑，不在 pre-commit 內） |
-| 語言、tag 沿用、命名、強度標註、改寫防失真 | 無，靠 agent 判斷；`vault-lint` 語意層事後抽查 |
+| 語言、tag 沿用、`title` 命名、強度標註、改寫防失真 | 無，靠 agent 判斷；`vault-lint` 語意層事後抽查 |
 
 ### 1. 語言
 
@@ -132,12 +132,12 @@ wiki 的維護就是這三個動作，只在 `raw/` + `wiki/` 上進行；不涵
 
 一般筆記需有 `title`、`created`、`updated`、`tags`。`tags` 一律用 YAML list，不用 inline array 或字串。Clippings 中 **Web Clipper 產出**的 `description` 為自動帶入的外站文案，豁免 30–80 字與風格要求，agent 不回頭修；**agent 貼 URL 落地**的 `fetched/` 來源則照正常 `description` 規則寫。
 
-修改 `.md` 內容時盡量同步 `updated` 為今日日期（`YYYY-MM-DD`），但不為此中斷流程。
+修改 `.md` 內容後，把 `updated` 改成今日日期（`YYYY-MM-DD`）；不為此中斷流程。
 
 ### 5. Wikilink 與 Obsidian 語法
 
 - 寫入 wikilink 前確認目標檔案存在；不存在就改用外部 URL，不留死連結。
-- 在正文使用 wikilink 時，盡量以相鄰文字說明關係（例如支持、反例、延伸或應用），不只堆疊「關聯」連結；純目錄／索引條目除外。
+- 正文的 wikilink 以相鄰文字說明關係（例如支持、反例、延伸或應用），不只堆疊「關聯」連結；純目錄／索引條目除外。
 - `.base` wikilink 必須加副檔名：`[[02.影片清單.base]]`；embed 同理 `![[02.影片清單.base]]`。
 - `.base` 內容不會在圖譜產生連結；要讓筆記出現在圖譜中，需在筆記 frontmatter 加 `parent: "[[01.index]]"`。
 - `#` 開頭的內容會被 Obsidian 解讀為 tag；hex 色碼必須用反引號包住，例如 `` `#57F287` ``。
