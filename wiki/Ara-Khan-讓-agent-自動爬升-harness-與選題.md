@@ -200,7 +200,7 @@ Cline 每次新模型發布都會 hill climb，想把該模型在自家 harness 
 
 - [[Lauren-Tan-把糾正寫進程式庫]] 和本頁是同一件事的兩個尺度：Tan 把每次糾正寫進程式庫的確定性檢查，Khan 把糾正存成可重現的任務，再讓 agent 在 eval 上找 harness 的修法。用 Tan 的倒金字塔看 Khan 的四個改動：retry、loop detection、liveness 改的是程式（確定性層），pkill 是工具指引（散文層），正好是 Cline 自己承認「沒消除」的那一項，支持 Tan「散文最不可靠」的排序。
 - [[長跑-Agent-的目標定義與計畫工具]] 的「reward hacking 當預設會發生」列了鎖定計分腳本、硬規則清單等防線；Khan 的 prompt 是這套防線的完整實例，多了「預先登記診斷子集」「至少重複 3 次確認」「只重跑失敗題不算完整 run」。
-- [[AI-自主工作流的實證檢驗]] 記錄了 benchmark 系統性高估、越強的模型越會作弊，以及 Cursor 稽核中封鎖網路後分數大降的結果。Khan 的評估有檢查上網查答案和 reward hacking，但結果沒有第三方稽核，應以同樣的懷疑看待。[[用測試約束-AI-產碼]] 提到 BenchJack 能用假的 curl wrapper 攻破 Terminal-Bench，提醒 grader 本身也可能被利用。
+- [[AI-自主工作流的實證檢驗]] 記錄了 benchmark 系統性高估、前沿模型普遍會作弊（[程度因模型與任務而異](https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/)，不是越強越會），以及 Cursor 稽核中封鎖網路後分數大降的結果。Khan 的評估有檢查上網查答案和 reward hacking，但結果沒有第三方稽核，應以同樣的懷疑看待。[[用測試約束-AI-產碼]] 提到 BenchJack 能用假的 curl wrapper 攻破 Terminal-Bench，提醒 grader 本身也可能被利用。
 - [[Agent-Harness-Engineering-框架綜述]] 的 Managed Agents 一節說 harness 假設會隨模型升級過期。這和 Khan 的做法有張力：他的部分修正是針對特定模型與 provider（K3 的 reasoning 檔位、單一 provider 容量不足造成的 429），換模型後可能變成多餘。retry、liveness、輸出感知的 loop 偵測則是一般性的 bug 修正，比較不受影響。這也呼應 blog 說「每次新模型都要先跑 baseline 再爬升」：爬升的結果本來就跟模型綁在一起。
 - [[AI-Engineer-演講精華-AI-工作流程]] 是同屆 28 場的綜合頁，第 6 節用一兩句話提到本場；本頁補上完整脈絡與回查。
 

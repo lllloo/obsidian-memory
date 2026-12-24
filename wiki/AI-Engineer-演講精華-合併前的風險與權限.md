@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：合併前的風險與權限
 description: 綜合四場演講，對照合併風險分級、決策紀錄、遷移規則與權限上限，找出「通過」會藏住哪些決定、檢查該由誰保護
 created: 2026-12-18
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -41,7 +42,7 @@ tags:
 | Friedman | 風險評估 | 不讓寫碼 agent 在同一 session 自評 |
 | Jain | 不變量 | 每條有負責人；腳本先 shadow mode 對照才升格 |
 | Poehnelt | 規則與豁免 | 放在遷移範圍外，用 `CODEOWNERS` 要求人審；拒絕未驗證的豁免 |
-| Avilla | 權限上限 | agent 只能在人簽的上限內擴權，不能提高上限 |
+| Avilla | 權限上限 | agent 只能在人簽的上限內擴權，不能提高上限；上限只管沙箱的網路存取，管不到 `web_fetch` 與 MCP |
 
 前一批的 [[Luke-Alvoeiro-從-Missions-到-Workstreams-逐步放權]] 從主線讀核准政策、不讓候選分支改它，是同一原則。
 
@@ -59,6 +60,6 @@ Friedman 說 "Do not allow unknown. That's high risk."；Poehnelt 的遷移 skil
 2. 規則與豁免放在 agent 改不到的位置，改動要人審。
 3. PR 附風險標籤與理由；未知視為高風險。單向門路徑（遷移、對外通知、權限）不靠 agent 自評。
 4. 每次驗證失敗後的處置與 agent 間的分歧寫進紀錄，人從紀錄開始審。
-5. 執行期的權限另設上限，事後抽讀完整 session。
+5. 執行期的權限另設上限，事後抽讀完整 session。Avilla 的人簽上限不是 Managed Agents 的內建設定，而是搭配 NVIDIA OpenShell 的[官方參考實作](https://github.com/anthropics/claude-quickstarts/blob/main/managed-agents/self-hosted-sandboxes/openshell-policy/README.md)（一手、未實測）；`web_fetch`、`web_search` 與 MCP 不經過沙箱，要另外關掉，前面 `403` 例子的外洩走的就是這條路。被注入的 agent 可以要到上限內的任何權限，所以只簽能接受它全拿的範圍。
 
 這是本頁依四場整理的建議順序，未經實測。前一批的整理見 [[AI-Engineer-演講精華-從審查到放權]]，review 瓶頸的整體地景見 [[AI-產碼加速下的-review-瓶頸]]。

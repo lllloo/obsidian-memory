@@ -69,7 +69,7 @@ Coyle 選反模式當切入點（[2:27](https://www.youtube.com/watch?v=Z-c11pV_
 ## 強度與限制
 
 - 講者以教師身分整理備考內容，考試規格出自他的投影片。全場沒有量測，六個情境的建議是設計原則與示例程式。
-- 勿引用為報名規則：Coyle 口述個人可付 $99 應考、每六個月一次（[2:57](https://www.youtube.com/watch?v=Z-c11pV_uvU&t=177s)）；閱讀頁註明這是講者的說法，沒有確認為現行報名政策。[官方 FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications)（2026-12-24 查）的規則不同：只開放 Claude Partner Network 組織的人員，要用公司網域 email，個人信箱不能報名；定價 $125，2026-06-30 由 $99 調漲；沒通過依次等 14、30、90 天才能重考，12 個月內最多四次。題數、時間、配分與及格分數和上節相同。
+- 勿引用為報名規則：Coyle 口述個人可付 $99 應考、每六個月一次（[2:57](https://www.youtube.com/watch?v=Z-c11pV_uvU&t=177s)）；閱讀頁註明這是講者的說法，沒有確認為現行報名政策。[官方 FAQ](https://anthropic-partners.skilljar.com/page/faq-certifications)（2026-12-24 查）的規則不同：只開放 Claude Partner Network 組織的人員，要用公司網域 email，個人信箱不能報名；定價 $125，2026-06-30 由 $99 調漲；沒通過依次等 14、30、90 天才能重考，12 個月內最多四次。題數、時間與及格分數和上節相同。
 - 三處講者說法被閱讀頁修正或加註：directory 規則「優先」、batch 的「至少 24 小時」與 token 變少、迴圈與 Turing complete。引用時用加註後的版本。
 - `stop_reason` 的取值、`CLAUDE.md` 的載入方式、`context: fork` 與 batch 折扣都是當時的產品狀態，以官方文件為準。
 - 講者有自己的網站 codesupremeai，演講最後請聽眾去看。

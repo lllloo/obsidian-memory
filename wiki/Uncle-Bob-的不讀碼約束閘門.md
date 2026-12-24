@@ -76,7 +76,7 @@ Robert C. Martin 在 2026-07-23 的[推文](https://x.com/unclebobmartin/status/
 
 agent 寫、他不讀。這一項本身沒有新意，但**與既有證據有一處張力值得標出來**。
 
-[[用測試約束-AI-產碼]] 第三節的收斂結論是：有效的不是「叫 agent 遵循 TDD」（TDAD 測到程序性指示反而讓 regression 升到 9.94%），而是**測試先於程式碼存在**這個結構事實。Uncle Bob 兩種都做：[`empire-2025/AGENTS.md`](https://github.com/unclebob/empire-2025/blob/master/AGENTS.md) 沒寫出 TDD 三個字，但 Workflow 一節直接下了測試先行的指令（「Confirm the scenarios fail. Write failing unit tests and make them pass until scenarios pass.」）；`swarm-forge` 則寫進角色，`coder` 的職責明文是「implements requested behavior **with TDD** and unit tests」。
+[[用測試約束-AI-產碼]] 第三節的收斂結論是：有效的不是「叫 agent 遵循 TDD」（TDAD 測到程序性指示反而讓 regression 升到 9.94%），而是**測試先於程式碼存在**這個結構事實。**依據已被取代（2026-12-24）**：9.94% 只在 30B 小模型上量到，作者寫明[前沿模型未必如此](https://arxiv.org/html/2603.17973v2)，而且 TDAD 沒有量「測試先於程式碼」的效果。後半句改以 [TDFlow](https://arxiv.org/html/2510.23761v2) 為據：先給人寫好的測試，SWE-bench Verified 解題率 94.3%，讓它自己產測試只有 68.0%（**medium**：EACL 2026 論文，但給的就是題目的標準測試，用的也是特製多 agent 流程）。Uncle Bob 兩種都做：[`empire-2025/AGENTS.md`](https://github.com/unclebob/empire-2025/blob/master/AGENTS.md) 沒寫出 TDD 三個字，但 Workflow 一節直接下了測試先行的指令（「Confirm the scenarios fail. Write failing unit tests and make them pass until scenarios pass.」）；`swarm-forge` 則寫進角色，`coder` 的職責明文是「implements requested behavior **with TDD** and unit tests」。
 
 而 `coder.prompt` 的原文比「with TDD」四個字精確得多，其中一句直接對著假測試問題開槍：
 
@@ -342,7 +342,7 @@ blocked="$(printf '%s\n' "$changed" \
 
 ## 五、對 Vue + Laravel 專案的可搬性
 
-他的工具全是 Clojure／Go／Java，本 vault 關心的 [[專案測試流程-前端-Vue]] 與 [[專案測試流程-後端-Laravel]] 一個都用不到。**已被取代（2026-12-24）**：第二節末提到的跨語言版 `crapper`、`mutator`、`dryer` 支援 TypeScript，Vue 專案的 `.ts` 模組已經用得上，[`crapper`](https://github.com/unclebob/crapper/blob/main/README.md) 遇到 Vitest 專案會直接跑 `vitest --coverage`；但三者都掃不到 `.vue` 單檔元件，也不支援 PHP，Laravel 端仍用不上（**high**：README 與副檔名對應表直讀，未實際執行）。逐項對照現成程度：
+他的工具全是 Clojure／Go／Java，本 vault 關心的 [[專案測試流程-前端-Vue]] 與 [[專案測試流程-後端-Laravel]] 一個都用不到。**已被取代（2026-12-24）**：第二節末提到的跨語言版 `crapper`、`mutator`、`dryer` 支援 TypeScript，Vue 專案的 `.ts` 模組已經用得上，[`crapper`](https://github.com/unclebob/crapper/blob/master/README.md) 遇到 Vitest 專案會直接跑 `vitest --coverage`；但三者都掃不到 `.vue` 單檔元件，也不支援 PHP，Laravel 端仍用不上（**high**：README 與副檔名對應表直讀，未實際執行）。逐項對照現成程度：
 
 | 閘門 | Vue／Laravel 的現成程度 |
 |---|---|
@@ -397,5 +397,5 @@ blocked="$(printf '%s\n' "$changed" \
 - [[專案測試流程]] — 一個意外的收斂：`engineering.prompt` 要求「Separate testable modules from environmentally unsuitable modules that open GUIs […] Maximize testable code and minimize the unsuitable boundary」，與該頁「第一個動作不是寫測試而是把判斷抽離框架」是同一條紀律，只是他講的是 GUI、該頁講的是 Vue 元件與 Laravel Controller。第五節的可搬性表則是本頁對該頁的具體回饋。
 - [[AI-自主工作流的實證檢驗]] — 本頁第四節第 1 點的證據基礎（ImpossibleBench 的 76% 作弊率）出自該頁；該頁「驗證迴路必要但不充分，因為測試本身可被 agent 篡改」正是本頁判定 prompt 層護欄不足的依據。
 - [[不讀碼時該看哪些圖]] — 同一處境（不讀 agent 產碼）的另一組答案，且與本頁在**機制上同形**：本頁最高性價比的結論是用 CI guard 加分支保護鎖住驗收規格檔，該頁則是把架構邊界寫成 CI 上會 fail 的依賴規則——都不是靠人記得檢查，而是把判準外移成機械閘門。差別在射程：本頁的閘門管「行為對不對」，該頁的管「東西有沒有放對地方」，兩者都不可替代對方。
-- [[架構圖框架採用現況與-AI-時代轉向]] — 本頁這套做法的**業界定位**：該頁查證後發現「架構約束當 AI 產碼驗收界面」在 2026 年只到 Thoughtworks Radar 的 **Assess** 級（Vol 34，2026-04；該條目不在 2026-11 的 Vol 35；點名 ArchUnit／Spectral／Spring Modulith，問題定義正是 AI agent 複製劣化模式），實務記述皆無量化數據。也就是說本頁記的 `dependency-checker` 與 acceptance-boundary-guard 不是孤例，方向已有機構背書；但同時也印證本頁第四節的判斷——**沒有人拿得出量測**，「very high confidence」缺外部驗證這個問題是整條路線共有的，不是 Uncle Bob 個人的疏漏。
+- [[架構圖框架採用現況與-AI-時代轉向]] — 本頁這套做法的**業界定位**：該頁查證後發現「架構約束當 AI 產碼驗收界面」在 2026 年只到 Thoughtworks Radar 的 **Assess** 級（Vol 34，2026-04；該條目不在 2026-11 的 Vol 35；點名 ArchUnit／Spectral／Spring Modulith，問題定義正是 AI agent 複製劣化模式），實務記述皆無量化數據。也就是說本頁記的 `dependency-checker` 與 acceptance-boundary-guard 不是孤例，方向已有機構背書；但同時也印證本頁第四節的判斷——**沒有人拿得出量測**，「very high confidence」缺外部驗證這個問題是整條路線共有的，不是 Uncle Bob 個人的疏漏。**「沒有人拿得出量測」已被取代（2026-12-24）**：可執行檢查對 agent 的效果已有兩份正面的預印本。[外部檢查器的回報](https://arxiv.org/abs/2611.29162)把植入缺陷的修復率從 39% 提高到 84%；[把 AGENTS.md 規則編譯成檢查](https://arxiv.org/abs/2603.00822)的遵循率是 88.3%，只放進 prompt 是 67.0%。兩篇都是單一作者評自家工具的實驗情境（**medium-low**），真實專案裡能否支撐「very high confidence」仍沒有外部驗證。
 - [[Agent-工作流-Pattern-藍本庫]] — `swarm-forge` 的 two/four/six-pack 是該頁「複雜度為最後手段、單 agent 優先」選用 gate 的一個實例：同一個人針對任務規模提供三種編制，而不是永遠派六個 agent。

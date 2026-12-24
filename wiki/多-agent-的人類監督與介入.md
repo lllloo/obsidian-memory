@@ -70,7 +70,7 @@ tags:
 
 - sandbox 決定技術上能做什麼，approval policy 決定越界前要不要停下來問人。官方明說這是為了**降低審核疲勞**：在已核准的邊界內，讀檔、編輯和常規指令都不逐一確認。**3-0**，官方文件。
 - `approvals_reviewer = auto_review`：已經需要核准的請求（sandbox 越權、被擋的網路請求、有副作用的 app／MCP 呼叫）會先交給 reviewer agent 依風險分級審查。critical 一律拒絕，high 需要足夠的使用者授權。失敗時 fail closed。**3-0**。限制：文件沒定義風險等級怎麼判定；也沒有數據證明這樣真的降低了審核疲勞，還是只把風險移到 reviewer 身上。**已被取代（2026-12-24）**：風險分級與使用者授權程度的判準都公開在 [reviewer 範本](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/prompts/templates/guardian/policy_template.md)，預設的安全政策也可以整份換掉（[官方文件](https://learn.chatgpt.com/docs/sandboxing/auto-review.md)）。OpenAI 自測時，停下來等人核准的次數約為手動核准模式的 1/200，合成的越權案例攔下 90.3%；它同時承認紅隊能誤導 reviewer 放行，不能當成安全保證（[Auto-review](https://alignment.openai.com/auto-review/)，2026-04-30；廠商自評，量的是打斷次數，不是人的疲勞）。
-- ChatGPT 桌面版的 Codex 現在預設就由 reviewer agent 審（介面上叫 Approve for me），CLI 則預設仍由人審，兩邊混用時要各自確認設定（[官方文件](https://learn.chatgpt.com/docs/sandboxing/auto-review.md)，未實測）。
+- ChatGPT 桌面版的 Codex 現在預設就由 reviewer agent 審（介面上叫 Approve for me），既有設定與組織政策優先（[官方文件](https://learn.chatgpt.com/docs/sandboxing/auto-review.md)）。CLI 自 0.180.0（2026-12-23）起，使用 OpenAI 端點、權限為 `workspace-write`、核准政策支援且沒有指定 reviewer 的 session 也預設如此，其餘仍由人審；想自己審要設 `approvals_reviewer = "user"`（[PR #68884](https://github.com/openai/codex/pull/68884)；官方文件尚未更新、仍寫 CLI 由人審。官方一手、未實測）。
 - 能力與預設值各版本會變，以當下官方文件為準。舊政策已陸續退場，官方文件也已轉址到 `learn.chatgpt.com`。
 
 ### Claude Agent SDK：canUseTool＋hooks

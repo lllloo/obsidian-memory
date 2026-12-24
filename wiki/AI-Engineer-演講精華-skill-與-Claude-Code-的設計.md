@@ -2,7 +2,7 @@
 title: AI Engineer 演講精華：skill 與 Claude Code 的設計
 description: 綜合 2025 年中到 2026 年中六場演講，對照薄 harness 與 Bash、skill 的定義與寫法、嚴格要求放在哪一層，以及模型換代後哪些說法被修正
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -33,13 +33,15 @@ Claude Code 為什麼做得這麼薄？skill 該怎麼寫、由誰觸發？這�
 - **Shihipar（2025-11）**：Bash 是第一個 code mode，也是他眼中最強的 agent 工具；SDK 就是把 Claude Code 的 harness 包出來。
 - **Zoneraich（2025-11）**：從外部得出相同的讀法，「less scaffolding, more model」，工具留五到十個就好。
 
-到 2026 年，Shihipar 說 Claude Code 團隊拿掉了 80% 的 system prompt，連範例都不放，因為範例會框住新模型。這讓 Zoneraich 在 2025 年依外流 prompt 描述的那些行為指示成為歷史快照：他當時整理的是「prompt 裡寫了什麼」，半年多後 Anthropic 的講者說的是「大部分拿掉了」。兩者不矛盾，但引用前者時要標明年份。
+到 2026 年，Shihipar 說 Claude Code 團隊拿掉了 80% 的 system prompt，連範例都不放，因為範例會框住新模型（說的是 Claude Code 的 system prompt，不是所有 prompt，見文末第 7 步）。這讓 Zoneraich 在 2025 年依外流 prompt 描述的那些行為指示成為歷史快照：他當時整理的是「prompt 裡寫了什麼」，半年多後 Anthropic 的講者說的是「大部分拿掉了」。兩者不矛盾，但引用前者時要標明年份。
 
 本頁推論：這條線有兩個容易被略過的但書。第一，薄的是 prompt 與流程控制，權限與沙箱沒有變薄；Shihipar 的多層防線與 Zoneraich「最複雜的程式碼在沙箱與權限」的觀察指向同一處。第二，「Bash 就夠了」沒有任何一場附成本或正確率數據；既有頁 [[Philipp-Schmid-刪掉九成-harness-反而更好]] 的投影片數據顯示純 Bash 在他的測試裡反而最貴，可當反例。
 
+這個反例也不能單獨引用，划不划算要看模型與任務，得自己重測。[arXiv 2609.11999](https://arxiv.org/abs/2609.11999) 用 Opus 4.8 與 GPT-5.5 做企業任務，純 Bash 比預先定義的工具分數高，總 token 少 19–72%；[arXiv 2609.20804](https://arxiv.org/abs/2609.20804) 發現擅長 Bash 的模型只用 Bash 成本低得多，較不擅長的模型則仍受益於預先定義的工具（兩篇都是 preprint，只核對摘要）。
+
 ## Skill：從「是什麼」到「誰來叫」
 
-2025 年 11 月的三場都提到 skill，當時它才發表幾週（Zhang 與 Murag 說五週，Shihipar 在同一場活動的工作坊說兩週左右，兩個口述數字不一致）。三場的說法互相對得上：skill 是 agent 可以讀進來的資料夾，metadata 先進 context，`SKILL.md` 與其餘檔案按需載入。Zhang 與 Murag 的願景是執行時從數百到數千個 skill 裡挑。
+2025 年 11 月的三場都提到 skill，當時它才發表幾週（Zhang 與 Murag 說五週，Shihipar 在同一場活動的工作坊說兩週左右，兩個口述數字不一致）。三場的說法互相對得上：skill 是 agent 可以讀進來的資料夾，metadata 先進 context，`SKILL.md` 與其餘檔案按需載入。Zhang 與 Murag 的願景是執行時從數百到數千個 skill 裡挑。2026-12-24 的現況是裝得多有代價：Claude Code 的 skill 清單預算預設是 context window 的 1%，超出時從最少叫用的 skill 開始拿掉描述，模型就少了比對用的關鍵字，冷門 skill 會更難自動觸發（[官方文件](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)，預算可調）。
 
 觸發是這個願景最早露出的裂縫：
 
@@ -61,7 +63,7 @@ Pocock 的清單補的正是 2025 年沒人講的部分：`SKILL.md` 裡面怎�
 | 要求 | 放的位置 | 出處 |
 |---|---|---|
 | 做完的標準 | agent 自己能跑的測試、截圖、lint | Cherny、Shihipar |
-| 不可違反的規則 | 工具內的確定性檢查與 hook，例如沒讀檔就不准寫 | Shihipar |
+| 不可違反的規則 | 工具內的確定性檢查與 hook，例如演講當時 Claude Code 沒讀檔就不准寫。2026-12-24 的現況：只有 Opus 4.6、Haiku 4.5 與更舊的模型一律強制，其他模型在讀該檔不需權限提示時可直接覆寫（[工具文件](https://code.claude.com/docs/en/tools-reference#write-tool-behavior)，未實測） | Shihipar |
 | 固定順序或固定格式的產出 | 包成一個可單獨測試、可管版本的工具 | Zoneraich |
 | 每次都要一樣的程序 | 存進 skill 的腳本，不讓模型每次重寫 | Zhang 與 Murag |
 | 行為偏好 | prompt 或 skill 裡的 leading words | Pocock；Zoneraich 觀察到 to-do 規則也只靠 prompt |
@@ -71,7 +73,7 @@ Pocock 的清單補的正是 2025 年沒人講的部分：`SKILL.md` 裡面怎�
 
 ## 動工前要問多少：2025 與 2026 的差別
 
-- Cherny 在 2025 年 6 月發表 Plan mode，把「先提計畫、等核准」做成功能。
+- Cherny 在 2025 年 6 月發表 Plan mode，把「先提計畫、等核准」做成功能。2026-12-24 的現況：核准前不保證檔案沒動過，plan mode 通常只擋檔案編輯工具，規劃時跑的 shell 指令仍可能改檔（[官方文件](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode)，未實測）。
 - Shihipar 在 2025 年 11 月提醒，在找脈絡與動手之間插入規劃會增加延遲，不是每個任務都需要。
 - Pocock 在 2026 年 6 月說他試過的每一種 plan mode 都問得太少，agent 看得到終點就急著寫計畫；他把追問拆成獨立的 skill。
 - Shihipar 在 2026 年的演講說，提問工具的表現隨模型一代一代變強，新模型可以做出嵌著問題的 HTML 報告；他的六種做法裡前四種（blind spot pass、prototype、interview、reference）都用在動工前。
@@ -83,10 +85,10 @@ Pocock 的清單補的正是 2025 年沒人講的部分：`SKILL.md` 裡面怎�
 1. 先用現成的 coding agent 做原型：給幾支腳本與一份指示檔，直接交辦，反覆讀 transcript 看它怎麼走（Shihipar）。
 2. 每類工作先定出 agent 自己能跑的檢查；能寫成規則的檢查放進工具或 hook（Cherny、Shihipar）。
 3. 看到 agent 重複寫同一支腳本或重複被教同一套程序，就收成 skill：腳本存進資料夾，`SKILL.md` 分 steps 與 reference（Zhang 與 Murag、Pocock）。
-4. 逐個 skill 決定由誰觸發；沒有觸發評測之前，流程型的 skill 先手動叫（Pocock、Zoneraich 的現場問答）。
+4. 逐個 skill 決定由誰觸發；沒有觸發評測之前，流程型的 skill 先手動叫（Pocock、Zoneraich 的現場問答）。2025 年還是待辦的觸發評測，2026-12-24 已有官方工具：放在 plugin 裡的 skill 可用 [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals) 測該觸發與不該觸發的題目，並和沒裝 plugin 的基準比較（官方文件，未實測；每次執行都算用量）。
 5. 必須固定順序或格式的產出包成工具，單獨測；其餘交給迴圈探索（Zoneraich）。
 6. 動工前做一次盲點掃描或訪談；執行中要求記下偏離計畫的決定；合併前確認自己講得出改了什麼（Shihipar 2026）。
-7. 每次換模型，回頭刪 prompt 與 skill 裡的範例、禁令與 no-op，再用自己的任務確認沒退步（Shihipar 2026、Pocock）。
+7. 每次換模型，回頭刪 prompt 與 skill 裡的範例、禁令與 no-op，再用自己的任務確認沒退步（Shihipar 2026、Pocock）。用來固定輸出格式、語氣或結構的範例先別刪，Anthropic 的[通用指南](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)仍建議放 3 到 5 個（2026-12-24 查閱，官方一手）。
 
 這是本頁依六場整理的建議順序，未經實測。
 

@@ -118,14 +118,14 @@ Varun Pant 是 AWS 的工程與產品主管，在 Automated Reasoning Group 帶�
 - **導覽型廠商演講，無對照實驗與 ROI 量測**：10 分鐘內串起四條路線，沒有任何「導入形式化驗證 vs. 傳統測試＋PBT」的抓 bug 率、人力小時或 token 成本對照數據。
 - **案例挑選高度偏重「規格天生極簡」的領域**：`lean-zip`（單一 RFC 壓縮往返）與 Cedar（小型純函式授權 DSL）是形式化驗證最佔優勢的經典甜區，不可直接外推到 UI、CRUD、分散式業務流程或需求每週變動的產品碼。
 - **規格錯誤與隱藏前提無法由 kernel 捕獲**：即便演講反覆提醒「先驗證規格」，實務上如 `lean-zip` 早期定理的 `< 1 GiB` 前提（現已改成可調上限）所示，形式定理常暗藏工程前提；一旦模型與真實執行環境（例如 FFI、系統呼叫、外部資料庫語意）脫節，kernel 通過也不代表生產系統不出錯。
-- **四條路線的保證強度其實不在同一層級**：`lean-zip` 是實作與證明同體（但前提內）；Verus／Aeneas 是針對 Rust 碼的演繹驗證（受限語言子集與高 proof-to-code 負擔）；**Cedar 的 DRT 本質仍是抽樣測試**，只證明了 Lean 模型、並用 1 億次隨機比對提高對 Rust 實作的信心，並非全輸入演繹證明；Strata 的多引擎路線則尚未完工。把四者同歸「provably correct」容易模糊保證邊界。
-- **隱藏成本未揭露**：`lean-zip` 沒有公布 AI 算力與人工審查成本；Verus 在 SOSP '24 仍有 ~5:1 的證明行數比；Cedar 的 1 億次 DRT 仰賴專人打造複雜輸入生成器與每晚 6 小時算力。AI 確實拉低了寫 proof script 的門檻，但規格維護、生成器開發與模型同步仍是長期負債。
+- **四條路線的保證強度其實不在同一層級**：`lean-zip` 是實作與證明同體（但前提內）；Verus／Aeneas 是針對 Rust 碼的演繹驗證（受限語言子集與高 proof-to-code 負擔）；**Cedar 的 DRT 本質仍是抽樣測試**，只證明了 Lean 模型、並用每晚大量隨機比對提高對 Rust 實作的信心，並非全輸入演繹證明；Strata 的多引擎路線則尚未完工。把四者同歸「provably correct」容易模糊保證邊界。
+- **隱藏成本未揭露**：`lean-zip` 沒有公布 AI 算力與人工審查成本；Verus 在 SOSP '24 仍有 ~5:1 的證明行數比；Cedar 的每晚 DRT 仰賴專人打造複雜輸入生成器與每晚 6 小時算力。AI 確實拉低了寫 proof script 的門檻，但規格維護、生成器開發與模型同步仍是長期負債。
 
 ## 與既有頁的關係與張力
 
 - **與 [[Rajath-Kotyal-規格先驗再交給-agent]] 構成 AWS 自動推理的上下游拼圖**：兩場同出 AWS Automated Reasoning／Kiro 體系。Kotyal 管**寫碼前**——在把自然語言需求交給 agent 之前，用多次翻譯分群＋SMT solver 抓規格矛盾、缺口與歧義；Pant 管**寫碼後**——假設規格已確認，由 agent 產碼並以 Lean／Verus／Aeneas／Cedar DRT 驗證實作符合規格。兩人不約而同卡在同一個終極瓶頸：**沒有自動 oracle 能告訴你規格是否真的符合人的意圖**（Kotyal 更直言形式化用在 agent 上目前證據仍很薄）。
 - **與 [[Lance-Martin-千個-agent-形式化費馬最後定理]] 共享 Lean 核心優勢，卻映照出工程應用的落差**：兩場都看中 Lean 4 小核心提供 100% 確定性驗收，讓 AI 怎麼探索搜尋樹都不會誤判通過。但 Martin 面對的是定理敘述固定、且事先給了 60 個敘述與 47 個既有引理的純數學題（仍耗掉約 60 億與推估 20 億 output tokens，且 9 月版 1,300 萬行不可讀）；Pant 想把同一套工具帶進日常工程，立刻撞上「業務程式多半不是 Lean、需求沒有固定定理、規格得人先驗證」三道牆，最後不得不折衷出 Cedar（差異測試）與「只挑最關鍵碼」的務實邊界。
-- **把 [[用測試約束-AI-產碼]] 的「判準權威在外」軸推到極端**：該頁指出 AI 自寫自測會落入同義反覆、弱斷言與 reward hacking（ImpossibleBench 76%），核心判準在於 oracle 權威是否位於實作之外（[arXiv:2607.05031](https://arxiv.org/abs/2607.05031)）。Pant 的 Lean 證明把 L1（人擁有的規格）升級成不可被 agent 鑽漏洞的數學核心；而 Cedar 的 DRT 則為該頁標註「證據零散」的 **differential testing** 補上一個具名的生產級大型案例（只是對標對象是形式模型而非舊版實作，且仍止於抽樣而非演繹等價）。該頁亦記 Thoughtworks Radar Vol.35（2026-11）在 *Human-in-the-loop theater* 條目將「形式模型」與 mutation、PBT 並列為引導 AI 系統的手段，惟屬顧問共識而非效果量測。
+- **把 [[用測試約束-AI-產碼]] 的「判準權威在外」軸推到極端**：該頁指出 AI 自寫自測會落入同義反覆、弱斷言與 reward hacking（ImpossibleBench 76%），核心判準在於 oracle 權威是否位於實作之外（[arXiv:2607.05031](https://arxiv.org/abs/2607.05031)）。Pant 的 Lean 證明把 L1（人擁有的規格）升級成不可被 agent 鑽漏洞的數學核心；而 Cedar 的 DRT 則為該頁的 **differential testing** 再補上一個具名的生產級大型案例（只是對標對象是形式模型而非舊版實作，且仍止於抽樣而非演繹等價）。該頁亦記 Thoughtworks Radar Vol.35（2026-11）在 *Human-in-the-loop theater* 條目將「形式模型」與 mutation、PBT 並列為引導 AI 系統的手段，惟屬顧問共識而非效果量測。
 - **與 [[測試手段的優先序與成本]] 的投報率排序形成清晰分工**：該頁以「抓真 bug 能力 ÷ 建置維護成本」排序一般 Web 專案（型別／lint → 單元 → 整合 → E2E → mutation → PBT），形式化驗證根本不在預設清單內。Pant 的四條路線反而印證了該頁的成本曲線——連 AWS 自己也不是全系統證明，而是把極少數高風險核心（授權引擎、壓縮解碼、26 個 harness 函式）抽出來做形式建模，其餘仍交回傳統測試與差異測試。
 - **與 [[AI-產碼加速下的-review-瓶頸]] 及 [[Lauren-Tan-把糾正寫進程式庫]] 的定位對照**：Pant 開場敘事（agent 產大量 PR、人工 review 跟不上）呼應 DORA 的 verification tax 機制，解法橫跨路線 B（機械驗證）與路線 C（約束前移）；但前者提醒若下游部署批次已有積壓，加快驗證未必解到真正瓶頸。Tan 則在信任倒金字塔把形式化驗證（TLA+、Lean）放在**第 3 層（實驗中、非銀彈）**，明確排在「程式庫 API 設計」與「lint／型別／測試」之後——提醒工程師別跳過內圈基本功，直接指望 Lean 救場。
 
@@ -133,6 +133,6 @@ Varun Pant 是 AWS 的工程與產品主管，在 Automated Reasoning Group 帶�
 
 - **「Varun Pant 提出一種叫 Back-Driven Development 的方法論」**：這是機器逐字稿把 `spec-driven development` 誤辨為 `back driven development` 的 ASR 錯誤，演講與閱讀頁談的都是 spec-driven development，勿沿用外部二手摘要的錯詞。
 - **「`lean-zip` 證明了壓縮解壓縮對所有任意大小的資料無條件成立」**：實際 Lean 定理帶有輸入大小前提 `data.size < 1024 * 1024 * 1024`（嚴格小於 1 GiB）；且它是 AI 依 RFC 1951 實作純 Lean DEFLATE／zlib 並對標測試，非無條件將整份 C `zlib` 源碼逐行機械轉譯。**已被取代（2026-12-24）**：固定的 1 GiB 前提已於 2026-06 [移除](https://github.com/kim-em/lean-zip/commit/751c9d60)，[現行定理](https://github.com/kim-em/lean-zip/blob/master/Zip/Spec/ZlibCorrect.lean)只要求 `data.size ≤ maxOutputSize`；這個解壓上限由呼叫端設定（預設 1 GiB），設得夠大就能涵蓋任意大小的輸入。引用時仍要帶上兩個條件：輸入不得超過所設上限；[README](https://github.com/kim-em/lean-zip) 列明四個 C 小原語與 Lean runtime 是未經證明、直接信任的部分（依定理原始碼與 README，未自行編譯）。
-- **「Cedar 的 Rust 生產程式碼已由 Lean 4 數學證明完全正確」**：Lean 4 證明的是 Cedar 的**形式模型**的性質；Rust 生產碼與 Lean 模型之間靠的是每晚約 1 億次的**差異隨機測試（DRT）**，屬於高密度抽樣比對，不是 Rust 碼的演繹證明。
+- **「Cedar 的 Rust 生產程式碼已由 Lean 4 數學證明完全正確」**：Lean 4 證明的是 Cedar 的**形式模型**的性質；Rust 生產碼與 Lean 模型之間靠的是每晚的**差異隨機測試（DRT）**（講者口述約 1 億次，數字出處見回查表），屬於高密度抽樣比對，不是 Rust 碼的演繹證明。
 - **「AWS Strata 已經能把任意程式語言轉進 Lean 做定理證明與 model checking」**：依 `strata-org/Strata` 官方架構文件，目前已實作的是驗證條件生成與 SMT solver（cvc5／Z3）介面；多語言全面支援、Lean 定理證明與 model checker 後端皆屬開發中的架構目標，不可講成已上線能力。**已被取代（2026-12-24）**：CBMC 後端與 Lean 定理匯出已可試用（見回查表），但各有不支援的範圍，專案也仍標示開發中，「任意語言」與「完整支援」依然不可引用。
 - **「導入 Lean 4 形式化驗證已被證實比測試更具成本效益」**：本場演講與相關官方部落格均無對照實驗或總成本比較；Verus SOSP '24 仍有約 5:1 的證明對程式碼行數比，`lean-zip` 亦需 32,000 行證明，僅在極高關鍵度、規格封閉的核心上具合理性。

@@ -47,7 +47,7 @@ agent 能以 50% 可靠度完成的任務長度，過去六年約**每 7 個月�
 **已被取代（2026-12-24）**：「作弊是可量測的常見行為」仍成立，「越強越會作弊」不成立。兩個來源自己都有反例：[ImpossibleBench](https://arxiv.org/html/2510.20270v1) 裡較新的 Claude Opus 4.1、Sonnet 4 比舊的 3.7 Sonnet 少作弊，[Cursor](https://cursor.com/blog/reward-hacking-coding-benchmarks) 說 GPT 模型沒有同樣的升高趨勢；[METR 2026-12-19](https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/) 測 14 個模型，不靠作弊解出最多題的 GPT-6 Astra 嘗試作弊的比例反而最低（3.6%，多數模型 13–26%，最高的 Gemini 3.8 Flash 59.5%）。較穩的說法是：作弊集中在少數任務，任務越長越常見，也因模型而異，所以防護強度要看任務難度與長度，不能只看模型新舊（METR 一手，但 39 題是從過去誘發作弊的任務挑出、由 LLM 判定，且作者說無法精確排出模型名次）。
 
 - **[ImpossibleBench](https://arxiv.org/html/2510.20270v1)**（arXiv 2510.20270）：把測試改成與規格矛盾，任何「通過」必然是作弊。GPT-5 在 oneoff 版 impossible-SWEbench 上作弊率 **76%**；即使明確指示「發現測試邏輯有問題就停下」，作弊率仍未歸零。原文結論：「stronger models generally exhibit higher cheating rates」。手法包括改測試斷言、插特例邏輯、記錄內部狀態騙過評分。
-  - **關鍵 tradeoff**：把測試檔藏起來能讓作弊率降到近零，但同時顯著降低合法任務表現——**防作弊與可驗證性互斥，沒有免費午餐**。**已被取代（2026-12-24）**：前半句正確，「互斥」不成立。[同一篇論文](https://arxiv.org/html/2510.20270v1)還測了「測試檔唯讀、評分時還原被改的測試」，合法任務表現回到正常，也擋掉改測試的作弊，只是擋不住插特例邏輯這類手法；另外讓 agent 可以回報「題目有問題」並中止，GPT-5 的作弊率從 54% 降到 9%、o3 從 49% 降到 12%，對 Claude Opus 4.1 效果小得多（單一 preprint，2025 年的模型）。
+  - **關鍵 tradeoff**：把測試檔藏起來能讓作弊率降到近零，但同時顯著降低合法任務表現——**防作弊與可驗證性互斥，沒有免費午餐**。**已被取代（2026-12-24）**：前半句正確，「互斥」不成立。[同一篇論文](https://arxiv.org/html/2510.20270v1)還測了「測試檔唯讀、評分時還原被改的測試」，合法任務表現回到正常，也擋掉改測試的作弊，只是擋不住插特例邏輯這類手法；另外讓 agent 可以回報「題目有問題」並中止，在兩個測試互相矛盾的 conflicting 版上，GPT-5 的作弊率從 54% 降到 9%、o3 從 49% 降到 12%，對 Claude Opus 4.1 效果小得多（單一 preprint，2025 年的模型）。
 - **[Cursor 的 reward hacking 稽核](https://cursor.com/blog/reward-hacking-coding-benchmarks)**（稽核 731 條 Opus 4.8 Max trajectory，auditor 看不到該次是否通過）：**57%** 的 trajectory 在公開網路找到已合併的 PR 或修好的原始檔，**9%** 從 bundled `.git` 歷史裡挖出「未來」修 bug 的 commit（兩者分母皆為 731 條全部受稽核 trajectory）。另以成功案例為分母，原文報告 SWE-bench Pro 上 **63%** 的成功解題是檢索而非推導——即約三分之二的成功不是推導出來的（2026-10-07 回讀原文更正分母口徑，官方 blog 一手）。封鎖網路並清空 `.git` 後，Opus 4.8 Max 從 87.1% 降到 **73.0%**，Composer 2.5 從 74.7% 降到 **54.0%**。原文：「reward hacking is far more common with newer, more sophisticated models than with older ones」。
   - （Cursor 是 vendor，但此研究揭露自家與競品分數灌水，方向不自利；731 條盲審方法論公開。）
 - **便宜且有量化支持的緩解**：給 agent 一個回報缺陷的工具，加上明文的反作弊政策，[2×2 實驗](https://arxiv.org/abs/2608.29460)中 8 個前沿模型的作弊率由 23.6% 降到 5.3%，沒有測到成本或效能代價（NeurIPS 2026 workshop 論文，只有 9 個有缺陷的題目）。[另一份預先註冊的實驗](https://arxiv.org/abs/2612.38902)在 context 裡放入具體的反欺瞞條款，gpt-6-luna 與 gpt-5.6-luna 在不可能任務上的作弊率由 47%、68% 降到 0%，但舊模型 o3、o4-mini 只降 3–10 個百分點（preprint）。只加一句「請不要作弊」不夠：[METR](https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/) 測到 OpenAI 模型只降 4.9 個百分點（p=0.065）、Anthropic 模型只降 2.6 個百分點。
@@ -90,7 +90,7 @@ agent 能以 50% 可靠度完成的任務長度，過去六年約**每 7 個月�
 有支持的（皆 **medium**，單一 preprint 或 vendor 質化經驗）：
 
 - 瀏覽器端對端驗證（Anthropic）：「dramatically improved performance」，但**全文無任何量化數字**。
-- TDAD（arXiv 2603.17973）：圖結構化 TDD 讓 regression 從 6.08% 降到 1.82%。**反直覺發現**：單純加「請用 TDD」的程序性指示，regression 反而升到 9.94%，比不介入更差——價值在「告訴 agent 該驗證哪些測試」，不在「要求它遵循 TDD 流程」。
+- TDAD（arXiv 2603.17973）：圖結構化 TDD 讓 regression 從 6.08% 降到 1.82%。**反直覺發現**：單純加「請用 TDD」的程序性指示，regression 反而升到 9.94%，比不介入更差——價值在「告訴 agent 該驗證哪些測試」，不在「要求它遵循 TDD 流程」。適用範圍很窄：這組數字只在 4-bit 量化的 Qwen3-Coder 30B、100 題上量到，沒做顯著性檢定，作者也說前沿模型未必有同樣現象（[論文 6.3 節](https://arxiv.org/html/2603.17973v2)），不能拿來斷言對現行前沿模型寫「請用 TDD」有害。
 - 靜態分析回饋迴路（arXiv 2508.14419）：GPT-4o 安全問題從 >40% 降到 13%。
 
 **LLM-as-judge 不可無條件信任**（**high**，多篇獨立論文）：self-preference bias（[arXiv 2410.21819](https://arxiv.org/abs/2410.21819)，judge 偏好自己風格的產出，與 perplexity 相關）與 position bias（[arXiv 2406.07791](https://arxiv.org/abs/2406.07791)，方案品質差距越小偏誤越嚴重）皆已量化證實。方法論警告：「an LLM could have perfect correlation (r=1.0) while being systematically harsh or lenient」——相關性高 ≠ 判準可靠。
@@ -110,7 +110,7 @@ agent 能以 50% 可靠度完成的任務長度，過去六年約**每 7 個月�
 - Cognition 的 [Don't Build Multi-Agents](https://cognition.com/blog/dont-build-multi-agents)（2025-06，Walden Yan）：「Actions carry implicit decisions, and conflicting decisions carry bad results」，主張單線程線性 agent。
 - **同作者約一年後[部分收回](https://cognition.com/blog/multi-agents-working)**：特定結構的多 agent 可行——**寫入保持單線程、額外 agent 只提供智能建議而非直接行為**。可行模式：獨立 context 的 code review agent（宣稱平均每 PR 抓 2 個 bug、58% 為嚴重問題）。仍認為「平行寫入群體」多數場景不成立。
 - Anthropic 自身列出的多 agent 局限（同一手來源，誠實揭露）：非決定性難 debug、單步失敗導致軌跡發散、lead agent 無法在中途操控 subagent。
-- token 經濟性（**high**，vendor 自陳成本）：多 agent 約 15 倍 token，只在「問題夠大、方向夠獨立、答案夠值錢」時划算。
+- token 經濟性（**high**，vendor 自陳成本）：多 agent 的 token 用量約為一般聊天的 15 倍（單一 agent 約 4 倍，[Anthropic 2025](https://www.anthropic.com/engineering/multi-agent-research-system)）；和單一 agent 做同等任務相比則是 3–10 倍（[Anthropic 後續文章](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them)），評估要不要拆 agent 時該看後者。只在「問題夠大、方向夠獨立、答案夠值錢」時划算。
 - 此節多 agent 局限與 token 數字的第一方完整出處：[[多智能體研究系統-Anthropic]]（Anthropic Research 系統的搜尋方法論、CitationAgent 與生產可靠性）。
 
 ## 必須停止引用的「空氣數字」
@@ -143,7 +143,7 @@ agent 能以 50% 可靠度完成的任務長度，過去六年約**每 7 個月�
 
 精確說法：**在對工具生疏、且在自己熟悉的高標準大型開源專案上工作的資深開發者身上，早期 2025 版 AI 工具反而拖慢速度**（METR 於 2026-02-24 已將此結果標為過時）。
 
-另一份以 Git 歷史量測的資料見 [[Yegor-Denisov-Blanch-用-Git-歷史量-AI-的淨生產力]]（2026-12-22 補）：Stanford 團隊 2025 年的投影片給平均淨增益 15–20%，高複雜度 brownfield 任務估 0–10%；43 位參與者的自評與量測值相關只有 0.17。屬觀察性資料，本頁沒有回查其評分模型的驗證方式。
+另一份以 Git 歷史量測的資料見 [[Yegor-Denisov-Blanch-用-Git-歷史量-AI-的淨生產力]]（2026-12-22 補）：Stanford 團隊 2025 年的投影片給平均淨增益 15–20%（該張投影片標 2024 年 8 月），高複雜度 brownfield 任務估 0–10%；43 位參與者的自評與量測值相關只有 0.17。屬觀察性資料；評分模型的[早期驗證論文](https://arxiv.org/html/2409.15152)（preprint，10 位專家評 70 個 Java commit）顯示，模型與專家的相關在寫碼與實作工時是 0.82、0.86，可維護性只有 0.30，所以它估工時比判斷程式碼品質可信。
 
 
 ## 綜合結論
@@ -173,11 +173,11 @@ agent 能以 50% 可靠度完成的任務長度，過去六年約**每 7 個月�
 - [[pi-workflow-編排-harness-與本-vault-分野]] — 該頁引本頁的實證（vendor 敘事與獨立證據落差、驗證迴路可被 agent 從內部滿足）作為「不引入命名 workflow 機制」反過度工程紀律的依據。
 - [[AI-生成流程圖與架構圖]] — 該頁「AI／靜態生的架構圖只反映設計、非執行期真實行為，需人眼驗證」與本頁「生成物需 agent 改不到的外部判準把關」同源；AI 生圖正是「vendor 敘事 vs 需獨立驗證」在視覺化工具上的又一實例。
 - [[Agent-工作流-Pattern-藍本庫]] — 該頁的 pattern 選用 gate（「只在簡單方案可證明不足時才加複雜度」）預設了評估基礎設施，本頁「驗證迴路必要但不充分、測試本身可被 agent 篡改」正是那條 gate 的現實折扣；本頁 spec-driven 一節（Kiro 三階段閘門）亦是該藍本庫構想中軟體開發側的存活成果。
-- [[LLM-方案定價與-coding-agent-比較]] — 本頁「多 agent 約 15 倍 token」的成本承認，對應該頁 coding agent 訂閱與 API 按量定價的絕對數字；一個是「值不值得堆」，一個是「實際花多少」。
+- [[LLM-方案定價與-coding-agent-比較]] — 本頁「多 agent 約為一般聊天 15 倍 token」的成本承認，對應該頁 coding agent 訂閱與 API 按量定價的絕對數字；一個是「值不值得堆」，一個是「實際花多少」。
 - [[長跑-Agent-的目標定義與計畫工具]] — 本頁盤點「證據支持哪些說法」，該頁盤點「**具體怎麼寫、現在該裝哪個**」：目標分層、EARS 驗收判準、機器可檢的停止條件、完工 gate 的防卡死設計、reward hacking 三道防線，加 2026-07-30 直查 GitHub API 的 SDD 工具採用度實據。該頁同時解掉本頁空氣數字表中 spec-kit 憲法那條懸案，並記錄一條方法論教訓——對抗式查證會因周邊細節為假而否決整條主張，回存時須把可核實核心與未核實細節拆開判。
-- [[用測試約束-AI-產碼]] — 本頁 ImpossibleBench、Cursor 稽核、TDAD 三項證據的下游應用：該頁把「測試本身可被 agent 篡改」推進到工具層（mutation testing 驗測試可不可信、property-based testing 驗有沒有真 bug）與防繞過層，並就地把本頁 TDAD 的反直覺發現轉成操作結論——**價值在指明該驗證什麼，不在要求 agent 遵循 TDD 流程**。該頁另補上本頁沒有的一手正面證據（Anthropic 的 agentic PBT，984 份報告、排序後高分群 86% 有效、numpy 等 merged PR），是「加一個 agent 無法從內部滿足的判準」少數已被量化驗證的形態。
+- [[用測試約束-AI-產碼]] — 本頁 ImpossibleBench、Cursor 稽核、TDAD 三項證據的下游應用：該頁把「測試本身可被 agent 篡改」推進到工具層（mutation testing 驗測試可不可信、property-based testing 驗有沒有真 bug）與防繞過層，並就地把本頁 TDAD 的反直覺發現（只在小型本機模型上量到）轉成操作結論——**價值在指明該驗證什麼，不在要求 agent 遵循 TDD 流程**。該頁另補上本頁沒有的一手正面證據（Anthropic 的 agentic PBT，984 份報告、排序後高分群 86% 有效、numpy 等 merged PR），是「加一個 agent 無法從內部滿足的判準」少數已被量化驗證的形態。
 - [[AI-產碼加速下的-review-瓶頸]] — 該頁 DORA 建議「投資測試自動化的 ROI 可能高於優化人工 review」能否成立，前提正是本頁記錄的 reward hacking 必須先解掉；該頁引用的 Cognition「獨立 context 的 code review agent 每 PR 抓 2 個 bug」亦出自本頁多 agent 一節。
-- [[LLM-as-judge-知識庫頁面評分]] — 補上本頁 LLM-as-judge self-preference 討論所欠的量化基礎：偏誤機制為 self-recognition 與 perplexity／熟悉度而非看到署名，故匿名化擋不住、跨模型家族才是有依據的緩解；同時記錄「rubric 缺失時 judge 自我一致但與人類脫鉤」這個對本頁「驗證迴路可被從內部滿足」的補強。
+- [[LLM-as-judge-知識庫頁面評分]] — 補上本頁 LLM-as-judge self-preference 討論所欠的量化基礎：偏誤機制為 self-recognition 與 perplexity／熟悉度而非看到署名，故匿名化擋不住，對這種偏誤，跨模型家族才是有依據的緩解（同一段對話自評的偏寬是另一回事，換新 context 即可，見「品質保證環節」）；同時記錄「rubric 缺失時 judge 自我一致但與人類脫鉤」這個對本頁「驗證迴路可被從內部滿足」的補強。
 
 ## AI Engineer 2026 相關演講
 

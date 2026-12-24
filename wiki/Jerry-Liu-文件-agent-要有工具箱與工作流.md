@@ -89,7 +89,7 @@ agent 的編排從明確定義控制流程，到給一組工具就放手跑（Re
 - 三個案例由供應商轉述，沒有客戶端的成效量測。
 - 強化學習那段只有一兩句，無法判斷實際機制。
 - **可能已過時**：點名的模型版本、截圖丟給通用模型的準確度評語、Excel agent 的預覽狀態、MCP 與 A2A 的定位，都是 2025 年年中的狀態。閱讀頁的「Updates since the talk」列了 Liu 同年 7 月談混合式文件解析的後續文章，產品功能以官方文件為準。
-  - 試算表：LlamaIndex 後來推出的試算表 API LlamaSheets [已退場](https://developers.llamaindex.ai/llamaparse/deprecated/sheets/index.md)，2026-08-28 起的 SDK 都不含它；官方沒有說明它與演講中 Excel agent 的關係。現行做法是用 [LlamaParse 的 Parse](https://developers.llamaindex.ai/llamaparse/parse/features/spreadsheets/) 把工作表轉成 markdown 表格，演講的 95% 不能套用到這個功能（2026-12-24 查，官方文件一手）。
+  - 試算表：LlamaIndex 後來推出的試算表 API LlamaSheets [已退場](https://developers.llamaindex.ai/llamaparse/deprecated/sheets/index.md)，2026-08-28 起的 SDK 都不含它，只剩 REST 端點供既有整合使用、不再支援；官方沒有說明它與演講中 Excel agent 的關係。現行做法是用 [LlamaParse 的 Parse](https://developers.llamaindex.ai/llamaparse/parse/features/spreadsheets/) 把工作表轉成 markdown 表格，演講的 95% 不能套用到這個功能（2026-12-24 查，官方文件一手）。
   - 通用模型：在 LlamaIndex 自家的 [ParseBench 2](https://github.com/run-llama/ParseBench) 上，Claude Opus 5.5 總分 87.81、每頁 6.49 美分，LlamaParse Agentic 是 90.29、每頁 1.00 美分。兩者總分接近，主要差在成本與圖表（74.24 對 83.60）（2026-12-24 讀取，廠商自評）。
 
 **勿引用**：

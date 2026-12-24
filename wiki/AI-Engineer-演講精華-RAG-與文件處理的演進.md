@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：RAG 與文件處理的演進
 description: 綜合 2023 至 2025 年五場 RAG 演講並接上 2026 年一場，按年對照 Jerry Liu 的說法怎麼變、檢索之外補了什麼，以及各場證據的強弱
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -13,7 +14,7 @@ tags:
 
 # AI Engineer 演講精華：RAG 與文件處理的演進
 
-「把文件切塊、存進向量資料庫、取 top-K 交給模型」這條管線，幾年內被同一批講者改寫了好幾次。這五場是頻道上的長青熱門演講，場次從 2023 年 10 月的 AI Engineer Summit 到 2025 年 6 月的 World's Fair，全部早於本頁建立一年半以上；講者提到的模型、產品與數字都是各場當時的狀態，過時風險比近期演講高。五場的三位講者都是在賣相關產品的公司執行長（LlamaIndex 的 Jerry Liu 講了三場，另兩場是 Neo4j 與 Contextual AI），彼此沒有共同的實驗。以下的跨場判讀是本頁推論，未經實測。
+「把文件切塊、存進向量資料庫、取 top-K 交給模型」這條管線，幾年內被同一批講者改寫了好幾次。這五場是頻道上的長青熱門演講，場次從 2023 年 10 月的 AI Engineer Summit 到 2025 年 6 月的 World's Fair，全部早於本頁建立一年半以上；講者提到的模型、產品與數字都是各場當時的狀態，過時風險比近期演講高。五場的三位講者演講當時都是在賣相關產品的公司執行長（LlamaIndex 的 Jerry Liu 講了三場，另兩場是 Neo4j 的 Eifrem 與 Contextual AI 的 Kiela；Kiela 後來卸任，2026-12-24 時[個人網站](https://douwekiela.github.io/)自述為 Google DeepMind 研究員），彼此沒有共同的實驗。以下的跨場判讀是本頁推論，未經實測。
 
 | 場次（演講年月） | 主要問題 | 留下的可檢查材料或做法 |
 |---|---|---|

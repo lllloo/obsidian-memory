@@ -102,7 +102,7 @@ tags:
 **不能直接搬的部分與原因**：
 
 - **日合 30,000 筆變更與取消全域 merge queue**：Anthropic 靠 7 人團隊五個月建出伺服器中心的自研 VCS **Scion** 與審查工具 **Antique**，配合大量 post-merge／pre-deploy 測試與「superfan」常駐監控，並自承內部 token 預算遠超一般公司、Scion 不適合替代 Git。個人與中小團隊照抄「允許衝突、事後自動修」只會把主幹打壞。
-- **全關燈工廠（Dark Factory）**：在缺少高密度規格測試與自動回滾機制前，拿掉人工核准只會重演 Faros AI 測到的事故率暴增。**已被取代（2026-12-24）**：Faros 的[續篇報告](https://www.faros.ai/blog/ai-speed-trap-takeaways)顯示事故對 PR 比只增 14.5%，但每月事故總數仍增 125.4%（單一廠商遙測，相關非因果）。實際可行的是依風險逐步放寬：Anthropic 的 web／desktop、mobile、CLI repo 在 11 月初約三分之一的變更沒有人審，每千筆變更的 revert 從 6 月 4.9 降到 10 月 1.6；前提是 AI 審查先用自家事故紀錄驗證過，計費、使用者資料、安全與憑證等路徑也仍要人核准（[2026-12-08 文章](https://claude.dev/blog/our-prs-doubled-every-45-days/)；單一公司自述、無對照組，事後補修不計入 revert）。
+- **全關燈工廠（Dark Factory）**：在缺少高密度規格測試與自動回滾機制前，拿掉人工核准只會重演 Faros AI 測到的事故率暴增。**已被取代（2026-12-24）**：Faros 的[續篇報告](https://www.faros.ai/blog/ai-speed-trap-takeaways)改看高採用之後繼續加深使用的影響，事故對 PR 比只再增 14.5%，但每月事故總數仍增 125.4%（單一廠商遙測，相關非因果）。實際可行的是依風險逐步放寬：Anthropic 的 web／desktop、mobile、CLI repo 在 11 月初約三分之一的變更沒有人審，每千筆變更的 revert 從 6 月 4.9 降到 10 月 1.6；前提是 AI 審查先用自家事故紀錄驗證過，計費、使用者資料、安全與憑證等路徑也仍要人核准（[2026-12-08 文章](https://claude.dev/blog/our-prs-doubled-every-45-days/)；單一公司自述、無對照組，事後補修不計入 revert）。
 - **企業級數百上千 agent 的身份與遙測平台**：單人同時跑的 session 數量小，用本機沙箱、git 紀錄與 CI log 即可覆蓋，不需引入重型治理產品。
 
 ## 回查結果（2026-12-17）
@@ -111,7 +111,7 @@ tags:
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
-| Anthropic 從 5 月約 2,500 增至 9 月每日合併 >30,000 筆變更 | **數字成立，但口徑與演講框架落差大**：原文算的是內部 monorepo（版本控制為自研的 **Scion**）每日合併的變更，圖例把遷移前的 pull request 與遷移後的 Antique change request 疊在同一序列，所以單位接近 PR，不是 Scion 內部的 changeset。**30,401** 是 2026-09-09 的單日值，圖上同日的 7 日平均只有約 18,000（目測，官方未標數字）；原文沒有公布這些變更的組成。系統甚至**放棄傳統全域鎖 merge queue**，改重 post-merge／pre-deploy 測試並由 Claude 解衝突，另在 **Antique** 做語意核准分流。原文明言 Anthropic 內部 token 預算非一般企業能比、Scion 不適合作為 Git 替代品 | [Redesigning source control at Anthropic](https://www.anthropic.com/research/redesigning-source-control)（2026-10-13） |
+| Anthropic 從 5 月約 2,500 增至 9 月每日合併 >30,000 筆變更 | **數字成立，但口徑與演講框架落差大**：原文算的是內部 monorepo（版本控制為自研的 **Scion**）每日合併的變更，圖例把遷移前的 pull request 與遷移後的 Antique change request 疊在同一序列，所以單位接近 PR，不是 Scion 內部的 changeset。**30,401** 是 2026-09-09 的單日值，也是圖表的最後一天，圖上同日的 7 日平均只有約 18,000（目測，官方未標數字）；原文沒有公布這些變更的組成。系統甚至**放棄傳統全域鎖 merge queue**，改重 post-merge／pre-deploy 測試並由 Claude 解衝突，另在 **Antique** 做語意核准分流。原文明言 Anthropic 內部 token 預算非一般企業能比、Scion 不適合作為 Git 替代品 | [Redesigning source control at Anthropic](https://www.anthropic.com/research/redesigning-source-control)（2026-10-13） |
 | claude.ai 改版合併約 3,000 個 PR、效能約 3 倍 | **成立且補齊條件**：2026 年 8 月兩週衝刺，四條使用旅程（占 95% 使用活動）共 13 項測量，幾何平均加速 **3.1 倍**（例：p75 網頁首次載入至可輸入 3.1s → 550ms），逾 3,000 個合併 PR 且零面向使用者回滾。但原文載明**每個 PR 仍經人類核准**並搭配 feature flag 漸進發布，非無人自動合併 | [How we made claude.ai 3x faster in two weeks](https://claude.dev/blog/how-we-made-claude-ai-faster/)（2026-09-23，Anthropic 自述） |
 | CircleCI 分析 2,800 萬 CI workflow，吞吐 +59%，近三成合併進生產的嘗試失敗 | **數字對得上，但隱藏嚴重偏態與資料期**：資料為 **2025 年 9 月** 28,738,317 個 workflow。+59% 是平均值，**前 5% 團隊 +97%，中位數團隊總吞吐只 +4%、main branch 吞吐反而 −7%**。main branch 成功率跌至 **70.8%**（逾五年新低），CircleCI 原文確實將其口語換算為「nearly 3 out of every 10 attempts to merge into production are failing」 | [CircleCI 2026 State of Software Delivery Takeaways](https://circleci.com/blog/five-takeaways-2026-software-delivery-report/) |
 | Faros AI：PR 變大 51%、多 31% 未審程式碼上線 | **數字接近但口徑微偏**：Faros AI 2026《The Acceleration Whiplash》（22,000 開發者、4,000+ 團隊兩年遙測）精確值為「無任何審查（人類或 agent）即合併的 **PR 成長 +31.3%**」（非「31% 程式碼未審」），完整報告寫的是**平均** PR 大小 **+51.3%**（平均會被少數巨大 PR 拉高）；同期事故對 PR 比 +242.7%、bugs/人 +54%、review 中位時間 +441.5%、code churn +861%。以上是 4 月版；2026-09-18 的續篇改看高採用之後繼續加深使用的影響，無審查合併的 PR +76.3%、平均 PR 大小 +71.8%、QA 時間 +300.6%，事故對 PR 比只剩 +14.5%。兩版比較基準不同，不能連成趨勢線 | [Faros AI Ten Takeaways](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways)、[完整報告](https://pages.faros.ai/hubfs/AI_Engineering_Report_2026_The_Acceleration_Whiplash_Faros.pdf)、[續篇摘要](https://www.faros.ai/blog/ai-speed-trap-takeaways) |
@@ -123,7 +123,7 @@ tags:
 
 ## 證據強度與限制
 
-- **雙邊廠商贊助對談，無獨立實證**：Sonar 推銷多層驗證／guide rails／Gitar 生態，Anthropic 推銷 Claude Code 與 Code Review。現場談到的工程流程皆為單家自述，沒有前後對照組，也未公開誤報率或事故率。演講後 Claude Code 團隊[公布了分級做法](https://claude.dev/blog/solving-code-review-at-anthropic/)（2026-10-15）：低風險變更（文件、文案、內部功能、flag 後的新增）在自動審查與安全檢查全綠後不需人工核准，中風險一人（可以是下指令的人自己）、高風險兩人，agent 的核准不能頂替人的名額。文中稱 6 到 9 月合併 PR 增為兩倍多、被 revert 的比例降逾四成，但仍是沒有對照組的自述，誤報率也沒公布。
+- **雙邊廠商贊助對談，無獨立實證**：Sonar 推銷多層驗證／guide rails／Gitar 生態，Anthropic 推銷 Claude Code 與 Code Review。現場談到的工程流程皆為單家自述，沒有前後對照組，也未公開誤報率或事故率。演講後 Claude Code 團隊[公布了分級做法](https://claude.dev/blog/solving-code-review-at-anthropic/)（2026-10-15）：低風險變更（文件、文案、內部功能、flag 後的新增）在自動審查與安全檢查全綠後不需人工核准，中風險一人（可以是下指令的人自己）、高風險兩人，agent 的核准不能頂替人的名額；這些較寬的路徑只給信任名單內的作者，其他人都要第二個人核准。文中稱 6 到 9 月合併 PR 增為兩倍多、被 revert 的比例降逾四成，但仍是沒有對照組的自述，誤報率也沒公布。
 - **標題數字不可外推**：30,000 筆／天是單一前沿 AI 實驗室在自研單倉（Scion）上的單日峰值，靠超高內部 token 消耗與放棄傳統 merge queue 換取，無法作為一般軟體團隊的吞吐參考。
 - **調查與遙測切片的廠商立場**：Sonar 2027 為廠商主觀問卷（n=1,026），題目直接支撐其「code confidence」主張；CircleCI 與 Faros AI 雖為大樣本行為遙測（證據強度顯著高於問卷），但各自也有商業敘事（autonomous validation、工程遙測平台），且本場只擷取了最符合「驗證瓶頸」的片段，略去了 CircleCI 的偏態分佈。
 - **口頭估計無依據**：Osmani 稱給 agent 驗證手段可讓結果品質「2–3 倍」屬臨場經驗口述，未給定義與數據。
@@ -132,7 +132,7 @@ tags:
 ## 與既有頁的關係與張力
 
 - **補齊 [[Claude-Code-放手運行的安全與驗證]] 的「三萬筆變更」脈絡**：該頁已查證 30,000 筆變更出自 Anthropic monorepo 而非 Claude Code session 數；本頁進一步回查 Scion 原文，補出它靠放棄全域鎖 merge queue、改採 post-merge／pre-deploy 測試與語意核准分流，並非單靠開發者端 hook 達成。安全面上，Osmani 點出的控制、權限與沙箱三問，實作細節與已知缺口（沙箱外重試逃生口、Projects cloud thread 不吃 repo hook、hook 失敗預設放行）見該頁。
-- **更新 [[AI-產碼加速下的-review-瓶頸]] 的遙測證據與反論提醒**：本場回查到的 Faros AI 2026 年 4 月版兩年遙測（PR 大 +51.3%、無審查合併 PR +31.3%、事故對 PR 比 +242.7%、中位 review 時間 +441.5%；9 月續篇的事故對 PR 比增幅已降到 +14.5%）延續並強化了該頁收錄的 Faros 2025 數據（PR 大 +154%、review 時間 +91%），且 Faros 2026 直接以遙測數據反駁 DORA 2025 問卷「強工程基礎可抵禦負面效應」的結論。但仍應並讀該頁記錄的 Octopus／Thoughtworks 檢驗：導入昂貴 review 工具前，先數已審完卻還在排隊部署的變更數，確認約束點真在 review 而非下游。
+- **更新 [[AI-產碼加速下的-review-瓶頸]] 的遙測證據與反論提醒**：本場回查到的 Faros AI 2026 年 4 月版兩年遙測（PR 大 +51.3%、無審查合併 PR +31.3%、事故對 PR 比 +242.7%、中位 review 時間 +441.5%；9 月續篇換了比較基準，事故對 PR 比為 +14.5%，不能和 4 月版連成下降趨勢）延續並強化了該頁收錄的 Faros 2025 數據（PR 大 +154%、review 時間 +91%），且 Faros 2026 直接以遙測數據反駁 DORA 2025 問卷「強工程基礎可抵禦負面效應」的結論。但仍應並讀該頁記錄的 Octopus／Thoughtworks 檢驗：導入昂貴 review 工具前，先數已審完卻還在排隊部署的變更數，確認約束點真在 review 而非下游。
 - **與 [[Lauren-Tan-把糾正寫進程式庫]] 的層級張力**：Osmani 強調把團隊最佳實務與品味寫進 `CLAUDE.md`／`AGENTS.md` 給審查 agent 參照；Tan 的信任倒金字塔則把散文指示壓到倒數第二，主張能改 API／架構與靜態檢查就絕不靠散文。兩者在「把 review 縮成看瀏覽器與影片證據」及「引入 property-based testing」上一致。
 - **與 [[用測試約束-AI-產碼]] 的核心盲區**：Osmani 說「agent 能更便宜地幫我們生測試、benchmark 與 spec」，但該頁以 ImpossibleBench、TDAD 與學術綜述提醒，讓 agent 依實作反推測試常產出同義反覆或弱斷言，測試判準的權威必須來自實作之外（人定規格、獨立 context 或 mutation testing 體檢）；本場對談未處理此循環驗證風險。另一方面，該頁記錄的 Anthropic Hypothesis PBT 論文（arXiv 2510.09907）為 Osmani 提倡的 property test 提供了具體一手佐證；視覺驗證「只偵測變動、不斷言對錯」的邊界則見 [[視覺回歸測試的落地與陷阱]]。
 - **與 [[Walden-Yan-軟體工廠與給-agent-長期-job]] 的光譜對照**：兩場同樣圍繞「軟體工廠」與「影片證據交人」，但激進度不同——Yan 主張預設自駕、工程師走向不開 IDE 與 24/7 長期 job；Osmani 較保守，預期 2027 年底多數團隊仍是「亮燈為主、局部關燈」，並在個人文章警示完全停止讀碼會累積 comprehension debt。
@@ -141,7 +141,7 @@ tags:
 
 ## 勿引用
 
-- **「Anthropic 靠 Claude Code 每天合併 30,000 個 PR」**：口徑錯置。這是 Anthropic 內部 monorepo 在 2026-09-09 的單日合併數（30,401），不是每天的常態，Claude Code 自己的 repo 也[不在這個 monorepo 裡](https://claude.dev/blog/solving-code-review-at-anthropic/)；而且它放棄全域鎖 merge queue、仰賴遠超一般企業的內部 token 預算，不可當一般團隊的業績基準。
+- **「Anthropic 靠 Claude Code 每天合併 30,000 個 PR」**：口徑錯置。這是 Anthropic 內部 monorepo 在 2026-09-09 的單日合併數（30,401），同日的 7 日平均只有約 18,000（目測圖表），Claude Code 自己的 repo 也[不在這個 monorepo 裡](https://claude.dev/blog/solving-code-review-at-anthropic/)；而且它放棄全域鎖 merge queue、仰賴遠超一般企業的內部 token 預算，不可當一般團隊的業績基準。
 - **「Anthropic 靠這場演講講的流程做到日合 30,000 筆」**：演講現場並未拆解 Scion／Antique／post-merge 測試等支撐三萬筆的架構，該數字只是主持人臨場引自前晚文章；Osmani 談的是開發者級 Claude Code 審查流與 claude.ai 兩週 3,000 PR（且每筆仍經人類核准）的經驗。
 - **「CircleCI 證明 AI 讓團隊 CI 吞吐普遍成長 59%」**：掩蓋嚴重偏態。2025-09 資料中，中位數團隊總吞吐只升 **4%**、main branch 吞吐反而**跌 7%**，+59% 是由前 5% 團隊（+97%）拉高的平均值。
 - **「31% 的程式碼未經審查直接進生產」**：口徑誤讀。Faros AI 原文是「無任何審查（人類或 agent）即合併的 PR **數量增加 31.3%**」，不是總產碼量的 31%。

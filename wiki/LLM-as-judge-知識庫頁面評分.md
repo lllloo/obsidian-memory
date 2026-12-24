@@ -235,19 +235,19 @@ wikilinks 特徵仍只是密度（`# non-transcluded wikilinks (ns=0) / normaliz
 
 > **一則查核警訊的澄清**：第二輪 verifier 回報「54.7%／AUROC 75.1% 在查核的論文中不存在，來源不明」。**此為查錯論文**——它查的是 WikiContradiction 與 ContraDoc，而本 vault 該數字的出處是 [arXiv:2509.23233](https://arxiv.org/html/2509.23233)（CLAIRE），不在其查核範圍。既有頁面的引用**不受影響**，此處記錄以防日後被這條誤報推翻。
 
-### 仍未答：agent 知識庫專案的內建評分
+### agent 知識庫專案的內建評分：只確認 nvk 有，其餘未讀
 
 **第三題連續兩輪零產出，且第二輪明確記錄：證據鏈中沒有任何一次對目標 repo 的讀取。**
 
 **已被取代（2026-12-24）**：名單中的 nvk/llm-wiki 就有內建頁面評分，其餘專案仍未逐一讀過。它的 [Librarian 規格](https://github.com/nvk/llm-wiki/blob/master/claude-plugin/skills/wiki-manager/references/librarian.md)讓 LLM 依深度、來源品質、連貫性、實用性各打 1–5 分，換算成最高 100 分，低於 50 分列出供人檢視；先只看 metadata，過時、易變或內容單薄的頁才讀全文，成本隨問題頁數而不是總頁數成長。**強度**：規格一手，只是提示詞，沒有效果驗證；repo 內另一份文件的算法與門檻寫法不同，見 [[AI-自主整理知識庫的機制]]。
 
-點名未讀的專案：nvk、Hermes 的 `llm-wiki` skill、llm-wiki-kit、wiki-garden、Wuphf、ai-memory、DiffMem、nashsu/llm_wiki、Cline Memory Bank、Letta MemFS、Mem0、ReMe、Basic Memory。
+兩輪點名但未讀的專案（nvk 已於 2026-12-24 讀過，見上段）：Hermes 的 `llm-wiki` skill、llm-wiki-kit、wiki-garden、Wuphf、ai-memory、DiffMem、nashsu/llm_wiki、Cline Memory Bank、Letta MemFS、Mem0、ReMe、Basic Memory。
 
 兩輪都敗在同一處：**預算耗在前面的塊，搜尋 agent 沒有真的去讀 repo**。這仍是「未查到」而非「已排除」。若要重跑，唯一沒試過的方法是**不派搜尋、直接 clone／讀 README 與原始碼**。
 
 **2026-08-03 拍板不重跑**：下方 07-22 的階段 0 實測已推翻重跑的前提——本 vault 頁面方差太小，就算查到別的專案有內建評分，也不改變這裡的任何決定。此題**維持「未查到」狀態存查，不再排程重跑**。**已被取代（2026-12-24）**：狀態改為「nvk 有，其餘未讀」；不重跑的決定不變。
 
-既有工具的形狀仍印證這個空白：promptfoo 的 `select-best` 比較同一 test row 內的多個輸出、DeepEval 是 input→output 配對，**兩者都沒有「一組互相連結的文件」這個一等公民概念**；與 [[LLM-Wiki-生態實作比較]] 掃到的生態現況一致——各實作都在解「怎麼寫、怎麼檢索」，沒人在解「怎麼衡量寫得好不好」。**已被取代（2026-12-24）**：nvk 的 Librarian 有在評頁面品質，見本小節開頭。
+既有工具的形狀仍印證這個空白：promptfoo 的 `select-best` 比較同一 test row 內的多個輸出、DeepEval 是 input→output 配對，**兩者都沒有「一組互相連結的文件」這個一等公民概念**；與 [[LLM-Wiki-生態實作比較]] 掃到的生態現況一致——各實作都在解「怎麼寫、怎麼檢索」，沒人在解「怎麼衡量寫得好不好」。**已被取代（2026-12-24）**：nvk 的 Librarian 有在評頁面品質，見本小節開頭。LangChain 的 OpenWiki 則量主張正不正確：把 wiki 裡的主張分成有來源支持、過時、幻覺、無法驗證四類，加上「主張綁定來源」機制後，有來源支持的比例由 92.9% 升到 97.8%（[LangChain 部落格](https://www.langchain.com/blog/self-correcting-memory-openwiki)；廠商自測、未交代由誰判定，對象是程式碼 repo 的 wiki，不評頁面整體寫得好不好）。
 
 ## 四、以原始來源為標準答案的自評（2026-12-24 補）
 
@@ -317,7 +317,7 @@ wikilinks 特徵仍只是密度（`# non-transcluded wikilinks (ns=0) / normaliz
 2. **judge 換模型家族**，不要讓維護 wiki 的模型評自己的頁；blind rubric 沒有方法學依據。
 3. **不要一次丟多頁讓模型排序**，要比就兩兩比。**已被取代（2026-12-24）**：前半仍成立；後半改為預設逐頁依準則評分，分不出高下才兩兩比，理由見第二節第 3 條。
 
-曾考慮直接在 `vault-lint` 語意層加一段帶 rubric 的評分 prompt（比接外部 harness 務實）——但 2026-07-22 的實測（見下）證明這方向對本 vault 不划算，未採用。這與 [[Agent-維護知識庫的已知失效模式]] 記錄的「無法驗證 agent 真的用了 wiki」是同一類問題：本 vault 的品質回饋迴路目前全靠人眼看 PR diff，沒有任何自動化的品質訊號。
+曾考慮直接在 `vault-lint` 語意層加一段帶 rubric 的評分 prompt（比接外部 harness 務實）——但 2026-07-22 的實測（見下）證明這方向對本 vault 不划算，未採用。這與 [[Agent-維護知識庫的已知失效模式]] 記錄的「無法驗證 agent 真的用了 wiki」是同一類問題：本 vault 的品質回饋迴路目前全靠人眼看 PR diff，沒有任何自動化的品質訊號。**已被取代（2026-12-24）**：平時仍靠人眼看 diff，但已有一組手動跑的固定題組（見第四節），能量測來源裡的事實答不答得出來；它沒有「不給 wiki」的對照組，也不評頁面品質。
 
 第二輪補上第四條，且是**否定性的省事結論**：
 
@@ -350,7 +350,7 @@ wikilinks 特徵仍只是密度（`# non-transcluded wikilinks (ns=0) / normaliz
 
 - [[設計品質的可量化檢測]] — 反向對照：那頁刻意把判準押在非 LLM 的客觀量測（眼動模型、WCAG、CSS 統計）上，正是為了避開本頁探討的 self-preference bias
 - [[AI-自主工作流的實證檢驗]] — 「驗證要用 agent 無法從內部滿足的判準」的原始論證；本頁的 self-preference 數據是該原則的實證支撐
-- [[Agent-維護知識庫的已知失效模式]] — 本 vault 缺乏自動化品質訊號這個盲點的所在頁
+- [[Agent-維護知識庫的已知失效模式]] — 「無法證明 wiki 真的改善回答」這個盲點的所在頁；本頁第四節的固定題組只補上一部分
 - [[LLM-Wiki-生態實作比較]] — 生態現況：各實作多在解「怎麼寫、怎麼檢索」，衡量品質的只查到少數（見第三、四節）
 - [[多智能體研究系統-Anthropic]] — Anthropic 在生產系統中實際使用 LLM-as-judge 評測的做法
 - [[AI-自主整理知識庫的機制]] — nvk Librarian、obsidian-wiki 等以 LLM 自算分數挑整理對象的做法收在該頁；本頁的 self-preference bias 是那些分數的限制

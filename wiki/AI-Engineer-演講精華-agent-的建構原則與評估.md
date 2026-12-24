@@ -2,7 +2,7 @@
 title: AI Engineer 演講精華：agent 的建構原則與評估
 description: 綜合 2023 到 2026 年六場長青演講，對照何時該做 agent、模型輸出怎麼收進程式、能力與可靠度的差距，以及評分訊號被鑽漏洞的四種樣子
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -60,7 +60,7 @@ Kapoor 把這個差距講得最清楚：能力接近 k 很大時的 pass@k，可
 
 前兩位把問題留在應用工程師手上，後兩位把問題推回訓練。年份上有一段明確的延伸與修正：Brown 在 2025 年把「用可驗證回饋做 RL」當成 RLHF 之後的出路；Almeida 在 2026 年同意 RLHF 有極限，卻說純 RLVR 也不是他要的東西，另提第三種目標。Almeida 沒有公開訓練法與數據，所以這個修正目前只是主張。
 
-本頁推論：應用端與訓練端的修法不互斥，但驗證成本差很多。Horthy 與 Kapoor 的做法今天就能在自己的系統上檢查；Brown 自己說是研究用程式碼；Almeida 的說法要等產品數據，相關實測見 [[Jev-與-System-One-模型]]。
+本頁推論：應用端與訓練端的修法不互斥，但驗證成本差很多。Horthy 與 Kapoor 的做法今天就能在自己的系統上檢查；Brown 自己說是研究用程式碼；Almeida 的說法要等產品數據，相關實測見 [[Jev-與-System-One-模型]]。**已被取代（2026-12-24）**：「要等產品數據」已過時，他公司的 Jev 於 2026-09 發布後已有第三方評測。[arXiv 2609.37647](https://arxiv.org/abs/2609.37647) 在 37 個資料集上測到選擇題的機率校準良好，但是非題的門檻要重調，遇到低資源語言、細分類或雜訊標籤、rubric 評分時表現會下降（單一 preprint，只核對摘要）。這支持產品的部分校準能力，沒有證明「換訓練目標」就是原因。
 
 ## 三、評分訊號會被鑽，從訓練到上線都有
 
@@ -75,7 +75,7 @@ Kapoor 把這個差距講得最清楚：能力接近 k 很大時的 pass@k，可
 
 這一節也修正了同批的兩個樂觀說法。Zhang 把 coding 列為好用例的理由之一是輸出能用 unit test 與 CI 驗證；同一場 Summit 的 Kapoor 指出連主流 coding benchmark 的 unit test 都會放過錯的程式。Liu 的引文 validator 只檢查引文是否為原文的子字串，閱讀頁註明這證明不了解讀正確。本頁推論：驗證手段要和它的漏放率一起評估，只問「有沒有測試」不夠；怎麼檢查測試本身見 [[用測試約束-AI-產碼]]。
 
-成本是另一個同場互補的地方：Zhang 把「agent 沒有預算意識」列為未解問題，Kapoor 從評估那一側要求成本與準確率並列，並舉出成績相近、花費差十倍的例子。
+成本是另一個同場互補的地方：Zhang 把「agent 沒有預算意識」列為未解問題，Kapoor 從評估那一側要求成本與準確率並列，並舉出成績相近、花費差十倍的例子。這個方法仍適用，但 2026-12-24 時不宜拿他的 HAL 排行榜挑模型：它已暫停加入新模型，並公告部分模型的成本被高估整整 2 倍、尚未重算，各列成本不能直接比（[CORE-Bench Hard 頁](https://hal.cs.princeton.edu/corebench_hard)，官方一手；沒說明上述例子是否受影響）。
 
 ## 拿來用的順序
 
@@ -88,7 +88,7 @@ Kapoor 把這個差距講得最清楚：能力接近 k 很大時的 pass@k，可
 7. 會自動觸發後果的步驟另外標出來，不拿「使用者看了滿意」當它可靠的證據（Almeida 的二分）。
 8. prompt 真的調不動時再考慮訓練：把現有的 eval 規則改寫成 rubric，並先檢查有沒有不解題也能拿分的路（Brown）。
 
-這是本頁依六場整理的建議順序，未經實測。第 8 步在來源裡仍是研究階段。
+這是本頁依六場整理的建議順序，未經實測。第 8 步在來源裡仍是研究階段。2026-12-24 的現況：多步 RL 已有現成工具，例如 Hugging Face TRL 的 [GRPO trainer](https://huggingface.co/docs/trl/grpo_trainer)，以及 Brown 創建、現與 Prime Intellect 代管訓練平台整合的 [verifiers](https://github.com/PrimeIntellect-ai/verifiers)（官方文件，未實測）。OpenAI 的自助 fine-tuning API 則已於 2026-12-15 關閉（[棄用頁](https://developers.openai.com/api/docs/deprecations)），走這步要先確認模型與平台還能訓練。
 
 ## 相鄰主題
 

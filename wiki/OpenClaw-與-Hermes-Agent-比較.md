@@ -21,7 +21,7 @@ tags:
 
 | | OpenClaw | Hermes Agent |
 |---|---|---|
-| 出身 | Peter Steinberger（PSPDFKit 創辦人）個人專案，後移入 **OpenClaw Foundation** 非營利；作者 2026-02 加入 OpenAI 主持 personal-agent 方向，但**專案本身未併入 OpenAI**（OpenAI 只是夥伴之一，另有 Microsoft、GitHub、Nvidia、Atlassian、Tencent） | Nous Research 開源，MIT 授權 |
+| 出身 | Peter Steinberger（PSPDFKit 創辦人）個人專案，後移入 **OpenClaw Foundation** 非營利；作者 2026-02 加入 OpenAI 主持 personal-agent 方向，但**專案本身未併入 OpenAI**（OpenAI 只是夥伴之一，另有 Microsoft、GitHub、Nvidia、Atlassian、Tencent）。**已被取代（2026-12-24，僅「只是夥伴之一」）**：OpenAI 也是基金會的主要捐助者之一（公告稱最大捐助者是密西根大學），並在公司內設有由 Steinberger 帶領的 Claw Labs 團隊；專案的技術決定仍主要由他做。基金會獨立營運、OpenAI 承諾維持專案開放獨立，但評估中立性時要把這層關係算進去（[基金會公告](https://openclaw.ai/blog/introducing-openclaw-foundation)；官方自述） | Nous Research 開源，MIT 授權 |
 | 主軸 | 自架 personal agent：常駐本機、自有排程醒來，從 WhatsApp／Telegram／Discord／Signal 主動找你 | 自我進化 agent（coding + personal），標語 *The agent that grows with you* |
 | 架構形狀 | **Gateway daemon 與 agent 分離**：Gateway 是通道橋接與安全邊界，agent 掛在其後 | **單體**：對話迴圈、工具派發、記憶收在同一個 agent class〔以上兩格出自 Decrypt 綜述，記者評語為「難擴展但好推理」〕。注意 Hermes 也有獨立的 messaging gateway process（`hermes gateway start`，橋接 Telegram／Discord 等，見 [[Hermes-Agent]]）；「單體」指 agent 內部結構，不是沒有 gateway——差別在 OpenClaw 把 Gateway 設計成信任域與憑證隔離邊界，Hermes 的只是入口（2026-09-23 補）——**已被取代（2026-12-24）**：自 v0.23.0（2026-11-05）起，Hermes 的 gateway 也不只是訊息入口，而是擁有本機所有 session，CLI、TUI、Desktop、編輯器、訊息 bot 與 cron 都以 client 接上（[release notes](https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.0)，官方一手、未實測）。好處是各介面共用同一段對話；兩者都有常駐的中央 gateway，選型時改看信任與權限設計 |
 | 社群規模 | 極大：2.0 單次發布併入 16,977 個 PR；2026-12-24 GitHub 約 39.7 萬星 | 小得多——**已被取代（2026-12-24）**：仍較小，但已是同一量級。GitHub 約 27.6 萬星；[v1.0.0](https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0)（2026-12-08）併入約 5,345 個 PR（約半數是 plugin 目錄條目），OpenClaw [v2026.11.5](https://github.com/openclaw/openclaw/blob/main/CHANGELOG/2026.11.5.md) 為 9,954 個。數字皆為官方自述，統計期間與口徑不同，只能看量級 |
@@ -45,7 +45,7 @@ Steinberger 在 2026 年 4 月對安全通報量（投影片寫 69 天 1,142 件
 
 ## 核心分歧：skill 複利的「放手程度」
 
-兩者現在做的是同一件事——**把成功經驗萃取成可重用的 skill**——但把關形狀相反：
+兩者現在做的是同一件事——**把成功經驗萃取成可重用的 skill**——但把關形狀相反（**已被取代（2026-12-24）**：兩邊都是預設直接寫入、可另開人工審查，差別見表後說明）：
 
 | | OpenClaw 2.0 | Hermes |
 |---|---|---|

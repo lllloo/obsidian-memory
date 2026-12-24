@@ -132,7 +132,7 @@ herdr 內建 worktree 指令（官方 cli-reference 原始檔＋本機 `--help`�
 - **手機版與多機**：iPhone／iPad／Android 直連你的機器（無帳號、不經 Herdr 伺服器），SSH 機器的 agent 併入同一側欄。
 - **介面可改**：layout、側欄、按鍵、主題都是 `~/.config/herdr-app` 下的檔案，mod 是 JavaScript 小程式，官方有 layout／mod gallery。
 
-**app 的其他機器都是 core 的 machine**：app 側欄每個 space 屬於一台機器——本機，或 `hc machine ls` 列出的機器。app 內的「Add machine」對話框會列出 `~/.ssh/config` 的 Host，也能直接輸入 SSH 目標（如 `user@host`、`user@host:2222`），不必先寫 Host 項目，等於跑 `hc machine add <target>`；不走 SSH 的接法要自己在終端下 `hc machine add --via <command>`，加好後 app 就會出現該機器。（herdr-app `defaults/mods/machine-add`、`defaults/AGENTS.md` 原始碼與 [machines 文件](https://github.com/herdrdev/herdr-core/blob/main/docs/machines.md)一手）
+**app 的其他機器都是 core 的 machine**：app 側欄每個 space 屬於一台機器——本機，或 `hc machine ls` 列出的機器。app 內的「Add machine」對話框會列出 `~/.ssh/config` 的 Host，也能直接輸入 SSH 目標（如 `user@host`、`user@host:2222`），不必先寫 Host 項目，等於跑 `hc machine add <target>`；不走 SSH 的接法要自己在終端下 `hc machine add --via <command>`，加好後 app 就會出現該機器。（herdr-app `defaults/mods/machine-add`、`defaults/AGENTS.md` 原始碼與 [machines 文件](https://github.com/herdrdev/herdr-core/blob/master/docs/machines.md)一手）
 
 ### Windows app 接 WSL
 
@@ -189,4 +189,4 @@ distro 名用 `wsl -l -q` 查。WSL 裡沒有 `hc` 時，在互動終端下會�
 
 ## 關聯
 
-- [[訊息平台到-coding-agent-的獨立-gateway]]——ccgram 可把 Telegram topic 對應到 herdr session，是 herdr 環境零改動可接的手機端入口。
+- [[訊息平台到-coding-agent-的獨立-gateway]]——ccgram 可把 Telegram topic 對應到 herdr session，是 herdr 環境的手機端入口。接之前要先裝 herdr integration 與 ccgram hook，並重啟已在跑的 agent（[README](https://github.com/alexei-led/ccgram/blob/main/README.md)）；從 Telegram 開的新 session [預設跳過核准](https://github.com/alexei-led/ccgram/blob/main/docs/providers.md)，要保留核准就設 `CCGRAM_DEFAULT_MODE=normal`（官方文件一手，未實測）。

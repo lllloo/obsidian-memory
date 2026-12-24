@@ -3,6 +3,7 @@ title: AI Engineer 演講精華：從重現到合併
 description: 從五場演講追蹤一張通報如何變成可驗收的修補，辨認重現、版本、合併權限與實際恢復之間的缺口
 created: 2026-12-17
 updated: 2026-12-22
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:

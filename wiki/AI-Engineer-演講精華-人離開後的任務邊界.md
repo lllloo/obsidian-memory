@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：人離開後的任務邊界
 description: 把五場演講用在一筆退款調查，檢查最後口令、帳號權限、名單完整度，以及何時該停下來交還決定
 created: 2026-12-17
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -21,7 +22,7 @@ tags:
 
 | 問題 | 取自哪一場 | 套到退票案例 |
 |---|---|---|
-| 最後一句更正有留下來嗎 | [[Thor-Schaeff-用-Gemini-Live-把語音交給遠端-agent]] 的[點單示範](https://www.youtube.com/watch?v=G1vNAkHrKIQ&t=12s) | 核對原話與最後送出的工作，保留「列清單」和「先別退錢」兩個條件 |
+| 最後一句更正有留下來嗎 | [[Thor-Schaeff-用-Gemini-Live-把語音交給遠端-agent]] 的[點單示範](https://www.youtube.com/watch?v=G1vNAkHrKIQ&t=292s) | 核對原話與最後送出的工作，保留「列清單」和「先別退錢」兩個條件 |
 | 工具有權退款嗎 | [[Philipp-Schmid-用-Gemini-Managed-Agents-審查-PR]] 的[帳號問答](https://www.youtube.com/watch?v=8y9S9nh60zQ&t=2167s) | 調查工作只給讀取資料的權限。即使漏聽了否定句，也沒有寫入訂單的工具或憑證 |
 | 名單有漏嗎 | [[Jeffrey-Pinner-用-ATLAS-找出搜尋漏掉的答案]] 的[整列評分](https://www.youtube.com/watch?v=4P4T9fvAsmA&t=211s) | 用已知答案的測試訂單分別查漏列和欄位錯誤。真實資料若無完整對照表，列出查詢範圍和未知項，別宣稱召回率 |
 | 遇到疑點要停在哪裡 | [[Doug-Clauson-用-Kiro-Crew-決定審查何時結束]] 的[阻擋條件](https://www.youtube.com/watch?v=dhlpFrzDyoU&t=733s) | 缺轉票時間就標為待查，不能判定先後。表格欄名可以再修，毋須因此重跑整批調查 |

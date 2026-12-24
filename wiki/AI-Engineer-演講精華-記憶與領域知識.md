@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：記憶與領域知識
 description: 綜合 2025 至 2026 年六場演講，對照領域規則由誰寫下、記憶存成什麼型態、誰負責清理，以及專家審閱怎麼變成可量測的改進
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -36,7 +37,7 @@ tags:
 
 三位的起點一致：模型的推理已經夠當基線，差距在模型外面。Lovejoy 說模型推理得很好，自家任務做到約 95% 就停住，之後靠補領域脈絡；Tan 說快兩倍與快一百倍的人用的是同一個 Claude；Coyle 把幻覺當成模型的特性，所以規則要放在外面。
 
-分歧在要不要形式化。Lovejoy 那題「至少六週保守治療無效」的三個歧義，正是 Coyle 說散文規則釘不住的那種情況；但 Lovejoy 的解法是補一段自然語言的解讀，再用失敗資料集驗證有沒有改善，全程沒有 ontology。本頁推論：兩者可以接起來用。Lovejoy 的審閱迴圈回答「規則的缺口從哪裡發現」，Coyle 的約束回答「哪些缺口值得寫成機器能硬擋的宣告」，例如列舉值、互斥角色、唯一性。另外要留意用詞：Lovejoy 的 failure-mode ontology 是錯誤分類表，和 Coyle 的 ontology 不是同一種東西。
+分歧在要不要形式化。Lovejoy 那題「至少六週保守治療無效」的三個歧義，正是 Coyle 說散文規則釘不住的那種情況；但 Lovejoy 的解法是補一段自然語言的解讀，再用失敗資料集驗證有沒有改善，全程沒有 ontology。本頁推論：兩者可以接起來用。Lovejoy 的審閱迴圈回答「規則的缺口從哪裡發現」，Coyle 的約束回答「哪些缺口值得寫成機器能硬擋的宣告」，例如列舉值、互斥角色、唯一性。只宣告不會自動擋下動作：RDFS 只補推論，OWL 的 functional property 遇到兩個值也會先推論成同一個體；要硬擋得另用 SHACL 驗證，並放在執行前（[講者的工作坊 notebook](https://github.com/frankc/compass_ai/blob/main/guardrails_SOLUTION.ipynb)；教材，無攔截率量測）。另外要留意用詞：Lovejoy 的 failure-mode ontology 是錯誤分類表，和 Coyle 的 ontology 不是同一種東西。
 
 ## 記憶分型，用到才取
 
@@ -47,37 +48,37 @@ tags:
 - **Tan（2026）**：一百萬 token 約三本書，公司是一整座圖書館；`CLAUDE.md` 太大時用 resolver table 決定載入哪份指示。
 - **Coyle 的 CCA 場（2026）**：每個 agent 只給一兩個工具；吵雜的子任務 fork 出去，只回摘要。
 
-一年之間 context 上限從 Alake 投影片的 8K–128K 變成 Tan 口中的一百萬 token，四位給的做法仍是先挑再放。
+兩年的講者引用的 context 大小不同：Alake 的投影片寫 8K–128K，Tan 說一百萬 token。這不是上限在一年間的變化，2025 年同一屆的 [[Yegor-Denisov-Blanch-用-Git-歷史量-AI-的淨生產力]] 就提到標示兩百萬 token 的模型。大小不同，四位給的做法都是先挑再放。
 
 存什麼則有延伸。Alake 的 workflow memory 存的是執行軌跡：第三步失敗了，下次取回來讓模型換路。Tan 的 skillify 存的是改對之後的程序，而且要在結果滿意後才存。本頁推論：這是同一個需求的兩個階段，軌跡適合拿來避開已知的失敗，改好的程序才適合交給下一個人或下一個 agent 重用；Tan 另外補了 Alake 沒談的一步，用 trigger eval 測存下來的東西會不會在對的時候被載入。
 
-工具數量是被後來修正的一點：Alake 轉述 OpenAI 建議放 10 到 21 個工具，閱讀頁已加註不要當成 API 上限；2026 年的兩位講者都不談數量，改談範圍與路由。Joshi 用的 Gemini 2.0 Flash Experimental 也已關閉，流程可以沿用，模型要換。
+工具數量是被後來修正的一點：Alake 轉述 OpenAI 建議放 10 到 21 個工具，閱讀頁已加註不要當成 API 上限；2026 年 Coyle 把數量壓得更低，建議每個專職 agent 只配一兩個工具；Tan 不談數量，改談路由。Joshi 用的 Gemini 2.0 Flash Experimental 也已關閉，流程可以沿用，模型要換。
 
 對照既有頁的分類（本頁推論）：Tan 的 knowledge wiki 屬於 [[Agent-記憶兩大路線-知識庫與-memory-bank]] 的路線 A，跨來源累積的知識庫；Alake 與 Joshi 的對話歷史、執行軌跡服務單一 agent 的連續性，目的接近那頁的路線 B，只是載體換成資料庫。
 
 ## 記憶誰來清
 
-- **Alake（2025）**把 deletion 從生命週期劃掉，主張做遺忘機制；只有方向和兩個實驗欄位。
+- **Alake（2025）**把 deletion 從生命週期劃掉，主張做遺忘機制；演講當時只有方向和兩個實驗欄位。他的 Memorizz 後來做出[遺忘機制](https://github.com/RichmondAlake/memorizz/blob/main/docs/guides/forgetting-mechanism.md)：久未使用的記憶排名下沉，也能可復原地隱藏，都不刪資料（2026-12-24 查，官方文件，沒有效果量測）。
 - **Tan（2026）**直接講後果：沒人整理的記憶庫是有好搜尋的垃圾場，檢索會很有把握地端出過期事實。他的對策是來源、矛盾檢查、指定由人加 agent 的館員負責刪修。
 - **Lovejoy（2025）**的知識條目當天就能上線，退役與互相衝突怎麼辦沒有談。
 - **Coyle 的 CCA 場**只處理單一 session 內的 compaction，而且講者說不清楚實作。
 
-本頁推論：Tan 把 Alake 留下的「怎麼遺忘」從機制問題改成職責問題，先指定誰負責刪。但六場沒有一場給出清理的成效：矛盾檢查的準確率、刪錯的比例、館員的工作量都沒有數字。[[Agent-維護知識庫的已知失效模式]] 收的外部研究顯示自動矛盾偵測並不可靠、反覆改寫會讓記憶變差，可以當這一節的反面材料。軟體工廠那批演講碰到同一件事的規則版，見 [[AI-Engineer-演講精華-軟體工廠的規則與代價]]「規則與記憶只增不減」一節。
+本頁推論：Tan 把 Alake 留下的「怎麼遺忘」從機制問題改成職責問題，先指定誰負責刪。但六場沒有一場給出清理的成效：矛盾檢查的準確率、刪錯的比例、館員的工作量都沒有數字。2026-12-24 的現況：Tan 的 GBrain 後來公開[自家評測](https://github.com/garrytan/gbrain/blob/master/README.md#where-gbrain-still-loses)，事實被改動過的題目答對 29.7%，一般 hybrid 檢索是 53.6%；來源互相矛盾的題目答對 66/80，直接用 grep 是 79/80。這量的是答題，不是清理成效，但說明過期與矛盾仍是要自己先測的弱項（專案方自測，較早的版本與模型）。[[Agent-維護知識庫的已知失效模式]] 收的外部研究顯示自動矛盾偵測並不可靠、反覆改寫會讓記憶變差，可以當這一節的反面材料。軟體工廠那批演講碰到同一件事的規則版，見 [[AI-Engineer-演講精華-軟體工廠的規則與代價]]「規則與記憶只增不減」一節。
 
 ## 模型提案，程式執行與檢查
 
 Joshi 的工作坊、Coyle 的兩場和 Tan 都畫了同一條線：
 
 - Joshi（2025）：模型選工具、給參數，執行的是應用程式。
-- Coyle（2026）：同一個迴圈加上 `stop_reason` 分支，工具跑完後再過一道領域檢查，agent 在通過前不產生 side effect。
+- Coyle（2026）：同一個迴圈加上 `stop_reason` 分支，執行前用 Pydantic 檢查參數，工具跑完後再過一道領域檢查，agent 在通過前不產生 side effect。
 - Tan（2026）：判斷放 latent space，狀態與計數放 deterministic space，放錯邊是 bug 的主要來源。
 
-後來的修正：Coyle 同年 11 月的後續場把檢查分成工具執行前與執行後兩處，並區分推論與驗證，見 [[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]] 與相鄰的綜合頁 [[AI-Engineer-演講精華-領域規則與文件脈絡]]。CCA 場有幾處口述（指示檔的優先序、batch 的時限）被閱讀頁加註，引用時用加註後的版本。
+後來的補充：Coyle 同年 11 月的後續場沿用執行前後兩道檢查，新增的是用 SHACL 區分推論與驗證、用 Claude Code 的 hook 接上檢查，並講明要阻止動作的檢查只能放在執行前，見 [[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]] 與相鄰的綜合頁 [[AI-Engineer-演講精華-領域規則與文件脈絡]]。CCA 場有幾處口述（指示檔的優先序、batch 的時限）被閱讀頁加註，引用時用加註後的版本。
 
 ## 可以拿來用的做法順序
 
 1. 挑一兩個使用者最在意的結果指標，讓領域專家在 production 案例上同時標對錯與失敗類型（Lovejoy）。
-2. 專家發現的規則缺口，先寫成自然語言的知識條目並用該類失敗資料集驗證；需要硬性保證的項目（列舉值、互斥角色、唯一性）再寫成 schema 或 ontology 約束，放在工具執行的前後（Lovejoy、Coyle；兩者的銜接是本頁推論）。
+2. 專家發現的規則缺口，先寫成自然語言的知識條目並用該類失敗資料集驗證；需要硬性保證的項目（列舉值、互斥角色、唯一性）再寫成 schema 或 SHACL 這類會驗證的約束。會造成損失的規則放在工具執行前；執行後的檢查最多只能攔住結果往下傳，[撤不回已發生的變更](https://code.claude.com/docs/en/hooks)（Lovejoy、Coyle；兩者的銜接是本頁推論）。
 3. 判斷交給模型，狀態與計數放進程式；動作通過檢查前不改外部資料（Tan、Coyle）。
 4. 記憶分型存放：對話歷史、執行軌跡、工具定義、事實各有結構與檢索方式，用到才取進 context（Alake、Joshi）。
 5. 文件含圖表時保留版面脈絡，存頁碼，命中後擴前後頁（Joshi）。

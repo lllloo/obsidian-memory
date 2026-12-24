@@ -58,7 +58,7 @@ tags:
 - **刪驗證句和降 effort 會疊加**。演講說新模型會自然驗證，但 [Thariq 的 effort 測試](https://claude.dev/blog/spending-your-effort/)發現 effort 正是在調節驗證與邊界測試的多寡，low 的失敗案例常是沒充分檢查。重要工作要保留可驗證的完成條件，驗證階段用 `high`。
 - **精簡不等於規則越少越好**。上述工單案例的最後一步是**加上**路由規則與退款上限的對照，搜尋集分數從 88.9% 升到 98.9%。該加的是模型猜不到的領域規則。
 - **從 Opus 5 升級不必急著重寫**。官方指南說既有 Opus 5 prompt 應可照常運作，可以先測再改。
-- **現在的預設多半已是 Opus 5.6，不是影片講的 5.5**。Claude Code 自 v2.1.354（2026-12-21）起，多數方案的預設 Opus 與 Sonnet 換成 5.6；Enterprise 要管理員先開放。官方建議 [5.5 的 prompt 先保留，看到問題才改](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)。effort 預設仍是 `medium`，但[替 5.5 存的等級不會沿用](https://code.claude.com/docs/en/changelog)，同名等級的思考量也不同，要重新測過再設。
+- **現在的預設多半已是 Opus 5.6，不是影片講的 5.5**。Claude Code 自 v2.1.354（2026-12-21）起，多數方案的預設 Opus 與 Sonnet 換成 5.6；Enterprise 要管理員先開放。官方建議 [5.5 的 prompt 先保留，看到問題才改](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)，不過這份指南寫給直接呼叫 API 的應用，不是 CLAUDE.md。effort 預設仍是 `medium`，但[替 5.5 存的等級不會沿用](https://code.claude.com/docs/en/changelog)，同名等級的思考量也不同，要重新測過再設。
 - **Opus 5.6 要寫明測試做到哪裡為止**。它預設做更多檢查，有些任務會比 5.5 久。[官方部落格](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/)建議在 CLAUDE.md 寫：改動處的測試跑一次、最後跑一次全套，沒要求就不做 benchmark、不重跑已通過的測試；難重現的 bug 與資料遷移等高風險改動例外。這是官方建議，沒有附量化數字。
 - **要求把思考過程寫進回覆可能被拒**。Opus 5.5 對這類 prompt 可能回 `reasoning_extraction` 拒絕，API 應改讀 summarized thinking。這比「浪費 token」更具體，影片沒提。
 - **API 端調 effort 會影響快取**。請求之間改頂層 `effort` 會讓快取的 messages 失效，對話中途要改應使用 per-message effort（目前為 beta）。

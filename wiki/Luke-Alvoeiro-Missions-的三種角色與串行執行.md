@@ -80,7 +80,7 @@ tags:
 | 測試占程式碼行數 | 52.5% | 約 50% |
 | 測試覆蓋率 | 89.25%（statement coverage） | 約 90% |
 
-他特別指出驗證從來沒有一次就過，每個里程碑後都長出補修功能。長任務的成本靠大量使用 prompt caching 抵銷。[[Tereza-Tizkova-軟體工廠的三個原則與獨立驗證]] 那場的投影片也有一個 16.5 小時的 Mission；兩份 raw 都沒有說明是不是同一個。
+他特別指出驗證從來沒有一次就過，每個里程碑後都長出補修功能。長任務的成本靠大量使用 prompt caching 抵銷。[[Tereza-Tizkova-軟體工廠的三個原則與獨立驗證]] 那場投影片上的 16.5 小時 Mission 應是同一個，雖然那場口述說是客戶的 Mission：Factory 的[架構文](https://factory.com/news/missions-architecture)列出這個 Slack clone 的規劃、實作、驗證時數為 0.38／9.98／6.14 小時，與那張投影片完全相同。兩場的數字不能當成兩個獨立案例。
 
 ## 強度與限制
 

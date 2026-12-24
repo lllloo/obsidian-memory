@@ -167,7 +167,7 @@ tags:
 - **Factorio、Doom 都是 demo 影片**，沒有成功率、比較基準或公開程式碼（Doom 是 TypeSafe 的 demo，不是他的）。他自己也說 Factorio 是矩陣般重複的玩具場景。
 - **RDM 尚無 benchmark**：講者部落格明說刻意先做新奇性探索；`rdm` 範例預設跑的是寫死規則的 stand-in，輸出固定，證明的是程式管線可跑，不是決策品質。
 - **「推理其實是很多小決策」是假說，不是結論**：演講用例子示意，但沒有任何場景比較過「同一任務用 RDM vs 用推理模型」的成功率或成本。
-- Jev 本身的速度、價格、可靠性宣稱有已知落差（廠商峰值 193 倍未被第三方重現、能被 prompt injection 影響），演講把「快又便宜」當前提，但沒有討論這些落差；整理見 [[Jev-與-System-One-模型]]。
+- Jev 本身的速度、價格、可靠性宣稱有已知落差（廠商峰值 193 倍未被第三方重現、能被 prompt injection 影響；**前半已被取代（2026-12-24）**：Vals AI 在同一份長文件一次問 32 題時，測到延遲比 GPT-6 Astra 低 194 倍，負載下只問單題則為 47 倍，所以峰值只在特定設定下成立（[Vals AI 評測](https://www.vals.ai/blogs/independent-evaluation-of-jev)；單一機構）），演講把「快又便宜」當前提，但沒有討論這些落差；整理見 [[Jev-與-System-One-模型]]。
 
 ### 勿引用
 
@@ -177,7 +177,7 @@ tags:
 ## 張力：與 vault 既有頁的關係
 
 - **翻轉 routing pattern 的位置**：[[Building-Effective-Agents-Anthropic]] 的 routing 是 LLM workflow 裡的一個分類步驟；Weitekamp 把它推到極端，讓分類器當根、LLM 只是被路由到的選項之一。兩者不衝突，但他的版本只在「選項能事先列舉」時成立，這正是他自己指出的弱點。
-- **與 Jev 頁互補也互相牽制**：[[Jev-與-System-One-模型]] 列出的「該不該換掉既有 fine-tuned encoder 沒人測過」缺口，演講沒有回答；反過來，演講補上 Jev 頁沒有的東西——多次決策的組合方式（遞迴、map、arbiter）。Jev 頁的 prompt injection 證據直接限制了演講中「拿 Jev 判斷 tool call 能否執行」這個用法。
+- **與 Jev 頁互補也互相牽制**：[[Jev-與-System-One-模型]] 列出的「該不該換掉既有 fine-tuned encoder 沒人測過」缺口，演講沒有回答（**「沒人測過」已被取代（2026-12-24）**：有標註資料時，微調仍最準；沒有標註、標籤意思又直白時，直接用 Jev 往往就夠（[arXiv 2611.20191](https://arxiv.org/abs/2611.20191)；單一 preprint，只測文字分類））；反過來，演講補上 Jev 頁沒有的東西——多次決策的組合方式（遞迴、map、arbiter）。Jev 頁的 prompt injection 證據直接限制了演講中「拿 Jev 判斷 tool call 能否執行」這個用法。
 - **複雜度 gate**：[[Agent-工作流-Pattern-藍本庫]] 的選用 gate 要求先用簡單解。Galton board 與影像裁切兩例他自己承認一次呼叫或好的 vision model 就能解（分層搜尋則以一次塞 12,000 類會撐爆 context 為遞迴理由），遞迴是為了展示，實際採用前應先過這個 gate。
 - 與 [[AI-Engineer-演講精華-AI-工作流程]] 的「能確定性處理就不用 LLM」那條相呼應：該頁把本場濃縮成一句，本頁補完整論證與回查。
 

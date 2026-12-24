@@ -105,7 +105,7 @@ agent 跑在 runtime 上，就像語言跑在 runtime 上：agent 定義是「�
 
 - 每個 thread 有自己的 messages、tools、subagents、**KV store**、**檔案系統**，也可以寫程式並執行（前提是你給它這個能力）。投影片圖說（[[AI-Engineer-Schroeder-Standard-Agent-Specification-Supplement]]，25:04）補充：tools、hooks、handlers 與 endpoints 都透過同一個 `ThreadState` 介面操作這個環境。
 - **Code execution**：agent 寫程式、存進 thread 檔案系統，再讀出來執行。作者要明確指定可以 import 什麼，也能禁止上網。他自己常配 code mode 使用，但規範對此不預設立場。
-- **Decisions**：用決策模型判斷情緒，例如客戶是否不滿、要不要升級給真人（他用的是 TypeSafe AI 的 Jev，一個專做路由與是非判斷的模型，[官方模型指南](https://standardagentspec.org/models.md)也把它列為 decision 類的推薦）。
+- **Decisions**：用決策模型判斷情緒，例如客戶是否不滿、要不要升級給真人（他用的是 TypeSafe AI 的 Jev，一個不生成文字、只回傳判斷與機率的決策模型，[官方模型指南](https://standardagentspec.org/models.md)也推薦用它做路由與是非判斷）。
 - **Endpoints**：agent 可以開放自己的 HTTP endpoint，例如自己的 OAuth endpoint 或 API。他舉例可以做出開源、自架的 Grok Bot，或做出類似 Claude artifacts 的東西。
 - **Packing**：可以打包成 npm package，發佈後任何人都能安裝、載入、直接跑。
 
@@ -163,7 +163,7 @@ agent 跑在 runtime 上，就像語言跑在 runtime 上：agent 定義是「�
 **不建議搬的，以及原因**：
 
 - **個人開發工作流不需要採用這份規範**。它要解決的是「把業務 agent 交給別的團隊或客戶，在不同環境照樣運作」。個人用 Claude Code／Codex 寫程式時，harness 已經由工具提供，缺的多半是知識和慣例，用 skill 或 `AGENTS.md` 補比較便宜。這也是 [[Context-優先與多-agent-的適用邊界]] 的判準：缺知識就補 context，不要新建 agent。
-- **生態系還沒形成**：規範是 0.x 版，runtime 只有一個，而且是發起公司自家的閉源產品，也沒看到第三方實作或合規測試。現在投入等於綁在單一廠商上，正好違反它自己的 vendor-agnostic 原則。**已被取代（2026-12-24）**：[官方 runtimes 頁](https://standardagentspec.org/runtimes)仍只列 Builder，但已有第三方 MIT 實作，如 [Spindle](https://github.com/zacharytamas/spindle-runtime)（附公開的合規對照表，自報 1,099 條規範陳述涵蓋 984 條）與只供本地執行的 [@t-works/standardagents-runtime](https://github.com/t-works/standardagents-runtime)，所以不再必然綁死單一廠商。改要擔心的是成熟度：這些專案都在 2026 年 11 月後才出現、星數個位數，官方合規測試套件的 repo 未公開，規範 0.2.0 本身也有[待釐清的不一致](https://github.com/standardagents/spec/issues/58)，同一個 agent 在不同 runtime 行為是否相同還沒有獨立驗證。
+- **生態系還沒形成**：規範是 0.x 版，runtime 只有一個，而且是發起公司自家的閉源產品，也沒看到第三方實作或合規測試。現在投入等於綁在單一廠商上，正好違反它自己的 vendor-agnostic 原則。**已被取代（2026-12-24）**：[官方 runtimes 頁](https://standardagentspec.org/runtimes)仍只列 Builder，但已有第三方 MIT 實作，如 [Spindle](https://github.com/zacharytamas/spindle-runtime)（附公開的合規對照表，自報 1,099 條規範陳述涵蓋 984 條）與只供本地執行的 [@t-works/standardagents-runtime](https://github.com/t-works/standardagents-runtime)，所以不再必然綁死單一廠商。改要擔心的是成熟度：這兩個專案的 repo 都在 2026 年 11 月下旬才建立、星數個位數，查不到公開的官方合規測試套件，規範 0.2.0 本身也有[待釐清的不一致](https://github.com/standardagents/spec/issues/58)，同一個 agent 在不同 runtime 行為是否相同還沒有獨立驗證。
 - 「Gmail agent 勝過 Gmail skill」的前提是**大量執行、在意單位成本、能為窄任務做 eval**。個人偶爾查信沒有這些前提，交給手上的 coding agent 加 skill 就夠了。
 
 ## 證據強度與限制

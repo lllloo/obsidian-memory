@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：Harness 與委派實戰
 description: 綜合 AI Engineer 頻道 2026 年底 6 場熱門演講，對照極簡與自建 harness、多 agent 委派、遙測驅動與回查落差
 created: 2026-12-17
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -29,7 +30,7 @@ tags:
 
 - **減法派（[[Philipp-Schmid-刪掉九成-harness-反而更好]]）**：強模型在 post-training 只看最終 verifier reward，升級後會一路吸收外圍固定流程與微工具。在 Gemini 4 Argon 的 350+ 題自測中，`Bash + view_media`（72.7%｜3.82M tokens｜89% cache hit｜$2.33/題）以相近準確率勝過 8 工具與 7 工具結構化 harness（$4.68 與 $3.01/題）；並主張評估應改看 **tokens per solved task** 與 cache hit，而非只看準確率。下一步走向單一 `exec(code)` 沙箱＋型別化 MCP 的 Code Mode（延伸見 [[Claude-Code-Code-Mode]]）。
 - **加法派（[[Tejas-Kumar-從空迴圈建立-coding-agent-harness]]）**：主張「模型只生成語言，其餘一切都是 harness」，將必要基礎設施收斂為 **Tools、Context primitives、Guardrails** 三支柱——包含單次精準取代的 `edit_file`、每任務重置的步數與 token 預算、`ASK_FIRST` 寫入確認門、依階梯計價提早壓縮（如 Haiku 5.5 過 100K 的 5 倍價），以及開空白 context 的階段子代理。
-- **收斂點與分界**：兩者並非完全互斥。對照 [[Agent-Harness-Engineering-框架綜述]] 與 [[Ara-Khan-讓-agent-自動爬升-harness-與選題]]，**該刪的是「替模型規定怎麼讀檔搜尋、怎麼拆 todo 的微工具與過時規則」**；**該留的是「底層執行環境、不可逆操作的護欄、預算上限、型別化或媒體介面缺口」**。另外，Schmid 投影片自己就打臉了「越極簡越好」的口號——純 `Bash only` 少了 `view_media`，反而成為四套中 cache hit 最低（72%）、最耗 token（5.30M）、每題最貴（$5.33）的方案；而 Kumar 現場把模型換成 7B/1B 本地 Granite 4 Tiny 時工具呼叫立刻變鈍，反證極簡 harness 高度依賴前沿強模型。
+- **收斂點與分界**：兩者並非完全互斥。對照 [[Agent-Harness-Engineering-框架綜述]] 與 [[Ara-Khan-讓-agent-自動爬升-harness-與選題]]，**該刪的是「替模型規定怎麼讀檔搜尋、怎麼拆 todo 的微工具與過時規則」**；**該留的是「底層執行環境、不可逆操作的護欄、預算上限、型別化或媒體介面缺口」**。另外，Schmid 投影片自己就打臉了「越極簡越好」的口號——純 `Bash only` 少了 `view_media`，反而成為四套中 cache hit 最低（72%）、最耗 token（5.30M）、每題最貴（$5.33）的方案；這只適用那次用 Gemini 4 Argon 跑的自測，不能推成「純 Bash 比較貴」。另外兩篇研究的結果看模型而定：企業任務上 Opus 4.8 與 GPT-5.5 只給 bash 時，分數比型別化工具高、總 token 少 19–72%（[arXiv 2609.11999](https://arxiv.org/abs/2609.11999)）；寫程式任務上 Nemotron-3 550B 改純 bash 後成功率略升、成本降 30–53%，較弱的 Nemotron-3 30B 則是預設工具組的成功率較高（[arXiv 2609.20804](https://arxiv.org/html/2609.20804v1)；兩篇皆 preprint）。選之前用自己的模型與任務重測。而 Kumar 現場把模型換成 7B/1B 本地 Granite 4 Tiny 時工具呼叫立刻變鈍，反證極簡 harness 高度依賴前沿強模型。
 
 ## 2. 從單次提示走向委派：三種多 agent 協調模型
 
@@ -40,7 +41,7 @@ tags:
 | 觸發與入口 | 明確問題陳述＋60 敘述／47 引理 | 人與不寫碼的 orchestrator 對齊 PRD | ~40 路產品遙測＋90+ 排程 Scout（HogQL pre-check） |
 | 協調媒介 | Git（碼）＋Postgres（lead 自建 5 表，硬隔 `Notes` 與 `Landed`） | Git（半成品碼）＋共享資料夾（計畫與決策）＋自動化巡檢 | 資料倉儲＋15 分鐘聚合緩衝＋語意分群 |
 | 驗證預言機 | Lean 4 編譯器（100% 確定性） | 前置 PRD＋確定性 lint＋講解順序 diff＋實跑影片 | ReviewHog 三層隔離審查＋合併後 24h 症狀復檢 |
-| 對人與合併的態度 | 無人類即時導引，由 Lean 決定落地 | 反對完全關燈；常駐限流最多 2 個 open PR，人工守架構 | 明確封鎖 agent 自動 approve（StampHog 事故）；半數客戶只要報告、merge 歸人 |
+| 對人與合併的態度 | 人不給解題與分工導引，由 Lean 決定落地；但約第 18 小時由人從存檔點重啟、再給 12 小時，harness 另自動提醒 lead 剩餘時間 19 次（[官方工程文](https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/)，廠商自述） | 反對完全關燈；常駐限流最多 2 個 open PR，人工守架構 | 明確封鎖 agent 自動 approve（StampHog 事故）；半數客戶只要報告、merge 歸人 |
 
 - **共同紀律**：三邊不約而同把「未驗證的探索脈絡」與「可交付的程式碼狀態」分離（Martin 的 `Notes` vs `Landed`、Horthy 的共享資料夾 vs Git、Lebedev 的報告分流 vs PR），並對防範大量 agent 互相踩踏設硬邊界（Horthy 的 2 PR 上限、Lebedev 的 15 分鐘聚合緩衝與去重），呼應 [[Girish-Konda-把-sub-agent-當分散式系統]] 與 [[Joey-Wang-agent-量放大後壞掉的周邊系統]]。
 - **核心張力**：Martin 的千人湧現協作高度依賴 Lean 編譯器這類免費且無歧義的確定性預言機，一般產品開發沒有這層條件——連 Martin 同場後半的記憶實驗，在多 agent 共寫同一張合約表時都立刻發生覆蓋（57 項事實掉到 41 項）。Horthy 與 Lebedev 在真實軟體團隊裡反而走「限流＋人工守最終合併」，與前批 [[Walden-Yan-軟體工廠與給-agent-長期-job]]「預設全自駕、日合數十 PR」形成明確路線分歧。
@@ -68,9 +69,9 @@ tags:
 
 | 場次 | 常見誤引說法 | 回查實況 |
 |---|---|---|
-| Schmid | 「純 Bash harness 比結構化工具更省 token、cache hit 更高」（閱讀頁第 04 節） | **與投影片原圖矛盾**：Slide 16 顯示純 `Bash only` 是四套中最貴（$5.33）、最耗 token（5.30M）、cache hit 最低（72%）；真正最省的是 `Bash + view_media`（$2.33）。Slide 22 的 `+39%` 也錯位標成最重對最輕。 |
-| Kumar | 「分階段讓 120 步任務成功率從 29% 實測提升到 85%」 | **非實證數據**：配套文章揭露是 122 步任務在假設單步獨立成功率 0.99（$0.99^{122} \approx 0.29$）＋**每階段允許重試一次**下的機率推算，逐字稿漏提重試前提。 |
-| Martin | 「1,000 個 Claude agent 從零證明／發現費馬最後定理，且獲 Kevin Buzzard 驗證零 `sorry`」 | **兩次實驗混談**：Buzzard 驗證零 `sorry`（但屬經典路線翻譯、1,300 萬行不可併 Mathlib）的是 **9 月 11 天版**；演講主角是 **11 月 28.7 小時千人版**，技術報告揭露有提供 60 個敘述、路線大綱、定義與 47 個 9 月已證引理，且查無公開獨立 repo 供外部重編譯。另 CL-Bench 題數為 30 題非口述 40 題。 |
+| Schmid | 「純 Bash harness 比結構化工具更省 token、cache hit 更高」（閱讀頁第 04 節） | **與投影片原圖矛盾**：Slide 16 顯示純 `Bash only` 是四套中最貴（$5.33）、最耗 token（5.30M）、cache hit 最低（72%）；真正最省的是 `Bash + view_media`（$2.33）。這也只是單一模型的自測，反過來引用成「純 Bash 比較貴」同樣不成立（見第 1 節）。Slide 22 的 `+39%` 也錯位標成最重對最輕。 |
+| Kumar | 「分階段讓 120 步任務成功率從 29% 實測提升到 85%」 | **非實證數據**：配套文章揭露是 122 步任務在假設單步獨立成功率 0.99（$0.99^{122} \approx 0.29$）＋**每階段允許重試一次**下的機率推算，逐字稿漏提重試前提。口述的 120 步也是同一套推算，講者 [repo 的 CHANGELOG](https://github.com/TejasQ/harness-workshop/blob/5/CHANGELOG.md) 寫明以單步 99% 計。 |
+| Martin | 「1,000 個 Claude agent 從零證明／發現費馬最後定理，且獲 Kevin Buzzard 驗證零 `sorry`」 | **兩次實驗混談**：[Buzzard 編譯並用 comparator 檢查通過](https://xenaproject.wordpress.com/2026/09/04/flt-anthropic-has-beaten-me-to-it/)的是 **9 月 11 天版**（約 1,300 萬行，在 Anthropic 提供的機器上跑），證明走的是 1995 年的經典路線；零 `sorry`、只用三條標準公理的明文出自 [repo README](https://github.com/anthropics/fermats-last-theorem)；演講主角是 **11 月 28.7 小時千人版**，技術報告揭露有提供 60 個敘述、路線大綱、定義與 47 個 9 月已證引理，且查無公開獨立 repo 供外部重編譯。另 CL-Bench 題數為 30 題非口述 40 題。 |
 | Horthy | 「Factory 開源 Oxlint rules repo」「整座程式庫零 `useEffect`」「20-agent 優化桌面效能成功」 | Factory 公開的是 **ESLint** 外掛（`Factory-AI/eslint-plugin`），Oxlint 約百條防 slop 規則實為社群 `dmmulroy/anti-slop`；零 `useEffect` 為口頭絕對化；現場 20-agent 實驗到散場零 PR。 |
 | Lebedev | 「PostHog 靠單一系統 shipped 6,000 PRs」「前 10 份免費」「競品 Scout 修正 LogRocket 的 server support」 | 6,000（月里程碑）、66,000+（跨客戶累計）、15,000+（內部審查累計）口徑各異；現行文件為首月 $10 credits 約涵蓋最多 5 份報告；閱讀頁把投影片的 LogRocket `surveys` 誤寫成 `server support`。 |
 | Liu | 「Walter Benjamin 寫藝術從手解放到眼與聲音」「Steve Ruiz 的 prompt 讓 app 快 20%」「數學家領導人類基因組計畫」 | Benjamin 1935 年論文原文無「and to the voice」；20% 為口語誇飾無依據；HGP 領導史與救狗／北海道農業機器人案例均有過度個人化或細節出入。 |

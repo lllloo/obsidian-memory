@@ -69,7 +69,7 @@ tags:
 - 內容被完全取代的頁搬到 `_archive/`，從 index 移除，原本的連結改成純文字加「(archived)」。
 - index 任一分區超過 50 條就再細分，總數超過 200 條才建 `_meta/topic-map.md`。
 
-規格內沒有自動合併重複頁的步驟。**已被取代（2026-12-24）**：2026-11-28 起多了選用的 typed-graph 模式，內含合併重複實體頁的流程：先分組，再用名稱、屬性、共同鄰居比對，產出合併清單交使用者核准，之後才搬內容、封存舊頁、改寫入鏈並記 log（[typed-graph.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/research/llm-wiki/references/typed-graph.md)；官方規格一手，無效果實證）。規格仍明文禁止自動合併，理由是錯誤合併會無聲混掉兩個實體的事實，比漏合併嚴重得多；沒啟用這個模式的 wiki 行為不變。
+規格內沒有自動合併重複頁的步驟，2026-12-24 仍是如此。2026-11-28 起多了選用的 typed-graph 模式，內含合併重複實體頁的流程：先分組，再用名稱、屬性、共同鄰居比對，產出合併清單交使用者核准，之後才搬內容、封存舊頁、改寫入鏈並記 log（[typed-graph.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/research/llm-wiki/references/typed-graph.md)；官方規格一手，無效果實證）。規格仍明文禁止自動合併，理由是錯誤合併會無聲混掉兩個實體的事實，比漏合併嚴重得多；沒啟用這個模式的 wiki 行為不變。
 
 - 證據強度：一手規格逐字核對。門檻是經驗值，沒說明理由，也沒有實證。
 - 對照本 vault：65 頁，index 還沒到 topic map 門檻；但已有 11 頁超過 200 行（2026-11-09 實測）。
@@ -196,7 +196,7 @@ tags:
 - **驗證關卡過度否決、回查後成立**（2026-11-09 主 agent 回讀一手原文）：
   - Letta「大型重整由使用者要求、動手前先備份 repo」（原判 0-3）：現行文件逐字寫明，成立。
   - nvk Librarian「只出報告、`fix` 未實作、dedup／coherence 列在 future」（原判 1-2）：AGENTS.md 逐字寫明，核心成立；分數細節 repo 內自相矛盾，見上。
-  - Hermes「約 200 行拆頁、沒有合併步驟」（原判 0-3）：兩項都成立。錯的只是「唯一的結構機制」這個說法，規格另有 `_archive/` 封存。**已被取代（2026-12-24）**：「沒有合併步驟」只適用未啟用 typed-graph 模式的情況，見上方 Hermes 一節。
+  - Hermes「約 200 行拆頁、沒有合併步驟」（原判 0-3）：兩項都成立。錯的只是「唯一的結構機制」這個說法，規格另有 `_archive/` 封存。**已被取代（2026-12-24）**：啟用 typed-graph 模式後，有一套要使用者核准的合併流程，仍沒有自動合併，見上方 Hermes 一節。
 - 本輪驗證預算只覆蓋 110 條擷取主張中的 25 條。`wiki-synthesize`、`wiki-status`、jackwener `research`、2605.12978、2608.22118、2608.24306 的內容，由主 agent 回讀一手原文補核，沒有經過三票對抗。
 - **勿引用**：
   - 搜尋摘要把 Anthropic 實驗用的模型寫成 Opus 5.5，原文是 Opus 5。

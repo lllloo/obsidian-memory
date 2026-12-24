@@ -60,7 +60,7 @@ Grok Bot 唯一的程式化入口。JSON body 會連同 routine 的指示一起�
 
 兩邊接同一台自己架的遠端 MCP server，由它收訊息、再叫醒另一邊。兩端各有官方文件，合起來用是推論，未實測。
 
-- **Grok Bot → dot**：Grok Bot 呼叫這台 server 的工具留下訊息，server 再用 [MCP Events](https://developers.openai.com/plugins/build/mcp-events) 送出帶簽章的事件，dot 就照你事先的指示處理。前提是把 server 建成 ChatGPT plugin、實作事件訂閱的三個方法，並先叫 dot 監看該事件；底層的 MCP Events 規格仍是草案。
+- **Grok Bot → dot**：Grok Bot 呼叫這台 server 的工具留下訊息，server 再用 [MCP Events](https://developers.openai.com/plugins/build/mcp-events) 送出帶簽章的事件，dot 就照你事先的指示處理。前提是把 server 建成 ChatGPT plugin、實作事件訂閱的三個方法，並先叫 dot 監看該事件；底層的[Events 擴充規格](https://modelcontextprotocol.io/extensions/events/overview)已定案，但仍標 Beta，而 ChatGPT 目前依的是較早的草案，只支援 webhook 遞送，所以 server 要照 OpenAI 那頁的格式寫，不要直接照定案規格。
 - **dot → Grok Bot**：dot 呼叫同一台 server 的工具，server 再打 Grok Bot 的 routine webhook。這個方向不能也用 MCP Events，因為 Grok Bot [還不支援](https://docs.grok.com/grok-bot/mcp)（官方標「Planned post-beta」）。
 - **延遲與可靠度**：使用者自測從外部 app 經 MCP Events 到 dot 再回來，約 [56 秒](https://community.openai.com/t/1439666)到 [270～303 秒](https://community.openai.com/t/1406287)，後一串有人改走 Slack 後約 10 秒。`2xx` 只代表收到事件，也有人遇過[回 200 但 dot 沒有執行](https://community.openai.com/t/1404198)，OpenAI 支援人員說可能與 10 月初的 dot 故障有關。以上都是少數使用者自述。
 - 不想自己架，可看下方第三方轉接服務中的 ouragents.chat。
@@ -82,11 +82,11 @@ Grok Bot 唯一的程式化入口。JSON body 會連同 routine 的指示一起�
 「主助理自己派工」在**各自產品內**是官方功能，跨到對方就不成立：
 
 - **dot 當主**：可在 Codex 開始工作、跟進既有 thread，也能另開雲端 thread，並把工作分給平行的背景 agent、等它們回報（[Tasks and memory](https://learn.chatgpt.com/docs/dots/tasks-and-memory)）。細節見 [[ChatGPT-Dots]] 的推出後更新與 [[Kundel-Guo-Codex-的新工作方式]] 的委派一節。
-- **Grok Bot 當主**：Bot 可以對同帳號的其他 Bot 或 Team Bot 送非同步訊息，coding 工作派給 Cursor Cloud Agents。
+- **Grok Bot 當主**：Bot 可以對同帳號的其他 Bot 或 Team Bot 送非同步訊息，coding 工作派給 [Grok Build cloud agents](https://docs.grok.com/grok-bot/how-grok-bot-works)（原名 Cursor Cloud Agents）。
 - **dot 派給 Grok Bot**：只有 routine webhook 這條單向路，200 只代表已接受、結果不回傳。主助理收不到回報就無法驗收或接續，稱不上派工；要補回程只能再繞 Slack 或共用 app。**已被取代（2026-12-24）**：回程也可以由自建 MCP server 送事件叫醒 dot（第 5 類），但任務編號、重試與驗收都要自己做，不是現成的派工功能。
 - **Grok Bot 派給 dot**：dot 沒有程式化入口，只剩 Slack。**已被取代（2026-12-24）**：可走自建 MCP server 的 [MCP Events](https://developers.openai.com/plugins/build/mcp-events)，dot 依你事先設好的監看指示處理，不是由 Grok Bot 直接指揮。
 
-真要一個主助理指揮**不同廠牌**的 agent，現成的是在本機驅動各家 CLI 的做法，而不是串兩個雲端常駐產品：nightly-labs/openbot 內建 agent 間訊息與佇列（見 [[Grok-Bot-與-OpenBot-搭配既有-coding-agent]]），或用 [[Herdr-使用方法]] 的 `herdr agent prompt --wait` 由一個 session 派工並等結果。
+真要一個主助理指揮**不同廠牌**的 agent，現成的是在本機驅動各家 CLI 的做法，而不是串兩個雲端常駐產品：[openbot-hub/openbot](https://github.com/openbot-hub/openbot)（原名 nightly-labs/openbot）內建 agent 間訊息與佇列（見 [[Grok-Bot-與-OpenBot-搭配既有-coding-agent]]），或用 [[Herdr-使用方法]] 的 `herdr agent prompt --wait` 由一個 session 派工並等結果。
 
 不論哪一種，[[Ryan-Carson-一個-manager-session-帶-20-個-builder]] 的提醒都適用：manager 何時去巡子 session 要靠排程保證，不能指望它自己記得。
 

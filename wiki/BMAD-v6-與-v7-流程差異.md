@@ -23,7 +23,7 @@ tags:
 
 | | v6.10 以前 | v6.11–6.12 | v7 |
 |---|---|---|---|
-| 實作 | create-story → dev-story → code-review | build → code-review | build（內建自審），另有獨立 code-review |
+| 實作 | create-story → dev-story → code-review | build → code-review | build（內建自審），另有獨立 code-review；v7.3 起 build 改用 `bmad-agent-dev` |
 | 小改 | `bmad-quick-dev` | `bmad-build` | `bmad-build`；v7.3 起改用 `bmad-agent-dev` |
 | create-story／dev-story | 正式流程 | deprecated，點名仍可跑 | 移除 |
 | 就緒檢查 | `bmad-check-implementation-readiness` | 併入 sprint-planning | 兩者都移除，規劃由 Sofia 接手 |
@@ -41,7 +41,7 @@ Clarify → Plan → Build and verify → Learn and adjust。從手上有的輸�
 ## 主要差異
 
 - **追蹤**：`epics.md`＋`sprint-status.yaml` 換成 ticket tree（program／initiative／epic／story），每層資料夾用 `tickets/tickets.toml` 排序，story 狀態放在 `story-*-plan.md`。**已被取代（2026-12-24）**：v7.3 起 `bmad-agent-dev` 把狀態與驗收證據寫進 `story-*-result.md`，舊的 plan 檔仍可讀、可續用；自製腳本或看板若只掃 `*-plan.md`，會漏掉新的 story（[Ticket Tree](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/docs/reference/ticket-tree.md)；官方文件一手）。也可接 GitHub Issues、Jira、Linear、Notion 等。
-- **進度總覽**：沒有 `sprint-status.yaml` 那種單一進度檔；`tickets.toml` 不含狀態。要看全貌跑 `_bmad/method/scripts/tickets.py status [dir]`（輸出 JSON，含各層彙總 counts 與 drift 警告），或 `tickets.py next` 列出可細化、可開工、進行中、卡住的項目；也可直接問 Sofia「what's next?」。有人在 [#3290](https://github.com/bmad-code-org/BMAD-METHOD/issues/3290) 要求做視覺化介面，維護者回應：v7 可接 GitHub Issues、Jira、Linear、Trello 看進度，未來也許會做 UI，但目前沒排；社群有 Orca 外掛 [BMAD Tickets Viewer](https://github.com/bmad-code-org/BMAD-METHOD/discussions/3285) 把 ticket store 畫成看板。狀態值：`draft`、`ready-for-dev`、`in-progress`、`blocked`、`in-review`、`built`、`done`、`dropped`；v7.3 起 `in-review` 只由已 deprecated 的 build skill 或遷移寫入，`draft` 也屬舊值。
+- **進度總覽**：沒有 `sprint-status.yaml` 那種單一進度檔；`tickets.toml` 不含狀態。要看全貌跑 `_bmad/method/scripts/tickets.py status [dir]`（輸出 JSON，含各層彙總 counts 與 drift 警告），或 `tickets.py next` 列出可細化、可開工、進行中、卡住的項目；也可直接問 Sofia「what's next?」。有人在 [#3290](https://github.com/bmad-code-org/BMAD-METHOD/issues/3290) 要求做視覺化介面，維護者回應：v7 可接 GitHub Issues、Jira、Linear、Trello 看進度，未來也許會做 UI，但目前沒排；社群有 Orca 外掛 [BMAD Tickets Viewer](https://github.com/bmad-code-org/BMAD-METHOD/discussions/3285) 把 ticket store 畫成看板。狀態值：`draft`、`ready-for-dev`、`in-progress`、`blocked`、`in-review`、`built`、`done`、`dropped`；v7.3 起 `in-review` 只由已 deprecated 的 build skill 或遷移寫入，`draft` 也屬舊值，但遷移時沒通過驗收條件比對的 story 仍會停在 `draft`（[升級指南](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/docs/start/upgrade-from-v6.md)）。
 - **完成權**：v6 的 code-review 在問題都處理後可把 story 改成 `done`。v7 的 build 停在 `built`，code-review 不改狀態，只有人或 orchestrator 能標 `done`。
 - **build 路徑**：v7 依預估大小選 `oneshot`（100 行以下，不停下來等核准；動到超過 5 個檔且不單純時會考慮升為 `full`）或 `full`（核准計畫後才動手）。**已被取代（2026-12-24）**：這套選路只剩 deprecated 的 `bmad-build`／`bmad-build-auto` 使用。v7.3 的 `bmad-agent-dev` 拿到 ticket、story 或 spec 就直接動手，不先寫程式計畫；只有互動模式下的純文字需求，才會先寫短 spec 等你同意。人工把關因此要提前到核准 story，或在指令裡寫明 `Halt after planning.`（[Build a Change](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/docs/build/build-a-change.md)、[契約文件](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/docs/reference/autonomous-loop-contract.md)；官方文件一手、未實測）。
 - **審查深度**：改為 `none`／`quick`／`thorough`／`auto`；build 預設 `quick`，code-review 預設 `thorough`。**已被取代（2026-12-24）**：v7.3 起深度改為 `low`／`medium`／`high`，Amelia 內建審查與獨立 code-review 都預設 `medium`，`none` 預設只有 Amelia 能用。沒設定過深度的專案，獨立 code-review 會從 `thorough` 降為 `medium`，想維持原深度要明設 `high`（[Review a Change](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/docs/build/review-a-change.md)；官方文件一手）。v6 的 Acceptance Auditor 在 v7 已移除。

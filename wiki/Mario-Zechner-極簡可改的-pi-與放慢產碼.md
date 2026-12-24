@@ -70,7 +70,7 @@ pi 被放進 OpenClaw 當 agent 核心之後，他的 repo 開始收到 OpenClaw
 
 ## 強度與限制
 
-- 講者是 pi 的作者，對 Claude Code 與 OpenCode 的批評是競品作者的個人觀察，描述的是演講當時的版本；各工具的 context 處理、hook 與權限機制之後可能已改，以官方文件為準。2026-12-24 查到兩處已不適用：OpenCode v2 沒有 `prune`，也不跑 language server、不回饋 LSP 診斷（[遷移文件](https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/migrate-v1.mdx)）；Claude Code 新增在自身程序內執行的 [mods](https://code.claude.com/docs/en/plugins/mods/overview)，可攔改工具呼叫與重畫介面，不過 command 型 hook 仍會另起 process。
+- 講者是 pi 的作者，對 Claude Code 與 OpenCode 的批評是競品作者的個人觀察，描述的是演講當時的版本；各工具的 context 處理、hook 與權限機制之後可能已改，以官方文件為準。2026-12-24 查到兩處已有變化：OpenCode v2 沒有 `prune`，也不跑 language server、不回饋 LSP 診斷（[遷移文件](https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/migrate-v1.mdx)）；Claude Code 新增在自身程序內執行的 [mods](https://code.claude.com/docs/en/plugins/mods/overview)，可攔改工具呼叫與重畫介面，不過 command 型 hook 仍會另起 process。
 - Terminal-Bench 的名次是特定月份的排行榜快照，他用來支持「設計尚未定型」，閱讀頁也註明這不能證明極簡 harness 在所有情境都較好。
 - 各家 system prompt 的 token 數是講者估計值；產碼行數與錯誤數是示意圖的假設值，不是量測。
 - 「公司把 token 用量當績效指標」「團隊連最重要的程式碼都審不完」是他聽同行說的，無出處，勿引用為調查結果。

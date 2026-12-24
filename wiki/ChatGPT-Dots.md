@@ -39,7 +39,7 @@ tags:
 - **推出期**：無法逐條檢視、刪除或修改 dot 的個別記憶，要清除只能整個 dot 重置。重置後，dot 產生的檔案與對話仍會保留。這不只是推出期的限制：[官方 FAQ](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs)到 2026-12-24 仍寫明使用者不能檢視、刪除或直接修改個別記憶。Enterprise 的管理端則可以透過 Compliance API [取得個人 dot 的記憶摘要](https://learn.chatgpt.com/docs/enterprise/dots-security)，在公司帳號使用時要知道這一點（官方文件一手）。
 - ~~這個按鈕的名稱，第三方說已從 Reset 改為 Delete，但本次透過代理讀到的 Help Center 仍寫 Reset，未能確認。~~ **已被取代（2026-10-29）**：官方 [learn.chatgpt.com Controls 頁](https://learn.chatgpt.com/codex/dots/controls)現有「Delete your dot」一節，按鈕名稱是 **Delete**（刪除 dot、無法復原），一手確認了第三方說法；對話、記憶、排程任務怎麼處理，官方只寫「看確認視窗」。上一條「重置後檔案與對話仍保留」是推出期 Reset 的說法，是否適用於 Delete，官方頁未寫明、未查證，Help Center 現況也沒有重讀，**引用前回官方確認**（強度中）。**已被取代（2026-12-24）**：[Help Center](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot) 現在寫明 Delete 的後果。dot 自己的記憶會開始刪除，主對話封存、不能再接續；它建立的檔案、Codex thread 與 ChatGPT 對話都會保留，已寫進 ChatGPT Memory 的內容要另外到 ChatGPT 的記憶設定處理，獨立的排程任務要自己逐一停掉。也就是說，刪掉 dot 不等於清乾淨（官方文件一手，與隱私 FAQ 一致）。
 
-這和 [[Mem0]] 記錄的「LLM 寫入時自行抽取事實，錯誤會自我放大」屬於同一類設計風險。dot 的情況更麻煩：推出期無法逐條清理，記憶還會回寫到主 ChatGPT。
+這和 [[Mem0]] 記錄的「LLM 寫入時自行抽取事實，錯誤會自我放大」屬於同一類設計風險。dot 的情況更麻煩：個別記憶無法逐條清理（到 2026-12-24 仍是），記憶還會回寫到主 ChatGPT。
 
 ## 方案、地區、平台（推出期，2026-10-15 查證）
 
@@ -135,7 +135,7 @@ OpenAI Developer Community 在 2026-10-13 有一篇[使用者轉貼](https://com
 
 ### 實測評分與廠商自測
 
-- [AI Agents Library 的實測](https://www.aiagentslibrary.com/blog/openai-dots-review/)（2026-09-30～10-01，Pro 帳號）：作者用自己的業務跑 10 項任務，平均 8.8/10，在她測過的 agent 中低於 Claude Cowork 9.3 與 ChatGPT Work 9.15，略高於 Gemini Spark 8.7。較穩的是平台比較、網頁建置、內容規劃與定期任務（各 9.8）；要盯的是會後跟進（7）、收件匣分流與試算表（各 7.5，試算表匯入 Google Sheets 後部分公式失效）。強度低到中：單一作者自評分、只測兩天，定期任務只跑過一次，作者自承測不出持久性與記憶。
+- [AI Agents Library 的實測](https://www.aiagentslibrary.com/blog/openai-dots-review/)（2026-09-30～10-01，Pro 帳號）：作者用自己的業務跑 10 項任務，平均 8.8/10，在她測過的 agent 中低於 Claude Cowork 9.3 與 ChatGPT Work 9.15，略高於 Gemini Spark 8.7；各產品跑的任務不同，作者說只能看方向、不是同場比較。較穩的是平台比較、網頁建置、內容規劃與定期任務（各 9.8）；要盯的是會後跟進（7）、收件匣分流與試算表（各 7.5，試算表匯入 Google Sheets 後部分公式失效）。強度低到中：單一作者自評分、只測兩天，定期任務只跑過一次，作者自承測不出持久性與記憶。
 - [MacStories 首週試用](https://www.macstories.net/stories/openais-dots-a-first-look/)（2026-10-02）：結論是「good but with caveats」，希望 dot 能自行跨多台 Mac 工作，並能分出多個專職 dot。單一作者、只用了幾天。
 - [OpenAI 的 dots system card](https://deploymentsafety.openai.com/expanding-dots-to-chatgpt-plus)：在刻意設計成對抗式的職場任務中，GPT-6.2 Sol 驅動的 dot 有 0.41% 的執行出現高嚴重度不當行為。這是廠商自測，量的是越權行為，不是任務完成率。
 
@@ -154,6 +154,6 @@ OpenAI Developer Community 在 2026-10-13 有一篇[使用者轉貼](https://com
 
 - [[LLM-方案定價與-coding-agent-比較]] — dot 只有 Pro 與 Business Premium 才有（**已被取代（2026-11-30）**：Plus 部分用戶、Business Standard、Enterprise／Edu／Healthcare 也已納入，見上方方案表；**已被取代（2026-12-24）**：Plus 不再只限部分用戶，[官方](https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/)稱 Plus、Pro、Business 全球可用，選方案時不必為了 dot 升級到 Pro），而且推出時出現了 Pro 500 這一層，該頁 2026-11-09 覆核已補記 Pro 三檔。dot 在 Codex 啟動的任務會吃同一份 Codex 額度。
 - [[長跑-Agent-的目標定義與計畫工具]] — dot 的「給目標＋設定自主規則＋持續推進」是該頁目標檔機制的產品化形態。但官方沒有公開停止條件或驗收判準怎麼定，該頁對 reward hacking 與走偏的警告同樣適用。
-- [[ChatGPT-dot-與-Grok-Bot-的互通管道]] — 延伸：dot 沒有公開 API 或 webhook 入口，要跟 Grok Bot 這類外部 agent 傳話只能借 Slack、email 或共用 app。**已被取代（2026-12-24）**：直接呼叫 dot 的公開 API 仍查無，但有事件入口。官方 [MCP Events](https://developers.openai.com/plugins/build/mcp-events) 支援 dots：自建一個支援事件的 MCP server 並做成 plugin，請 dot 訂閱後，server 就能用 webhook 送事件給它，dot 依你事先給的指示處理。要自己維護 server 與訂閱狀態，所依的協定仍是草案，且受 workspace 的 plugin 管控（官方文件一手，未實測，也沒查到有人用來串 Grok Bot）。
+- [[ChatGPT-dot-與-Grok-Bot-的互通管道]] — 延伸：dot 沒有公開 API 或 webhook 入口，要跟 Grok Bot 這類外部 agent 傳話只能借 Slack、email 或共用 app。**已被取代（2026-12-24）**：直接呼叫 dot 的公開 API 仍查無，但有事件入口。官方 [MCP Events](https://developers.openai.com/plugins/build/mcp-events) 支援 dots：自建一個支援事件的 MCP server 並做成 plugin，請 dot 訂閱後，server 就能用 webhook 送事件給它，dot 依你事先給的指示處理。要自己維護 server 與訂閱狀態，ChatGPT 依的又是 MCP Events 的早期草案（[Events 擴充規格](https://modelcontextprotocol.io/extensions/events/overview)本身已定案、仍標 Beta），日後可能要跟著改；另外受 workspace 的 plugin 管控（官方文件一手，未實測，也沒查到有人用來串 Grok Bot）。
 - [[常駐-Agent-的語音與系統入口]] — 延伸：dot 的通話、Apple 捷徑、Action Button、Apple Watch 入口，與 Grok Bot、Muse 的對照。
-- [[Mem0]] — 同屬「agent 自行累積記憶」的設計；dot 推出期無法逐條刪除記憶，與該頁的記憶污染問題屬於同類風險。
+- [[Mem0]] — 同屬「agent 自行累積記憶」的設計；dot 至今（2026-12-24）仍無法逐條刪除記憶，與該頁的記憶污染問題屬於同類風險。

@@ -22,7 +22,7 @@ Windows App 原本可把 agent 切到 WSL 執行，對話仍存在 Windows 的 `
 
 ## 本機設定（2026-10-13）
 
-WSL 的 `~/.zshrc`、`~/.bashrc`、`~/.profile` 已加入下方兩行。**已被取代（2026-12-24）**：`CODEX_HOME` 那行已在 2026-12-14 移除，只留 `CODEX_SQLITE_HOME`。WSL CLI 改回預設的 `~/.codex`，因為 Orca 的 hook 寫在那裡；它不再與 Windows App 共用設定、登入資料與新對話。舊索引仍留有 Windows 端的對話，清單上看得到不代表還在共用（依本機 shell 設定檔與其註解、WSL 索引內容）。以下是當時的設定：
+WSL 的 `~/.zshrc`、`~/.bashrc`、`~/.profile` 已加入下方兩行。**已被取代（2026-12-24）**：`CODEX_HOME` 那行已在 2026-12-14 移除，只留 `CODEX_SQLITE_HOME`。WSL CLI 改回預設的 `~/.codex`，因為 Orca（本機用來管理 worktree 與 agent 終端機的工具）的 hook 寫在那裡；它不再與 Windows App 共用設定、登入資料與新對話。舊索引仍留有 Windows 端的對話，清單上看得到不代表還在共用（依本機 shell 設定檔與其註解、WSL 索引內容）。以下是當時的設定：
 
 ```bash
 export CODEX_HOME="/mnt/c/Users/Joe/.codex"

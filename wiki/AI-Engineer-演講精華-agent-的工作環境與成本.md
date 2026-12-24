@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：agent 的工作環境與成本
 description: 綜合四場演講，對照憑證在哪裡接上請求、哪些狀態要能分支、重複糾正怎麼變成工具，以及成本要算到整件任務
 created: 2026-12-18
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -26,7 +27,7 @@ tags:
 
 三家平台各自走到同一個設計：agent 寫的程式碰不到真正的金鑰，請求離開時才由外部加上。
 
-- Vercel 的 eve 把 agent loop 與憑證放主機行程，沙箱只收指令；沙箱要打 GitHub 時，方向是讓外部 proxy 代加憑證（講者說還在進行中）。
+- Vercel 的 eve 把 agent loop 與憑證放主機行程，沙箱只收指令；沙箱要打 GitHub 時，方向是讓外部 proxy 代加憑證（演講當時講者說還在進行中）。2026-12-24 的現況：Vercel Sandbox 後端[已有正式文件](https://eve.dev/docs/concepts/security-model)，由沙箱的網路防火牆對指定網域代加認證標頭，金鑰不進沙箱。規則若含 `*` 全開，SSH 這類辨識不到網域的連線會[原樣放行](https://vercel.com/docs/sandbox/concepts/firewall)、不代加憑證，要擋就用不含 `*` 的允許清單（官方文件，未實測）。
 - 上一批 [[CJ-Avilla-用權限上限與事後稽核限制-agent]] 的 Claude Managed Agents 在 egress 注入。
 - [[Philipp-Schmid-用-Gemini-Managed-Agents-審查-PR]] 中，沙箱只讀到替代值，代理伺服器在目的地符合時才代入。
 
@@ -47,7 +48,7 @@ Leo 的門檻是「講到第三次」：程式慣例進 lint、操作流程用 P
 - **路由**：Kiely 要預測整件任務的成本，不是每 token 價格；路由本身的延遲也要算進去。
 - **快取**：簡單的追問可能該留給已有熱快取的貴模型；子 agent 要不要壓縮 context，看之後幾輪攤不攤得回。
 - **算力**：Kephart 讓不需要跑程式的回合用輕量 serverless，不必每則訊息都喚醒沙箱。
-- **最佳化**：GEMM 快了三分之一、整個模型沒變快；Kiely 要求候選 kernel 通過端到端檢查。
+- **最佳化**：Kiely 舉的假設例子裡，GEMM 快了三分之一、整個模型沒變快；他要求候選 kernel 通過端到端檢查。
 - **評估**：Kephart 的 session 評估同時斷言「用了工具」與「要求了核准」，只看答案對會漏掉兩種錯。
 
 ## 搬上共用環境前的檢查清單

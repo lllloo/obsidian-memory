@@ -11,9 +11,9 @@ tags:
   - automation
 ---
 
-2026-09-23 回答「有沒有像 Hermes gateway 那樣、但獨立不綁在 Hermes 內的東西」的 Query 回存。星數、授權、最後 push 為 GitHub API 當日查得；功能描述經 README 或官方文件複核，WebSearch 摘要未複核的不列。**強度**：目錄層事實「高」；未實測任何一套。
+2026-09-23 回答「有沒有像 Hermes gateway 那樣、但獨立不綁在 Hermes 內的東西」的 Query 回存。星數、授權、最後 push 為 GitHub API 當日查得（OpenAB 與 Switch 兩列為 2026-12-24 查得）；功能描述經 README 或官方文件複核，WebSearch 摘要未複核的不列。**強度**：目錄層事實「高」；未實測任何一套。
 
-**一句話**：Hermes 與 OpenClaw 的 gateway 是「gateway 內含 agent runtime」；獨立 gateway 是「gateway 外接既有 CLI agent」。多 agent 通吃的是 cc-connect；已用 tmux／herdr 跑 agent 的人零改動可接 ccgram（**「零改動」已被取代（2026-12-24）**：要先裝 hook，herdr 下還要重啟既有 agent，見「第二層」）；各家官方 channel 只綁自家。
+**一句話**：Hermes 與 OpenClaw 的 gateway 是「gateway 內含 agent runtime」；獨立 gateway 是「gateway 外接既有 CLI agent」。多 agent 通吃的是 cc-connect（2026-12-24 補：另有 OpenAB 與 Switch，見第一層表格）；已用 tmux／herdr 跑 agent 的人零改動可接 ccgram（**「零改動」已被取代（2026-12-24）**：要先裝 hook，herdr 下還要重啟既有 agent，見「第二層」）；各家官方 channel 只綁自家。
 
 ## 三層盤點
 

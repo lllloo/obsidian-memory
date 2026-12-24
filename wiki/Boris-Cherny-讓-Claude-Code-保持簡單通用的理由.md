@@ -63,7 +63,7 @@ SDK 的例子是事故分流：把 GCP log 用 pipe 餵給 `claude -p`，結果�
 
 Plan mode 在演講當天發表（[15:30](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=930s)）：按 `Shift+Tab` 切換，Claude 只提計畫、等核准，等於把第 3 點做成產品功能。
 
-現在的規劃功能不保證「核准前一定不動檔案」（[官方文件](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode)，2026-12-24，未實測）。plan mode 通常只擋檔案編輯工具，規劃時跑的 shell 指令仍可能改檔。在全螢幕模式、至少 110 欄寬的終端機，`/plan` 可能改開側欄，權限模式不變，Claude 規劃途中可以改檔，`Shift+Tab` 也會跳過 plan；這時要用 `claude --permission-mode plan` 啟動才會進 plan mode。
+現在的規劃功能不保證「核准前一定不動檔案」（[官方文件](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode)，2026-12-24，未實測）。plan mode 通常只擋檔案編輯工具，規劃時跑的 shell 指令仍可能改檔。在全螢幕模式、至少 110 欄寬的終端機，`/plan` 可能改開側欄，權限模式不變，Claude 規劃途中可以改檔，`Shift+Tab` 也會跳過 plan；要進真正的 plan mode，就用 `claude --permission-mode plan` 啟動，或到 `/plugin` 的 Built-in 分頁停用側欄外掛 `cc-plugin-plan`。
 
 Cherny 在 2026 年 2 月上架的[訪談](https://www.youtube.com/watch?v=PQU9o_5rHC4&t=1508s)說 plan mode「probably has a limited lifespan」，因為 Claude 開始會自己判斷何時該規劃；他同時說自己約 80% 的 session 仍從 plan mode 開始（口頭自述，依自動字幕）。
 

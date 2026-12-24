@@ -122,7 +122,7 @@ Joey Wang 是 Harvey（法律 AI 公司）的 engineering lead（[Background Age
 
 1. **先做 follow-up loop，而不是多開 agent**。在 GitHub repo 裝 Claude GitHub App，agent 開完 PR 後在該分支跑 `/autofix-pr`，讓 CI 失敗與 review 意見自動回到 agent 手上。前提是 CI 真的會擋你在意的問題，否則迴圈只是在把紅燈修成綠燈。merge conflict 它不會自己處理，要另外叫它 rebase。
    - **想連衝突一起處理**：在自己的 session 對已開的 PR 跑 [`/steward`](https://code.claude.com/docs/en/ship-command)（要先 review 就用 `/ship`），它會處理失敗的檢查、衝突與 review 意見，合併仍由人按。代價是 session 要開著、電腦不能睡、PR 分支要保持 checkout；官方警告，能合併到 base 或推到該分支的人，都可能藉此用你的憑證在你的電腦上執行程式，只在信任這些人時才跑。Team／Enterprise 組織另有公開 beta 的 [PR Steward](https://code.claude.com/docs/en/pr-steward)，在雲端做同樣的事，按 token 向組織計費（2026-12-24 官方文件，未實測）。
-   - **用 Codex**：官方文件裡沒找到同等的一鍵持續跟 PR 功能，要自己用[排程任務](https://learn.chatgpt.com/docs/automations)拼。ChatGPT 網頁與行動版的任務可由 GitHub PR 的 review、留言、commit 更新或合併觸發，但列出的事件不含 CI 失敗，CI 要靠定時檢查；Codex 的 PR 頁另有 [Checks 裡的 Fix](https://learn.chatgpt.com/docs/code-review)，把失敗的檢查帶進對話，仍要人送出（2026-12-24 官方文件，未實測）。
+   - **用 Codex**：官方文件裡沒找到同等的一鍵持續跟 PR 功能，要自己用[排程任務](https://learn.chatgpt.com/docs/automations)拼。ChatGPT 網頁與行動版的任務（限部分方案）可由 GitHub PR 的 review、留言、commit 更新或合併觸發，但列出的事件不含 CI 失敗，CI 要靠定時檢查；Codex 的 PR 頁另有 [Checks 裡的 Fix](https://learn.chatgpt.com/docs/code-review)，把失敗的檢查帶進對話，仍要人送出（2026-12-24 官方文件，未實測）。
 2. **自動合併只開給有 required checks 的 repo**。演講的流程是「核准後才自動合」，不是跳過 review。沒設 required status checks 的 repo，auto-merge 等於沒有閘門。
 3. **把常用動作做成 CLI 或腳本**。只能在 UI 點的事（開 PR、開 auto-fix、發佈），agent 就無法替你串起來。個人層次的對應是：用 `gh`、`claude -p`、`claude --cloud "<任務>"` 這類可程式化入口，讓一個協調 session 能批次派工。
 4. **派工前先設上限**。自己寫批次派工腳本時，用 `xargs -P N` 或類似機制限制同時數量；N 從你能審的量決定，而不是從機器跑得動的量決定（盯著的通常只有 2–4 個，見下方張力）。

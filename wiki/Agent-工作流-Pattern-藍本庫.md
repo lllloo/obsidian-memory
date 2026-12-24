@@ -2,7 +2,7 @@
 title: Agent 工作流 Pattern 藍本庫
 description: 設計 agent skill 時的 pattern 挑選清單：每項附定義、適用、失效條件、出處與強度，並收錄選用決策樹與被查證否決的組合宣稱
 created: 2026-07-17
-updated: 2026-10-13
+updated: 2026-12-24
 verified: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
@@ -32,7 +32,7 @@ tags:
 ## 第一層：選用 gate（在挑 pattern 之前先過）
 
 - **複雜度為最後手段**（Anthropic，3-0）：預設用單次優化過的 LLM call（配 retrieval 與 in-context examples），只在簡單方案**可證明不足**時才加多步 agentic 系統。原文三處重述，其中「adding complexity _only_ when it demonstrably improves outcomes」。注意這條是**實證性而非教條性**——它預設了你有評估基礎設施；沒有評測就沒有「demonstrably」，這條 gate 會退化成口號。（強度：規範性建議＝中）
-- **先極大化單 agent、必要才多 agent**（OpenAI，3-0，Anthropic 獨立同向佐證）：分家由**可量測的複雜度**而非概念切分的美感決定。（強度：規範性建議＝中，但兩家獨立收斂提高可信度）這條 gate 的深度版見 [[Context-優先與多-agent-的適用邊界]]——該頁以 Cognition 的單執行緒原則與 MAST 失敗實證，給出「可平行／讀重於寫／協調確定」三條比「可量測複雜度」更可操作的分家判準。
+- **先極大化單 agent、必要才多 agent**（OpenAI，3-0，Anthropic 獨立同向佐證）：分家由**可量測的複雜度**而非概念切分的美感決定。（強度：規範性建議＝中，但兩家獨立收斂提高可信度）這條 gate 的深度版見 [[Context-優先與多-agent-的適用邊界]]——該頁以 Cognition 的單執行緒原則與 MAST 失敗實證，給出「可平行／讀重於寫／協調確定」三條比「可量測複雜度」更可操作的分家判準。其中「讀重於寫」**已被取代（2026-12-24）**：它只是輔助線索，先看任務能否拆成互不依賴的部分，再看協調是否確定且有彙整前驗證、寫入邊界是否分得開。跨任務對照實驗中，可拆的金融分析最多 +80.8%，步驟環環相扣的規劃任務最差 −70%（[arXiv 2512.08296](https://arxiv.org/abs/2512.08296)，260 組配置，preprint）。
 
 ## 第二層：workflow / agent 分野
 
@@ -44,7 +44,7 @@ tags:
 
 ### A. Anthropic 骨架
 
-五種 workflow pattern——prompt chaining、routing、parallelization（含 **sectioning** 與 **voting** 兩變體）、orchestrator-workers、evaluator-optimizer——加上 autonomous agents，另有 **augmented LLM**（LLM＋retrieval／tools／memory）作為**先於五者呈現的獨立基礎元件**，藍本庫應單獨收錄為第六元素、不可折進五項內。各項的完整適用時機見 [[Building-Effective-Agents-Anthropic]]，此處不重述。routing 一格另有專用模型路線（[[Jev-與-System-One-模型]]），但換用前仍受本頁選用 gate 約束——該頁第四節「無人拿它對上 fine-tuned encoder」正是「複雜度為最後手段」的具體缺口。
+五種 workflow pattern——prompt chaining、routing、parallelization（含 **sectioning** 與 **voting** 兩變體）、orchestrator-workers、evaluator-optimizer——加上 autonomous agents，另有 **augmented LLM**（LLM＋retrieval／tools／memory）作為**先於五者呈現的獨立基礎元件**，藍本庫應單獨收錄為第六元素、不可折進五項內。各項的完整適用時機見 [[Building-Effective-Agents-Anthropic]]，此處不重述。routing 一格另有專用模型路線（[[Jev-與-System-One-模型]]），但換用前仍受本頁選用 gate 約束——該頁第四節「無人拿它對上 fine-tuned encoder」正是「複雜度為最後手段」的具體缺口。**已被取代（2026-12-24）**：已有人測過，原方法用標註資料訓練的 38 個測試集，零樣本直接用的 Jev 只取代 4 個；所以已有訓練好的分類器就先別換，沒有標註、標籤意思直白時才值得直接試（[arXiv 2611.20191](https://arxiv.org/abs/2611.20191)，單一 preprint）。
 
 **這是骨架，不是完整分類法。** 原文明言「These building blocks aren't prescriptive」「common patterns... we've seen in production」。直接後果：**ReAct、plan-act-reflect、human-in-the-loop、adversarial verification、loop-until-dry 都不在這五項內**，須另行溯源（見下）。可寫「權威骨架」，不可寫「權威完整分類法」。
 
@@ -126,7 +126,7 @@ tags:
 
 - 骨架原文：[[Building-Effective-Agents-Anthropic]]——本頁的 Anthropic 五項不重述其適用時機，僅補「這是骨架非完整分類法」的邊界與跨來源對照。
 - 綜述定位：[[Agent-Harness-Engineering-框架綜述]]——本頁是該綜述的**挑選視角切片**：綜述講 harness 工程的時間線與框架演進，本頁只回答「設計時該挑哪個 pattern、它什麼時候會壞」。
-- 失效實證的深度版：[[Context-優先與多-agent-的適用邊界]]——本頁「多 agent 誤配 peer input」的失效條目，該頁以 MAST 的 1,642 traces 實證給出更完整的失敗分類與適用域判準；兩頁的 MAST 引用應保持一致。
+- 失效實證的深度版：[[Context-優先與多-agent-的適用邊界]]——本頁「多 agent 誤配 peer input」的失效條目，該頁以 MAST 的 1,642 traces 實證給出更完整的失敗分類，適用域判準則主要依據跨任務對照實驗（見第一層）；兩頁的 MAST 引用應保持一致。
 - orchestrator-worker 的生產級落地：[[多智能體研究系統-Anthropic]]——本頁把 orchestrator-worker 與 parallelization 的分界定在「子任務能否事先定義」，該系統正是「不能事先定義」側的實例（lead 動態拆解、平行 subagent、綜合結果）。
 - 評測基礎設施的必要性：[[AI-自主工作流的實證檢驗]]——本頁第一層 gate 的「demonstrably improves outcomes」預設了評估基礎設施，該頁給出「驗證迴路必要但不充分」（測試本身可被 agent 篡改）的獨立證據，是這條 gate 的現實折扣。
 - evaluator-optimizer 的領域落地：[[設計品質的可量化檢測]]——本頁 evaluator-optimizer 的可組合性欄位是空的，該頁提供了一個實際跑起來的閉環（自動化檢測當 evaluator）作為參考實例。

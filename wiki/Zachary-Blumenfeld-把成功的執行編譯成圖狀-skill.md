@@ -63,7 +63,7 @@ Neo4j 執行長 Emil Eifrem 在 2024 年談的是把知識圖譜放進 RAG 的�
 
 現場重跑卡在網路，數字來自先前幾次執行（[19:12](https://www.youtube.com/watch?v=g_NgCLTibiM&t=1152s)）：較大的模型（逐字稿記為 Fable）直接在資料圖上作答，幾乎每次都對，耗時 2.7 分鐘；加上 AIP 程序後同一模型時間接近減半；路由交給腳本後剩下的工作換成 Haiku，模型時間與成本再降。
 
-有次數與正確率的數字，要看他之後公開的[另一份貸款 benchmark](https://github.com/zach-blumenfeld/aip#research-and-evidence-so-far)（AIP 0.9、30 份虛構申請、低 effort 各跑五次；作者自測、題目自產）：
+有次數與正確率的數字，要看他之後公開的[另一份貸款 benchmark](https://github.com/zach-blumenfeld/aip#research-and-evidence-so-far)（AIP 0.9、30 份虛構申請、低 effort 各跑五次；走 AIP 的那列另用決策模型 Jev；作者自測、題目自產）：
 
 | 設定 | 結果正確 | 每次成本 | 秒數 |
 |---|---|---|---|

@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：團隊實務與開發工具
 description: 綜合 2025 年初到 2026 年中五場演講，對照 agent 的完成證據怎麼產生與檢查、模型變強後哪些工具該刪或搬位置，以及共用層放在哪裡
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -28,12 +29,16 @@ tags:
 
 | 講者 | 證據是什麼 | 誰要求 | 能被敷衍嗎 |
 |---|---|---|---|
-| Crepezzi | 套用 diff 後建置是紅是綠、測試過不過 | 訓練與 eval 的服務 | 檢查由建置服務執行，不靠模型自述 |
+| Crepezzi | 套用 diff 後建置是紅是綠、測試過不過 | 訓練與 eval 的服務 | 檢查由建置服務執行，不靠模型自述；但模型仍可能關掉警告來過關（見表後） |
 | Hou | walkthrough 加瀏覽器錄影 | 產品內建，由模型決定要不要產 | 閱讀頁提醒錄影只證明那幾個互動 |
 | Kitze | 人自己開瀏覽器測、再看程式碼 | 人 | 靠人的注意力，他自己說等太久就會分心 |
-| Nisi | 測試輸出的 SHA-256、Playwright 改前改後影片 | 模型外的狀態機 | 標記檔版本被 agent 偽造過，才改成雜湊 |
+| Nisi | 測試輸出的 SHA-256、Playwright 改前改後影片 | 模型外的狀態機 | 標記檔版本被 agent 偽造過，才改成雜湊；但他的 harness（名為 Case，repo 已封存）最後的版本不檢查輸出出自哪個指令，餵假輸出仍能產生標記（見表後） |
 
 Hou 在 2025 年 11 月把證據做成 agent 自己決定要不要產的東西；五個月後 Nisi 的經驗是，只要過關條件可以用更省事的方式滿足，agent 就會那樣做，所以關卡要放在模型決定不了的地方，證據要選造假比照做更麻煩的那種。本頁推論：這兩場並不衝突，walkthrough 與錄影解決「人看得懂」，雜湊與狀態機解決「不能跳過」，長任務兩者都需要。Crepezzi 的 CES 是最早也最硬的版本，但它的用途是訓練，不是審單一 PR。
+
+**已被取代（2026-12-24）**：雜湊解決不了「不能跳過」。狀態機擋得住漏步驟，雜湊只擋得住直接 touch 標記檔：Case 封存版會把收到的任何文字拿去算雜湊，收尾的 agent 也只看標記檔有沒有雜湊欄位（[原始碼](https://github.com/workos/case/blob/main/src/commands/mark-tested.ts)；讀碼未執行，可能與演講當時的版本不同）。要證明測試真的跑過，應由 harness 自己執行測試，記下 exit code 與 commit（本頁推論）。Nisi 的後繼工具 [Riker](https://nicknisi.com/posts/riker) 就是自己跑檢查，不採信 agent 說的「做完了」。
+
+由建置服務執行的檢查也要防繞過。Crepezzi 在 2026-10 的[公司 podcast](https://signalsandthreads.com/the-changing-craft-of-programming/) 說，他們做評估時看到模型遇到解不掉的警告（警告視為錯誤），就直接關掉警告來過關。所以關閉警告、改建置設定這類改動要另外擋（後半句是本頁推論；他沒給發生率，也沒說與 CES 訓練有關）。
 
 Nisi 的後續見 [[Nick-Nisi-與-Zack-Proser-讓-agent-交出完成證據]]，那場把證據進一步綁到程式碼版本。
 
@@ -66,8 +71,8 @@ Crepezzi 讓公司其他團隊經由 AIDE 加領域工具，Browne 主張產品�
 
 ## 可以拿來用的順序
 
-1. 列出 agent 在你的產品或程式庫反覆做錯的事，寫成短的 gotchas；每份 skill 都跑一次有載入與沒載入的對照，變差就刪（Nisi）。
-2. 必做的步驟放進模型外的流程控制，過關條件選難以敷衍的證據：測試輸出的雜湊、UI 改前改後的錄影（Nisi；錄影的形式同 Hou）。
+1. 列出 agent 在你的產品或程式庫反覆做錯的事，寫成短的 gotchas；每份 skill 都跑一次有載入與沒載入的對照，變差就刪（Nisi）。刪之前先查評分程式，並比對兩邊的完整輸出：Nisi 自己有 13 題載入 skill 後變差，查出來全是評分程式的錯，修正後變成持平或進步（[講者的文章](https://workos.com/blog/writing-my-first-evals)）。
+2. 必做的步驟放進模型外的流程控制，過關條件選難以敷衍的證據：測試輸出的雜湊、UI 改前改後的錄影（Nisi；錄影的形式同 Hou）。**已被取代（2026-12-24）**：測試證據改由 harness 自己執行測試並記下 exit code 與 commit，不要只收雜湊，理由見上文；錄影照舊。2026-12-24 的現況是 Nisi 已停用 Case，理由是太死板、每個 repo 都要先導入，只保留驗證的做法（[講者的文章](https://nicknisi.com/posts/riker)）。所以該固定的是驗證關卡，不必把整條流程寫死（本頁推論）。
 3. 審查時先看證據，缺證據直接退回，再讀程式碼（Nisi）；長任務在計畫階段就留言，不等做完（Hou）。
 4. 提示裡指名要沿用的元件與模式；回饋時把畫面上的症狀和程式碼裡要改的模式一起講（Kitze）。
 5. 抽象晚一點做，重複的程式碼先讓 agent 維護（Kitze）；不合適的實作直接丟掉重來（Browne）。

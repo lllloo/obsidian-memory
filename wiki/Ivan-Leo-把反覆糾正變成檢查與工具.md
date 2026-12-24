@@ -40,7 +40,7 @@ HTML 投影片轉 PowerPoint 的例子：他不懂轉換器怎麼運作，但讓
 
 每個遠端對話有自己的 VM，偏好設定（skill、hook、規則）在 app、CLI 與編輯器擴充間共用。共用偏好和共用執行環境是兩件事。
 
-共用靠的是本機磁碟，不會自動帶到遠端：累積的規則與 skill 要 commit 進附加的 repo（`AGENTS.md`、`.agents/skills`），個人 skill 要另外上傳；文件沒說 hook 在遠端會不會跑。遠端權限也另外算，預設執行指令不先詢問（[官方文件](https://antigravity.google/docs/remote-agents/)，2026-12-24 查，未實測）。
+2026-12-24 的現況：只裝在本機的 skill 不會帶到遠端。遠端會載入附加 repo 裡的 `AGENTS.md`、`GEMINI.md` 與 `.agents/skills`，以及遠端 `~/.gemini` 目錄裡的規則；個人 skill 要另外上傳，文件沒說 hook 在遠端會不會跑。遠端權限也另外算，預設執行指令不先詢問（[官方文件](https://antigravity.google/docs/remote-agents/)，未實測）。
 
 他每天收工時口述做了什麼、卡在哪，存成 Markdown。半年後要寫考績，讓 agent 讀這些紀錄，幾分鐘就產出段落，裡面有從合併 PR 清單重建不出來的細節。Grill Me skill 讓 agent 反問，挖出沒寫下來的依賴和潛規則。
 

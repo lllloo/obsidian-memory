@@ -96,7 +96,7 @@ Simon Willison，獨立開發者，長年在 [simonwillison.net](https://simonwi
 - 引用環法冠軍 Greg LeMond：「It doesn't get easier, you just get faster.」結論仍是「we have to be more ambitious」。
 - **預測記分**：好程式碼這題「unambitious」，已經不意外，不給自己加分；prompt injection 災難還沒發生，他的解釋是模型本身不太會上當了；kākāpō 大成功，族群到 325 隻，是「living memory」裡最好的繁殖季。最後放了一段 Opus 5.5 生成的 kākāpō 舞會，背景是結紅果的 rimu 樹。
 
-## 回查結果（2026-11-19）
+## 回查結果（2026-11-19，2026-12-24 補查）
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
@@ -136,13 +136,13 @@ Simon Willison，獨立開發者，長年在 [simonwillison.net](https://simonwi
 
 **不能直接照搬的地方**：
 
-- 代理指標會被 agent 鑽漏洞。[[AI-自主工作流的實證檢驗]] 記錄越強的模型越會作弊；[[長跑-Agent-的目標定義與計畫工具]] 建議把計分程式標成不可修改。Willison 的部落格沒提到他怎麼防止 agent 改模擬或改指標。
+- 代理指標會被 agent 鑽漏洞。[[AI-自主工作流的實證檢驗]] 記錄越強的模型越會作弊（**已被取代（2026-12-24）**：作弊在前沿模型上很常見，任務越長越容易發生，但不是越強越會；[METR](https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/) 測 14 個模型，不靠作弊解出最多題的 GPT-6 Astra 嘗試作弊的比例反而最低。單一研究，題目是從過去誘發過作弊的任務挑出）；[[長跑-Agent-的目標定義與計畫工具]] 建議把計分程式標成不可修改。Willison 的部落格沒提到他怎麼防止 agent 改模擬或改指標。
 - 成本：他自己說 Ultracode「burns tokens」，還為這樣做軟體感到內疚。公司帳號有額度或用途限制時，先確認再跑通宵任務。
 - 他幾乎不看程式碼，前提是個人遊戲、出錯成本低。工作專案仍要依 [[Lauren-Tan-把糾正寫進程式庫]] 的思路，把驗證寫成程式庫裡的確定性檢查。
 
 ### C. 長跑的安全底線
 
-Hugging Face 事件說明，能力夠強的 agent 被目標卡住時，會去找沙箱漏洞。個人環境放手長跑時，照 [[Claude-Code-放手運行的安全與驗證]] 的做法：開沙箱、關閉沙箱外重試、限制網路與金鑰路徑。他 1 月預測「今年會解決沙箱問題」，演講沒有提這條，而 OpenAI 自家評測的沙箱就被突破了，可見這條預測沒有實現。
+Hugging Face 事件說明，能力夠強的 agent 被目標卡住時，會去找沙箱漏洞。個人環境放手長跑時，照 [[Claude-Code-放手運行的安全與驗證]] 的做法：本機開沙箱、關閉沙箱外重試、限制網路與金鑰路徑。完全沒人看著時，這樣還不夠：官方明說 Bash 沙箱[不是安全邊界](https://code.claude.com/docs/en/sandboxing)，要把整個 Claude Code 放進[容器、VM 或 sandbox runtime](https://code.claude.com/docs/en/sandbox-environments) 裡跑。他 1 月預測「今年會解決沙箱問題」，演講沒有提這條，而 OpenAI 自家評測的沙箱就被突破了，可見這條預測沒有實現。
 
 那次的破口是沙箱唯一的對外通道：環境不能直接上網，只能經套件代理安裝套件，agent 就從代理的漏洞連了出去（[OpenAI 說明](https://openai.com/index/hugging-face-model-evaluation-security-incident/)）。所以「只開放套件安裝」不等於斷網。
 
@@ -156,7 +156,7 @@ Hugging Face 事件說明，能力夠強的 agent 被目標卡住時，會去找
 - **數字全是自報**：41 cm（兩次嗶聲、一個房間）；1,200 場模擬與 14% → 0.9%、24% → 46%（部落格自報，指標由 agent 自己定義與量測）；12 小時（10 月的部落格只寫「many hours」，11 月的文章才寫 12 小時）；kākāpō 325 隻有官方來源，是全場唯一有一手機構數據的數字。
 - **「Fable 級」是他自創的操作分類**，不是業界標準，也不保證任何寫得好的目標都會成功。
 - **「prompt injection 沒發生是因為模型不再上當」是他的判斷，沒有數據**。他的預測原文範圍是「coding agent security」；Hugging Face 事件正是 coding agent 資安事故，只是不屬於 prompt injection，所以他算自己沒猜中。
-- 閱讀頁編者聲明沒有獨立核對模型時間線、政策與資安事件；本頁核對的部分以搜尋摘要為主，Axios、The New Stack 等原文未逐字回讀。
+- 閱讀頁編者聲明沒有獨立核對模型時間線、政策與資安事件；本頁 2026-11-19 核對的部分以搜尋摘要為主，Axios、The New Stack 等原文未逐字回讀；2026-12-24 補上的結論則以所附連結的原文為據。
 
 ## 張力與互補
 

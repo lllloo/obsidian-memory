@@ -258,7 +258,7 @@ gateway 有左邊、engine 有右邊，**沒有人兩邊都有**，所以 admiss
 ## 與既有頁的關係與張力
 
 - **[[David-Abitbol-Revolut-讓兩千名工程師預設用自架-GLM]] 是沒談 admission 的實例**：Revolut 以首 token 等待超過 5 秒就會被抱怨為界，靠調 context 上限、tensor parallelism 與 cache hit 撐住固定的 GPU；演講沒談容量不足時怎麼拒絕請求。
-- **補 [[Rohan-Pandey-用貝氏最佳化找-serving-設定]] 的另一半**：Pandey 調的是 engine 本身的設定、用 goodput 當目標；這場處理 engine 前面「該不該讓 request 進來」。兩場都用 goodput，但這場把**被拒絕的 request 算進分母**，正好回答 Pandey 頁指出的「goodput 沒交代 SLO 就無法判斷意義」：分母怎麼定同樣要揭露。兩頁的調參結果都要以「這組流量與硬體」為條件。
+- **補 [[Rohan-Pandey-用貝氏最佳化找-serving-設定]] 的另一半**：Pandey 調的是 engine 本身的設定、用 goodput 當目標；這場處理 engine 前面「該不該讓 request 進來」。兩場都用 goodput，但這場把**被拒絕的 request 算進分母**，正好回答 Pandey 頁指出的「goodput 沒交代 SLO 就無法判斷意義」：分母怎麼定同樣要揭露。**已被取代（2026-12-24，僅 Pandey 沒交代 SLO 的部分）**：他口頭沒說，但[報告畫面](https://ai.engineer/talks/cWrYEBlWpcY-stop-shipping-llm-settings-that-only-win)有列出四種流量各自的 TTFT／TPOT 上限，仍未公開的是四種流量的權重；「分母怎麼定同樣要揭露」不變。兩頁的調參結果都要以「這組流量與硬體」為條件。
 - **和 [[Girish-Konda-把-sub-agent-當分散式系統]] 是同一個問題的兩端**：Konda 從 orchestrator 端說「無界 fan-out 時下游用 429／503 推回，但 orchestrator 看不到推回」；這場從 server 端說「要回 agent 能照做的錯誤碼」。合起來是一個完整的 backpressure 迴圈：server 要回清楚的碼，client 要讀懂並減速。Konda 頁「容量必須在非同步啟動之前預留」也和這場「在 admit 之前決定」同構。
 - **和 [[Joey-Wang-agent-量放大後壞掉的周邊系統]] 互相印證**：Wang 說 agent 量放大後壞的是周邊系統（叢集容量、佇列），Harvey 用每人併發上限與保留互動名額處理；那是在 agent 平台層做 admission，這場是在 inference 層做。兩者都主張「以 session／人為單位限制併發」比單純數請求更有用，但都是單一團隊的經驗。
 - **「看得到的指標不一定會動」與 [[LLM-as-judge-知識庫頁面評分]] 同類**：一個量測若在你的條件下永遠不變，報出來的結果看起來正常其實沒意義；這場的 signal liveness 與那頁「評分規則決定結果可信度」是同一種警覺。

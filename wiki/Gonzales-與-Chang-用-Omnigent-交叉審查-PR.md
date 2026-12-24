@@ -43,7 +43,7 @@ Polly 讓 Claude Code 和 Codex 各自看同一份 Notebin 匯出功能的 diff�
 3. 測試步驟不帶模型金鑰。測試失敗時發診斷，通過才交出修改建議。回頭看[53:36 的修法](https://www.youtube.com/watch?v=TqWEJhxcWzk&t=3216s)，要同時查持有人篩選條件與第二位持有人的反例。
 4. [56:44](https://www.youtube.com/watch?v=TqWEJhxcWzk&t=3404s) 畫面能看到搜尋要求遭拒，工作仍繼續。若只看工作成功，就分不出「沒嘗試」與「嘗試後被攔」。[專案說明](https://github.com/omnigent-ai/agentic-sdlc-workshop#policy-scope-and-safety)也限定個別工具規則的適用範圍，不能當成整個執行環境的隔離保證。
 
-把這套流程搬進自己的 repo 前要補兩件事。Omnigent 0.18.0 以前，內建的 GitHub 與工作目錄規則會被部分 shell 指令繞過（[官方資安公告](https://github.com/omnigent-ai/omnigent/security/advisories/GHSA-m3m2-42jg-grrv)），要用已修正的版本；工作坊固定的 0.20.0 已含修正。修補 agent 的[設定](https://github.com/omnigent-ai/agentic-sdlc-workshop/blob/main/agents/repair/config.yaml)是 `sandbox: {type: none}`，等於沒有沙箱，要另外加上隔離。
+把這套流程搬進自己的 repo 前要補兩件事。Omnigent 0.18.0 之前的版本，內建的 GitHub 與工作目錄規則會被部分 shell 指令繞過（[官方資安公告](https://github.com/omnigent-ai/omnigent/security/advisories/GHSA-m3m2-42jg-grrv)），要用已修正的版本；工作坊固定的 0.20.0 已含修正。修補 agent 的[設定](https://github.com/omnigent-ai/agentic-sdlc-workshop/blob/main/agents/repair/config.yaml)是 `sandbox: {type: none}`，等於沒有沙箱，要另外加上隔離。
 
 ## 不能從這次比較推出什麼
 

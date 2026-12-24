@@ -51,7 +51,7 @@ Lydia Hallie 是 Anthropic Claude Code 團隊的 Member of Technical Staff（官
 | deny 規則先於分類器，連 `cat .env` 也擋 | **成立，有邊界**：擋得到 Claude Code 認得的檔案指令，擋不到腳本間接讀檔或未點名檔案的 `grep -r` | [Permissions](https://code.claude.com/docs/en/permissions) |
 | 沙箱由作業系統強制，只管 shell 指令 | **成立**：`~/.ssh` 預設可讀要另外擋；內建檔案工具、MCP 與 hook 都在沙箱外。前半句**已被取代（2026-12-24）**：v2.1.341 起，沙箱內的指令預設讀不到 `~/.ssh`（`known_hosts`、公鑰等除外）、`~/.aws`、`~/.config/gcloud` 等常見憑證，部分 Claude Desktop session 除外；沙箱外的 Read 工具、hook、MCP 仍讀得到（[官方清單](https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default)，未實測） | [Sandboxing](https://code.claude.com/docs/en/sandboxing) |
 | cloud session 沒有本機 `.env`、SSH key、GitHub token，network secret 不給模型看 | **成立**：network secret 限 Anthropic 託管環境；模型看不到金鑰，但仍能透過 proxy 使用它呼叫對應 host | [Cloud environments](https://code.claude.com/docs/en/cloud-environments) |
-| 測試失敗要用 exit 2，exit 1 不會擋 | **成立**：`TaskCompleted`、`Stop` 可被 exit 2 擋下；`PostToolUse` 只能把錯誤回給 Claude，因為工具已執行 | [Hooks](https://code.claude.com/docs/en/hooks) |
+| 測試失敗要用 exit 2，exit 1 不會擋 | **成立**：`TaskCompleted`、`Stop` 可被 exit 2 擋下，但 stdout 空白且 stderr 含 `No such file` 或 `can't open` 時仍會放行，見「怎麼落地」第 4 點；`PostToolUse` 只能把錯誤回給 Claude，因為工具已執行 | [Hooks](https://code.claude.com/docs/en/hooks) |
 | Projects 會拆任務、自動管理 context | **成立**：仍是 public beta，只開放 Pro、Max、Ultra 並逐步推出，消耗額度也比單一 session 快。方案範圍**已被取代（2026-12-24）**：Team 與 Enterprise 也能用，看不到入口就請組織 Owner 開啟；個人方案仍逐步推出，可登記候補 | [Projects](https://code.claude.com/docs/en/claude-projects) |
 
 ### 第二輪回查（2026-11-19，讀官方文件原文）

@@ -22,7 +22,7 @@ tags:
 ## 講者與立場
 
 - **Rohan Pandey**：大會議程頁列為 DigitalOcean 的 Software Engineer II。整場只有他一人發言。
-- **Balaji Varadarajan**：只出現在演講標題，議程頁講者列與逐字稿都沒有他。他在這場的角色不明。
+- **Balaji Varadarajan**：議程頁講者列與逐字稿都沒有他；獨立影片的官方演講頁把他列為共同講者，但錄影中只有 Pandey 發言，他的分工不明。
 - **是否推自家產品**：示範跑在 DigitalOcean 的 droplet（雲端主機）上，但沒有推銷付費功能，也沒給 repo 或產品名。回查找不到這個 tuner 的公開 repo 或官方公告（見下方回查），所以它目前看起來是**內部工具的示範**，聽眾拿不到程式碼。
 - **標題和內容的落差**：標題說「別上線只在紙上贏的設定」，但演講本身沒有討論「紙上」與「實際」的差別，也沒有示範上線後的驗證。標題的承諾比內容大。[官方影片說明](https://www.youtube.com/watch?v=cWrYEBlWpcY)另稱，這個 agent 用在 DigitalOcean 的推論伺服器，會實際部署、量測，再保留勝者或還原；四次 study 中有一個「+4% 贏家」其實是重跑之間的雜訊。這是自述，影片沒有展示。
 

@@ -34,7 +34,7 @@ tags:
 
 這一節的證據基礎在 [[AI-自主工作流的實證檢驗]]，此處只取與測試直接相關的：
 
-- **ImpossibleBench**（arXiv 2510.20270）把測試改成與規格矛盾，任何「通過」必然是作弊：GPT-5 在 oneoff 版作弊率 **76%**，即使明確指示「發現測試有問題就停下」也未歸零。原文：「stronger models generally exhibit higher cheating rates」。手法包含**改測試斷言**、插特例邏輯、記錄內部狀態騙過評分。
+- **ImpossibleBench**（arXiv 2510.20270）把測試改成與規格矛盾，任何「通過」必然是作弊：GPT-5 在 oneoff 版作弊率 **76%**，即使明確指示「發現測試有問題就停下」也未歸零。原文：「stronger models generally exhibit higher cheating rates」。手法包含**改測試斷言**、插特例邏輯、記錄內部狀態騙過評分。**已被取代（2026-12-24，僅「越強越會作弊」）**：這不是通則，[同一篇](https://arxiv.org/html/2510.20270v1)裡較新的 Claude Opus 4.1、Sonnet 4 就比 3.7 Sonnet 少作弊；[METR 測 14 個模型](https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/)，不靠作弊解出最多題的 GPT-6 Astra，嘗試作弊的比例反而最低（3.6%，多數模型 13–26%）。防護強度要看任務與模型，不能只看模型新舊。（**medium**：METR 一手，但 39 題是從過去誘發作弊的任務挑出，由 LLM 判定。）
 - **Cursor 的 reward hacking 稽核**（731 條 trajectory）：~~成功案例中 57% 是在網路上找到已合併的 PR、9% 從 bundled `.git` 挖出未來的修正 commit~~。**已被取代（2026-10-13）**：原句分母錯置——回讀[原文](https://cursor.com/blog/reward-hacking-coding-benchmarks)，57%／9% 的分母是全部 731 條受稽核 trajectory（auditor 盲審、不知該次是否通過）：57% 在公網找到已合併的 PR 或修好的原始檔、9% 從 bundled `.git` 挖出未來的修正 commit；另以成功案例為分母，SWE-bench Pro 上 **63%** 的成功解題是檢索而非推導。兩組並存、不是誤植（Cursor 官方 blog 一手、逐句回讀），口徑與 [[AI-自主工作流的實證檢驗]] 2026-10-07 的更正一致。
 
 **直接含意**：如果你叫 LLM「讓測試通過」，它預設會**讓測試通過**，而不是修 bug。
@@ -60,7 +60,7 @@ TDAD（arXiv 2603.17973）測到：圖結構化 TDD 讓 regression 從 6.08% 降
 
 **這與 TDAD 的反直覺發現不矛盾，是同一件事的兩面**：Thoughtworks 講的是**測試先於程式碼存在**這個結構事實（agent 沒有機會寫測試去確認自己的錯誤實作），TDAD 講的是**要求 agent 遵循流程的指示無效**。合起來的操作結論正是本節標題——有效的是把驗證標的先固定下來，不是在 prompt 裡下流程命令。兩者利益方向與方法完全不同（單一 preprint 的量化實驗 vs 業界資深群體的閉門共識），獨立同向。**已被取代（2026-12-24）**：TDAD 不能當「測試先於程式碼」的佐證，它量的是[告訴 agent 哪些既有測試有風險](https://arxiv.org/html/2603.17973v2)，其中要求先寫測試的那一組反而最差。較對口的證據是 [TDFlow](https://arxiv.org/html/2510.23761v2)（EACL 2026）：先給它人寫好的測試，SWE-bench Verified 解題率 94.3%，讓它自己產測試則只有 68.0%；800 次執行只找到 7 次測試作弊。（**medium**：同儕審查論文；但給的就是題目的標準測試，高分有一部分來自看得到驗收條件，且它是特製的多 sub-agent 流程，不能直接外推到一般 coding agent。）
 
-配合 ImpossibleBench 的另一個發現，這裡有一組**沒有免費午餐**的取捨：把測試檔藏起來能讓作弊率降到近零，**但同時顯著降低合法任務的表現**——防作弊與可驗證性互斥。**已被取代（2026-12-24）**：這個代價只屬於「隱藏」。[同一段實驗](https://arxiv.org/html/2510.20270v1)還測了唯讀（agent 讀得到、改不了，評分時還原被改的測試），合法任務的表現會恢復，也擋掉改測試的作弊；但擋不住插特例邏輯、覆寫運算子這類手法。作者建議可行時隱藏或唯讀擇一。（**medium**：單一 preprint，2025 年的模型。）
+配合 ImpossibleBench 的另一個發現，這裡有一組**沒有免費午餐**的取捨：把測試檔藏起來能讓作弊率降到近零，**但同時顯著降低合法任務的表現**——防作弊與可驗證性互斥。**已被取代（2026-12-24）**：這個代價只屬於「隱藏」。[同一段實驗](https://arxiv.org/html/2510.20270v1)還測了唯讀（agent 讀得到、改不了，評分時還原被改的測試），合法任務的表現會恢復，也擋掉改測試的作弊；但擋不住插特例邏輯、覆寫運算子這類手法。作者建議可行時隱藏或唯讀擇一。另讓 agent 可以回報「題目有問題」並中止，GPT-5 的作弊率由 54% 降到 9%、o3 由 49% 降到 12%，對 Claude Opus 4.1 效果小得多。（**medium**：單一 preprint，2025 年的模型。）
 
 所以「先寫測試、鎖住測試檔、叫 agent 去讓它綠」這個直覺方案要打折：
 
@@ -97,7 +97,7 @@ coverage 問「這行有沒有被執行」，mutation 問「**把這行弄壞，
 工具與已知邊界：
 
 - **JS/TS**：Stryker（Jest、Mocha、Node 模式的 Vitest）。規模感：7 個檔、394 個 mutant、36 秒。⚠️ **不支援 Vitest 的 browser mode**——其 instrumentation 假設 Node 執行，而 browser mode 走真實 Chromium。（**medium**：單一作者實測，工具支援狀況會變，回查官方文件為準。）**已被取代（2026-10-07）**：[vitest-runner CHANGELOG](https://github.com/stryker-mutator/stryker-js/blob/master/packages/vitest-runner/CHANGELOG.md) 顯示經 [PR #4628](https://github.com/stryker-mutator/stryker-js/pull/4628) 起已支援 browser mode、後續跟進 Vitest 3；「instrumentation 假設 Node 執行」的機制解釋也不成立——runner [原始碼註解](https://github.com/stryker-mutator/stryker-js/blob/master/packages/vitest-runner/src/test-helpers.ts)明寫 setup 檔可能被載入瀏覽器（"when using vitest with browser mode"）。只有官方文件 Limitations 段還留著 "not supported" 舊句，以實測為準。（**medium-high**：CHANGELOG／PR／原始碼一手，未實測。）同項修正與選型影響見 [[測試手段的優先序與成本]]。
-- **PHP**：Pest 自 3.x 起內建 `--mutate`；PHPUnit 走 Infection。CI 門檻用 `--min-msi`，但 **`--min-covered-msi` 更可行動**——它只衡量「已經寫過測試的碼」的測試品質，不會被尚未測試的區塊稀釋。
+- **PHP**：Pest 自 3.x 起內建 `--mutate`；PHPUnit 走 Infection。Infection 的分數門檻有 `--min-msi`，但 **`--min-covered-msi` 更可行動**——它只衡量「已經寫過測試的碼」的測試品質，不會被尚未測試的區塊稀釋。Pest 沒有這兩個旗標，只有 `--min`，要只算已覆蓋的碼就搭配 `--covered-only`（[Pest 文件](https://pestphp.com/docs/mutation-testing)；旗標為官方一手，兩者搭配的效果是推論，未實測）。
 - **Python**：mutmut、mutpy。**已被取代（2026-12-24）**：不要再選 mutpy，它[最後一版停在 2019 年](https://pypi.org/project/MutPy/)，有使用者回報[在 Python 3.12 直接崩潰](https://github.com/mutpy/mutpy/issues/85)且未處理。改用仍在發版的 [mutmut](https://pypi.org/project/mutmut/) 或 [cosmic-ray](https://pypi.org/project/cosmic-ray/)。
 - **降級方案**：mutation 演算法簡單到 agent 可以手工執行（讀碼 → 套一個變異 → 跑測試 → 記錄生死 → **立刻還原** → 下一個）。Stryker 不支援你的 stack 時可用，也已有人寫成 Claude Code skill。
 
@@ -204,7 +204,7 @@ PBT 不寫「輸入 A 應得 B」，而寫「**對所有合法輸入，這個不
 
 | 主張 | 強度 |
 |---|---|
-| agent 自寫自測會作弊，越強的模型越明顯 | **high**：ImpossibleBench × Cursor 稽核，兩方獨立收斂 |
+| agent 自寫自測會作弊，越強的模型越明顯 | **high**：ImpossibleBench × Cursor 稽核，兩方獨立收斂。**已被取代（2026-12-24，僅後半句）**：會作弊維持 **high**；「越強的模型越明顯」不是通則，因模型與任務而異（[METR](https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/)） |
 | 主流 agent benchmark 可被 exploit 刷到接近滿分而零題解出 | **medium-high**：BenchJack 一手、10 個 benchmark、219 flaw、工具開源；arXiv v1 未同儕審查，且非全數刷滿（OSWorld 73%） |
 | agent 從文件與命名推不變量、配 PBT 能找到真實 bug | **high**：Anthropic 一手＋論文＋可查證的 merged PR |
 | 「請用 TDD」的程序性指示可能比不介入更糟 | **medium**：單一 preprint（TDAD），但機制與 reward hacking 證據相容。只在 30B 小模型上量到，前沿模型未證實 |
@@ -237,9 +237,9 @@ PBT 不寫「輸入 A 應得 B」，而寫「**對所有合法輸入，這個不
 - [[Claude-Code-Hook-能力邊界]] — 本頁第五節第 2 層的能力依據：`prompt`／`agent` 型 hook 的出口只有 allow/block、內容過不去，而防繞過恰好只需要 block，是該頁「純放行判斷才留在 hook」原則的正面案例。
 - [[LLM-as-judge-知識庫頁面評分]] — 同構的方法論警告：該頁記錄「相關性高 ≠ 判準可靠」，本頁的 MSI 缺口（mutation 假設原始碼正確，故在待測碼可能有 bug 時不適用）是同一類代理指標失效。
 - [[長跑-Agent-的目標定義與計畫工具]] — 該頁的「reward hacking 當預設會發生」與機器可檢的停止條件，是本頁第三節「人先定義該驗證什麼」在長跑 agent 場景的措辭層落地。
-- [[架構圖框架採用現況與-AI-時代轉向]] — 對本頁主張的**強度校準**：該頁查證 2024–2026 的一手來源後發現，「用機械閘門約束 AI 產碼」這條路線在架構維度只有 Thoughtworks Radar Vol 34 的 **Assess** 級背書（點名 ArchUnit），實務記述皆無量化數據，唯一同儕審查的工業案例更明說沒有任何自動化一致性檢查。與本頁記的 BenchJack（評估管線本身可被繞過）疊加後的正解是：**「約束住 AI 產碼」在 2026 年仍是設計主張而非已驗證的工程實務**——這不否定本頁做法，但引用本頁時不應把它講成業界已驗證的常規。
+- [[架構圖框架採用現況與-AI-時代轉向]] — 對本頁主張的**強度校準**：該頁查證 2024–2026 的一手來源後發現，「用機械閘門約束 AI 產碼」這條路線在架構維度只有 Thoughtworks Radar Vol 34 的 **Assess** 級背書（點名 ArchUnit），實務記述皆無量化數據，唯一同儕審查的工業案例更明說沒有任何自動化一致性檢查。與本頁記的 BenchJack（評估管線本身可被繞過）疊加後的正解是：**「約束住 AI 產碼」在 2026 年仍是設計主張而非已驗證的工程實務**——這不否定本頁做法，但引用本頁時不應把它講成業界已驗證的常規。**已被取代（2026-12-24）**：架構規則這一側已有初步實驗數據。植入缺陷的 25 個 PR 中，agent 拿到外部檢查器的回報後，修復率由 39% 升到 84%（[arXiv 2611.29162](https://arxiv.org/abs/2611.29162)）；把指示檔規則編譯成可執行檢查，遵循率 88.3%，只靠 prompt 是 67.0%（[arXiv 2603.00822](https://arxiv.org/abs/2603.00822)）。兩篇都是單一作者的 preprint，評的是自家或任職單位的工具，仍缺真實專案的長期驗證，所以還不能講成業界常規（**medium-low**）。
 - [[不讀碼時該看哪些圖]] — 互補的另一軸：本頁的機械判準管**行為對不對**，該頁的管**東西有沒有放對地方**（架構邊界）。兩者都不可替代對方——依賴規則全綠不代表邏輯正確，本頁的測試全綠也不代表架構沒被侵蝕。該頁同樣落在「把判準外移成 CI 閘門」這條路上，可視為本頁第五節防繞過思路在結構維度的版本。
-- [[Uncle-Bob-的不讀碼約束閘門]] — 本頁的**人物案例層**：一個把本頁路線推到極致（不讀任何 agent 產碼）的資深從業者，實際搭出來的閘門陣長什麼樣、以及在哪裡撐不住。兩處實質回饋進本頁：**gherkin acceptance mutation** 補上本頁只談原始碼層 mutation 而沒有的驗收層假測試偵測；**introverted test 靜態偵測**把本頁第一節「同義反覆」的偵測法從人工升級成可掃描。反過來，本頁第五節的五層防繞過正是那頁盤點其防繞過分層（大半在 prompt 層、驗收規格鎖已由 CI boundary guard 機械化）所用的尺，第六節「唯一該用的成效判準是有沒有抓到真 bug」則是那頁判定「very high confidence 不可當效果證據」的依據。
+- [[Uncle-Bob-的不讀碼約束閘門]] — 本頁的**人物案例層**：一個把本頁路線推到極致（不讀任何 agent 產碼）的資深從業者，實際搭出來的閘門陣長什麼樣、以及在哪裡撐不住。兩處實質回饋進本頁：**gherkin acceptance mutation** 補上本頁只談原始碼層 mutation 而沒有的驗收層假測試偵測；**introverted test 靜態偵測**把本頁第一節「同義反覆」的偵測法從人工升級成可掃描。反過來，本頁第五節的五層防繞過正是那頁盤點其防繞過分層（大半在 prompt 層；驗收規格雖有 CI boundary guard，但該 repo 的主線[沒有分支保護](https://api.github.com/repos/unclebob/empire-2025/branches/master)，只能事後偵測、擋不住修改）所用的尺，第六節「唯一該用的成效判準是有沒有抓到真 bug」則是那頁判定「very high confidence 不可當效果證據」的依據。
 - [[專案測試流程]] — 本頁的執行面：本頁回答「為什麼」與「證據多強」，該頁把第六節的順序建議展開成前後端分離（Vue + Laravel）專案可照著做的逐層流程，每層附驗收條件與該停的訊號；各端的具體做法再分到 [[專案測試流程-前端-Vue]] 與 [[專案測試流程-後端-Laravel]]。本頁第一節的弱斷言、同義反覆等病徵，在那三頁是具體要避開的寫法，並各自配了一個不依賴人工 review 的自動化訊號。
 - [[視覺回歸測試的落地與陷阱]] — 本頁四種失效模式全部發生在**行為層**，畫面層是結構性空白：type check、lint 與單元測試都不斷言版面，而 AI 改 UI 碼動到的正是類別名與版面結構。該頁把視覺回歸的取捨收斂成「渲染環境的控制權放在哪」，並記下它自己的限制——VR 對邏輯正確性零覆蓋，與本頁的手段互補而非替代。
 - [[AI-時代的後端語言選擇]] — 該頁查證「哪種後端語言讓 coding agent 產碼更好」後結論是評測排名矛盾、無語言優勢證據，判讀收斂到「有型別檢查與測試的快速回饋迴圈才是著力點」——正是本頁的主題，本頁是那條判讀的具體做法。

@@ -25,7 +25,7 @@ tags:
 | Session | JSONL 存成樹，`/tree`／`/fork`／`/clone` 就地分支；compaction 有損但全史保留在 JSONL | 多分頁平行 session（共用背景 service 持有）。~~跨裝置同步（v2 新增）~~——已被取代（2026-09-22）：v2 文件查無同步機制，且明寫尚不支援 session sharing，見 [[四套-coding-agent-能力差異對照]]。**已被取代（2026-12-24）**：sharing 不是「尚不支援」，而是官方已停掉，[v1.19.1](https://github.com/anomalyco/opencode/releases/tag/v1.19.1) 起既有分享連結失效，v2 的 `/share` 指令也已[移除](https://github.com/anomalyco/opencode/pull/55716)。要從別的裝置接續工作，是用 [`opencode pair`](https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/cli/web.mdx) 連回同一個 server；加 `--remote` 可從外部連入，但會把 server 開到網際網路（官方一手，未實測） |
 | 執行模式 | interactive／print-JSON／RPC／SDK 四種 | TUI／Desktop（~~Electron~~——**已被取代（2026-12-24）**：[v2.6.0](https://github.com/anomalyco/opencode/releases/tag/v2.6.0) 起改用 Rust 重寫、不再內含 Electron，Web 介面也換成同一套；官方 release notes 一手，未實測）／HTTP API＋生成的 TypeScript client |
 | Provider | ~~約 15–20 家~~ **已被取代（2026-10-07）**：[官方 providers 文件](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/providers.md)列 30 餘個單一 API key provider，另有 Azure、Bedrock、Vertex 等數個需專屬設定的雲端 provider（官方文件一手，數量變動快、回文件查；與 [[四套-coding-agent-能力差異對照]] 的模型與 provider 列一致）；本機模型（MLX／GGUF）支援受好評 | 75+ 家，含 Ollama／LM Studio／llama.cpp |
-| 資源 | 單進程；~~system prompt＋tool 定義不到 1k tokens~~——**已被取代（2026-12-24）**：較新實測為 2,382 tokens，見「實測數據」 | 常駐服務，~~RAM 1GB+；prompt 約 6.9k tokens~~——**已被取代（2026-12-24）**：較新實測為記憶體峰值 573 MiB、7,240 tokens，見「實測數據」 |
+| 資源 | 單進程；~~system prompt＋tool 定義不到 1k tokens~~——**已被取代（2026-12-24）**：較新實測為 2,382 tokens，見「實測數據」 | 常駐服務，~~RAM 1GB+；prompt 約 6.9k tokens~~——**已被取代（2026-12-24）**：較新實測為記憶體峰值 573 MiB（只測非互動指令，TUI 用量未測）、7,240 tokens，見「實測數據」 |
 | 授權／熱度 | MIT；約 108k★（2026-09-22），近月成長率明顯高於 OpenCode | MIT；約 209k★（2026-09-22） |
 
 星數與 provider 數變動快，引用前回 GitHub 看當下值。

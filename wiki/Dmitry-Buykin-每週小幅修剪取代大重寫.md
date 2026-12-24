@@ -23,7 +23,7 @@ tags:
 
 ## 講者與立場
 
-- Dmitry Buykin，Maersk（全球航運與物流公司）。AI Engineer 的 [Maersk 組織頁](https://ai.engineer/orgs/maersk)另列他在 World's Fair 2026 的一場〈Tribal Dungeons of Global Shipping: AI Agents at Global Scale〉。那場的[官方演講頁](https://ai.engineer/talks/dQ-_i1tZiws-tribal-dungeons-global-shipping-ai-agents)列出相同的規模（110 國、約 10,000 個情境），應是同一套系統：九個月內做了超過 100,000 次修正（講者自報，計數單位沒有定義）。每週小幅修剪背後有這麼大的回饋量，小團隊照做不一定有同樣效果。
+- Dmitry Buykin，Maersk（全球航運與物流公司）。AI Engineer 的 [Maersk 組織頁](https://ai.engineer/orgs/maersk)另列他在 World's Fair 2026 的一場〈Tribal Dungeons of Global Shipping: AI Agents at Global Scale〉。那場的[官方演講頁](https://ai.engineer/talks/dQ-_i1tZiws-tribal-dungeons-global-shipping-ai-agents)列出相同的規模（110 國、約 10,000 個情境），應是同一套系統：九個月內做了超過 100,000 次修正（講者自報，計數單位沒有定義）。若真是同一套，每週小幅修剪背後就有這麼大的回饋量，小團隊照做不一定有同樣效果。
 - **沒有推銷產品**：整場沒有提任何自家或第三方工具名稱，講的是內部系統的維護方法。結尾承認這套方法是他「已經在燃燒殆盡時」才學會的。
 - **系統型態要先講清楚，因為它決定能搬多少**：他維護的不是一般應用程式，而是「coding agent 寫指令、runtime agent 在生產環境照指令做事」的業務流程系統。自述跑在 110 個國家、約 10,000 個 prose 指令情境，系統約四分之三是散文（他自己的估計）。所以演講裡的「程式碼」常常是指 agent 讀的散文指令，「測試」是對這些指令的驗證。
 

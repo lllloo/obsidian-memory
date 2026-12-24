@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：規格、規劃與軟體基本功
 description: 綜合 2025 年中到 2026 年春的六場演講，對照「規格」一詞的三種用法、context 門檻與三階段流程的幾個版本，以及人該審哪一份文件
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -52,9 +53,11 @@ context 用量的警戒線，三位講者給了三個數字：
 |---|---|---|
 | Horthy | 約 40%（以當時的 Claude Code 為例） | 自稱因模型與任務而異 |
 | O'Leary | 約 50% | 閱讀頁註明未經證實 |
-| Pocock | 約 100K tokens | 個人工作門檻；他認為 1M 的 context 只是多給了一段 dumb zone |
+| Pocock | 約 100K tokens | 2026 年 4 月當時的個人工作門檻；他認為 1M 的 context 只是多給了一段 dumb zone。他的 skills repo 在同年 8 月已調為[約 150k](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md)，仍沒有測試條件 |
 
-三個數字都是經驗值，單位也不同（比例與絕對 token 數），不能互相換算。共同的操作是盯著用量、任務切小、走偏就開新 session。重開的方式有分歧：Horthy 與 O'Leary 先把有用的結論壓成文件再帶進新 session，O'Leary 還要求人先審那份摘要；Pocock 寧可整個清掉，讓每次的起點一樣。
+三個數字都是經驗值，單位也不同（比例與絕對 token 數），不能互相換算。共同的操作是盯著用量、任務切小、走偏就開新 session。重開的方式有分歧：Horthy 與 O'Leary 先把有用的結論壓成文件再帶進新 session，O'Leary 還要求人先審那份摘要；Pocock 寧可整個清掉，讓每次的起點一樣。Pocock 這一點**已被取代（2026-12-24）**：他現在建議從訪談到拆 ticket 都留在同一個 context，每張 ticket 之間才 `/clear`；換階段時先考慮繼續、`/clear`、`/handoff`、subagent，都不適用就 `/compact`，因為清掉仍有關的 context 會失去決策理由（[PHASE-BOUNDARIES](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/PHASE-BOUNDARIES.md)；個人做法，無對照數據）。本頁推論：三人的分歧因此變小。
+
+2026-12-24 的現況：Horthy 的 40% 是以約 20 萬 token 以下的視窗講的，現在 Claude Code 多數現行模型是 1M 視窗、預設接近 [400K](https://code.claude.com/docs/en/model-config#compaction-near-400k-on-a-1m-model) 才自動壓縮。查不到 40% 或 50% 在這種視窗上的量測，不要直接換算；官方已把「積極管理 context」列為可以放下的習慣，但換任務時 `/clear` [仍值得做](https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing)（廠商建議，未附量測）。
 
 流程本身：
 
@@ -67,7 +70,7 @@ context 用量的警戒線，三位講者給了三個數字：
 
 O'Leary 的版本是 Horthy 的直接延伸：他明說借用，再加上唯讀模式、rollback 與模型分級。Nations 與 Horthy 在同一場會議先後上台，結構相同，Nations 補了一個 Horthy 沒講的前提：三階段是在團隊手動遷移過一次之後才跑得動的。
 
-Pocock 的版本差異最大。Horthy 的計畫越寫越細，細到放程式片段，為的是讀完就能預測會改什麼；Pocock 的 PRD 連檔案路徑都不放，也不讀。本頁推論：這來自兩份文件的角色不同。Horthy 的 plan 是 agent 直接照著執行的稿子，審它等於預審程式碼；Pocock 的 PRD 只記目的地，怎麼走交給切片後的 issue 與 TDD，品質靠測試與事後 QA 把關。Pocock 示範中 284 個測試全過、功能卻因缺資料表而壞掉，說明他的版本把風險移到了最後一關；Horthy 的版本則把風險壓在前面，代價是人每次要讀幾百行計畫。哪一種划算，六場都沒有數據。
+Pocock 的版本差異最大。Horthy 的計畫越寫越細，細到放程式片段，為的是讀完就能預測會改什麼；Pocock 的 PRD 連檔案路徑都不放，也不讀。本頁推論：這來自兩份文件的角色不同。Horthy 的 plan 是 agent 直接照著執行的稿子，審它等於預審程式碼；Pocock 的 PRD 只記目的地，怎麼走交給切片後的 issue 與 TDD，品質靠測試與事後 QA 把關。Pocock 示範中 284 個測試全過、功能卻因缺資料表而壞掉，說明他的版本把風險移到了最後一關；Horthy 的版本則把風險壓在前面，代價是人每次要讀幾百行計畫（他後來改審較短的設計文件，見下節「後來的修正」）。哪一種划算，六場都沒有數據。
 
 ## 人要保住的是對系統的理解
 
@@ -81,16 +84,23 @@ Pocock 的版本差異最大。Horthy 的計畫越寫越細，細到放程式片
 
 分歧在「可以不看到什麼程度」。Pocock 允許把非關鍵的深模組當 gray box，只看介面與測試，並排除金融這類功能。Nations 警告的正是不理解實作會讓判斷力退化。兩者可以並存的條件，本頁推論是 Pocock 加的那兩個限制：介面由人設計、關鍵模組不適用。Nations 的授權遷移剛好是反例類型，商業邏輯與授權邏輯沒有乾淨的介面，gray box 無從畫起。
 
-後來的修正：Horthy 在 2025 年這場說程式碼仍然全部有人審；一年後的 [[Dex-Horthy-軟體工廠的十二條做法與反-slop-宣言]] 記錄他改口，模型變強後人可能不再讀大部分程式碼，改審計畫、設計或結果，並用 expected pain 決定規劃深度。Pocock 在工作坊承認審查產能沒有解法，同年稍晚的 [[Matt-Pocock-的-PR-瓶頸解法]] 才給出三層 review 的做法。
+後來的修正，Horthy 改了兩次：
+
+- **2026 年 3 月，不再逐行審計畫**：一千行計畫約等於一千行程式碼，實作還會偏離。他改審約 200 行的設計討論與只列簽名、型別的大綱，計畫抽查，深入審查留給程式碼（[演講](https://www.youtube.com/watch?v=YwZR6tc7qYg&t=529s)；講者自述，無對照數據）。
+- **2026 年 11 月，程式碼也不一定全讀**：本場說程式碼仍然全部有人審；一年後的 [[Dex-Horthy-軟體工廠的十二條做法與反-slop-宣言]] 記錄他改口，模型變強後人可能不再讀大部分程式碼，改審計畫、設計或結果，並用 expected pain 決定規劃深度。他同時說目前仍會依風險審一部分產出。
+
+「全部有人審」本身也有出入：他 2026 年 7 月的[文章](https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/blob/main/wsff.md)寫團隊從 2025 年 7 月起只看規格與 ticket，到 11 月決定重寫，沒有解釋兩種說法怎麼並存。
+
+Pocock 在工作坊承認審查產能沒有解法，同年稍晚的 [[Matt-Pocock-的-PR-瓶頸解法]] 才給出三層 review 的做法。
 
 ## 可以拿來用的順序
 
-1. 動工前先做一輪問答，一次一題、每題附建議答案，能從程式庫查到的讓 agent 自己查（Pocock）。答不出來的題目找懂的人進來。
+1. 動工前先做一輪問答，一次一題、每題附建議答案，能從程式庫查到的讓 agent 自己查（Pocock）。答不出來的題目找懂的人進來。「一次一題」**已被取代（2026-12-24）**：Pocock 的 grilling skill 自 2026 年 8 月起改成一輪一輪問，把前提已定的題目編號後一次問完，每題仍附建議答案；想維持一次一題，在全域 `CLAUDE.md` [加一行](https://github.com/mattpocock/skills/blob/main/docs/productivity/grilling.md)即可（[CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md)；作者 repo 一手，未實測）。
 2. 把交付內容分成兩類寫：行為與成功條件配上具體例子當測試（Grove）；這次的改法另寫成短命的計畫，做完就關（Pocock、Horthy）。
 3. 進到不熟的既有程式庫時，先讓 agent 在唯讀模式或 subagent 裡做研究，產出只描述現況的文件，人對照真實系統審過再往下（Horthy、Nations、O'Leary）。
 4. 研究階段就卡住時，先手做一個，把那個 PR 當後續研究的範本（Nations）。
 5. 計畫或 issue 要切成垂直切片，第一片就要穿過所有層並看得到結果（Pocock）；每步寫明怎麼測，改按鈕顏色這類小改動不必走完整流程（Horthy）。
-6. 實作用新的 session，只帶審過的計畫；盯著 context 用量，review 另開新 context（Horthy、O'Leary、Pocock）。
+6. 實作用新的 session，只帶審過的計畫，計畫很長時改為細審設計與大綱、計畫抽查（Horthy 2026 年 3 月的修正）；盯著 context 用量，review 另開新 context（Horthy、O'Leary、Pocock）。
 7. 測試通過後仍由人實際操作一次（Pocock）。把重複出現的迷路或難測之處回饋到模組邊界：介面自己設計，測試畫在介面上（Pocock）。
 
 這是本頁依六場整理的建議順序，未經實測。

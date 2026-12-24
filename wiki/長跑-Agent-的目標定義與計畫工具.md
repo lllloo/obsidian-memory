@@ -244,7 +244,7 @@ GitHub star 數，2026-07-30 以 `gh api`／`gh search` 直查核實（**star �
 ## 開放問題
 
 - **尺規隔離只有宣告、沒有機制**：測試／計分腳本與被改的程式碼同 repo 時，五個來源全部只做到「在 goal 檔標成不可編輯」，無一實作強制隔離（獨立 repo／唯讀 mount／分離 CI 身分）。這是整個機制群最大的單點失效。
-- **分層 goal 檔自身的漂移如何對帳**：spec-kit 生態自承缺實作後複檢（issue #1063、#1323；**已被取代（2026-09-17）**：兩者已於 2026-03-19 關閉，reconcile 以社群擴充落地，見上文），而長跑 agent 最需要這一段。現行 `/speckit.analyze` 與 `/speckit.converge` 是否真能對帳未經核實。
+- **分層 goal 檔自身的漂移如何對帳**：spec-kit 生態自承缺實作後複檢（issue #1063、#1323；**已被取代（2026-09-17）**：兩者已於 2026-03-19 關閉，reconcile 以社群擴充落地，見上文），而長跑 agent 最需要這一段。現行 `/speckit.analyze` 與 `/speckit.converge` 是否真能對帳未經核實。**已被取代（2026-12-24）**：兩者都不能自動對帳。[官方文件](https://github.github.io/spec-kit/how-to/evolving-specs.html)寫明 analyze 只報告 `spec.md`、`plan.md`、`tasks.md` 的不一致，converge 只把程式碼還缺的工作追加到 `tasks.md`，不改寫規格；核心沒有自動調和三份文件的指令，規格過時要手改或裝擴充（官方一手，檢查準不準未實測）。
 - **「連續 N 輪無改善即停」的 N 該取多少**、多維度指標下「無進展」如何定義？goal-md 的 5、Ralph 的 10、Pi 的 3 皆為未調校預設。
 - **散文約束在什麼條件下能自動編譯成可執行 oracle**？Kiro 為 unchanged behavior 生成 property-based tests 是唯一前例，其可靠性、覆蓋率與失效模式無任何來源說明；而 AgentSpec（[arXiv 2503.18666](https://arxiv.org/abs/2503.18666)）發現文字約束**累積後表現退化**，暗示純文字路線有上限。（**已被取代（2026-10-13）**：一手複核 [AgentSpec 全文](https://arxiv.org/html/2503.18666)，該論文是 DSL runtime enforcement 工作，評估只比較有／無 enforcement、無 prompt-based 多規則基線，全文無「約束累積後退化」的實驗或主張，僅 Section 6.2 定性稱其設計「avoids brittleness from prompt engineering or fine-tuning」；此歸因勿引用。「文字約束累積後退化」的命題另有一手來源：[arXiv 2608.02639](https://arxiv.org/abs/2608.02639)（Instruction Stacking Collapse：follow rate 隨約束累積從 ~96% 非線性降至最低 20%）與 [arXiv 2608.12426](https://arxiv.org/abs/2608.12426)（超過 5–6 條同時約束後可靠遵循即崩落）；兩者皆為 preprint、僅讀摘要未核實方法，且測的是通用指令遵循而非 coding agent 的 goal 檔。）
 - superpowers、GSD 的實際機制均未核實（僅 README 層），與本頁機制清單的對應關係不明。

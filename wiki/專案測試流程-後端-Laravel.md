@@ -145,7 +145,7 @@ tests/
 ### 這一層完成的樣子
 
 1. 業務規則已從 Controller 抽成不依賴 `Request`／Model 的 Service 或純方法
-2. `tests/Unit` 底下沒有任何一條繼承 `Tests\TestCase`，也沒有 `RefreshDatabase`（Pest 專案改查 `tests/Pest.php` 的 `in()` 沒有涵蓋 `Unit`）
+2. `tests/Unit` 底下沒有任何一條繼承 `Tests\TestCase`，也沒有 `RefreshDatabase`（Pest 專案改查 `tests/Pest.php` 的 `in()` 沒有涵蓋 `Unit`，且 `tests/Unit` 的檔案沒有自行 `extend`）
 3. `php artisan test --testsuite=Unit` 一個指令跑完、全綠，並寫進 `README.md`
 4. 那個指令的執行時間是**秒級以內**——這是第 2 點的自動化證明
 

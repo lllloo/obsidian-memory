@@ -44,7 +44,7 @@ Auto-triage 文件已把它列為舊功能，新通報流程導向 [Devin Oncall
 
 ## 評分器漏掉的最後一步
 
-[24:53 的速度比較](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=1493s)用模擬重播比較 800 個 token。每秒 200 與 60 個 token 分別約需 4 秒和 13.3 秒，前者是 SWE-2 Flash，後者是較大的 SWE-2。換成快的模型不一定保住能力：[廠商自報](https://cognition.com/blog/swe-2-flash)兩者在 FrontierCode 2.0 幾乎同分（24.0 對 24.1），DeepSWE 1.1 則是 60.1 對 73.0。這段沒有把取資料、等工具和跑測試的時間算進去。**勿引用成完整 PR 審查快了三倍。**
+[24:53 的速度比較](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=1493s)用模擬重播比較 800 個 token。每秒 200 與 60 個 token 分別約需 4 秒和 13.3 秒，前者是 SWE-2 Flash，後者是較大的 SWE-2。這段沒有把取資料、等工具和跑測試的時間算進去。**勿引用成完整 PR 審查快了三倍。** 換成快的模型也不一定保住能力：[廠商自報](https://cognition.com/blog/swe-2-flash)兩者在 FrontierCode 2.0 幾乎同分（24.0 對 24.1；演講投影片寫 24.0 對 23.8），DeepSWE 1.1 則是 60.1 對 73.0。
 
 [42:27 的問答](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=2547s)轉向誰能判定任務完成。若模型產生題目又替題目寫驗證器，得分捷徑就可能被強化。D’Antonio 提到團隊仍做人工評分。他的[評測文章](https://www.giovannidantonio.com/blog/science-of-benchmarking-part-1)把每題輸出、判定、延遲、token 與成本分開存，讓人能回看分歧。
 

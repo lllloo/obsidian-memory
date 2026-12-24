@@ -82,6 +82,6 @@ Claude Code 因此被他歸在同一個時代（[9:18](https://www.youtube.com/w
   - 「依用量算約 100% 的 LLM 都用 RLHF 訓練」：他自己加了 "As far as I can tell"，是估計，不是市場統計。
   - 19% 這個數字：來自投影片引用的研究，他口頭只說是舊研究、數字可能已變，不宜當成他的主張引用。數字確實變了：它與 METR 的 2025 年初實驗相符，而 [METR 2026-02-24 的後續](https://metr.org/blog/2026-02-24-uplift-update/)估計，原班開發者中續參加者的耗時變動為 -18%（變快，信賴區間 -38% 至 +9%），新招募者為 -4%（-15% 至 +9%）。兩個區間都跨零，METR 也因選樣偏誤自稱證據很弱，所以既不能再說「現在的 AI 讓資深開發者慢 19%」，也不能把 -18% 當定論。
   - 已自動化的工作量是 "a rounding error"：沒有量化。
-  - 「原本的 scaling laws 是錯的」：只是預告，這場沒有展開。他後來在[部落格文章](https://www.completeskeptic.com/p/scaling-laws-honestly)（2026-07-04）說明，指的是 OpenAI 最早那版（Kaplan 等人）：所有模型都用固定的訓練 token 量，學習率又降到零，看起來像是再加資料也沒用，結果大家把模型做得太大、資料給得太少。他主張改以 Chinchilla 的版本為準，並不是說 scaling 無效；[Chinchilla 論文](https://arxiv.org/abs/2203.15556)也指出過固定 token 量這個差異，但稱它為 bug、並否定「參數計數方式不同」這個主流解釋，是他個人的說法。
+  - 「原本的 scaling laws 是錯的」：只是預告，這場沒有展開。他後來在[部落格文章](https://www.completeskeptic.com/p/scaling-laws-honestly)（2026-07-04）說明，指的是 OpenAI 最早那版（Kaplan 等人）：所有模型都用固定的訓練 token 量，學習率又降到零，看起來像是再加資料也沒用，結果大家把模型做得太大、資料給得太少。他主張改以 Chinchilla 的版本為準，並不是說 scaling 無效。固定 token 量這個差異，[Chinchilla 論文](https://arxiv.org/abs/2203.15556)也指出過；但把它稱為 bug、並否定「兩邊計算參數量的方式不同」這個主流解釋，是 Almeida 個人的說法。
 
 跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。同樣主張把判斷移進程式、但改用確定性檢查取代判斷的做法見 [[Lauren-Tan-把糾正寫進程式庫]]。

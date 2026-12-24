@@ -2,7 +2,7 @@
 title: AI Engineer 演講精華：harness engineering 與長時 agent
 description: 綜合六場 2026 年演講，對照 harness 一詞的四種用法、驗收條件由誰在寫碼前定、產碼量與人讀得完的落差，以及哪些 harness 會隨模型過期
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -69,11 +69,11 @@ Horthy 的標題說 harness engineering 不夠，批評的對象是上面全部�
 
 立場的差距有一部分來自程式庫的類型（本頁推論）。Horthy 明說他談的是複雜的既有程式庫，並引 Addy Osmani 的區分：小型 side project 與要再撐一季的十年企業系統，限制幾乎不重疊。Wilson 在問答也說完整的三角色模式主要適合 greenfield。Alvoeiro 與 Prabaker 的示例都是從零做一個 clone 或新應用。Lopopolo 描述的 repo 是從簡單的 app 長成 750 個套件，演講沒有談接手既有大型系統的情況。
 
-平行度也有對照。Alvoeiro 說平行改碼會互相覆蓋、重複、架構不一致，所以改成串行，只平行唯讀工作。Lopopolo 的三人團隊確實撞上 merge conflict，他的解法是把程式碼切得更開、讓 PR 更快合併，而不是降低平行度。Zechner 的示意圖則是十個 agent 的錯誤累積速度。三場都沒有數據可以判定哪個解法較好。
+平行度也有對照。Alvoeiro 說平行改碼會互相覆蓋、重複、架構不一致，所以改成串行，只平行唯讀工作。這是 2026 年 4 月演講當時 Missions 的做法；2026-12-24 的現況是 Missions 已標為棄用中，後繼的 Workstreams 把目標分區，由多個 agent 平行工作（[官方文件](https://docs.factory.com/workstreams/overview)，未實測）。文件沒附兩種做法的對照數據，不能當成串行已被推翻。Lopopolo 的三人團隊確實撞上 merge conflict，他的解法是把程式碼切得更開、讓 PR 更快合併，而不是降低平行度。Zechner 的示意圖則是十個 agent 的錯誤累積速度。三場都沒有數據可以判定哪個解法較好。
 
 ## 哪些 harness 會過期
 
-Prabaker 與 Wilson 給了最具體的例子：Opus 4.6 出來後，session 重置與 sprint 切分被拿掉，評估從每個 sprint 改成最後才做，planner、evaluator 與磁碟上的共用狀態留下。Alvoeiro 為了同一個理由把編排邏輯放在 prompt 與 skill 裡（他說拆功能與處理失敗的部分約 700 行文字），不寫成狀態機。Zechner 的短提示也建立在同一個觀察上：模型在訓練中已經學會 coding agent 怎麼運作。
+Prabaker 與 Wilson 給了最具體的例子：Opus 4.6 出來後，session 重置與 sprint 切分被拿掉，評估從每個 sprint 改成最後才做，planner、evaluator 與磁碟上的共用狀態留下。[配套文章](https://www.anthropic.com/engineering/harness-design-long-running-apps)的說法不同：需要 session 重置的是 Sonnet 4.5，到 Opus 4.5 版就已拿掉；Opus 4.6 時拿掉的是 sprint 切分（官方一手）。Alvoeiro 為了同一個理由把編排邏輯放在 prompt 與 skill 裡（他說拆功能與處理失敗的部分約 700 行文字），不寫成狀態機。Zechner 的短提示也建立在同一個觀察上：模型在訓練中已經學會 coding agent 怎麼運作。
 
 Lopopolo 與 Horthy 引用同一個事實，推出相反的結論。Lopopolo 說實驗室在自家 harness 裡做 post-training，所以直接依賴第一方 harness 最划算。Horthy 說正因為行為是訓練出來的，獎勵沒有涵蓋的東西（可維護性）再怎麼調 harness 也補不上。Kumar 走的是另一個方向：用 harness 讓一個 2023 年的模型完成任務，等於示範了「補缺口」這一類 harness 的作用。
 
@@ -82,15 +82,17 @@ Lopopolo 與 Horthy 引用同一個事實，推出相反的結論。Lopopolo 說
 - **補模型當下做不到的事**：context 重置、把任務切成小 sprint、冗長的工具使用說明。模型變強後要重新檢查，Prabaker 的做法是讀 trace 看這個構件還有沒有在起作用。
 - **提供模型無從得知或不該拿到的東西**：這個 repo 選哪種寫法、什麼算完成、憑證、來自環境的驗證證據。Kumar 的登入處理器與驗證器、Lopopolo 的 repo 標準、Alvoeiro 與 Prabaker 的契約都屬於這類，六場裡沒有人主張它們會因模型變強而消失。
 
+契約留得住，不代表另設的 evaluator 也留得住，換模型時它要一起重測。Prabaker 那場的[配套文章](https://www.anthropic.com/engineering/harness-design-long-running-apps)說，模型單獨就能可靠完成的任務，evaluator 是多餘成本；[Opus 5 的官方指南](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5)也建議拿掉舊 harness 另加的驗證步驟。Anthropic [2026-12-08 的文章](https://claude.dev/blog/unhobbling-agent-harnesses/)仍要求完工時對照完成條件檢查，省掉的是中途逐步審查（三者皆為廠商自述）。
+
 較晚的 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]] 把同一個問題再推進一步，對照了該刪的護欄與留下的 runtime、權限、快取與 eval。
 
 ## 拿來用的順序
 
 1. 先讓 agent 替既有行為補測試，並記下自己的時間花在哪（Lopopolo）。
 2. 每個任務開工前，把完成條件寫成可逐條檢查的條目；寫條件與檢查的角色要和實作分開（Alvoeiro、Prabaker）。
-3. 驗證看環境裡的證據：工具歷史、頁面狀態、實際操作應用程式。不採用模型自己的完成宣告（Kumar、Prabaker）。
+3. 驗證看環境裡的證據：工具歷史、頁面狀態、實際操作應用程式。不採用模型自己的完成宣告（Kumar、Prabaker）。有副作用的動作，重試前還要查是否已經生效：Kumar 的示範程式原本認不出登入轉址時已順帶投完的票，agent 可能再去投另一篇，2026-06-16 才合併[修正](https://github.com/TejasQ/basically-ai-harness/pull/2)（repo 一手；台上那次有沒有重複投票無法確認）。
 4. 憑證與登入由 harness 的程式處理，不放進提示（Kumar）。
-5. 改程式碼的工作一次一個，唯讀的搜尋、查資料、審查才平行（Alvoeiro）。
+5. 改程式碼的工作一次一個，唯讀的搜尋、查資料、審查才平行（Alvoeiro）。這適用於多個 agent 會改到同一片程式碼的情況；能先切成互不重疊的區塊時，可以試分區平行（本頁推論，Factory 後繼產品的做法見「產碼量與讀得完的量」）。
 6. 每週把重複出現的審查意見寫成 lint、測試或 reviewer agent，錯誤訊息裡寫明修法（Lopopolo）。
 7. 架構、API、資料模型這類決定由人在寫碼前對齊或親手寫；關鍵程式碼逐行讀（Horthy、Zechner）。
 8. evaluator 放行太鬆時，讀完整 trace 找出它和人判斷不同的那一步再改提示；換模型時逐項檢查哪些構件可以刪（Prabaker）。

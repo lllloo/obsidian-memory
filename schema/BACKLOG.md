@@ -36,6 +36,8 @@ vault 健檢的**待處理清單**,由 `vault-lint` skill 每輪讀寫(手動或
 - NEWPAGE | OpenClaw | 記憶六層與 Hermes 頁點名「值得日後專門對照」,橫跨兩簇的樞紐;目前 inline 提及暫足夠
 - NEWPAGE | SDD 工具橫向對照(Spec Kit／Kiro／Tessl／BMAD／OpenSpec) | AI-自主頁聚焦「效果證據」、對照頁聚焦「工具功能」切面不同,BMAD 當初刻意折進;非急件
 - NEWPAGE | route B 記憶(Cline Memory Bank) | route A 有 `wiki/LLM-Wiki-生態實作比較.md` 撐,route B 與相鄰 Letta MemFS 只有 inline
+- NEWPAGE | 2026-12-24 全庫核對提出的候選:Claude Code Mods、Laravel Go／Rust(beta)、決策模型(System One 類)選型比較 | 重點已 inline 補進 `wiki/Claude-Code-Hook-能力邊界.md`、`wiki/AI-時代的後端語言選擇.md`、`wiki/Jev-與-System-One-模型.md`;被再次引用或有新料時再開
+- NEWPAGE | 尚無深讀頁的演講:Horthy〈Everything We Got Wrong About Research-Plan-Implement〉、Lovejoy〈The Domain-Native AI Organization〉、Denisov-Blanch〈How to Quantify AI ROI〉 | 目前只在相關頁提及
 
 **frontmatter／一致性——agent 判維持現狀**(動既有 raw 反違反 write-once;此註記為錨點,防機械層重複洗版):
 
@@ -46,7 +48,7 @@ vault 健檢的**待處理清單**,由 `vault-lint` skill 每輪讀寫(手動或
 - LINT-RULE | 數值／日期跨頁一致性檢查 | 2026-07-21 提出後**當日自行撤回**,不新增 lint 規則。外部依據(WikiCollide:真實 wiki 矛盾 54.7% 為數值類、邏輯僅 17.5%)看似強,但**就地實測後判定優先度不可遷移**:日期漂移查無實例(散亂日期經比對皆為不同事件);數字確有跨頁重述(`90.2` 見 4 頁、`1,642` 見 3 頁、「25 條」見 6 頁)故機制成立,但零實際不一致。Wikipedia 的漂移機制是「同一事實被大量獨立條目各自重述」,本 vault 有交叉引用紀律、不走該模式。**重開條件**:實際出現 2 次以上跨頁數值不一致。詳見 `wiki/Agent-維護知識庫的已知失效模式.md` 第 3 條。**看到那份 54.7% 數據時勿再直接據以重提**
 
 - VERIFIER 誤報錨點 | 2026-07-21 該輪 verifier 曾誤報「54.7%／AUROC 75.1% 來源不明」,實為查錯論文(其出處 arXiv 2509.23233 不在其查核範圍),`wiki/Agent-維護知識庫的已知失效模式.md` 的引用不受影響,**勿據該誤報改動該頁**(該輪的另一半「內建品質評分第三題重跑」已於 2026-08-03 婉拒,見下節)
-- STALE | `wiki/LLM-方案定價與-coding-agent-比較.md` | 孤立已修(補 2 條反鏈);定價數字仍為 2026-05~07 快照,頁面已標「回官網查」,agent 判**不值得例行 re-fetch**(11+ 廠商即時價、月月再過期)——要新快照再指示
+- STALE | `wiki/LLM-方案定價與-coding-agent-比較.md` | 2026-12-24 使用者要求全庫核對時已更新到當日;平時仍**不值得例行 re-fetch**(11+ 廠商即時價、月月再過期)——要新快照再指示
 - 維持現狀:無 in-vault 全文搜尋(索引加 Grep 夠用)、evals 覆蓋不均(邊際價值低)
 
 **整理輪裁決(2026-11-09 第 1 輪試跑)**——判定不動的項,防下輪重提;只有所依據的頁實際變動才重新評估:

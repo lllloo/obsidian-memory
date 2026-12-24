@@ -60,7 +60,7 @@ tags:
 
 用 GPT-5-Codex 時等太久，他會跑去看 YouTube Shorts。Composer 1 快到他能看著 agent 改，方向不對就當場喊停，他形容是回到駕駛座（[14:45](https://www.youtube.com/watch?v=JV-wY5pxXLo&t=885s)）。條件是看得出錯：看不出來的人只會更快得到錯的結果。
 
-他後來多了一層自動檢查：2026 年 7 月上架的 [podcast 節目單](https://xebia.com/podcasts/cracked-solo-dev-why-the-fastest-engineers-are-falling-behind-258/)提到，他把每次不滿寫成規則（稱為 police files），讓 agent 每輪結束前自我修正到零錯誤，並自述一人用 agent 迴圈維護 140 個專案。這是節目方的摘要，不能當成效證據。
+他後來多了一層自動檢查：2026 年 7 月上架的 [podcast 節目單](https://xebia.com/podcasts/cracked-solo-dev-why-the-fastest-engineers-are-falling-behind-258/)提到，他用稱為 police files 的自我修正迴圈，讓 agent 每輪結束時沒有錯誤，也把每次不滿記成規則，並一人用 agent 迴圈維護 140 個專案。這是節目方的摘要，不能當成成效證據。
 
 他自述的成果：兩週內做的事比前一年多；差點放棄的 Benji 從 Blitz 搬到 Next.js 16（App Router、Better Auth、tRPC、Turborepo monorepo，加一個 React Native app），不到一週搬完 90% 的功能（[15:34](https://www.youtube.com/watch?v=JV-wY5pxXLo&t=934s)）；Sizzy 的 Electron 程式碼從 JavaScript 轉 TypeScript、webpack 換成 Vite。閱讀頁註明 90% 是他的估計，沒有功能清單或完成標準。
 

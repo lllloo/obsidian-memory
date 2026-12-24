@@ -70,7 +70,7 @@ Tan 自己列了失效模式（[14:27](https://www.youtube.com/watch?v=eBUyTS7Sz
 - 現成的通用 skill 包不等於變強：Tan 團隊[自測](https://github.com/garrytan/gstack-evals/blob/main/wiki/board/2026-11-19-geva-540-skill-pack-h2h-results/README.md)他的 skill 包 gstack，100 個一般 GitHub bug 與功能，Claude Opus 5.5 裝了修好 58 個，不裝時 99 個有效題修好 61 個，看不出提升。這只測單一模型修碼，沒測公司專屬流程寫成 skill 的效果。
 - YC 的數字是講者口述：Winter '25 梯次四分之一的公司 codebase 有 95% 由 AI 產生，有 94 家 YC 公司營收超過 $100 million。Tan 自己說無法證明 AI 產碼造成成長（[3:45](https://www.youtube.com/watch?v=eBUyTS7SzV4&t=225s)）。
 - 公司案例與公司自己的說法有出入，兩者並列：Tan 說 Retell 是 $60 million、約 40 人；閱讀頁查到 Retell 的公告寫 $60 million ARR、35 名員工。Emergent 是 Tan 說的公開上線八個月達九位數 ARR、ARR $15 million 時只有 15 人；閱讀頁提醒 ARR 是年化數字，不是已實現的年營收。
-- 記憶衛生三項只有原則：矛盾怎麼偵測、館員多久修一次、220,000 頁裡錯了多少，都沒有資料。GBrain 後來公開的[自家評測](https://github.com/garrytan/gbrain/blob/main/README.md#where-gbrain-still-loses)顯示過期與矛盾仍是弱項：事實被改動過的題目答對 29.7%，一般 hybrid 檢索是 53.6%；來源互相矛盾的題目答對 66/80，直接用 grep 查檔案是 79/80。知識常變動的公司，採用前應先拿這兩類題目測（專案方自測、合成資料、較早的版本與模型；之後的版本已改善長文件的矛盾題）。
+- 記憶衛生三項只有原則：矛盾怎麼偵測、館員多久修一次、220,000 頁裡錯了多少，都沒有資料。GBrain 後來公開的[自家評測](https://github.com/garrytan/gbrain/blob/master/README.md#where-gbrain-still-loses)顯示過期與矛盾仍是弱項：事實被改動過的題目答對 29.7%，一般 hybrid 檢索是 53.6%；來源互相矛盾的題目答對 66/80，直接用 grep 查檔案是 79/80。知識常變動的公司，採用前應先拿這兩類題目測（專案方自測、合成資料、較早的版本與模型；專案說改送相關段落後，矛盾題在 2 萬字元以上的長頁面可補回一部分差距，但短頁面沒有這項改善，目前的預設設定也還沒量測）。
 - 勿引用：Codex 能做到這套的 90%（[17:56](https://www.youtube.com/watch?v=eBUyTS7SzV4&t=1076s)），閱讀頁註明沒有評估依據。一百萬 token 約三本書是示意，沒有附檢索評測。Miller 的論文談的是依任務而定的限制與 chunking，閱讀頁指出它不支持「人只能記七位數」或電話號碼長度由來的說法。
 - 結尾的例子是一位父親為兒子的罕見癲癇建了 80,000 個 markdown 檔的資料庫（[18:52](https://www.youtube.com/watch?v=eBUyTS7SzV4&t=1132s)）；閱讀頁註明這只說明研究能觸及的範圍，不代表有治療結果。
 

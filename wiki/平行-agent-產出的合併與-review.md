@@ -57,7 +57,7 @@ tags:
 - GitHub 原生 stacked PR 已於 [2026-10-06 正式推出](https://github.blog/changelog/2026-10-06-stacked-pull-requests-generally-available)，github.com 各方案都能用：整個 stack 以單一 merge group 進出 merge queue，內容沒變時按網頁的 **Rebase stack** 會保留既有核准。所以要讓 stack 一起進 merge queue，不一定要另買 Graphite；Graphite 文件自稱「唯一 stack-aware 的 merge queue」，與 [GitHub 官方文件](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests)不符（官方文件一手，未實測）。
 - `gh stack` 自 [v0.2.0](https://github.com/github/gh-stack/releases/tag/v0.2.0) 起支援 git worktree：分支散在不同 worktree 的 stack 可以直接 rebase、sync，不必先集中到一個目錄，需 Git 2.36 以上（官方 release 說明，未實測）。
 - 已知問題（查核日 2026-10-13）：[#354](https://github.com/github/gh-stack/issues/354)（`gh stack sync` 每次 rebase 會破壞 PR review 歷史，仍開啟）、[#380](https://github.com/github/gh-stack/issues/380)（`gh stack push` fetch-then-lease 會讓 `--force-with-lease` 失效、無聲丟棄只存在遠端的 commit，仍開啟）。原列的 #118（推送失敗）已於 2026-06-15 由 [PR #124](https://github.com/github/gh-stack/pull/124) 修復並關閉，勿再引為現存問題。證據強度：GitHub issue／PR 原頁一手，未實測修復後行為。
-  - 2026-12-24 時 #354、#380 仍開啟，而且 #380 不只影響 `push`。有人 rebase 並 force-push 過同一個 stack 時，你的本機分支是分岔而非落後，此時 `gh stack sync`、或先 `gh stack rebase` 再 `push`，都會無聲蓋掉對方的 commit；[使用者回報](https://github.com/github/gh-stack/issues/380)在 v0.3.0 仍可重現，該版改成 atomic push 沒有解決。
+  - 2026-12-24 時 #354、#380 仍開啟，而且 #380 不只影響 `push`。有人 rebase 並 force-push 過同一個 stack 時，你的本機分支是分岔而非落後，此時 `gh stack sync`（遇到 trunk 也已前進、需要 rebase 時）、或先 `gh stack rebase` 再 `push`，都會無聲蓋掉對方的 commit；[使用者回報](https://github.com/github/gh-stack/issues/380)在 v0.3.0 仍可重現，該版改成 atomic push 沒有解決。
   - 因此（推論）同一個 stack 只讓一個人或一個 agent 推送；非得共用時，推送前先自行比對遠端有沒有本機缺少的 commit。強度：留言者不是專案成員，但附了重現腳本，`main` 分支原始碼也仍以剛 fetch 的 tracking ref 當 lease；未在本機重現。
 
 **讓 LLM 自動解衝突：約五到六成與開發者一致，不能免驗**：
@@ -127,7 +127,7 @@ tags:
 - agent 在 worktree 內能跑測試、讀 repo 時自己解衝突，成效比 zero-shot 逐 hunk 的 benchmark 高多少？
 - agent 自我 review、跨模型互審，能不能實際降低缺陷或人工負擔？企業研究只量到 AI review 的覆蓋率，沒量品質。
   - 目前只有抓錯能力的初步實證：[2610.01471](https://arxiv.org/abs/2610.01471) 在 30 份產物植入 150 個錯誤，最強的跨模型 reviewer 與「同模型但新開 session」的 F1 沒有顯著差異。同樣審兩次，兩種各審一次抓到 56.7%，同模型審兩次只有 42.7%；但前者沒有顯著勝過兩次都用最強的跨模型 reviewer，所以分不清是模型不同還是模型較強的功勞。
-  - 可據此決定（推論）：只審一次時，先開乾淨 session 就好；能審兩次再搭一個同等級的不同模型。強度：單一作者 preprint，錯誤是人工植入，產物不全是程式碼且都由同一個模型產生。
+  - 可據此決定（推論）：只審一次時，不必為了抓錯特地換模型；能審兩次再搭一個同等級的不同模型。同一篇裡，新開 session 只比在原 session 自審高 1.5 個百分點（F1 28.6 對 27.1，校正後不顯著），不能拿來證明乾淨 session 有效。強度：單一作者 preprint，錯誤是人工植入，產物不全是程式碼且都由同一個模型產生。
   - 只有 AI 審、沒有人審的 agent PR，合併率也明顯低於只有人審的，數字與限制見 [[AI-產碼加速下的-review-瓶頸]]。
 - 本機平行 worktree 的衝突率與切分效果，和 GitHub 公開 PR 資料有沒有差異？
 - 人工比較 best-of-N 多份產出時，實務上怎麼分批排序最有效？缺從業者一手紀錄。

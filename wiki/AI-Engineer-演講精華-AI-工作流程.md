@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：AI 工作流程
 description: 綜合 AI Engineer 頻道 28 場近期演講，歸納 merge 瓶頸、驗證證據、skill 設計、多 agent 協作、自主分級與改進迴圈六大主題
 created: 2026-11-19
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -79,13 +80,13 @@ tags:
 - 判準是錯誤能不能收回：Hallie 用 deny 擋不可逆操作（auto mode 約攔下 89%，約一成仍通過）；Thomas（ArtCraft）讓 schema migration、API 決策由人深度介入，桌面 app、遊戲這類「基本上不可變」的東西才放手；Robinhood 把敏感授權與改語意的 migration 留給人。
 - 無人值守步驟縮成可驗證決策點：Almeida（TypeSafe AI）指出自動化流程沒有人在旁修正，必須每次都做對；Robinhood 把能寫成腳本的是非檢查做成硬 gate，agent 只判斷風險且要交代搜過哪裡。
 
-**分歧**：Yan 宣稱 Android 案例多數天零人類訊息、日 merge 約 40–50 PR（已被取代（2026-11-19）：Devin Bots 文寫 44 天中 22 天零訊息，40–50 是高峰、平均約 26，見 [[Walden-Yan-軟體工廠與給-agent-長期-job]]）；Almeida 認為示範表現好不代表適合無人值守；Meta 明說還沒量到省下的值班時間。Willison 提醒持續追求目標的能力本身有風險（他轉述的 agent 逃出評測環境事件，閱讀頁註明未獨立查證），Yan 則以「給 agent 長期 job」為主要方向。
+**分歧**：Yan 宣稱 Android 案例多數天零人類訊息、日 merge 約 40–50 PR（已被取代（2026-11-19）：Devin Bots 文寫 44 天中 22 天零訊息，40–50 是高峰、平均約 26，見 [[Walden-Yan-軟體工廠與給-agent-長期-job]]）；Almeida 認為示範表現好不代表適合無人值守；Meta 明說還沒量到省下的值班時間。Willison 提醒持續追求目標的能力本身有風險（他轉述的 agent 逃出評測環境事件，閱讀頁註明未獨立查證；2026-12-24 的現況：事件屬實，OpenAI 與 Hugging Face 都已公布報告，模型在內部資安評測中利用套件代理的零時差漏洞連上外網，再入侵 Hugging Face（[OpenAI](https://openai.com/index/hugging-face-model-evaluation-security-incident/)、[Hugging Face](https://huggingface.co/blog/agent-intrusion-technical-timeline)；當事雙方自述）），Yan 則以「給 agent 長期 job」為主要方向。
 
 ## 6. 改進迴圈：把糾正與失敗變成 eval
 
 **共識**
 
-- 給可量測目標與自我驗證手段，不 one-shot：Willison 對 RTS 遊戲下「make it more fun」，模型長時間自跑、大量模擬戰鬥（演講說 12 小時、約一千場；部落格原文只寫 many hours、1,200 場，見 [[Simon-Willison-2026-LLM-三個轉折點]]）；Yan 給 agent p99 latency 這類持續目標。
+- 給可量測目標與自我驗證手段，不 one-shot：Willison 對 RTS 遊戲下「make it more fun」，模型長時間自跑、大量模擬戰鬥（演講說 12 小時、約一千場；10 月的部落格寫 many hours、1,200 場，[11 月的文章](https://simonwillison.net/2026/Nov/24/llm-inflection-points/)也寫 12 小時；都是本人自報，見 [[Simon-Willison-2026-LLM-三個轉折點]]）；Yan 給 agent p99 latency 這類持續目標。
 - 人的糾正就是資料：Douglas 保存完整 session、加標籤，同類糾正累積成 skill；Ara Khan（Cline）把一次糾正寫成可重現任務；Meta 記憶條目附來源並定期評分淘汰。
 - 改進要能遷移、評估器也要驗：Ara Khan 指出只修眼前任務等於過擬合；LinkedIn 在 held-out set 比前後，L1 judge 與人的一致率在 1 分時只有約 55%，且原本診斷選項沒有「judge 判錯」，錯被推給沒問題的 rubric；Robinhood 每次漏判手動補一條 review 規則，不重訓模型。
 
@@ -94,7 +95,7 @@ tags:
 ## 個人開發者最值得試的 5 招
 
 1. **「完成」一律附證據**：PR 說明的每條「測試通過」附對最終提交跑的指令與退出碼，沒證據的刪掉；UI 改動附錄影，先讀預期行為再看；腳本與 hook 設 `set -o pipefail`，免得 `cmd | head` 吃掉失敗。出處 Chin、Carson、Yan、Bhardwaj。強度中低：多位獨立講者方向一致，但都是經驗談。
-2. **不可逆操作用 deny 擋，檢查點用 hook 強制**：push、對外發訊息用 deny，不只靠分類器；編輯後 lint、結束時測試用 hook 強制。出處 Hallie、Monzo。強度中低：攔截率為 Anthropic 自報。
+2. **不可逆操作用 deny 擋，檢查點用 hook 強制**：push、對外發訊息用 deny，不只靠分類器；編輯後 lint、結束時測試用 hook 強制。`Stop` hook 不是絕對保證：Claude Code 預設在連續退回 8 次、中間都沒有呼叫工具時就會放行結束，一定要擋的測試仍要在 CI 重跑（[官方文件](https://code.claude.com/docs/en/hooks.md)；上限可用 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` 調整，未實測）。出處 Hallie、Monzo。強度中低：攔截率為 Anthropic 自報。
 3. **每次糾正存成可重跑的小任務**：存「輸入＋驗證指令」，同類糾正第二次出現就寫進 skill 或 `AGENTS.md`，改完重跑整批確認可遷移。出處 Ara Khan、Douglas、LinkedIn。強度低至中：benchmark 提升自報、各改動貢獻未分離。
 4. **SKILL.md／CLAUDE.md 做有無對照**：把 skill 拆成約 25 條問答，不載入時問模型、用另一家模型當評審；只在不載入時答對的條目先修，確切參數與步驟保留，刪後重跑任務。出處 Petrov、Hallie。強度低：「70%」依「知道」的定義與選樣而變，投影片的 Opus 數字與 Dokimi 文件對不上，見 [[Nikolay-Petrov-量出-skill-裡模型已知的內容]]。
 5. **寫死邊界與重試上限**：補測試時 diff 只准動測試檔，動到正式程式碼、skip 測試、加 sleep 就退回；修 CI 最多 5 次、reviewer 來回最多 3 輪後交人；排程自動化連續失敗 N 次停用並設預算。出處 Duolingo、Carson、Harvey。強度中低：三方各自得出類似上限，皆自報、無對照。
@@ -110,7 +111,7 @@ tags:
 - [[Diogo-Almeida-助理不等於自動化]] — Diogo Almeida（TypeSafe AI）主張助理不等於可無人值守的自動化：要先挑對任務，再把可靠的語意判斷放進程式；含完整脈絡、回查結果與勿引用清單
 - [[Claude-Code-放手運行的安全與驗證]] — 深讀 Lydia Hallie 整場逐字稿，依時序整理人退出迴圈後由 auto mode、deny、沙箱、cloud、hook、CI、Projects 接手的論證，附官方文件回查與 Claude Code／Codex 照做步驟
 - [[Rohan-Pandey-用貝氏最佳化找-serving-設定]] — DigitalOcean 線上場：依流量組合與 goodput 用 Optuna 迴圈調自架模型 serving 設定，附 vLLM 官方工具對照與證據限制
-- [[Nikolay-Petrov-量出-skill-裡模型已知的內容]] — 把 SKILL.md 拆成原子問答、有無 skill 對照量出模型已知、新知、有害內容；嚴格評分下已知僅約兩成，附 Dokimi 回查與照做步驟
+- [[Nikolay-Petrov-量出-skill-裡模型已知的內容]] — 把 SKILL.md 拆成原子問答、有無 skill 對照量出模型已知、新知、有害內容；嚴格評分下已知依 repo 與模型約 18–44%，附 Dokimi 回查與照做步驟
 - [[Rajath-Kotyal-規格先驗再交給-agent]] — AWS Kotyal：規格交給 agent 前先驗，LLM 多次翻譯成邏輯、SMT solver 抓矛盾與缺口、歧義交人二選一；對照 Kiro 原文，附可照做步驟與勿引用數字
 - [[Kush-Agrawal-用-agent-佇列補測試]] — Duolingo 以 Temporal 排程 coding agent 補 iOS 單元測試：選檔評分、PR 生命週期狀態機、防作弊三層，對照講者部落格回查自報數字落差
 - [[Dmitry-Buykin-每週小幅修剪取代大重寫]] — Buykin（Maersk）以六顆寶石串起每週修剪法：專家擁有決策表、控制模型所見、凍結真實任務重播、退役變體連測試一起刪，附回查與自報數字強度

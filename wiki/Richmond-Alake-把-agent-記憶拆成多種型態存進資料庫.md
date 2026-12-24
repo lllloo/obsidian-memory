@@ -14,7 +14,7 @@ tags:
 
 # Richmond Alake 把 agent 記憶拆成多種型態存進資料庫
 
-把對話紀錄存起來，agent 就算有記憶了嗎？MongoDB 的 developer advocate Richmond Alake 在 [[AI-Engineer-Alake-Architecting-Agent-Memory]] 說不夠：存下來的資訊要在下一步執行前被取回、放進 context，才算記憶。這是 AI Engineer World's Fair 2025（2025 年 6 月初）約 17 分鐘的演講，影片 2025-06 上架。以下的產品、模型與數字都是演講當時的狀態。
+把對話紀錄存起來，agent 就算有記憶了嗎？MongoDB 的 developer advocate Richmond Alake 在 [[AI-Engineer-Alake-Architecting-Agent-Memory]] 說不夠：存下來的資訊要在下一步執行前被取回、放進 context，才算記憶。這是 AI Engineer World's Fair 2025（2025 年 6 月初）約 17 分鐘的演講，影片 2025-06 上架。以下的產品、模型與數字，除另標 2026-12-24 者外，都是演講當時的狀態。
 
 ## 記憶的定義與生命週期
 

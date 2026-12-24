@@ -61,7 +61,7 @@ Murag 說發表五週後已有數千個 skill（[4:59](https://www.youtube.com/w
 - **版本管理**：skill 一改，agent 的行為跟著改，需要可追溯的沿革。
 - **明示相依**：讓 skill 能宣告它依賴哪些 skill、MCP server 與環境裡的套件，換環境時行為才可預期。
 
-版本與相依的現況（2026-12-24）：要鎖版本，Claude API 的 [Skills API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) 可釘住特定版本，不指定就跟著最新版走；要宣告相依，Claude Code 的 plugin 可[列出依賴的其他 plugin 與版本範圍](https://code.claude.com/docs/en/plugins/dependencies)。[Agent Skills 規格](https://agentskills.io/specification)本身仍沒有正式的版本或相依欄位，在 `SKILL.md` 自創欄位不保證各工具會讀。
+版本與相依的現況（2026-12-24）：要鎖版本，Claude API 的 [Skills API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) 可釘住特定版本，不指定就跟著最新版走；要宣告相依，Claude Code 的 plugin 可[列出依賴的其他 plugin 與版本範圍](https://code.claude.com/docs/en/plugins/dependencies)。[Agent Skills 規格](https://agentskills.io/specification)本身仍沒有正式的版本欄位，`metadata` 裡可以自己寫版本，但規格沒有定義工具要怎麼處理；相依只有選填的 `compatibility`，用一段文字寫需要的系統套件或網路，不能宣告依賴哪些 skill。
 
 ## 當成持續學習的一步
 

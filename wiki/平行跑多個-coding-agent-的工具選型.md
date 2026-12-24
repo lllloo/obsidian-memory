@@ -90,7 +90,7 @@ deep-research 這兩面向零條通過驗證，以下由主 agent 回原文核�
 
 **合併衝突的量化訊號**：[AgenticFlict](https://arxiv.org/abs/2604.03551)（arXiv 2604.03551，2026-04，~~preprint 未同儕審查~~ **已被取代（2026-09-16）**：arXiv 頁註明已獲 AIware 2026 接受、有 ACM DOI，屬同儕審查）模擬合併 107K+ 個 AI agent PR，textual merge conflict 率 27.67%，且各 agent 差異明顯。注意這是 GitHub 上 agent PR 與目標分支的衝突，**不是**本機多 agent 互相衝突的量測，只能當「agent 產出整合成本不低」的旁證。跨 agent 與同 agent 的衝突率對比、切分與合併做法見 [[平行-agent-產出的合併與-review]]。
 
-綜合判準與 [[Context-優先與多-agent-的適用邊界]] 一致：平行的收益落在**讀重、可切割、規格先定**的任務；寫重、需一致決策、互相依賴的改動，瓶頸在人的 review 與合併，多開不會變快。
+綜合判準與 [[Context-優先與多-agent-的適用邊界]] 一致：平行的收益落在**讀重、可切割、規格先定**的任務；寫重、需一致決策、互相依賴的改動，瓶頸在人的 review 與合併，多開不會變快。**「讀重」這個條件已被取代（2026-12-24）**：先看任務能不能拆成互不依賴的部分，讀重只是有利線索。受控實驗中，多 agent 在可拆解的金融分析最多 +80.8%，在步驟環環相扣的規劃任務最差 −70%（[arXiv 2512.08296](https://arxiv.org/abs/2512.08296)；preprint）；寫入工作若能[按服務切開](https://claude.com/blog/multi-agent-coordination-patterns)、各自驗收，也適合平行（廠商建議）。
 
 ## 勿引用
 
@@ -115,7 +115,7 @@ deep-research 這兩面向零條通過驗證，以下由主 agent 回原文核�
 - 終端層對照：[[Herdr-使用方法]]——herdr 以 agent 狀態偵測為核心，Claude Squad 以預設 worktree 流程為核心；兩者都能經通用指令跑 Codex／agy。
 - 終端層的檢視補件：[[Yazi-設定與踩雷]]——本表的終端方案都沒有 GUI 型 ADE 的檔案總管與 diff 檢視，該頁記三條補法與所選方案的設定、WSL2 邊界與踩雷。
 - 看板層對照：[[Multica-與-agent-看板的用法與適用邊界]]——該頁附的 Vibe Kanban 已 sunsetting，本頁的 GUI app 類是看板以外的另一條視覺化路線。
-- 判準上游：[[Context-優先與多-agent-的適用邊界]]——「讀重可平行、寫重慎用」的適用域劃分，本頁第一手經驗是它在本機工具層的印證。
+- 判準上游：[[Context-優先與多-agent-的適用邊界]]——「能拆成互不依賴的部分才平行，要寫入就先分清檔案與決策邊界」的適用域劃分，本頁第一手經驗是它在本機工具層的印證。
 - 瓶頸：[[AI-產碼加速下的-review-瓶頸]]——Simon Willison 懷疑平行的理由正是 review 瓶頸。
 - 下游：[[平行-agent-產出的合併與-review]]——本頁選完工具之後，多份產出怎麼合併、review、挑選的實證與做法。
 - 額度：[[LLM-方案定價與-coding-agent-比較]]——三家混用的動機與 agy 生態「被派工為主」的分布。

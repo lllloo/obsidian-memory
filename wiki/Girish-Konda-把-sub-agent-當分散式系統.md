@@ -160,7 +160,7 @@ Claude Code sub-agent 回到主對話的是最後一則**文字**報告，官方
  "side_effects": [{"action": "...", "target": "...", "confirmed_by": "read back 的指令與結果，沒有就寫 null"}]}
 ```
 
-主 agent 收到後先看 `status` 和 `not_done`，不要只讀摘要文字。若你用腳本或 SDK 編排，能用 schema 驗證輸出就用，讓「格式不符」成為硬失敗。Claude Code 的 [dynamic workflows](https://code.claude.com/docs/en/workflows) 已內建這個做法：`agent()` 帶 `schema` 時，sub-agent 改回傳符合格式的 JSON，預設連續五次驗證不過，該次呼叫就失敗。遇到無法復原的 API 錯誤或被手動停止時回傳的是 `null`，腳本要當成 `unknown` 處理，不要直接濾掉（官方文件，未實測）；schema 也只保證格式，證據與數字仍要另外檢查。
+主 agent 收到後先看 `status` 和 `not_done`，不要只讀摘要文字。若你用腳本或 SDK 編排，能用 schema 驗證輸出就用，讓「格式不符」成為硬失敗。Claude Code 的 [dynamic workflows](https://code.claude.com/docs/en/workflows) 已內建這個做法：`agent()` 帶 `schema` 時，sub-agent 改回傳符合格式的 JSON，預設連續五次驗證不過，該次呼叫就失敗。遇到無法復原的 API 錯誤或被手動停止時回傳的是 `null`（以上為官方文件，未實測）。官方範例用 `.filter(Boolean)` 直接濾掉 `null`；照 Konda 的原則，腳本應先把它記成 `unknown` 再決定怎麼處理。schema 也只保證格式，證據與數字仍要另外檢查。
 
 **2. 區分觀察與推論（S 的輕量版）**
 
@@ -189,7 +189,7 @@ Claude Code sub-agent 回到主對話的是最後一則**文字**報告，官方
 
 `SubagentStop` 有兩個會讓檢查落空的例外：
 
-- **auto mode**：多數 sub-agent 改用 `SubagentHandback` 工具交報告，v2.1.353 以前這個 hook 擋不住它們；該版起可以擋，`last_assistant_message` 也改為那份報告（[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)）。[hooks 文件](https://code.claude.com/docs/en/hooks)仍寫該欄位不是報告，兩者不一致，依賴前先實測；舊版改用 `PreToolUse` hook 匹配 `SubagentHandback`，檢查 `tool_input.message`。
+- **auto mode**：多數 sub-agent 改用 `SubagentHandback` 工具交報告，v2.1.353 之前這個 hook 擋不住它們；該版起可以擋，`last_assistant_message` 也改為那份報告（[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)）。[hooks 文件](https://code.claude.com/docs/en/hooks)仍寫該欄位不是報告，兩者不一致，依賴前先實測；舊版改用 `PreToolUse` hook 匹配 `SubagentHandback`，檢查 `tool_input.message`。
 - **帶 schema 的輸出**：這個 hook 擋不住，要改用 `PreToolUse` hook 匹配 `StructuredOutput`（同一份 CHANGELOG，v2.1.354）。
 
 **不能直接用的部分**

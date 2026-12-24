@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：模型訓練與基礎設施
 description: 綜合 2025 至 2026 年五場主題分散的演講，分述叢集網路、RL 微調與量化、模型回顧、邊緣小模型與 DeepMind 研究，再列出確實重疊之處
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -33,7 +34,7 @@ Han（2025）與 Labonne（2026）畫的階段相同：pre-training 與 mid-trai
 | RL 之前要不要 SFT | 直接從 base model 做 RL 會長時間停在零獎勵；用 instruct 模型或先做少量 SFT priming | 小模型對 cold-start 的 SFT 資料敏感；RL 練不起來時回頭補 SFT 資料再試 |
 | RL 在多小的模型有效 | 示範用 4B 的 base model，在免費 Colab 跑 100 步 | 自述在很小的尺寸也非常有效，要多環境、多任務才泛化 |
 | 重複或亂寫的輸出 | 只獎勵最終答案，會把亂寫的推理過程一起強化 | 沒有最終答案就沒有正獎勵，再加 n-gram 重複懲罰；另在 DPO 把迴圈答案放到 rejected 那一邊 |
-| 訓練 token 量 | 投影片列 Gemma 3 27B 用 14 兆、Llama 4 Scout 用 30 兆 token | 350M 的模型用 28 兆，並引用新的 scaling law 說還不夠 |
+| 訓練 token 量 | 投影片列 Gemma 3 27B 用 14 兆、Llama 4 Scout 用 30 兆 token；後者與 Meta [model card](https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md) 的約 40 兆不符，引用以 model card 為準 | 350M 的模型用 28 兆，並引用新的 scaling law 說還不夠 |
 
 本頁推論：Labonne 的做法可以讀成 Han 那套通則在小尺寸上的細化。Han 說「零獎勵多半是缺 priming」，Labonne 把它變成固定的回查動作；Han 提醒獎勵只看結果的副作用，Labonne 給了一個量得到的例子，LFM2.5-1.2B-Thinking 的 doom loop 比例在 SFT 後幾乎沒變、DPO 後降到 4.32%、RL 後 0.36%。最後一列的對照則顯示 token 預算的走向：Han 引用的 27B 模型用 14 兆 token，一年後 Labonne 把兩倍的量用在參數少數十倍的模型上。兩場的數字各來自自家實驗，沒有共同的評測。
 
@@ -43,11 +44,11 @@ Hadsell 的 FGN 是同一個想法在另一個領域的例子：把氣旋的路�
 
 | 講者 | 被評的東西 | 裁判 | 講者自己提的限制 |
 |---|---|---|---|
-| Willison | 各模型畫的鵜鶘，500 組兩兩對戰 | GPT-4.1 Mini，回傳左或右加理由 | 省錢用了便宜模型，該換更好的再跑 |
+| Willison | 各模型畫的鵜鶘，560 組兩兩對戰（口述約 500） | GPT-4.1 Mini，回傳左或右加理由 | 省錢用了便宜模型，該換更好的再跑 |
 | Han | RL 的獎勵（例如摘要好不好） | LLM as a judge | 他說有論文顯示做一陣子後會失效，未指明是哪篇 |
-| Labonne | 同一個 prompt 的六個 rollout | LLM jury，取最高與最低分組成 DPO 配對 | 沒有談；閱讀頁指出能否擋住迴圈取決於 jury 有沒有給低分 |
+| Labonne | 同一個 prompt 的六個 rollout | LLM jury，取最高與最低分組成 DPO 配對。**已被取代（2026-12-24）**：出現迴圈就直接拿來當 rejected，不看分數（來源見表後） | 沒有談；閱讀頁指出能否擋住迴圈取決於 jury 有沒有給低分，但發表文寫的規則不靠 jury |
 
-三場的風險不同。Willison 的裁判只影響一張排行榜；Han 與 Labonne 的裁判會進到權重裡。兩位訓練端的講者都沒有只靠裁判：Han 優先用能直接驗證的獎勵函式，Labonne 在 RL 階段改用可驗證獎勵。本頁推論：裁判的判斷越是會被反覆最佳化，越需要一個不經過模型的檢查並行。裁判偏誤的既有證據見 [[LLM-as-judge-知識庫頁面評分]]。
+三場的風險不同。Willison 的裁判只影響一張排行榜；Han 與 Labonne 的裁判會進到權重裡。兩位訓練端的講者都沒有只靠裁判：Han 優先用能直接驗證的獎勵函式，Labonne 在 RL 階段改用可驗證獎勵。他的 DPO 階段也不只靠 jury：Liquid 的模型發表文寫明，候選中出現迴圈就拿迴圈答案當 rejected，不管 jury 給幾分；沒有迴圈時才取最低分（[來源](https://www.liquid.ai/blog/lfm2-5-1-2b-thinking-on-device-reasoning-under-1gb)；開發者一手，沒交代怎麼偵測迴圈）。本頁推論：裁判的判斷越是會被反覆最佳化，越需要一個不經過模型的檢查並行。裁判偏誤的既有證據見 [[LLM-as-judge-知識庫頁面評分]]。
 
 ## 把大模型壓小，或從小的開始設計
 
@@ -67,7 +68,7 @@ Hadsell 的 FGN 是同一個想法在另一個領域的例子：把氣旋的路�
 |---|---|---|
 | Ousterhout | 短訊息 P99 快約 13 倍 | 單一 workload、只比 TCP；不等於應用端到端快 13 倍 |
 | Han | 訓練後模型會推理 √101 | 一次 100 步的執行；輸出裡兩個數值不一致；投影片的 Z score 算例有錯 |
-| Willison | Gemini 2.5 Pro 的鵜鶘排第一 | 一題、一個裁判、一輪；口述 30 隻與投影片 34 個模型不一致 |
+| Willison | Gemini 2.5 Pro 的鵜鶘排第一 | 一題、一個裁判、一輪；口述的 30 隻與 500 組是約數，以[註解稿](https://simonwillison.net/2025/Jun/6/six-months-in-llms/)的 34 個模型、560 場為準 |
 | Labonne | LFM 的 prefill、decode 最快 | 對照模型大小不同；doom loop 的偵測方法未交代 |
 | Hadsell | GenCast 97% 較準、八分鐘出預報 | 是 1,320 個評估目標中的 97.2%；八分鐘是單一 ensemble 成員 |
 
@@ -78,7 +79,7 @@ Ousterhout 與 Labonne 還有一個共同的動作：先在自己的環境量，
 1. **先量再改**：選模型時用自己的題目跨價位比（Willison）；叢集效能先看短訊息的 P99 而非平均（Ousterhout）；邊緣部署在目標硬體上量（Labonne）。
 2. **微調從會對話的模型開始**：用 instruct checkpoint，或先做一小輪 SFT 讓模型產得出獎勵函式認得的格式（Han）；RL 沒進展先回查 SFT 資料（Labonne）。
 3. **先測獎勵函式本身**：確認抽取答案的 regex 抓得到；格式分與正確分分開看；沒有最終答案不給正分（Han、Labonne）。
-4. **取樣保持多樣**：RL 的 rollout 不用 temperature 0（Han 示範 1.2 配 min_p 0.1）；要暴露迴圈這類失敗時，另外加一條 temperature 0 的 rollout 當反例來源（Labonne）。
+4. **取樣保持多樣**：RL 的 rollout 不用 temperature 0（Han 示範 1.2 配 min_p 0.1）；要暴露迴圈這類失敗時，另外加一條 temperature 0 的 rollout 當反例來源，並先偵測迴圈，有迴圈就直接當 rejected，不要等 jury 給低分（Labonne 與 Liquid 的發表文）。
 5. **量化先看逐層誤差**：敏感層留高精度，不要整個模型一律 4-bit（Han）。
 6. **檢索分兩段**：用 MRL 向量的前段粗篩、完整向量重排，shortlist 大小自己調（Hadsell 與閱讀頁的示意程式）。
 7. **接工具前檢查三要素**：私有資料、不可信內容、對外管道是否同時存在（Willison）。

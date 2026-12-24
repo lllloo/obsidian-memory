@@ -72,7 +72,7 @@ HumanLayer 在 2025 年 7 月自己試過完全關燈（[8:10](https://www.youtu
 ## 強度與限制
 
 - Horthy 當時是 HumanLayer 創辦人，結尾介紹自家產品並招募設計夥伴；「更好的品質 verifier」在演講時是預告，沒有展示。HumanLayer 後來併入 Factory，代管服務在 2026-12-04 [關閉](https://www.humanlayer.com/shutdown)，只剩開源版可自架；公告列出要帶進 Factory 的功能沒有提到這個 verifier。
-- 模型不會維護程式庫品質這個核心主張，他自己說無法證明；三到六個月、30 分鐘換幾小時、20% 重做都是經驗值或示例，沒有對照實驗。他後來用逐關追加需求的 SlopCodeBench 補了證據：[2026 年 10 月的完整測試](https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/blob/main/benchmarking-new-models-on-slop-code-bench.md)裡，十組模型設定的核心測試通過率有 65.8–74.0%，要求新舊測試全過時只剩 12.2–16.3%。這支持「需求一路演進時容易弄壞既有行為」，沒有直接證明原因出在訓練訊號；每組只跑一次，是講者自測。
+- 模型不會維護程式庫品質這個核心主張，他自己說無法證明；三到六個月、30 分鐘換幾小時、20% 重做都是經驗值或示例，沒有對照實驗。他後來用逐關追加需求的 SlopCodeBench 補了證據：[2026 年 10 月的完整測試](https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/blob/main/benchmarking-new-models-on-slop-code-bench.md)裡，十組模型設定的核心測試通過率有 65.8–74.0%，要求新舊測試全過時只剩 12.2–16.3%。這支持「需求一路演進時，主要功能做得出來，邊角情況與既有行為卻常出錯」，沒有直接證明原因出在訓練訊號；每組只跑一次，是講者自測。
 - Faros 的數字是投影片轉述的第三方報告，呈現的是相關性。
 - 勿引用：他口述 Claude Code 一年內營收到 four billion、「I think」已到 nine billion，閱讀頁註明沒有說明會計口徑；投影片另列的是年化營收曲線，數字不同。
 - 勿引用：他說自己的演講在 YouTube 合計約一百萬次觀看，是自述。

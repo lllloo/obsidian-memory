@@ -78,4 +78,4 @@ AI 寫碼工具讓工程團隊快了多少？Stanford 的 Yegor Denisov-Blanch �
   - [那一場](https://ai.engineer/talks/JvosMkuNxF8-quantify-ai-roi-in-software-engineering-stanford)用 46 個用 AI 的團隊配對 46 個相似的未用團隊，淨增益中位數約 10%，比本場低。該場另舉一個約 355 人的部門：PR 多 13.6%，重工變 2.6 倍，有效產出只多 1%（觀察性資料）。
   - 他共同掛名的[單一企業研究](https://arxiv.org/html/2607.01904v4)涵蓋到 2026 年 4 月：個人 PR 數在開始用 AI 時增約 12%，累積使用後約 1.5 倍；PR 數不能和本場的淨增益直接相比。
 
-跨場對照見 [[AI-Engineer-演講精華-生產力數據與工程師角色]]。[[AI-自主工作流的實證檢驗]] 記錄的 METR 隨機實驗也發現開發者的主觀感受與量測方向相反，支持「不要用自評量生產力」；該頁同時記錄 METR 已把那份結果標為過時。[[Justin-Reock-四百家組織的-AI-交付數據]] 是一年多後另一份跨公司資料，量的是這場不信任的 PR 數，中位數增幅同樣不到一成。[[AI-產碼加速下的-review-瓶頸]] 引的 DORA 報告把 AI 採用同時關聯到 throughput 上升與 rework 增加，和這裡的重工觀察同方向。
+跨場對照見 [[AI-Engineer-演講精華-生產力數據與工程師角色]]。[[AI-自主工作流的實證檢驗]] 記錄的 METR 隨機實驗也發現開發者的主觀感受與量測方向相反，支持「不要用自評量生產力」；該頁同時記錄 METR 已把那份結果標為過時。[[Justin-Reock-四百家組織的-AI-交付數據]] 是一年多後另一份跨公司資料，量的是這場不信任的 PR 數，2024 年 11 月到 2026 年 2 月的中位數增幅不到一成；DX 之後的 [2026 Q3 報告](https://getdx.com/news/new-dx-data-finds-94-of-ai-token-usage-is-re-reading-existing-context/)以加權指標計，四季內中位數增 75.5%，所以不到一成不能當成現況；兩份報告的樣本不同，指標也未必一致，不能相減（皆為廠商觀察資料）。[[AI-產碼加速下的-review-瓶頸]] 引的 DORA 報告把 AI 採用同時關聯到 throughput 上升與 rework 增加，和這裡的重工觀察同方向。

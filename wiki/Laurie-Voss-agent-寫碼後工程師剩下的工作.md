@@ -32,7 +32,7 @@ Voss 引 Goldratt《The Goal》的約束理論（[8:01](https://www.youtube.com/
 
 - GitHub Copilot 做了 GitHub 上超過五分之一的 code review；OpenAI 說內部的 PR 人可以審、但不強制（[4:32](https://www.youtube.com/watch?v=kspZP5BgkEU&t=272s)）。
 - Voss 找到的資料測了四個 AI reviewer：四個都抓到真問題，但彼此沒有在任何一個 bug 上一致。結論是不要只跑一個（[5:02](https://www.youtube.com/watch?v=kspZP5BgkEU&t=302s)）。
-- 完全不審的下場（[6:01](https://www.youtube.com/watch?v=kspZP5BgkEU&t=361s)）：Dexter Horthy 鼓吹不讀碼六個月後收回，被迫 "rip and replace whole systems"；Voss 說 Amazon 在一連串事故後要求資深工程師簽核（Amazon 早在 2026-03 就[公開否認](https://www.aboutamazon.com/news/company-news/amazon-outage-ai-financial-times-correction)：稱事故都不涉及 AI 寫的程式碼，也沒有為使用 AI 工具的工程師新增核准要求。這是當事公司的說法，和《金融時報》的報導相反，此例別當證據）；Anthropic 發過一份 postmortem，講的是人與機器 reviewer 都沒攔住的 bug。
+- 完全不審的下場（[6:01](https://www.youtube.com/watch?v=kspZP5BgkEU&t=361s)）：Dexter Horthy 鼓吹不讀碼六個月後收回，被迫 "rip and replace whole systems"；Voss 說 Amazon 在一連串事故後要求資深工程師簽核（Amazon 早在 2026-03 就[公開否認](https://www.aboutamazon.com/news/company-news/amazon-outage-ai-financial-times-correction)：稱事故都不涉及 AI 寫的程式碼，也沒有為使用 AI 工具的工程師新增核准要求，只承認其中一起是工程師照了 AI 工具給的錯誤建議。這是當事公司的說法，和《金融時報》的報導相反，此例別當證據）；Anthropic 發過一份 postmortem，講的是人與機器 reviewer 都沒攔住的 bug。
 - Cognition 的 benchmark 把問題從「測試過不過」換成「維護者會不會合併」。口述是通過率從 87% 掉到 54%（[7:01](https://www.youtube.com/watch?v=kspZP5BgkEU&t=421s)）；投影片寫的是測試 80%、維護者願意合併 54%。維護者多看的是程式風格、副作用、外部系統與專案歷史，Voss 把這些叫做 agent 還沒有的「什麼算好」。實際評分不是真人逐一審，而是看有沒有通過維護者事先寫好的[必過判準](https://cognition.com/blog/frontier-code)。[排行榜](https://cognition.com/frontiercode)2026-10 起換成更難的 2.0 版：同一個 SWE-2 在 [1.1 版](https://cognition.com/blog/swe-2)得 50.0%，在 2.0 版只有 24.1%，引用分數要註明版本（基準方一手）。
 
 ## 「幫我追蹤訂單」不是規格

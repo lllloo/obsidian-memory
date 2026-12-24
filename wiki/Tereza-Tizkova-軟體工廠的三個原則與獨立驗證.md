@@ -54,7 +54,7 @@ Factory Missions 的分工（[12:03 起](https://www.youtube.com/watch?v=vGCJ7di
 
 Factory 後來做了[對照實驗](https://factory.com/news/what-it-takes-for-coding-agents-to-complete-large-software-tasks)：24 個挑選過的 ProgramBench 難題，先訂驗收標準、由別人驗收，三個模型的隱藏測試中位分數都高於單一 agent 自評完工（56.7→89.3、45.1→75.4、48.6→66.2）。代價是 gdal 一題用了 14 倍額度、13 倍時間（廠商自測，每格只跑一次）。
 
-投影片上一個 16.5 小時的客戶 Mission：orchestrator 花 0.38 小時定驗證契約，worker 花 9.98 小時實作，validator 花 6.14 小時找缺口並送回重做。口述是「16 小時、驗證占到 40%」；用投影片的數字算是約 37%（本頁換算）。
+投影片上一個 16.5 小時的 Mission（她口述是客戶的，但三段時數與 Factory [架構文](https://factory.com/news/missions-architecture)的 Slack clone 案例完全相同，應是同一個）：orchestrator 花 0.38 小時定驗證契約，worker 花 9.98 小時實作，validator 花 6.14 小時找缺口並送回重做。口述是「16 小時、驗證占到 40%」；用投影片的數字算是約 37%（本頁換算）。
 
 ## 工具說明等用到再載入
 
@@ -75,7 +75,7 @@ Factory 的 deferred context engine 一開始只給短清單與短說明，要�
 ## 強度與限制
 
 - **利益關係**：講者是 Factory 員工，三個原則各自對應一個自家功能；她說 Factory 已替 EY、Adobe 這類企業運作，是自述。
-- **自家 benchmark**：路由與延後載入的數字都來自 Factory，演講沒有交代工作負載與比較條件。[官方文章](https://factory.com/news/factory-router)說路由是兩套 benchmark 整套跑多次，而且省過頭會掉分：Terminal-Bench 2 成本壓到 Opus 4.7 的 56% 時，通過率只剩它的 81%。閱讀頁把 25% 定位成例子，不是節省保證。Mission 的時數是單一客戶案例，不能證明每個 Mission 都可靠完成。
+- **自家 benchmark**：路由與延後載入的數字都來自 Factory，演講沒有交代工作負載與比較條件。[官方文章](https://factory.com/news/factory-router)說路由是兩套 benchmark 整套跑多次，而且省過頭會掉分：Terminal-Bench 2 成本壓到 Opus 4.7 的 56% 時，通過率只剩它的 81%。閱讀頁把 25% 定位成例子，不是節省保證。Mission 的時數是單一案例，不能證明每個 Mission 都可靠完成。
 - **引用的外部數字（勿引用，未回查原始來源）**：46 個團隊中採用度前四分之一的淨生產力增益 108.5%、後四分之一 3.2%；無結構的 repo 在三項品質指標上的惡化是有結構 repo 的 3.3、3.4、16.1 倍；a16z 對 515 家新創的研究稱圍繞 AI 重組的公司營收是 2 倍。這些都只出現在投影片圖說，講者口頭只提到其中一張來自 Stanford。閱讀頁明說這場沒有建立 power law 的量測分布。**已被取代（2026-12-24）**：515 家那項可改引[原始論文](https://doi.org/10.2139/ssrn.6513481)，作者來自 INSEAD 與哈佛，不是 a16z（依樣本數與結果比對；隨機實驗、工作論文，只讀到摘要）。看過別家重組案例的新創，營收是對照組的 1.9 倍，不能說成重組就會翻倍。
 - **預測**：agent 會無人介入連跑一年以上、Missions 已能跑數週，前者是她引述的預測，後者是自述。
 

@@ -90,7 +90,7 @@ Code review 逐漸縮成看驗證產物：影片、截圖、圖、形式化驗�
 | `/create-verification-skill`、`/maintain-verification-skill` | 執行期驗證與 feature map：替專案產生本地驗證 skill，之後修正 feature map 的漂移 |
 | `/create-formal-verification-skill`、`/statechart` | 形式化驗證層：`/statechart` 檢查 TLA+ 模型或 Lean 4 證明，畫成使用者視角的 mermaid 圖，標出違規狀態或還沒證明的缺口 |
 | `/no-comments` | 禁註解：review 前移除註解，並針對註解宣稱的約束提議改用程式強制 |
-| `/no-prose` | 縮減散文層：逐條盤點既有的 `AGENTS.md`、`CLAUDE.md`、rules 與 skills，能強制的改成程式、型別、lint 或測試，失效的刪掉，剩下的用盲測比較「拿掉後 agent 有沒有變差」決定去留。`/correct` 從重複犯的錯著手，這個用來清理已經堆積的規範檔（[SKILL.md](https://github.com/cursor/plugins/blob/main/pstack/skills/no-prose/SKILL.md)，2026-12 新增；未實測，沒有公開的成效量測） |
+| `/no-prose` | 縮減散文層：逐條盤點既有的 `AGENTS.md`、`CLAUDE.md`、rules 與 skills，能強制的改成程式、型別、lint 或測試，只是重述程式碼或既有檢查的刪掉，剩下的用盲測比較「拿掉後 agent 有沒有變差」決定去留。`/correct` 從重複犯的錯著手，這個用來清理已經堆積的規範檔（[SKILL.md](https://github.com/cursor/plugins/blob/main/pstack/skills/no-prose/SKILL.md)，2026-12 新增；未實測，沒有公開的成效量測） |
 
 **`/correct` 拆解**（2026-11-16 讀 [SKILL.md](https://github.com/cursor/plugins/blob/main/pstack/skills/correct/SKILL.md) 原文）：只能手動觸發（`disable-model-invocation: true`），全文是一段短 prompt，沒有附腳本。它的設計前提是：把每個貢獻者都當成「只看得到自己打開的檔、照抄最近的範例、走最短能編譯的路」的 agent，所以 repo 要設計成「從單一檔案看起來對的改動，對整個 repo 也是對的」。流程分四步：
 
@@ -135,7 +135,7 @@ Code review 逐漸縮成看驗證產物：影片、截圖、圖、形式化驗�
 | 合併 | `shipping` | 每個 PR 由一個沒寫過該程式碼的 cloud agent 像使用者一樣實際操作，給出 `PASS`／`FAIL` 判定。原文說綠燈 CI 和 bot 核准都不算判定。從最底下開始，只合併連續通過的那一段，用 `gh pr merge --squash` 一次合一個 |
 | 整批全自動 | `autopilot-full`／`autopilot-stack` | 每個 PR 配一個 owner，從實作、開 PR、babysit 一路做到合併；root 用沒寫過程式碼的 swarm 驗證，通過才能合併。`autopilot-stack` 做到驗證通過就停，交給人合併 |
 
-**和「issue 自動變 PR」的差別**。pstack 可以做到開 PR、顧綠燈、合併全自動，但每個階段都要人用任務描述明確觸發，起點也是人描述的任務，不是 tracker 裡的 issue。例外是另附、預設不啟用的 [Benny automation pack](https://github.com/cursor/plugins/blob/main/pstack/automations/benny/FOR_AGENTS.md)：Slack 頻道出現新回報就自動分類、去重、開票，再重現 bug 並嘗試一次修復，最多開到 draft PR，不合併也不部署。它只能在 Cursor Automations 上跑，Claude Code 安裝的版本不含這包檔案（官方文件一手，未實測）。它把人工 review 換成「由沒寫過該程式碼的 agent 實際操作驗證」，沒有把驗證拿掉。`Always pause` 列表中的不可逆動作（force-push 共用分支、部署、刪資料、發訊息給客戶）仍要人點頭。
+**和「issue 自動變 PR」的差別**。pstack 可以做到開 PR、顧綠燈、合併全自動，但每個階段都要人用任務描述明確觸發，起點也是人描述的任務，不是 tracker 裡的 issue。例外是另附、預設不啟用的 [Benny automation pack](https://github.com/cursor/plugins/blob/main/pstack/automations/benny/FOR_AGENTS.md)：Slack 頻道出現新回報就自動分類、去重、開票，再重現 bug 並嘗試一次修復，最多開到 draft PR，不合併也不部署。它只能在 Cursor Automations 上跑，Claude Code 安裝的版本不含這包檔案（官方文件一手，未實測）。pstack 的 playbook 把人工 review 換成「由沒寫過該程式碼的 agent 實際操作驗證」，沒有把驗證拿掉。`Always pause` 列表中的不可逆動作（force-push 共用分支、部署、刪資料、發訊息給客戶）仍要人點頭。
 
 ### 社群怎麼用（2026-11-16 查）
 

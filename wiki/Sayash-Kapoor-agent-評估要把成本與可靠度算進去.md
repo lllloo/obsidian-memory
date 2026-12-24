@@ -41,7 +41,7 @@ tags:
 
 模型越來越便宜，為什麼還要管成本？他承認從 text-davinci-003 到 GPT-4o mini 價格降了超過兩個數量級（[10:58](https://www.youtube.com/watch?v=d5EltXhbcfA&t=658s)），但規模化的應用仍然貴，原型一不注意就燒掉幾千美元；他並引 Jevons Paradox，推測單價下降會讓總用量上升（[11:40](https://www.youtube.com/watch?v=d5EltXhbcfA&t=700s)）。這是他的推測。他介紹團隊的 Holistic Agent Leaderboard（HAL），當時能在 11 個 benchmark 上自動跑 agent 評估（[12:36](https://www.youtube.com/watch?v=d5EltXhbcfA&t=756s)）。
 
-2026-12-24 時不宜再用 HAL 挑模型：[排行榜](https://hal.cs.princeton.edu/corebench_hard)已停止加入新模型，並公告部分模型的成本被高估 2 倍、尚未重算，列與列之間的成本不能直接比。
+2026-12-24 時不宜再用 HAL 挑模型：[排行榜](https://hal.cs.princeton.edu/corebench_hard)已暫停加入新模型，並公告部分模型的成本被高估 2 倍、尚未重算，列與列之間的成本不能直接比。
 
 ## 靜態 benchmark 和實際使用
 

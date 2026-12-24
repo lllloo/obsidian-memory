@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：產碼變快後的人與組織
 description: 綜合五場演講，對照交付數據、PR 流程、工程師角色、開發者疲勞與公司流程，整理產碼變快後時間與判斷卡在哪裡
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -23,9 +24,11 @@ tags:
 | [[Mitchell-Troyanovsky-用行為規格讓整間公司信任-agent]] | 個人加速為什麼沒有變成公司加速 | behavior spec、model judge 的違規標記、fork 與 simulation 的重跑結果 |
 | [[Scott-Tolinski-AI-寫碼為何更有產出卻更累]] | 個人為什麼更有產出卻更累 | 問卷自評：是否超過預定收工時間、同時跑幾個 agent、產出壓力 |
 
-## 產碼的增幅沒有變成交付的增幅
+## 2026 年初以前，產碼的增幅沒有變成交付的增幅
 
-Voss 與 Reock 都引 Goldratt 的約束理論，手上的數字卻差很多。Voss 轉述的是「程式碼多 741%、出貨只快 30%」，這組二手數字的口徑有問題（見該頁的強度一節）。Reock 的是 DX 自家四百多家公司的資料：PR throughput 中位數增 7.76%、平均 13.1%，沒有公司達到兩倍。Troyanovsky 則從個人感受出發，自估生產力也許漲了一百倍，同時觀察一般公司遠沒有這個量級。
+Voss 與 Reock 都引 Goldratt 的約束理論，手上的數字卻差很多。Voss 轉述的是「程式碼多 741%、出貨只快 30%」，這組二手數字的口徑有問題（見該頁的強度一節）。Reock 的是 DX 自家四百多家公司的資料：PR throughput 中位數在 2024 年 11 月到 2026 年 2 月增 7.76%、平均 13.1%，沒有公司達到兩倍。Troyanovsky 則從個人感受出發，自估生產力也許漲了一百倍，同時觀察一般公司遠沒有這個量級。
+
+2026-12-24 的現況：DX 的 [2026 Q3 報告](https://getdx.com/news/new-dx-data-finds-94-of-ai-token-usage-is-re-reading-existing-context/)寫，依大小與複雜度加權的 PR throughput 中位數四季增 75.5%，PR 大小中位數年增 122%，審查容量跟不上。所以 7.76% 只能代表 2026 年初以前（500 多家客戶的觀察資料，樣本與前一份不同，不能相減）。
 
 各場對卡在哪裡的說法不同：
 
@@ -36,12 +39,12 @@ Voss 與 Reock 都引 Goldratt 的約束理論，手上的數字卻差很多。V
 
 本頁推論：這些說法可以同時成立，因為各自看的是不同層級。能確定的只有一點，先量自己的組織再選要修哪一段。可以直接拿來量的是 Reock 的 cohort 比較，以及 Voss 列的三項：實際出貨量、review 意見被採納的比例、測試通過與維護者願意合併的落差。
 
-較早的熱門演講對照見 [[AI-Engineer-演講精華-生產力數據與工程師角色]]：Stanford 以 Git 歷史量到的平均淨增益是 15–20%（[[Yegor-Denisov-Blanch-用-Git-歷史量-AI-的淨生產力]]，2025 年的資料）。
+較早的熱門演講對照見 [[AI-Engineer-演講精華-生產力數據與工程師角色]]：Stanford 以 Git 歷史量到的平均淨增益是 15–20%（[[Yegor-Denisov-Blanch-用-Git-歷史量-AI-的淨生產力]]；2025 年年中的演講，資料更早）。這只能當歷史基準：講者的[網站](https://yegordb.com/)說增益溫和只到 2025 年底，同年 12 月趨勢轉變，沒有給新的幅度。
 
 
 ## 驗證慢，變更就變大
 
-Reock 的資料顯示 PR 從 44 行升到 72 行、「能以小幅增量工作」的感受降 10%、變更信心降 6.1%。他給的機制是產碼瞬間完成而 build 要 45 分鐘到一小時，開發者自然把東西塞進同一個 PR。Voss 引的 Cisco 舊研究說每小時超過約 450 行後人的審查能力大幅下降。兩者合起來，大 PR 正好落在人審不好的區間。
+Reock 的資料顯示 PR 從 44 行升到 72 行、「能以小幅增量工作」的感受降 10%、變更信心降 6.1%。他給的機制是產碼瞬間完成而 build 要 45 分鐘到一小時，開發者自然把東西塞進同一個 PR。Voss 引的 Cisco 舊研究說每小時超過約 450 行後人的審查能力大幅下降。兩者不能直接相接：72 行的 PR 遠低於該研究單次約 400 行、每小時約 450 行的門檻。這項研究能說明的是總審查量或上萬行的 agent PR 會超出人的負荷，不能說明中位數大小的 PR 已經審不好。
 
 Pocock 提供的是做法：自動檢查只花 CPU、最該先補；測試從模組的小介面驗行為；PR 寫明能否回復與影響範圍，人只對單向門逐一細審。Voss 的第一條建議（寫下高 blast radius 的範圍，人只審這些）是同一方向。
 
@@ -75,7 +78,7 @@ Voss 提醒了這條路的另一面：判斷一旦寫成可檢查的形式，就
 
 1. **先量**：PR 大小、change failure rate、變更信心，按 AI 使用程度分群比較；同時記會議與被打斷的時間（Reock）。
 2. **先修驗證速度與自動檢查**：build 與測試太慢會把 PR 推大；檢查只花 CPU（Reock、Pocock）。
-3. **寫下哪些變更一定要人審**：單向門與高 blast radius 的範圍，其餘交給自動檢查與 AI review（Pocock、Voss）。
+3. **寫下哪些變更一定要人審**：單向門與高 blast radius 的範圍，其餘交給自動檢查與 AI review（Pocock、Voss）。前提是團隊規範已經寫得夠完整：Pocock 公開的[一個案例](https://www.aihero.dev/watch-me-ship-a-21-000-line-feature-with-mattpocock-skills~ez95n)裡，約 21,000 行的 PR 經 AI review 只報出一項明確違規和幾處範圍外改動，他自己另留的 12 則意見，書面規範都沒寫到（作者自述，單一案例）。本頁推論：規範還薄時先保留人工抽審，把意見補成檢查或規範後再放手。
 4. **把重複的審查意見與資深者的判斷寫成檢查、規範或 behavior spec**（Pocock、Voss、Troyanovsky）；規範與 spec 放在執行 agent 的主要指示之外（Pocock、Troyanovsky）。
 5. **行為違規時定位到決策點**：先用 sub-agent 模擬重現，值得時再 fork 重跑，確認改的是真正起作用的那段 context（Troyanovsky）。
 6. **限制同時進行的 agent 數與收工時間**；狀態回報要可信，否則還是會回去逐一檢查（Tolinski）。

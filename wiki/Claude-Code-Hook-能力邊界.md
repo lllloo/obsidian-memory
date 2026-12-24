@@ -22,7 +22,7 @@ Hook 是 Claude Code 在特定事件點回呼外部邏輯的機制。討論「�
 | `command` | 本地 shell 命令，stdin 收 JSON、stdout 回 JSON | **最完整**：allow/block、改寫 tool 輸入輸出、注入 context、可 `async` |
 | `http` | POST 到外部端點，請求／回應體同 command | 同 command（少了 `async`） |
 | `mcp_tool` | 呼叫已連線 MCP server 上的工具 | 工具輸出若為合法 JSON 即視為決策 |
-| `prompt` | 把你的 prompt 加 hook input 送給一個快模型（預設 Haiku），單輪 | **只有** `{ok: true}` / `{ok: false, reason}` |
+| `prompt` | 把你的 prompt 加 hook input 送給一個快模型（預設 Haiku），單輪 | **只有** `{ok: true}` / `{ok: false, reason}`（`Stop`、`SubagentStop` 可另帶 `impossible`，見下） |
 | `agent` | 同上但有多輪工具存取（Read／Grep／Glob，最多 50 turns） | 同 `prompt`，只有 allow/block |
 
 `prompt` 與 `agent` 是 Claude Code 代管的 LLM 呼叫——不需要 API key、不需要外部依賴，看起來很誘人。但它們的**出口只有一個 allow/block 閥門，內容過不去**。這不是缺欄位，是定位：它們的職責是「判斷要不要放行」，不是「產出內容存起來」。`/goal` 就是內建的 session-scoped prompt-based Stop hook 捷徑，正是這個定位的典型用法。
@@ -66,7 +66,7 @@ harness 端（hook）受制於上述輸出契約：能回什麼、能不能非�
 
 [[Agent-Skill-腳本路徑的規範與實況]] 是同一種「規範寫得到 ≠ 實作做得到」的另一個案例：該頁的落差不在輸出契約而在路徑解析——Agent Skills 規範要求 client 端把 skill 相對路徑改寫成絕對路徑，harness 未實作時裸相對路徑就會找不到檔。
 
-[[Claude-Code-放手運行的安全與驗證]] 把「放行判斷」放進無人值守流程：任務完成與 session 結束前跑測試，失敗時用 exit 2 讓 Claude 回去修；該頁也記下 Projects 的 cloud thread 不會執行 repo 內的 hook。
+[[Claude-Code-放手運行的安全與驗證]] 把「放行判斷」放進無人值守流程：任務完成與 session 結束前跑測試，失敗時在 stdout 印 `{"decision":"block","reason":"..."}` 並 `exit 0`，讓 Claude 回去修。只用 `exit 2` 有漏洞：這兩個事件若 stdout 空白、stderr 又含 `No such file` 或 `can't open`，會被當成腳本不存在而[放行](https://code.claude.com/docs/en/hooks#exit-code-output)，測試輸出很容易碰到（官方文件一手、未實測）。該頁也記下 Projects 的 cloud thread 不會執行 repo 內的 hook。
 
 ## 時間抗性註記
 

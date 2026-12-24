@@ -54,7 +54,7 @@ tags:
 
 他對三階段的分工有一句明確的排序：人的時間花在研究與規劃階段槓桿最高，困難的決定要在動手實作之前就寫明（閱讀頁原句 "The highest-leverage human work happens during research and planning."，講者口述見 [16:55](https://www.youtube.com/watch?v=BEKc4P87XKo&t=1015s)）。
 
-照做時別把時間花在逐行審長計畫。Horthy 在 2026 年 3 月的[演講](https://www.youtube.com/watch?v=YwZR6tc7qYg&t=529s)已修正自己的說法："don't read the plans. Please, read the code."，因為一千行計畫大約對應一千行程式碼，實作還會偏離計畫。他改成先審約 200 行的設計討論與只列簽名、型別的大綱，長計畫抽查即可，深入審查留給程式碼；11 月他又補充，模型變強後可能不再讀大部分程式碼，但[目前仍依風險挑一部分審](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=1100s)（都是個人經驗，依機器字幕，沒有對照數據）。
+照做時別把時間花在逐行審長計畫。Horthy 在 2026 年 3 月的[演講](https://www.youtube.com/watch?v=YwZR6tc7qYg&t=529s)已修正自己的說法："don't read the plans. Please, read the code."，因為一千行計畫大約對應一千行程式碼，實作還會偏離計畫。他改成先審約 200 行的設計討論與只列簽名、型別的大綱，長計畫抽查即可，深入審查留給程式碼；11 月他又補充，模型變強後可能不再讀大部分程式碼，人改審計畫、設計或成果，但[目前仍依風險挑一部分審](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=1100s)（都是個人經驗，依機器字幕，沒有對照數據）。
 
 實作階段他把本機的 Git 檢視當成第一輪 PR review，之後才送真正的 PR 給同事（[16:21](https://www.youtube.com/watch?v=BEKc4P87XKo&t=981s)）。閱讀頁把這個習慣整理成一串指令：`git status --short`、`git diff --stat`、`git diff`，看完用 `git add -p` 只挑要的片段，再用 `git diff --cached` 確認下一個 commit 的內容。這串指令是編輯補充的具體化，不是投影片原文。
 

@@ -117,7 +117,7 @@ tags:
 
 他們的規模是全公司值班，個人開發者沒有 alert 洪流，但「以行動為單位放權」「安靜不等於健康」「三態交班」「記憶附出處、可淘汰」都能縮小來用。
 
-1. **把權限按「單一行動」列清單，逐項升級**（對應第 4 段）。在 Claude Code 的 permission 設定裡，不要一次對整個工具放行，而是寫到具體指令，例如 `Bash(gh pr view:*)`、`Bash(npm test:*)`。某個行動要從「每次問」改成「直接允許」，先自問三個條件：錯了代價低嗎？錯了會被測試、CI、review 抓到嗎？我已經核准過它很多次、從沒改過它的做法嗎？三個都是才升級；`git push`、改 production 設定這類就留在 ask 或寫成 deny。ask 要明寫成規則：Claude Code v2.1.283 起，互動式終端機與 VS Code 預設以 auto mode 起始，推到目前 repo 的一般分支（含預設分支）不會問人；明確的 ask 規則在各模式下都不會被自動核准，deny 則一律擋下（[官方文件](https://code.claude.com/docs/en/permission-modes)，未實測）。Codex 的對應是 approval 與 sandbox 模式設定，粒度較粗，做不到同樣細。**已被取代（2026-11-30）**：「做不到同樣細」不成立，屬建頁時漏查——Codex 的 [rules](https://developers.openai.com/codex/rules) 可用 `prefix_rule` 對指令前綴（例如 `gh pr view`）設 allow／prompt／forbidden，粒度可到單一行動；但它管的是「指令能否在 sandbox 外執行」，與 Claude Code 的 permission 規則語意不同，官方並標為 experimental（一手文件，未實測；另見 [[四套-coding-agent-能力差異對照]] 對 `rules` 的說明）。auto mode 分類器與 deny 規則的分工細節見 [[Claude-Code-放手運行的安全與驗證]]。
+1. **把權限按「單一行動」列清單，逐項升級**（對應第 4 段）。在 Claude Code 的 permission 設定裡，不要一次對整個工具放行，而是寫到具體指令，例如 `Bash(gh pr view:*)`、`Bash(npm test:*)`。某個行動要從「每次問」改成「直接允許」，先自問三個條件：錯了代價低嗎？錯了會被測試、CI、review 抓到嗎？我已經核准過它很多次、從沒改過它的做法嗎？三個都是才升級；`git push`、改 production 設定這類就留在 ask 或寫成 deny。ask 要明寫成規則：Claude Code v2.1.283 起，互動式終端機與 VS Code 預設以 auto mode 起始（自己設過 `defaultMode`、組織關閉或模型不支援時除外），推到目前 repo 的一般分支（含預設分支）不會問人；明確的 ask 規則在各模式下都不會被自動核准，deny 則一律擋下（[官方文件](https://code.claude.com/docs/en/permission-modes)，未實測）。Codex 的對應是 approval 與 sandbox 模式設定，粒度較粗，做不到同樣細。**已被取代（2026-11-30）**：「做不到同樣細」不成立，屬建頁時漏查——Codex 的 [rules](https://developers.openai.com/codex/rules) 可用 `prefix_rule` 對指令前綴（例如 `gh pr view`）設 allow／prompt／forbidden，粒度可到單一行動；但它管的是「指令能否在 sandbox 外執行」，與 Claude Code 的 permission 規則語意不同，官方並標為 experimental（一手文件，未實測；另見 [[四套-coding-agent-能力差異對照]] 對 `rules` 的說明）。auto mode 分類器與 deny 規則的分工細節見 [[Claude-Code-放手運行的安全與驗證]]。
 2. **長跑或排程任務一定要配一個「健康檢查」**（對應第 7 段第 2 條）。如果有用 `/loop`、排程 routine 或 cron 跑 agent，另外排一個檢查：上次該跑的有沒有跑、有沒有卡住、有沒有失敗後就沒下文。沒有錯誤訊息不代表在跑。最簡單的做法是讓每次 run 結束時寫一行狀態檔（時間、結果），檢查端只看這個檔有沒有更新。
 3. **session 收尾用「三態交班」格式**（對應第 6、7 段）。長 session 或背景 agent 結束時，要求它輸出：
    - 需要我決定的（每項一行，附具體下一步，例如「核准這個 PR」「選 A 或 B」）；
@@ -153,7 +153,7 @@ YouTube 影片 `ZZ19zhYnDKY` 經 yt-dlp 核對為 AI Engineer CODE Day 1 直播�
 ## 證據強度與限制
 
 - **單一公司、單一團隊的自報經驗**：沒有對照組、沒有公開數據、沒有說明上線了多少輪替、用了什麼模型。所有成效描述（「早期跡象樂觀」「第 30 班比第 1 班好」）都是自報。
-- **同公司另一套系統的數字可當參照，不能混用**：Meta 推薦系統可靠性團隊在 2026-06 [公布](https://atscaleconference.com/teaching-ai-to-fight-fires-building-the-reliability-flywheel-at-meta/)調查 agent 的成績：處理 1000 多起事故，偵測到緩解的中位時間由約 9.5 小時降到 3.8 小時，但第一個假設命中根因的只有約 40%。這是一手自報、沒有對照組；它提醒讀者，agent 給的第一個假設常常是錯的，要先驗證再套用修復。
+- **同公司另一套系統的數字可當參照，不能混用**：Meta 推薦系統可靠性團隊在 2026-06 [公布](https://atscaleconference.com/teaching-ai-to-fight-fires-building-the-reliability-flywheel-at-meta/)調查 agent 的成績：處理 1000 多起事故，偵測到緩解的中位時間由約 9.5 小時降到 3.8 小時（原文說明是 agent 與工程師合作的結果，不是 agent 單獨做到），但第一個假設命中根因的只有約 40%。這是一手自報、沒有對照組；它提醒讀者，agent 給的第一個假設常常是錯的，要先驗證再套用修復。
 - **範例是示意**：凌晨兩點的 12 個 alert、23/3/18/2 看板、9 點 digest、Sam 與 Jordan 的記憶故事，都是簡化情境，不是真實事故紀錄。
 - **講者自己的限縮值得保留**：負載降低沒給數字、大部分草稿不會合併、高關鍵度留給人、中關鍵度自主「還要用證據賺」。這些讓整場比多數 agent 演講保守。
 - **最有參考價值的是設計原則，不是數字**：以行動為單位的升級判準（代價低、會被抓到、該行動有紀錄）、三條自動化分工、三態交班、記憶屬團隊且可糾正。這些是可借用的框架，不是驗證過的效果。

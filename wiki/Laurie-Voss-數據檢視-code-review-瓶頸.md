@@ -150,11 +150,11 @@ tags:
   - 但 Voss 沒展開另一半問題——**當測試也是 AI 寫的，測試本身會同義反覆、弱斷言、甚至被 agent 繞過或作弊**。[[用測試約束-AI-產碼]] 用 mutation testing、property-based testing 與防繞過五層補上 Voss 跳過的工具層細節。
 - **與 [[AI-自主工作流的實證檢驗]] 的交叉對照**：
   - Voss 提及的 METR 2026-03「SWE-bench 通過卻僅半數可合併」研究，替 [[AI-自主工作流的實證檢驗]] 既有記錄的「benchmark 系統性高估可靠度」（SWE-bench-Live 掉一半、OpenAI 稽核 SWE-bench Verified 與 Pro）再添一條從維護者合併視角出發的新證據；他口頭提到的「benchmark 鷹架洩題」也與該頁記錄的 Cursor reward hacking 稽核（57% 公網檢索、9% 挖 `.git`）同向。
-  - 反過來，Voss 轉述 OpenAI 讓 agent 互審直到全部滿意時，完全沒提 [[AI-自主工作流的實證檢驗]] 與 [[LLM-as-judge-知識庫頁面評分]] 記錄的 **self-preference bias**——同家族模型互審可能系統性偏袒彼此，匿名化也擋不住，必須跨模型家族或搭可執行檢查。
+  - 反過來，Voss 轉述 OpenAI 讓 agent 互審直到全部滿意時，完全沒提 [[AI-自主工作流的實證檢驗]] 與 [[LLM-as-judge-知識庫頁面評分]] 記錄的 **self-preference bias**——同家族模型互審可能系統性偏袒彼此，匿名化也擋不住，必須跨模型家族或搭可執行檢查。**已被取代（2026-12-24，僅「必須跨模型家族」）**：審程式碼時先做到用全新 context 評審，並搭配可執行檢查；跨模型家族是額外保險。[Self-Attribution Bias](https://arxiv.org/html/2603.04582v1) 測到模型在同一段對話裡評自己剛寫的程式碼會偏寬，放進新 context 就能大致避開（單一 preprint，未測長程多輪情境）。
 - **與 [[Ross-Cefalu-與-Dex-Horthy-從提示轉向委派]] 的時間線銜接**：
   - Voss 引 Dexter Horthy 2026-03 喊「Please, please read the code」當作「不能完全不審」的實證反例。到 2026-12（Factory 工作坊），Horthy 的立場進一步細化：他不反對軟體工廠，反對的是**完全關燈（lights-off）、沒人看架構**，實務上改用前置 PRD／技術設計、最多 2 個 open PR 限流、結構化 PR Walkthrough 與確定性 Oxlint／ESLint 規則把關，而不是回到傳統逐行硬啃 10,000 行 diff。
 - **與 [[平行-agent-產出的合併與-review]] 的實證印證**：
-  - Voss 只引 GitHub 6,000 萬次與 Cursor 70% resolution rate 談自動審查普及，但沒量人工 review 因此變成什麼樣。[[平行-agent-產出的合併與-review]] 補上企業與公開資料觀測（`arXiv:2607.01904`、`2605.02273`）：AI review 覆蓋率拉高後，**有留言的人工 review 從 ~39% 掉到 ~21%、無留言核准翻倍，公開 GitHub 上逾六成 agent PR 沒有任何 review 紀錄**——這正是 Voss 所擔心「人盲按合併、卻以為有審查」的量測證據。
+  - Voss 只引 GitHub 6,000 萬次與 Cursor 70% resolution rate 談自動審查普及，但沒量人工 review 因此變成什麼樣。[[平行-agent-產出的合併與-review]] 補上企業與公開資料觀測（`arXiv:2607.01904`、`2605.02273`）：一家企業的 AI review 覆蓋率拉高後，**有人類實質留言的 PR 從 ~39% 掉到 ~21%；無留言核准占 PR 的比例維持約 50%，但每位 reviewer 的無留言核准件數約翻倍**（[2607.01904 v4](https://arxiv.org/html/2607.01904v4)，單一企業的觀察研究，preprint）；公開 GitHub 的熱門 repo 中，**逾六成 agent PR 沒有任何 review 紀錄**。這和 Voss 擔心的「人盲按合併、卻以為有審查」方向一致，但是否由 agent 造成有爭議：[ESEM 2026 的研究](https://doi.org/10.4230/LIPIcs.ESEM.2026.67)發現，沒有 agent 活動的對照 repo 也同樣審得更快、更寬鬆。
 - **與 [[Lauren-Tan-把糾正寫進程式庫]]、[[Matt-Pocock-的-PR-瓶頸解法]] 的優先序對比**：
   - Voss 結尾要大家「把好壞定義寫進 review harness」，把 benchmarks、classifiers、rubrics、test suites、evals 並列，未排先後。[[Lauren-Tan-把糾正寫進程式庫]] 的信任倒金字塔給出更硬的優先序——**程式庫架構／API → 型別與 lint → 執行期驗證 → 散文與 AI 審查 → 人工 review**；[[Matt-Pocock-的-PR-瓶頸解法]] 則用單向門／雙向門與 `retro` 把人工注意力集中在不可逆改動上。這兩頁補足了 Voss 演講缺乏的實作優先序。
 - **與 [[Walden-Yan-軟體工廠與給-agent-長期-job]] 的路線分野**：
@@ -163,7 +163,7 @@ tags:
 ## 勿引用
 
 - **「誤導性 commit 訊息騙過自動審查 agent 88%，同一批攻擊送給人類 reviewer 只有 35% 通過」**：講者現場與投影片摘要的重大誤植。原論文 `arXiv:2603.18740` 的 35%（12/34）是單次嘗試下的 **GitHub Copilot**，**不是人類**；88%（15/17）是可迭代微調攻擊的 Claude Code，兩組實驗設定亦不同，不可並列成「AI vs 人類」對比。這兩個數字也只存在於論文 v1，現行版已改用新實驗（見回查）。
-- **「開啟 autonomous agents 的開發者多寫 741% 程式碼，但發布軟體只多 30%」**：混搭 NBER 論文不同世代的數字。+741% 程式碼行數屬於 **interactive（同步）coding agents**，該世代發布增幅是 **+20%**；約 +30% 是三代工具合計。
+- **「開啟 autonomous agents 的開發者多寫 741% 程式碼，但發布軟體只多 30%」**：混搭 NBER 論文不同世代的數字。+741% 程式碼行數屬於 **interactive（同步）coding agents**，該世代發布增幅是 **+20%**；約 +30% 是三代工具合計。+741% 與 +20% 是論文修訂前的數字，要引用就改用修訂版的同口徑數字（見回查）。
 - **「Claude Fable 5 在 SWE-bench Pro 拿 88%，同任務換到 FrontierCode 掉 51 分」**：① 88% 為逐字稿口誤／聽寫錯，原數為 **80.3%**（80.3 − 29.3 = 51.0）；② 兩個 benchmark 題目與任務結構不同，不可說成「同一任務」直接相減歸因。
 - **「Bun Rust 移植的 `unsafe` 區塊比同類手寫專案多三個數量級（13,044 vs 73/74）」**：對照基準不對等——73 個來自純 Rust 的套件管理器 `uv`，而 Bun 是包覆大量 C/C++ FFI 的 JS runtime。可引用「13,044 個 `unsafe` 區塊代表公開測試未覆蓋的記憶體安全義務」，但不可引用 73/74 作為同類對照。
 - **「Stripe 與 Anthropic 一天內重寫／遷移 5,000 萬行 Ruby 程式碼」**：原上市材料是指在 5,000 萬行 Ruby monolith **之中**完成全庫遷移，非重寫 5,000 萬行，且為廠商宣傳自報、無獨立細節。

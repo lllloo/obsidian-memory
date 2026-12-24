@@ -23,7 +23,7 @@ tags:
 
 **目的**：把知識**編譯一次、持續維護**成互聯 markdown wiki，取代 RAG 每次重檢索——「累積並複利」。三層（raw 只讀／wiki LLM 全權／schema）＋三動作（Ingest／Query／Lint），query-first、raw write-once、markdown 為事實來源。代表：Karpathy 原 gist、nvk、[[Hermes-Agent]] 官方內建的 llm-wiki skill（把 Karpathy 模式複刻成產品化實例；**已被取代（2026-12-24）**：「內建」已不成立——該 skill 於 2026-10-29 從 `skills/` 移到 `optional-skills/`，仍由官方維護、但屬選裝而非預設隨附，見[移動的 commit](https://github.com/NousResearch/hermes-agent/commit/183b5ddd)與[現行位置](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/research/llm-wiki/SKILL.md)。證據強度：官方 repo commit 與檔案樹一手核對、未實測安裝流程）、Astro-Han、本 vault。
 
-細節見 [[LLM-Wiki-知識管理模式]]（原型）與 [[LLM-Wiki-生態實作比較]]（各實作＋實證與風險：多跳 QA 對 RAG 有 preprint 級優勢、但大規模盲目編譯有 53–60% 災難失敗率、錯誤複利是核心風險）。
+細節見 [[LLM-Wiki-知識管理模式]]（原型）與 [[LLM-Wiki-生態實作比較]]（各實作＋實證與風險：多跳 QA 對 RAG 有 preprint 級優勢，但這是[對 HippoRAG 2、LightRAG、GraphRAG](https://arxiv.org/abs/2605.25480) 的自報結果；讓同一個 agent 逐檔查找時，[62 題多跳題](https://arxiv.org/abs/2612.35420)上 wiki 與原始文件的答案涵蓋率沒有顯著差異，wiki 只省下約一半查詢 token，且不含一次性的編譯成本（單一 preprint，合成企業文件、單一模型）。大規模盲目編譯有 53–60% 災難失敗率、錯誤複利是核心風險）。
 
 ## 路線 B：coding-agent memory bank
 
@@ -66,7 +66,7 @@ tags:
 ## 證據強度
 
 - 兩路線的結構與讀取契約皆有 primary source（各 repo／官方 docs），可信度高。
-- A vs RAG 的效果優勢是 preprint 級（單一未同儕審查、自報 benchmark）；Zep 的批評是廠商立場——兩者都非中立實證，引用時標明。
+- A vs RAG 的效果優勢是 preprint 級（單一未同儕審查、自報 benchmark），對「agent 直接查原始文件」則沒有測到答案品質上的優勢；Zep 的批評是廠商立場——兩者都非中立實證，引用時標明。
 - [[Claude-Code-記憶系統六層比較]] 的各方案機制出自單一影片、未獨立查證，引用其細節前宜回查官方文件。
 
 ## 關聯

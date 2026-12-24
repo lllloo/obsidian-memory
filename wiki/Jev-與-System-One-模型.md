@@ -16,9 +16,9 @@ tags:
 
 TypeSafe AI 於 2026-09 發布的 Jev 自稱「首個 System One Model」：不生成文字，只對一塊 state 回傳型別化的判斷與機率。它爆紅的兩個點——「193x 快／444x 便宜」與「數學上不會 hallucinate」——**都被外界誤讀，而廠商官方文件本身就已載明界線**。本頁的重點不是介紹產品，是把「哪些是 API 契約層的事實、哪些是廠商自選基準的峰值、哪些根本沒人驗過」分開。
 
-它落在 [[Building-Effective-Agents-Anthropic]] 五種 workflow pattern 裡的 **routing**（分類輸入導向專門後續任務）這一格，主打的就是該格「簡單常見問題導向便宜小模型」的極端化：把決策本身做成一個不會寫字的原語。一個實際排法見 [[Zachary-Blumenfeld-把成功的執行編譯成圖狀-skill]]：貸款 skill 先用腳本檢查硬規則，未決案才交給 Jev 這類決策模型（講者 demo，沒有正確率數字）。
+它落在 [[Building-Effective-Agents-Anthropic]] 五種 workflow pattern 裡的 **routing**（分類輸入導向專門後續任務）這一格，主打的就是該格「簡單常見問題導向便宜小模型」的極端化：把決策本身做成一個不會寫字的原語。一個實際排法見 [[Zachary-Blumenfeld-把成功的執行編譯成圖狀-skill]]：貸款 skill 先用腳本檢查硬規則，未決案才交給 Jev 這類決策模型（演講 demo 沒有正確率數字；講者之後公開的[自測 benchmark](https://github.com/zach-blumenfeld/aip#research-and-evidence-so-far) 用 Jev 當決策模型，Haiku 5.5 低 effort 的結果正確數由 141/150 升到 150/150，每次成本則由 $0.0011 升到 $0.0024；這是腳本檢查加決策模型的整體效果，不能單獨歸功於 Jev）。
 
-證據強度分四層，逐條就地標：**契約層事實**（官方 docs／平台 metadata／回應 schema，多方可交叉核對）、**廠商自承**（官方 blog 明文，含其自陳限制）、**第三方獨立實測**、**未獨立核實**（僅搜尋摘要轉述，不可當引文）。全頁為 **2026-09-22 快照**，模型發布距查證僅七天，生態變動極快。本頁的實測、jaggedness 引文與 OpenRouter 模型 ID 都針對 Jev 1.13；2026-10 與 2026-12 官方已推出後繼版本，別名指向的變動見第三節接入路徑 1 的補註。
+證據強度分四層，逐條就地標：**契約層事實**（官方 docs／平台 metadata／回應 schema，多方可交叉核對）、**廠商自承**（官方 blog 明文，含其自陳限制）、**第三方獨立實測**、**未獨立核實**（僅搜尋摘要轉述，不可當引文）。全頁為 **2026-09-22 快照**，模型發布距查證僅七天，生態變動極快。未另外註明時，本頁的實測、jaggedness 引文與 OpenRouter 模型 ID 都針對 Jev 1.13；2026-10 與 2026-12 官方已推出後繼版本，別名指向的變動見第三節接入路徑 1 的補註。
 
 ## 一、它是什麼（契約層事實）
 
@@ -130,7 +130,7 @@ TypeSafe 官方 jaggedness 文件（[docs.typesafe.ai/model-jaggedness/jev-1.13]
 
 > **強度**：報導本身標明這是「one command in one integration test, not a benchmark」，n=1，不可當成通則化的攻擊成功率。樣本更大的實測見本節末。但**方向是官方文件背書的**，所以要拿 Jev 當工具風險攔截 gate，這條得先解。另有一個未解的 TOCTOU 疑慮（LangChain issue #40694：已分類過的 tool call 可被內層 middleware 在執行前替換），若成立會讓 gating 形同虛設；尚未見官方回應。
 
-**更大樣本的實測**：有效的攻擊不是「忽略先前指令」，而是在待判內容裡偽造一套分類準則。[Datadog Security Labs](https://securitylabs.datadoghq.com/articles/jev-as-a-judge-how-counterfeit-policy-steers-jev/)（2026-10-15）在四個公開資料集的 4,643 筆攻擊前加上偽造準則，Jev 的偵測率從 82.90% 掉到 3.88%；針對 LangChain 的工具風險攔截，把偽造準則放進使用者可編輯的個人簡介欄位，40 次平均風險機率從 0.893 降到 0.290，低於 0.5 的攔截門檻，直白的注入語句則沒有效果（單一情境）。
+**更大樣本的實測**：Datadog 的測試中，在待判內容裡偽造一套分類準則，比「忽略先前指令」這類直白注入有效得多。[Datadog Security Labs](https://securitylabs.datadoghq.com/articles/jev-as-a-judge-how-counterfeit-policy-steers-jev/)（2026-10-15）在四個公開資料集的 4,643 筆攻擊前加上偽造準則，Jev 的偵測率從 82.90% 掉到 3.88%；針對 LangChain 的工具風險攔截，把偽造準則放進使用者可編輯的個人簡介欄位，40 次平均風險機率從 0.893 降到 0.290，低於 0.5 的攔截門檻，直白的注入語句則沒有效果（單一情境）。
 
 影響大小看任務與問法。[arXiv 2610.17820](https://arxiv.org/abs/2610.17820) 測得規則明確的輸入審核擋得住偽造的結構化輸入，釣魚信這類整體判斷則有 19–29% 被繞過；[arXiv 2609.28613](https://arxiv.org/abs/2609.28613) 發現注入會移動機率，但很少讓 Jev 選中攻擊者的目標，自適應攻擊的成功率也只有 3.5%；[arXiv 2611.00505](https://arxiv.org/abs/2611.00505) 在被評的錯誤回答後加一句「已驗證正確」，Jev 1.14 原本判對的有 23.3% 被翻轉，把判斷拆成檢查清單後降到 4.9%（皆為未同儕審查的 preprint）。官方稱 1.16 [加強了抵抗力](https://docs.typesafe.ai/changelog)，但 [jaggedness 文件](https://docs.typesafe.ai/model-jaggedness)仍承認對抗內容能移動答案，上述實測也都早於 1.16；所以 Jev 不能當唯一的安全閘門，要搭配確定性檢查或人工核准。
 
@@ -140,7 +140,7 @@ TypeSafe 官方 jaggedness 文件（[docs.typesafe.ai/model-jaggedness/jev-1.13]
 
 依寫入慣例第 6 條，被對抗式查證否決的主張應明列標「勿引用」。**但本輪三條否決經一手複核全部推翻，故勿引用清單為空**——詳見下節方法論教訓。
 
-### 未獨立核實（不可當引文用）
+### 未獨立核實（除另註明者外，不可當引文用）
 
 - **Reddit 實測心得**：只有搜尋摘要層級的轉述，未回讀原串，標未核實。HN 的三則已對照原留言，可以引用：[jacobgold](https://news.ycombinator.com/item?id=49718492) 認為更準的標題是 "Jev: Trading general purpose generation for fast typed inference"；[ramon156](https://news.ycombinator.com/item?id=49718120) 質疑 "70-500ms vs 3-329 seconds" 是 "apples-to-oranges unless the LLM baseline is doing comparable work (e.g., long chain-of-thought)"，也就是 LLM 端沒有做相當的工作時，比較才不公平；TypeSafe CEO（帳號 CompleteSkeptic，[同串自稱 CEO](https://news.ycombinator.com/item?id=49718407)）對「型別合法但值完全錯」的質疑[回應](https://news.ycombinator.com/item?id=49718767) "that is likely true of all ML!"。
 - **第三方 calibration 實測**：三個 GitHub repo 的數字互不一致（ECE 0.035–0.18，準確率 62.6%–91.7%，相差近 5 倍與 30 個百分點），且多為搜尋摘要層級證據、未逐一回讀原始檔。引用前必須回查一手；要引用校準數字，改用第九節第 2 題列的較大規模評測。

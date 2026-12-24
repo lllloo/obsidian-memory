@@ -67,7 +67,7 @@ agent 能出貨的量超過人能審的量，人還負責什麼？Addy Osmani �
 
 兩圈的交界是證據包：diff、測試結果、log、理由，視任務再加 trace 或截圖。工程師判斷這件事值不值得做、證據夠不夠、核准或改方向；核准的人要對進 production 的東西負責。
 
-他後來所在的 Claude Code 團隊不再要求每筆都由人核准：[2026 年 10 月公布的做法](https://claude.dev/blog/solving-code-review-at-anthropic/)讓低風險變更在自動審查與安全檢查全綠後免人工核准，中風險一人、高風險兩人，但每筆上線的變更仍有一個人負責（單一公司自述）。
+他後來所在的 Claude Code 團隊不再要求每筆都由人核准：[2026 年 10 月公布的做法](https://claude.dev/blog/solving-code-review-at-anthropic/)讓信任名單內作者的低風險變更在自動審查與安全檢查全綠後免人工核准，中風險一人、高風險兩人，但每筆上線的變更仍有一個人負責（單一公司自述）。
 
 操作規則（[16:13](https://www.youtube.com/watch?v=n97BCfyFIvw&t=973s)）："Explain it or don't ship it." 人不必打每一行，也不必讀每一行，但要有人懂到能替它辯護。他拿大型程式庫的 ownership 檔類比：每個目錄有要負責的人，agent 改的程式碼也要有。
 

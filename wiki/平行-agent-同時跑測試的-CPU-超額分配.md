@@ -130,8 +130,8 @@ done
   - 跑測試：`systemd-run --user --scope --quiet --slice=agent-tests.slice <測試指令>`
   - `CPUQuota` 的百分比以單顆核心為單位，800% 就是 8 顆核心的量（[systemd.resource-control](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html)，一手）。
   - **實測（2026-12-11，WSL2，systemd user session）**：slice 設 `CPUQuota=200%` 後，在裡面開 2 個 scope、共 8 個忙迴圈跑 4 秒，slice 的 `cpu.stat` 只累計約 8.2 秒 CPU 時間（不設上限約 32 秒）；`memory.max` 也寫入成功；被包住的指令 `exit 7`，外層拿到 7。
-  - 限制：cgroup 只限用量，不會讓測試工具少開 worker，所以 worker 仍然超開、只是被節流，測試會變慢但機器不卡。要搭配解法二。**已被取代（2026-12-24）**：這句對較新 Node 上的 Vitest、Jest 不成立。libuv 1.49 起（Node 22.12 以上、24 以上）計算可用核心數時會從所在 cgroup 逐層往上讀 CPU 配額，slice 設 800% 時這兩個工具的預設 worker 會依 8 核計算（[libuv ChangeLog](https://github.com/libuv/libuv/blob/v1.x/ChangeLog)、[linux.c](https://github.com/libuv/libuv/blob/v1.x/src/unix/linux.c)，一手；本機在 scope 上設 `CPUQuota=800%`，Node 24 的 `availableParallelism()` 由 14 變 8，未實跑測試工具）。
-    - 仍不會縮小的：Playwright（用 `os.cpus().length`）、Node 20，以及 ParaTest／Pest（`getCount()` 不計 CPU 配額）。
+  - 限制：cgroup 只限用量，不會讓測試工具少開 worker，所以 worker 仍然超開、只是被節流，測試會變慢但機器不卡。要搭配解法二。**已被取代（2026-12-24）**：這句對較新 Node 上的 Vitest、Jest 不成立。libuv 1.51 起（[Node 22.17 以上、24.2 以上](https://nodejs.org/dist/index.json)）計算可用核心數時會從所在 cgroup 逐層往上讀 CPU 配額，slice 設 800% 時這兩個工具的預設 worker 會依 8 核計算（[linux.c](https://github.com/libuv/libuv/blob/v1.51.0/src/unix/linux.c)，原始碼一手；本機只測過把 `CPUQuota=800%` 直接設在 scope 上，Node 24 的 `availableParallelism()` 由 14 變 8，未測 slice、未實跑測試工具）。更早的版本（含 Node 20）看不到設在 slice 上的配額。
+    - 仍不會縮小的：Playwright（用 `os.cpus().length`）、上述更早的 Node，以及 ParaTest／Pest（`getCount()` 不計 CPU 配額）。
     - 解法二、三仍然需要：每份測試看到的都是整個 slice 的配額，N 份同時跑還是會超開 N 倍。
   - 超過 `MemoryMax` 的程序會被 OOM kill，測試會以失敗收場。官方建議以 `MemoryHigh`（超過時減速並回收記憶體）為主要手段，`MemoryMax` 當最後防線（同一份 man page）。
 - **測試跑在容器裡時，主機端的限制管不到**：每個 worktree 各起一組 Docker Compose 時，測試程序是 Docker daemon 的子孫，不是你下指令那個 shell 的子孫，所以主機端的 `taskset` 和 `systemd-run` 都套不上去。

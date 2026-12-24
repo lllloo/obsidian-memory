@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：生產力數據與工程師角色
 description: 綜合 2025 至 2026 年五場演講，對照生產力該怎麼量、理解與責任留在誰身上，以及瓶頸移到決策與挑題之後工程師做什麼
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -32,16 +33,18 @@ AI 讓寫程式快了多少，快了之後人要負責什麼？這五場是頻�
 | 樣本 | 超過 600 家公司的 Git 歷史；矩陣來自 136 個團隊 | Amazon 內部：一個 6 人團隊、一次 10 天衝刺、50 個試點團隊 |
 | 指標 | 模型逐 commit 評的功能產出，扣掉 rework | 依案例分別是 commit、修訂後的交付預估、部署到 production 的速度 |
 | 結果 | 平均淨增益 15–20%；高複雜度的既有程式庫 0–10% | 試點中表現較好的一半團隊中位數 4.5 倍，另一半不到 3 倍 |
-| 誰量的 | 大學研究團隊，自建評分模型 | 工具的製作方，內部自述 |
+| 誰量的 | 大學研究團隊，自建評分模型；講者 2025 年共同創辦販售這類量測的 [P10Y](https://yegordb.com/)，演講沒有提到 | 工具的製作方，內部自述 |
+
+15–20% 只能當 2025 年年中以前的基準。同一講者的[後續場](https://ai.engineer/talks/JvosMkuNxF8-quantify-ai-roi-in-software-engineering-stanford)用 46 個用 AI 的團隊配對 46 個相似的未用團隊，淨增益中位數約 10%（觀察性資料）；他的[網站](https://yegordb.com/)則說增益溫和只到 2025 年底，同年 12 月趨勢轉變，沒有給新的幅度。
 
 本頁對這個落差的判讀（推論）：
 
 - **兩邊在舊工具上的數字對得起來**：Liguori 說自己在補全、問答、vibe coding 三個階段只快了 10–20%，和 Denisov-Blanch 的淨增益同一個量級。她報的倍數屬於另一種工作方式：agent 跑數小時、人不在迴圈內。這是後一場對前一場的延伸，不是推翻。
 - **用前一場的標準看後一場**：Denisov-Blanch 指出 commit 數會被重工灌大。Mantle 的 20 倍與 Prime Video 的 commit 比較正是這種指標；Stores 試點的部署速度離交付較近，但三個案例都沒有報 rework。
 - **既有程式庫的劣勢被當成工程問題處理**：Denisov-Blanch 量到 brownfield 的增益較低，並推測程式庫越大越差。Liguori 的試點團隊都在既有系統上，做法是先花時間補 context、改善錯誤訊息、重整程式庫，接受生產力先掉。Osmani 引的 Sonar 研究是第三塊材料：乾淨的 repo 通過率相近，但 agent 花的 token 與重讀次數較少。三者方向一致，但沒有一場證明整理程式庫能補回多少。
-- **前一場的模型例子已經舊了**：Denisov-Blanch 用當時的模型說明 context 變長分數下降，後面四場沒有人重做這項量測。
+- **前一場的模型例子已經舊了**：Denisov-Blanch 用當時的模型說明 context 變長時長文檢索題的分數下降，後面四場沒有人重做這項量測。
 
-這組數字和 [[Justin-Reock-四百家組織的-AI-交付數據]] 也接得上：那頁的跨公司 PR throughput 中位數增幅不到一成，離 Liguori 的倍數很遠，比較接近 Denisov-Blanch。
+這組數字和 [[Justin-Reock-四百家組織的-AI-交付數據]] 也接得上：那頁的跨公司 PR throughput 中位數在 2024 年 11 月到 2026 年 2 月增幅不到一成，離 Liguori 的倍數很遠，比較接近 Denisov-Blanch。這個對照不能當成 2026 年底的現況：DX 的 [2026 Q3 報告](https://getdx.com/news/new-dx-data-finds-94-of-ai-token-usage-is-re-reading-existing-context/)寫，依大小與複雜度加權的 PR throughput 中位數四季增 75.5%（廠商對自家客戶的觀察資料；兩份研究樣本不同，不能相減）。
 
 ## 自己覺得懂、覺得快，都靠不住
 
@@ -49,7 +52,7 @@ AI 讓寫程式快了多少，快了之後人要負責什麼？這五場是頻�
 
 - **Denisov-Blanch**：43 位開發者自估的生產力與量測值平均差約 30 個百分位。
 - **Litt**：自認讀懂的 PR，同事問一個基本問題就答不出來。
-- **Osmani**：引 Wharton 的實驗，AI 給錯答案時 73% 的人照收，而且更有把握。
+- **Osmani**：引 Wharton 的實驗，受試者查了 AI 而 AI 給錯答案時，73.2% 的試次照收，而且更有把握（推理題實驗，不是程式審查）。
 
 三人的對策都是換成外部的檢查：量 Git 裡的功能產出、送審前先過測驗、要 agent 交出證據包。
 

@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：領域規則與文件脈絡
 description: 綜合五場演講，分三條線整理用 ontology 與圖約束 agent、文件解析與 OCR 模型、工具探索與跨 app 資料流，並標出確實有交集之處
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -35,6 +36,12 @@ agent 要做對一件事，得知道三樣東西：這個領域允許什麼、�
 | 稽核材料 | PROV-O 記誰做、依據什麼 | 每次執行存回圖，步驟連回原始軌跡 |
 | 證據 | 教學示例，無量測 | 自家 workshop 論文與幾次 demo 執行 |
 
+照這張表動手前，要加三個條件（2026-12-24 的現況）：
+
+- **只有執行前的檢查擋得住動作。** 以 Coyle 舉的 Claude Code 為例，`PostToolUse` 回傳 `block` 只會在結果旁附上理由，Claude 仍看得到原始輸出，工具造成的變更也已經發生（[官方文件](https://code.claude.com/docs/en/hooks.md)）。會造成損失的規則要放在執行前。
+- **Blumenfeld 的 workshop 論文不能證明「規則移到模型外」有效。** 受測版本是 agent 把整份 YAML 讀進 context 自己照著走，[沒有機制強制](https://arxiv.org/html/2606.04781)。較直接的證據是之後公開的[貸款 benchmark](https://github.com/zach-blumenfeld/aip#research-and-evidence-so-far)：Haiku 5.5 走 AIP（Agent Instruction Protocol，Blumenfeld 的圖狀 skill 專案）對 150/150，只給 SOP 與政策對 141/150，每次成本則是 $0.0024 對 $0.0011；Sonnet 5.5 不用 AIP 也對 150/150，成本 $0.0112（作者自測，單一任務、30 份申請、低 effort 各跑五次）。
+- **YAML 圖狀 skill 是演講當時的格式。** AIP [0.9.0](https://github.com/zach-blumenfeld/aip/releases/tag/v0.9.0) 改用自己的小語言，由編譯器檢查後打包執行；舊的 YAML skill 載不進來，也沒有升級工具。
+
 兩者可以疊用（本頁推論）：Coyle 的 ontology 回答「什麼算合法的訂單與退款」，Blumenfeld 的 procedural graph 回答「審核要按什麼順序、哪一步交給誰」。分歧在規則的來源。從成功軌跡蒸餾比較省事，但 Blumenfeld 自己說那些成功的執行路徑並不一致，蒸餾出的規則是否忠於政策，演講沒有交代怎麼驗；Coyle 從定義開始，代價是先吵完熱狗算不算三明治這類問題。
 
 Blumenfeld 把硬規則沒決定的案子交給 Jev 這類決策模型。[[Raymond-Weitekamp-遞迴決策模型與分類器當根節點]] 把這種用法稱為 decision as a tool，並在可搬做法一節提醒權限 gate 應該用確定性規則，不該交給決策模型。貸款 skill 的排法方向相同：確定性腳本在前，決策模型只處理腳本留下的案子（本頁推論）。
@@ -47,7 +54,7 @@ Blumenfeld 把硬規則沒決定的案子交給 Jev 這類決策模型。[[Raymo
 
 - **輸入**。Liu 的混合路線會利用檔案本身的結構（PDF 內帶座標的文字、OOXML 標籤），談的是企業文件；Srinivasan 面對的是尚未數位化的印度語文文件，標註資料稀缺，所以重心在訓練配方與資料引擎。
 - **語言先驗的角色**。Srinivasan 靠語言能力讀出模糊的字，同時要求原文有錯就照抄；Liu 把「純文字頁也會幻覺」列為 VLM 路線的缺點。兩邊說的是同一個風險的兩面：語言能力越強，越可能把原文「修好」（本頁推論）。
-- **評測**。兩家都用自己的 benchmark。ParseBench 已公開，最高分是 LlamaIndex 自己的方案；Sarvam 的印度語文 benchmark 錄影時尚未釋出。兩邊的領先宣稱目前都只能當自報。
+- **評測**。兩家都用自己的 benchmark。ParseBench 已公開，最高分是 LlamaIndex 自己的方案；Sarvam 的印度語文 benchmark 錄影時尚未釋出，2026-09-24 已[宣布公開](https://www.sarvam.ai/blogs/sarvam-vision-2-1)在 [Hugging Face](https://huggingface.co/datasets/sarvamai/indic-ocr-bench)（6,909 筆），可以自己重跑。公布的成績仍是出題廠商自測：Sarvam Vision 2.1 整體 87.39% 居首，但 Santhali、Bodo 輸給 Bodhan Indic-OCR，Odia 輸給 Gemini 3.6 Flash。兩邊的領先宣稱目前都只能當自報。
 
 Liu 較早幾場的說法怎麼一路變到這裡，見 [[AI-Engineer-演講精華-RAG-與文件處理的演進]]；其中 2025 年那場見 [[Jerry-Liu-文件-agent-要有工具箱與工作流]]。
 
@@ -76,7 +83,7 @@ Simionescu 處理的是工具這一側：不預載上千個工具定義，改成
 3. 腳本決定不了的才交給模型；「何時轉人」寫進流程，用明確規則或量過校準的門檻，不留給 agent 臨場自評（Blumenfeld，校準一項是本頁推論）。
 4. 文件先全量快速解析，建立可搜尋的粗略內容；只對要讀準數值的頁面用視覺模型（Liu）。
 5. 抽取值保留回到原文位置的引用；OCR 以忠於原文為準，不修正原文的錯（Liu、Srinivasan）。
-6. 工具多時改成先搜尋再載入；大量中間結果留在模型外，模型只看 schema 與樣本（Simionescu）。
+6. 工具多時改成先搜尋再載入；大量中間結果留在模型外，模型只看 schema 與樣本（Simionescu）。先看用的 client 是否已內建：Claude Code 現在[預設延後載入 MCP 工具](https://code.claude.com/docs/en/mcp.md#scale-with-mcp-tool-search)，不必只為省 context 再接一層工具搜尋（官方文件，2026-12-24 查；較舊的模型與少數部署方式例外，其他 client 未查）。
 7. 存下每次執行走過的路徑，定期看哪些允許的分支從沒被走過（Blumenfeld）。
 
 這是本頁依五場整理的建議順序，未經實測。同一批其他主題的整理：harness 該留多少見 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]]，把規則做成整條產線見 [[AI-Engineer-演講精華-軟體工廠的規則與代價]]，另有 [[AI-Engineer-演講精華-隔離-coding-agent-與自架推論]] 與 [[AI-Engineer-演講精華-產碼變快後的人與組織]]。

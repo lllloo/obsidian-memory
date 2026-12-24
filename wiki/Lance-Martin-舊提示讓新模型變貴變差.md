@@ -30,7 +30,7 @@ tags:
 
 表中「叫模型思考」那一列，現在的後果不只是多花錢：要求模型把推理寫進輸出（`<thinking>` 或 scratchpad 區段、JSON 的 `reasoning` 欄位）可能讓請求以 `reasoning_extraction` 被拒，Opus 5 以後的 Opus、Sonnet 5.5 以後的 Sonnet、Haiku 5.5 與 Fable 5 系列都可能發生。官方的處理方式是改提示，不是換模型重試（[官方文件](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/categories)，未公布觸發率，2026-12-24 查）。
 
-Claude Code 有兩個入口跑同一份 prompt audit（[2:50](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=170s)）：`/checkup prompt-audit` 用在 Claude Code 自己的設定，`/claude-api prompt-audit` 用在呼叫 API 的應用程式碼，會檢查 skill、工具與 prompt。`prompt-audit` 不能省略：`/checkup` 是 `/doctor` 的別名，單打只會健檢安裝與設定。稽核先列出建議，使用者同意才改檔；`/doctor prompt-audit` 後面可加路徑縮小範圍（[官方文件](https://code.claude.com/docs/en/memory#audit-your-instruction-files)，未實測）。
+Claude Code 有兩個入口跑同一份 prompt audit（[2:50](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=170s)）：`/checkup prompt-audit` 用在 Claude Code 自己的設定，`/claude-api prompt-audit` 用在呼叫 API 的應用程式碼，會檢查 skill、工具與 prompt。`prompt-audit` 不能省略：`/checkup` 是 `/doctor` 的別名，單打是一般健檢（安裝、設定、擴充與 `CLAUDE.md` 的問題），不會跑這份稽核。稽核先列出建議，使用者同意才改檔；`/doctor prompt-audit` 後面可加路徑縮小範圍（[官方文件](https://code.claude.com/docs/en/memory#audit-your-instruction-files)，未實測）。
 
 工單實驗模擬從 Opus 4.8 遷移到 Opus 5.5，逐一注入反模式再取平均當中間點（[3:49](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=229s)）。下表數字出自投影片圖說，講者口述只講方向：
 
@@ -44,7 +44,7 @@ Claude Code 有兩個入口跑同一份 prompt audit（[2:50](https://www.youtub
 
 適用到哪一代模型，他在問答講得保守（[49:32](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=2972s)）：5.5 系列確定不需要這些句子；往回推到哪一代 "a little bit squishy"。skill 內有依目標模型調整的但書，遷到 Haiku 是否需要多一點明確指示，他說 "I don't know if that's true"。演講後 Anthropic 的〈[Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/)〉（2026-12-08）寫明：從 Opus 5 開始，模型不經提醒就會檢查自己的工作。
 
-該文也把稽核擴到 harness 程式碼，用 `/claude-api harness-audit` 檢查迴圈上限、subagent 等為舊模型寫的結構。只清提示會漏掉更貴的部分：在 44 張工單的示範上，每次工具呼叫都加審查模型使成本增約 89%，強制委派給專責 subagent 增約 55%。數字是廠商自己植入反模式量出來的，原文說只供示意。
+該文也把稽核擴到 harness 程式碼，用 `/claude-api harness-audit` 檢查迴圈上限、subagent 等為舊模型寫的結構。這類結構也會多花錢：在 44 張工單的示範上，每次工具呼叫都加審查模型使成本增約 89%，強制委派給專責 subagent 增約 55%。數字是廠商自己植入反模式量出來的，原文說只供示意。
 
 ## 二、把不變的內容排在前面，讓快取命中
 
@@ -52,7 +52,7 @@ agent 每一輪只多一點新內容，其餘都是重複。cache read 的價格
 
 排序由不變到常變（[6:58](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=418s)）：system 指示與工具定義（跨 session 共用）→ `CLAUDE.md` 與 memory（每個專案）→ session state → 逐輪增加的 messages。Claude Console 看得到應用的 cache hit rate；`/claude-api cost-optimize` 會找出哪裡打斷了前綴，也順便檢查 effort 與 prompt。
 
-他和 applied AI 團隊拿這個指令跑幾個內部 benchmark 的預設 harness（[7:41](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=461s)），口述是成本最多降 72%、"no meaningful change in performance"。投影片圖說的範圍是 SWE-bench Verified 降 24.3% 到 tau2-bench retail 降 72.9%；同一張圖說也寫，四個 benchmark 中 LegalBench 的分數變化 95% 信賴區間整段落在零以下。
+他和 applied AI 團隊拿這個指令跑幾個內部 benchmark 的預設 harness（[7:41](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=461s)），口述是成本最多降 72%、"no meaningful change in performance"。投影片圖說的範圍是 SWE-bench Verified 降 24.3% 到 tau2-bench retail 降 72.9%；同一張圖說也寫，四個 benchmark 中 LegalBench 的分數變化 95% 信賴區間整段落在零以下。這個範圍不能全算成快取的效果：Anthropic 的[成本文](https://claude.com/blog/reducing-cost-and-improving-performance-with-claude-platform)寫明只有 tau2-bench retail 的約 73% 單靠快取；SWE-bench Verified 早已套用快取，約 24% 是把 effort 調到 medium、限制輸出長度省下的（廠商自測）。快取已經命中的專案，要省錢得靠 effort、輸出長度，或該文另外兩個 benchmark 用到的 Batch API 與裁短文件。
 
 ## 三、先確認 eval 還有分數可拿
 
@@ -107,9 +107,9 @@ headroom 要讀實際題目才知道。80 分的 eval 看起來還有 20 分，�
 - **利益關係**：講者是 Anthropic 員工，介紹的 prompt audit、`build-eval`、hill climb 與 Managed Agents 都是自家產品或 Claude Code 內建 skill。
 - **工單實驗**：講者自建的合成資料，約 50 張；反模式是刻意注入後取平均，沒有真實流量。成本與正確率的精確數字只在投影片圖說。
 - **90% 與其他出處不一致**：口述與閱讀頁都寫成本降 90%。[[Claude-5-世代的指示精簡原則]] 先前回查他的部落格時記的是約五分之一成本；同日重讀[部落格](https://claude.dev/blog/automating-eval-design-and-hillclimbing)：全文沒有把 90% 用在成本上，成本只寫每張工單 4.6¢（Opus 4.8、預設 effort、原 prompt）降到約 1¢（Sonnet 5 low、改良 prompt），以及 held-out 工單上「about one fifth of the cost」；文中接近 90% 的數字都是正確率，例如 held-out 的 90.5%。部落格寫的第一步是換到 Opus 5.5 low，與演講說的 Opus 5 low 不同。4.6¢ 到 1¢ 換算約降 78%（本頁自行計算），所以演講的 90% 查無文字依據，成本數字以部落格的每張金額為準。**勿引用 90%。**
-- **72% 是上限**：來自幾個原本沒用好快取的內部 harness。口述說表現沒有實質變化，圖說則記 LegalBench 的信賴區間整段在零以下，兩者有出入。
+- **72% 是上限**：口述說來自幾個原本沒用好快取的內部 harness，但四個 benchmark 省錢的原因不同，不全是快取（見第二節）。口述說表現沒有實質變化，圖說則記 LegalBench 的信賴區間整段在零以下，兩者有出入。
 - **66.1% 到 87.9%**：期間同時改了 skill、題目與 grader，分數上升不全來自 skill 變好。
 - **勿引用**：「舊提示從 Opus 4.5 開始失效」（他說是粗略測試、分界不精確）；「生成式 UI 的兩兩比較用 Elo 彙整」（他說 "something like an ELO score"，不確定）；「Haiku 需要較多加強語」（他說不知道是否為真）；「hill climb skill 可搬到 DSPy」（他沒用過 DSPy）。
 - **沒有給的東西**：最小資料集大小、train／test 比例、成本、品質、速度三個目標如何加權。前兩項在公開的 skill 有部分答案（官方經驗法則，2026-12-24 查）：[第一個 eval](https://github.com/anthropics/skills/blob/main/skills/claude-api/shared/evals/build-eval.md) 用 15 到 100 個輸入，要 hill climb 就用 50 個以上或增加重複次數，25 題各跑 2 次的誤差約 ±14 個百分點；[切分](https://github.com/anthropics/skills/blob/main/skills/claude-api/shared/evals/eval-hillclimb.md)要隨機並依標籤分層，不可按基線分數挑題，題數太少就不切、結果只當方向參考。
 
-先前只靠機器字幕與部落格查證這場的紀錄在 [[Claude-5-世代的指示精簡原則]]，本頁補上官方閱讀頁與投影片數字。兩兩比較的說法要對照 [[LLM-as-judge-知識庫頁面評分]]：該頁查證時沒有找到「pairwise 勝過絕對評分」的存活證據，Martin 這裡給的是經驗、沒附數據。Managed Agents 的 session、harness、sandbox 三層在 [[Agent-Harness-Engineering-框架綜述]] 有依官方工程文整理的版本。跨場對照見 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]]。
+先前只靠機器字幕與部落格查證這場的紀錄在 [[Claude-5-世代的指示精簡原則]]，本頁補上官方閱讀頁與投影片數字。兩兩比較的說法要對照 [[LLM-as-judge-知識庫頁面評分]]：該頁整理的直接比較沒有一方全面較好：兩兩比較較少打平、較能選中好的那份（[arXiv 2603.12520](https://arxiv.org/abs/2603.12520)，單一作者 preprint），但較容易被干擾特徵帶偏（偏好翻轉約 35%，絕對評分 9%，[arXiv 2504.14716](https://arxiv.org/abs/2504.14716)）。Martin 這裡給的是經驗、沒附數據。Managed Agents 的 session、harness、sandbox 三層在 [[Agent-Harness-Engineering-框架綜述]] 有依官方工程文整理的版本。跨場對照見 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]]。

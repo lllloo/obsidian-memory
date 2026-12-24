@@ -2,7 +2,8 @@
 title: AI Engineer 演講精華：軟體工廠的規則與代價
 description: 綜合五位講者六場軟體工廠演講，對照誰定義做完、產出變快後卡在哪些人、規則與記憶只增不減的後果，以及成本怎麼量
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/@aiDotEngineer/videos
 parent: "[[wiki/01.index]]"
 tags:
@@ -36,7 +37,9 @@ tags:
 | Horthy | VM、harness、control plane 可以買，驗證買不到 |
 | Tížková | 介紹的是 Factory 的現成功能 |
 
-三位賣平台的講者在一件事上一致：什麼算正確，要使用的團隊自己寫下來。Horthy 說沒有人能賣你「驗證你的程式碼」；Tížková 的 orchestrator 在寫碼前先訂 validation contract，並提醒完成條件寫錯時 agent 會去滿足測試；Lloyd 建議 spec 加上從使用者角度產生的操作證據。本頁推論：平台之間能比較的是執行與觀測，驗證內容仍是每個 repo 自己的功課。
+Tížková 介紹的 orchestrator、worker、validator 流程是 Factory Missions。2026-12-24 的現況：Missions 正在淘汰，官方要使用者改開 [Workstreams](https://docs.factory.com/workstreams/overview)，由多個 agent 平行做、以 PR 交回（官方文件）。照這場選產品不要從 Missions 開始；先訂契約、由別人驗收的做法仍可參考。
+
+三位賣平台的講者都要求先寫清楚要做成什麼，再拿實際結果去驗。Tížková 的 validation contract 在寫碼前就訂好，由 orchestrator agent 寫，她提醒完成條件寫錯時 agent 會去滿足測試；Lloyd 建議 spec 加上從使用者角度產生的操作證據。驗證該由團隊自己負責，只有 Horthy 明講：沒有人能賣你「驗證你的程式碼」，因為怎麼測、在意什麼只有你們知道。本頁依他的說法推論：平台之間能比較的是執行與觀測，驗證內容仍是每個 repo 自己的功課。
 
 ## 產出變快，卡住的是工廠外面的人
 
