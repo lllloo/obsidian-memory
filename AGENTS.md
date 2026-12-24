@@ -23,7 +23,7 @@
 **邊界（2026-10-13 使用者拍板）**：本 repo 只供 AI 執行核心流程，只保留 raw／wiki、規範、`vault-lint` 與必要設定（含 Obsidian 設定、Git bundle）。外部入口與歷史快照集中於 `schema/vault-map.md`。
 
 - **Notion**：私人筆記已移至 Notion，不納入 Ingest／Query／Lint，也不作為 raw／wiki 的來源。不自動連線查讀或修改；文件中的 Notion 連結只供使用者回看。只有使用者重新明確指定 Notion 任務時，才在該任務授權範圍內操作，既往遷移的授權不延伸。tmux／git archive 保留原「技術筆記」入口，勿移入新資料庫。
-- **不重建**：`topics/`、`cards/`、真人入口 `index.md`、架構讀本、公開發佈層（由外部 repo 管理）、PR 合併 Discord 通知、Web Clipper 設定（`.clipper/`，2026-12-24 使用者拍板退場）。
+- **不重建**：`topics/`、`cards/`、真人入口 `index.md`、架構讀本、公開發佈層（由外部 repo 管理）、PR 合併 Discord 通知、Web Clipper 設定（`.clipper/`）與 `raw/clippings/`（2026-12-24 使用者拍板退場）。
 - **未經使用者重新指定不重建**：自動產物與 HTML 呈現層，包括 `feeds/`、`docs/architecture/`、`vault-youtube-sync`、`vault-watch`、`vault-page`、`vault-updates-daily`（含輕量版）。
 
 ## 守門：無
@@ -51,7 +51,7 @@ wiki 的維護就是這三個動作，只在 `raw/` + `wiki/` 上進行；不涵
 進料管道（raw 為 write-once，落地後不改）：
 
 - **使用者貼 URL**：先 Grep `raw/` 的 `source:` 查同 URL 是否已落地。**已存在**：不重複建檔，直接更新對應 wiki 頁（重讀來源、與現有 wiki 內容對照，實質變了就在頁面就地更新——來源過時靠此處人眼＋lint 語意層兜底，不做雜湊比對）。**未存在**才抓內容（優先 defuddle）轉 markdown，按 frontmatter 慣例（含 `source`、`published`）存 `raw/fetched/`，再往下 ingest。**落地前先跑擷取自檢**（2026-12-24 拍板）：`node .agents/skills/vault-lint/scripts/fetch_check.mjs <URL> --out <暫存檔>`，它比對原始 HTML 與輸出的標題和長段落，列出被 defuddle 當雜訊刪掉的內容；報告有 `RECOVERED` 的正文章節就加 `--relaxed` 重跑，改用放寬過濾的版本落地，`STILL-MISSING` 多半是頁首、留言區等頁面元件，看過確認即可。成因與限制見 [`wiki/defuddle-擷取漏節的成因與自檢.md`](wiki/defuddle-擷取漏節的成因與自檢.md)。抓到的內容明顯殘缺（登入牆、付費牆、重 JS 頁）時**不落地 raw**——write-once 塞進殘件即凍結——改請使用者把內文貼進對話，再照同樣慣例存 `raw/fetched/` 往下 ingest。
-- **使用者手動放檔**：存入 `raw/clippings/`，**落地即止、不自動往下 ingest**——這是使用者隨手存的原料，要不要進 wiki 由使用者明指。故 lint 的 raw 消化缺口掃描（`RAWGAP`）不涵蓋 `clippings/`，只掃 `fetched/`；clippings 未被 wiki 引用是正常狀態，不是缺口。
+- **使用者貼內文、給檔案**：先照上面查 `source:` 是否已落地，沒有才存 `raw/fetched/`，並直接往下 ingest。原料只有 `raw/fetched/` 一個入口，沒有「放著不處理」的區域。
 
 流程：
 
@@ -131,7 +131,7 @@ wiki 的維護就是這三個動作，只在 `raw/` + `wiki/` 上進行；不涵
 | `parent` | Obsidian 圖譜用 wikilink，讓筆記出現在圖譜 | `"[[01.index]]"`；vault 內多個資料夾各有同名 `01.index.md`，重名歧義時用路徑限定（如 wiki 頁 `"[[wiki/01.index]]"`） |
 | `tags` | 主題分類 + 必要的功能性 tag | YAML list |
 
-一般筆記需有 `title`、`created`、`updated`、`tags`。`tags` 一律用 YAML list，不用 inline array 或字串。`raw/clippings/` 既有檔的 `description` 是當初自動帶入的外站文案，豁免 30–80 字與風格要求，agent 不回頭修；`fetched/` 來源照正常 `description` 規則寫。
+一般筆記需有 `title`、`created`、`updated`、`tags`。`tags` 一律用 YAML list，不用 inline array 或字串。`raw/fetched/` 來源照正常 `description` 規則寫。
 
 修改 `.md` 內容後，把 `updated` 改成今日日期（`YYYY-MM-DD`）；不為此中斷流程。
 
