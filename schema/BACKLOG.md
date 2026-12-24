@@ -1,7 +1,7 @@
 ---
 title: Vault Lint Backlog
 created: 2026-07-13
-updated: 2026-12-18
+updated: 2026-12-24
 tags:
   - meta
   - lint
@@ -29,6 +29,7 @@ vault 健檢的**待處理清單**,由 `vault-lint` skill 每輪讀寫(手動或
   - 整節漏抓:Gupta-Chopra、Jarmak、Nisi-Proser 三場已補(2026-12-18,`-Supplement` 檔);尚未補:Schmid Don't Ship Skills(05)、Joshi(05)、Schmid I Deleted 90%(缺段待逐一比對)、Schroeder(Ideas worth remembering)
   - 開頭 lede 漏抓 18 份、Resources 不完整 24 份、場次欄(活動名稱與日期)多份未收錄;SVG／介面殘字約 20 份屬外觀問題,不必補
   - 官方頁沒有修改日期,11 月落地的檔無法區分「當時漏抓」與「官方事後補寫」
+  - 2026-12-24 補:成因已在本機重現,是 defuddle 把含清單字串的章節 id 當雜訊刪掉,Resources 則被低分區塊移除刪掉;用 Node API 放寬兩個選項可一次補回。細節見 `wiki/defuddle-擷取漏節的成因與自檢.md`。「當時漏抓」因此比「官方事後補寫」更可能,但仍無法逐份證明
 
 ## Agent 已判(維持現狀／待觸發,不再每輪問)
 

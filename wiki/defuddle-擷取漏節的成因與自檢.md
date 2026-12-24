@@ -1,0 +1,73 @@
+---
+title: defuddle 擷取漏節的成因與自檢
+description: defuddle 把標題 slug 當雜訊刪掉整節的成因與實測，以及落地 raw 前用標題比對自檢、放寬過濾重抓的做法
+created: 2026-12-24
+updated: 2026-12-24
+verified: 2026-12-24
+source: https://github.com/kepano/defuddle
+parent: "[[wiki/01.index]]"
+tags:
+  - wiki
+  - obsidian
+  - automation
+---
+
+# defuddle 擷取漏節的成因與自檢
+
+本 vault 貼 URL ingest 時用 [defuddle](https://github.com/kepano/defuddle) 把網頁轉成 markdown 落地 `raw/fetched/`。2026-12 發現 AI Engineer 官方閱讀頁有多場整節沒抓到，而 raw 是 write-once，落地後不能回頭補。2026-12-24 在本機重現並找到成因。這一頁記成因、落地前的自檢與補救方式；背景是同日 deep-research 在「Ingest 擷取完整性」方向零產出，見 [[LLM-Wiki-生態實作比較]] 的「2026-12-24 掃描」一節。
+
+## 成因：章節 id 被當成雜訊元件
+
+defuddle 抽出主文後會跑幾個移除步驟。其中「部分比對選擇器」拿一份兩百多個字串的清單（廣告、留言、分享、搜尋等元件的常見命名），去比對每個元素的 `class`、`id` 與幾個 `data-*` 屬性；屬性值只要包含清單裡的字串，整個元素就被刪掉。
+
+許多網站把標題轉成 slug 當章節 id。標題裡剛好有清單上的字，整節就被刪。實測兩例：
+
+- Jarmak 場次的第 05 節 id 是 `measure-the-search-you-want`，包含清單裡的 `-search`。debug 紀錄顯示該節被 `removeBySelector` 以 `partial match: -search` 移除。
+- 同一頁的 Resources 與 Related talks 是另一個步驟刪的：低分區塊移除（`scoreAndRemove`，分數 −7 與 −8）。連結清單在這個評分裡容易被判成導覽。
+
+上游已有同類回報且尚未修正：[issue 468](https://github.com/kepano/defuddle/issues/468) 回報一個 Quarto 頁面 61 題 FAQ 少了 16 題，原因同樣是 slug id 含清單字串（例如 `error-`）；類似的還有 [issue 608](https://github.com/kepano/defuddle/issues/608)、[issue 607](https://github.com/kepano/defuddle/issues/607)。
+
+**強度**：本機實測，兩場各重現一次（Jarmak、Gupta 與 Chopra），本機安裝版與 2026-12-24 當時的最新發行版結果相同；成因由 debug 的移除紀錄與套件內的字串清單直接對上。只測了 ai.engineer 一個站，其他站的漏節不一定是同一個步驟造成。修正狀況請看上游 issue。
+
+## 落地前自檢：比對標題與長段落
+
+漏節從輸出看不出來，因為 markdown 本身通順完整。字數比例也沒用：實測頁面的輸出字元數比 HTML 可見文字還多（約 1.15 倍，逐字稿連結撐大），整節不見仍看不出異常。
+
+有效的是直接比對原始 HTML 與輸出：
+
+1. 取 HTML 裡所有 `h1` 到 `h4` 的文字（先去掉 `script`、`style`、`svg`）。
+2. 去掉空白與標點後，逐一檢查是否出現在 markdown 裡。
+3. 對長度超過約 120 字元的 `<p>` 取開頭一段做同樣比對。
+
+Jarmak 那頁的結果是 19 個標題缺 7 個、50 個長段落缺 5 個。缺的標題裡有 4 個是頁面元件（頁首標題、留言區等），其餘 3 個（漏掉的那一節、Resources、From the talk）正是實際漏抓的內容。所以這個比對會有誤報，需要人或 agent 看一眼清單判斷，但不會漏報整節。
+
+**限制**：只對伺服器端就送出完整 HTML 的頁面有效。內容靠 JavaScript 才載入的頁面，原始 HTML 本身就沒有那些標題，這個比對查不出來。
+
+## 補救：放寬過濾重抓
+
+CLI 沒有開關可關掉個別移除步驟，要用 Node API 的選項（見官方 README 的 Options 與 Pipeline toggles）：
+
+- `removePartialSelectors: false`：補回被 slug 誤刪的章節。Jarmak 那頁只多出漏掉的那一節共 11 行，沒有帶進其他雜訊。
+- 再加 `removeLowScoring: false`：補回 Resources 與 Related talks，同樣沒有多出導覽或頁尾。
+- `debug: true` 會回傳 `debug.removals`，每筆有步驟、原因與被刪文字的開頭，可以直接查出哪一節被哪個規則刪掉。
+
+Gupta 與 Chopra 那場用同樣兩個選項補回兩節。**強度**：兩頁實測；「不帶進雜訊」只在這個站成立，換一個廣告或側欄多的站要重新看差異。
+
+官方另有 `contentSelector` 可以直接指定主文元素，但實測指定 `main article` 沒有幫助，因為問題出在主文選定之後的移除步驟。
+
+## 對本 vault 的做法
+
+- 落地 `raw/fetched/` 前先做標題比對。有缺就用 debug 查原因，再用放寬選項重抓，確認補回後才落地。這比事後另開補充 raw 檔乾淨。
+- 已落地的舊 raw 不回頭改。`schema/BACKLOG.md` 的 AI Engineer 漏抓項仍照「另開補充檔」處理，但補充內容可以改用放寬選項一次產出，不必逐節截 HTML。
+- 這套流程目前是手動步驟，沒有寫成腳本或 skill。
+
+## 沒有查的部分
+
+- 沒有比較其他擷取器（Readability、Jina Reader、Firecrawl 等）在同一批頁面的表現。
+- 沒有測靠 JavaScript 載入內容的頁面。
+- 沒有統計放寬選項在一般網站會多帶進多少雜訊。
+
+## 關聯
+
+- [[LLM-Wiki-生態實作比較]]：該頁記各實作的 ingest 設計與本輪掃描的整體結論，這一頁補上其中沒查到的擷取完整性。
+- [[Agent-維護知識庫的已知失效模式]]：該頁談寫進 wiki 之後怎麼失真；擷取漏節發生在更上游，raw 一旦缺段，後面的「回讀 raw 校驗」也救不回來。
