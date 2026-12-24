@@ -1,7 +1,7 @@
 ---
 title: Vault 運作模式
 created: 2026-05-25
-updated: 2026-11-30
+updated: 2026-12-24
 tags:
   - vault
   - meta
