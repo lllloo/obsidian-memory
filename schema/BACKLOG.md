@@ -34,9 +34,10 @@ vault 健檢的**待處理清單**,由 `vault-lint` skill 每輪讀寫(手動或
 判準沿用 wiki 全權與反過度工程:被再次引用、或有新料撐得起一頁時就**直接開,不報備**;仍嫌單薄就續留 inline。本節條目只是 agent 自己的錨點(防重複重議、防機械層洗版),不是待辦、更不是待批。
 
 - NEWPAGE | OpenClaw | 記憶六層與 Hermes 頁點名「值得日後專門對照」,橫跨兩簇的樞紐;目前 inline 提及暫足夠
-- NEWPAGE | SDD 工具橫向對照(Spec Kit／Kiro／Tessl／BMAD／OpenSpec) | AI-自主頁聚焦「效果證據」、對照頁聚焦「工具功能」切面不同,BMAD 當初刻意折進;非急件
+- NEWPAGE-NO | SDD 工具橫向對照(Spec Kit／Kiro／Tessl／BMAD／OpenSpec) | 2026-12-24 改判不建:功能對照查官方文件就有,OpenSpec 與 BMAD 專頁也已依收錄門檻(AGENTS.md 寫入慣例第 8 條)刪除;選擇判準留在 `wiki/長跑-Agent-的目標定義與計畫工具.md`
 - NEWPAGE | route B 記憶(Cline Memory Bank) | route A 有 `wiki/LLM-Wiki-生態實作比較.md` 撐,route B 與相鄰 Letta MemFS 只有 inline
-- NEWPAGE | 2026-12-24 全庫核對提出的候選:Claude Code Mods、Laravel Go／Rust(beta)、決策模型(System One 類)選型比較 | 重點已 inline 補進 `wiki/Claude-Code-Hook-能力邊界.md`、`wiki/AI-時代的後端語言選擇.md`、`wiki/Jev-與-System-One-模型.md`;被再次引用或有新料時再開
+- NEWPAGE-NO | Claude Code Mods、Laravel Go／Rust(beta) | 2026-12-24 改判不建:官方文件查得到,不符收錄門檻
+- NEWPAGE | 決策模型(System One 類)選型比較 | 重點已在 `wiki/Jev-與-System-One-模型.md`;有跨來源實測可比時再開
 - NEWPAGE | 尚無深讀頁的演講:Horthy〈Everything We Got Wrong About Research-Plan-Implement〉、Lovejoy〈The Domain-Native AI Organization〉、Denisov-Blanch〈How to Quantify AI ROI〉 | 目前只在相關頁提及
 
 **frontmatter／一致性——agent 判維持現狀**(動既有 raw 反違反 write-once;此註記為錨點,防機械層重複洗版):

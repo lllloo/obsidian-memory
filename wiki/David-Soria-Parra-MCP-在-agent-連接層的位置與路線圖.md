@@ -76,4 +76,4 @@ Soria Parra 的前提（[3:59](https://www.youtube.com/watch?v=v3Fr2JR47KA&t=239
 - code mode 省 token 與延遲的說法沒有數字。
 - 6 月的時程是演講當時的計畫，各項功能是否如期、哪些 client 支援，以官方規格與文件為準。
 
-跨場對照見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]，其中 [[Mahesh-Murag-MCP-工作坊的三種控制權與未解問題]] 是一年多前同公司講者留下的未解清單，[[Ruben-Casas-生成式-UI-的三個層級與-MCP-Apps]] 是同一場會議裡使用方對 MCP applications 的看法。既有頁：[[MCP-無狀態化-2026-07-28]] 記錄無狀態化後來寫進規範的版本，可接這場的 stateless transport 提案；[[Claude-Code-Code-Mode]] 是 programmatic tool calling 在 Claude Code 的實驗功能；[[Sarah-Simionescu-讓-agent-找得到工具並跨-app-帶資料]] 是工具平台商對同一問題的做法，同樣用搜尋回傳工具並把中間結果留在 context 外面。
+跨場對照見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]，其中 [[Mahesh-Murag-MCP-工作坊的三種控制權與未解問題]] 是一年多前同公司講者留下的未解清單，[[Ruben-Casas-生成式-UI-的三個層級與-MCP-Apps]] 是同一場會議裡使用方對 MCP applications 的看法。既有頁：[[MCP-無狀態化-2026-07-28]] 記錄無狀態化後來寫進規範的版本，可接這場的 stateless transport 提案；[Claude Code Code Mode](https://code.claude.com/docs/en/code-mode) 是 programmatic tool calling 在 Claude Code 的實驗功能；[[Sarah-Simionescu-讓-agent-找得到工具並跨-app-帶資料]] 是工具平台商對同一問題的做法，同樣用搜尋回傳工具並把中間結果留在 context 外面。

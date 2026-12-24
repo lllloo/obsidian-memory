@@ -132,7 +132,6 @@ Cursor 文另記一條模型分工的觀察：該團隊認為 GPT-5.2 較適合�
 - [[LLM-Wiki-知識管理模式]] — 本 vault 的設計原型，屬 structured note-taking／agentic memory 路線的知識庫形態。
 - [[Context-優先與多-agent-的適用邊界]] — **直接補救本頁「來源集中 Anthropic」的證據限制**：引入 Cognition（別建多 agent）與 UC Berkeley MAST 失敗實證兩個非 Anthropic 來源，界定多 agent 的適用邊界。
 - [[pi-workflow-編排-harness-與本-vault-分野]] — 該頁把 pi-workflow 定位為編排層 prior art，其「編排職能已被 harness 覆蓋」的論點即座落於本頁的 workflows/agents 二分主軸。
-- [[OpenSpec]] — spec-driven 工具的具體實作，該頁以本頁作「業界怎麼說該建 agent」的框架層綜述互補，本頁回指其工具細節。
 - [[Agent-工作流-Pattern-藍本庫]] — **同樣直接補救本頁「來源集中 Anthropic」的證據限制**，但走的是另一條路：引入 CSIRO Data61 經同儕審查的 18-pattern catalogue 作為與 Anthropic 詞彙體系**獨立**的論文級 pattern 來源。該頁另揭一個本頁未標的來源陷阱——LangGraph 的 pattern 頁自承照 Anthropic 那篇重建，不構成獨立印證。
 - [[pi-與-OpenCode-v2-比較]]——OpenCode 之外補 pi 這個極簡端點，兩套 harness 的能力與 token 開銷對照。
 - [[Lauren-Tan-把糾正寫進程式庫]] — 本頁「非 Anthropic 一手實作分享」表中 Lauren Tan 一列的展開：信任倒金字塔、禁 API／目錄邊界／禁註解等具體做法，以及把這套做成 skill 的 pstack。

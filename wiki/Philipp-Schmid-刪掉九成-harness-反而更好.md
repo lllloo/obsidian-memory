@@ -122,7 +122,7 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 2. **評估改動時，同時記下通過率、模型呼叫數、總 token 與 cache hit**：改 skill、加 MCP 或換工具設定前後，挑 5–10 個自己的真實重複任務，**每題至少跑多次**（避免 Schmid 350 題只跑一次的單輪雜訊），不要只看「有沒有修好」。若加了某組 MCP server 讓 Turn 0 工具定義暴增或害快取失效，分數沒掉但帳單可能翻倍。
 3. **減少多餘 MCP 與重複微工具，保留真正補結構缺口的工具**：能用現有 CLI＋Bash 解決的工作，不必再裝一層包薄 API 的 MCP；反之像看截圖／圖片、瀏覽器互動這類純文字 stdout 表達不了的能力，不要為了極簡硬刪，以免模型用錯誤繞路把 token 燒爆（正如本場 `Bash only` 反而最貴的教訓）。
 4. **善用檔案系統取代額外狀態工具，把長跑指令的背景 log 寫成可讀檔**：在專案裡用簡單 Markdown checklist 追蹤跨輪狀態；跑長時間 build／測試時讓輸出落地檔案，讓 agent 只讀需要的片段，避免把整段 log 灌進 context。
-5. **需要大量跨檔批量修改或先過濾再處理時，可試用各家既有的 Code Mode／批次腳本能力**：例如 Claude Code 的實驗性 Code Mode（開關、權限與 hook 行為差異見 [[Claude-Code-Code-Mode]]），或在指示裡允許強模型用單次短 Python 腳本做多檔原子替換＋緊接跑 lint／測試，而不是強制它逐檔互動。
+5. **需要大量跨檔批量修改或先過濾再處理時，可試用各家既有的 Code Mode／批次腳本能力**：例如 Claude Code 的實驗性 Code Mode（開關、權限與 hook 行為見[官方文件](https://code.claude.com/docs/en/code-mode)），或在指示裡允許強模型用單次短 Python 腳本做多檔原子替換＋緊接跑 lint／測試，而不是強制它逐檔互動。
 
 **不能直接搬的部分與原因**：
 
@@ -157,7 +157,7 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 ## 與既有頁的關係與張力
 
 - **與 [[Agent-Harness-Engineering-框架綜述]] 高度共振**：該頁整理 Anthropic「harness 假設會過期、模型升級後變 dead weight」的論點（如 Sonnet 4.5 的 context reset 在 Opus 4.5 變成包袱）；Schmid 用每半年從零重寫與 Turn 0 token 縮減補上非 Anthropic 陣營的一手實證，同時該頁也引述 arXiv 2604.03515 指出工具表面差異雖大、能力仍收斂於讀／搜／改／執行四類。
-- **與 [[Claude-Code-Code-Mode]] 直接銜接**：Schmid 在結尾與 `philschmid.de/code-mode` 提出的「Bash 之後是單一 `exec(code)` 沙箱」正是該頁記錄的同一趨勢——該頁查證 OpenAI Codex 原始碼已對多數模型預設 `code_mode_only`，Claude Code 則以實驗性 `REPL` 工具提供 opt-in，但同時也揭露了 Schmid 沒談的落地細節：**auto mode 分類器審的是整段程式而非執行期動態路徑**，且 hook 的 `onFailure` 與 `PostToolUse` 契約都得跟著改。
+- **與兩家的 Code Mode 直接銜接**：Schmid 在結尾與 `philschmid.de/code-mode` 提出的「Bash 之後是單一 `exec(code)` 沙箱」正是同一趨勢：OpenAI Codex 原始碼已對多數模型預設 `code_mode_only`（見 [[四套-coding-agent-能力差異對照]]），Claude Code 則以實驗性 `REPL` 工具提供 opt-in。[官方文件](https://code.claude.com/docs/en/code-mode)另有 Schmid 沒談的落地細節：**auto mode 分類器審的是整段程式而非執行期動態路徑**，且 hook 的 `onFailure` 與 `PostToolUse` 契約都得跟著改。
 - **與 [[Claude-5-世代的指示精簡原則]]、[[Nikolay-Petrov-量出-skill-裡模型已知的內容]] 互補但有尺度張力**：三者都反對把過時規則留在常駐 context 裡，但 Schmid 偏向「整包砍掉再重測」的粗粒度實驗；Petrov 提醒「模型已知 ≠ 可以刪」，尤其否定句與保護條款常在縮短時最先被誤刪，強模型反而最容易被寫反的規則帶偏；Anthropic 精簡指南也指出「刪驗證句＋降 effort 會疊加退化」，該刪的是猜得到的陳腔濫調、該留的是猜不到的領域規則。
 - **與 [[Justin-Schroeder-把整個-harness-標準化]] 形成鮮明張力**：Schmid 主張「給強模型一台電腦、刪掉九成 harness，讓模型吃掉鷹架」；Schroeder 主張「可靠性就在 harness 裡（step 上限、序列化工具、持久化、工具白名單），企業不該把流程交給什麼都能做的通用大模型，而該做綁定小模型的窄領域標準 agent」。兩條路線其實服務不同場景：Schmid 面向開放式軟體工程與強推理模型，Schroeder 面向高重複、低容錯、需嚴格權限與成本可預測的企業業務流程。
 - **與 [[Ara-Khan-讓-agent-自動爬升-harness-與選題]] 對照**：兩場對「harness 該往哪走」給出相反但未必互斥的實作——Schmid 靠「大刪工具」減摩擦，Cline 靠監督 agent 讀失敗 trace 補進 retry、progress-aware loop detection、liveness 與 `pkill` 指引這類底層韌性修正（這是跑 benchmark 的實驗版；2026-12-24 的現況是 `main` 分支只有 retry 以[另一種設計](https://github.com/cline/cline/pull/14125)加入，裝到的 Cline 沒有其他三項）。這恰好印證 Schmid 前導文的說法：該刪的是**模型面向的微工具**，不該刪的是**執行環境的底層保護與診斷**。

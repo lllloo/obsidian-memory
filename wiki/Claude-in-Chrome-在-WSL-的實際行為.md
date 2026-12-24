@@ -50,4 +50,4 @@ Claude Code 在 WSL 仍會把 native messaging 設定檔寫進 Linux 側的 `~/.
 
 ## 這頁與 vault 其他頁的關係
 
-[[WSL-剪貼簿貼圖到-Claude-Code]] 是另一個 WSL 與 Windows 邊界上的 Claude Code 問題，那邊的根因在本機的剪貼簿格式；本頁的情況相反，因為連線繞到雲端 bridge，本機邊界反而不構成阻礙。[[Claude-Code-Code-Mode]] 列出 Code Mode 下不能用 Claude in Chrome，那是功能互斥的限制，與 WSL 無關。
+[[WSL-剪貼簿貼圖到-Claude-Code]] 是另一個 WSL 與 Windows 邊界上的 Claude Code 問題，那邊的根因在本機的剪貼簿格式；本頁的情況相反，因為連線繞到雲端 bridge，本機邊界反而不構成阻礙。另外，開著 [Code Mode](https://code.claude.com/docs/en/code-mode) 時不能用 Claude in Chrome，那是功能互斥，與 WSL 無關。

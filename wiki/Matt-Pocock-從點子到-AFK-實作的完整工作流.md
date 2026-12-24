@@ -82,7 +82,7 @@ tags:
 - 同場演講 [[Matt-Pocock-軟體基本功在-AI-寫碼時更重要]] 是這套做法的短版論證，把每個 skill 對回一本老書。
 - [[Matt-Pocock-的-PR-瓶頸解法]] 是同年稍晚的一場，接著處理本場留下的審查產能問題：把自動檢查、AI review、人工 review 排成三層，並沿用「規範只推給 reviewer」與深模組兩個做法。
 - [[用測試約束-AI-產碼]] 整理 AI 寫的測試為何驗證不到東西，可對照本場「先寫失敗測試較難取巧」的經驗說法；該說法在本場沒有數據。
-- 聽眾問到 Spec Kit、OpenSpec、Taskmaster 是否比 grill-me 更有結構，他的回答是工具變太快，規劃流程要自己掌握；其中一項工具的實際內容見 [[OpenSpec]]。
+- 聽眾問到 Spec Kit、OpenSpec、Taskmaster 是否比 grill-me 更有結構，他的回答是工具變太快，規劃流程要自己掌握；這類工具的取捨與實測坑見 [[長跑-Agent-的目標定義與計畫工具]]。
 - 跨場對照見 [[AI-Engineer-演講精華-規格-規劃與軟體基本功]]。
 
 同講者在本批的另外兩場：[[Matt-Pocock-軟體基本功在-AI-寫碼時更重要]]（主舞台演講）、[[Matt-Pocock-用四項清單檢查-agent-skill]]（同年年中談 skill 設計）。

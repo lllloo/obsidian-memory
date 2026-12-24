@@ -29,6 +29,8 @@ tags:
 
 **勿依賴**：OpenACP（Open-ACP/OpenACP）在搜尋結果常出現，2026-09-23 主 repo 已 404，只剩 2026-04 的 Telegram／Signal／WhatsApp／Mattermost adapter 殘件。
 
+**用 ACP 派工給 agy 的坑**：Claude Code、Codex 只能經 adapter 當被驅動的一方，要讓 Claude Code 派工給別家 agent，可以用 Bash 呼叫 headless 前端 [acpx](https://github.com/openclaw/acpx)。它內建的 `antigravity` profile 執行的是要另外下載、另外登入的 `agy_acp_server`，只裝 agy 會找不到執行檔；要用本機的 agy，在 `~/.acpx/config.json` 寫 `{ "agents": { "antigravity": { "argv": ["agy", "acp"] } } }` 覆寫（[acpx 說明](https://github.com/openclaw/acpx/blob/main/agents/Antigravity.md)與原始碼一手，未實測）。
+
 ### 第二層：Telegram 對終端多工器的橋，agent 不限
 
 - [ccgram](https://github.com/alexei-led/ccgram)（Python 3.14+，MIT，約 269 星，2026-09-14）：一個 Telegram topic 對應一個 tmux 視窗、**herdr** session 或 agterm session；監看終端輸出並送鍵，故 Claude Code、Codex、Gemini、pi、純 shell 皆可。herdr 模式需先 `herdr integration install`。與 [[Herdr-使用方法]] 的環境直接相容。但不是零改動：裝完 integration 後，已在跑的 agent 要重啟才有 session 身分，還要設 `CCGRAM_MULTIPLEXER=herdr` 並執行 `ccgram hook --install`（[README](https://github.com/alexei-led/ccgram/blob/main/README.md)）。另外，從 Telegram 開新 session [預設是 YOLO 模式](https://github.com/alexei-led/ccgram/blob/main/docs/providers.md)，Claude Code 會帶 `--dangerously-skip-permissions`、Codex 會關掉核准與沙箱；要保留核准，單次用 `claude:safe …`，或全域設 `CCGRAM_DEFAULT_MODE=normal`（官方文件一手，未實測）。

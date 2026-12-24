@@ -74,4 +74,4 @@ Tan 自己列了失效模式（[14:27](https://www.youtube.com/watch?v=eBUyTS7Sz
 - 勿引用：Codex 能做到這套的 90%（[17:56](https://www.youtube.com/watch?v=eBUyTS7SzV4&t=1076s)），閱讀頁註明沒有評估依據。一百萬 token 約三本書是示意，沒有附檢索評測。Miller 的論文談的是依任務而定的限制與 chunking，閱讀頁指出它不支持「人只能記七位數」或電話號碼長度由來的說法。
 - 結尾的例子是一位父親為兒子的罕見癲癇建了 80,000 個 markdown 檔的資料庫（[18:52](https://www.youtube.com/watch?v=eBUyTS7SzV4&t=1132s)）；閱讀頁註明這只說明研究能觸及的範圍，不代表有治療結果。
 
-Tan 的 knowledge wiki 加館員，和 [[LLM-Wiki-知識管理模式]] 整理的 Karpathy 模式是同一類做法：新來源進來時整合進既有頁並標記矛盾，再定期健檢；Tan 多了 hot 與 cold 的分層，以及 skill 這條線。[[Agent-維護知識庫的已知失效模式]] 是反面材料：那頁第 3 條記自動矛盾偵測並不可靠，第 6 條記 agent 會不成比例地引用自己寫的文件；Tan 的 contradiction checks 與多數由 agent 寫成的 220,000 頁正落在這兩條上，演講沒有交代怎麼驗。GBrain 已列入 [[Memory-Atlas]] 介紹的記憶框架目錄，可從那裡回查它和其他記憶工具的定位。跨場對照見 [[AI-Engineer-演講精華-記憶與領域知識]]。
+Tan 的 knowledge wiki 加館員，和 [[LLM-Wiki-知識管理模式]] 整理的 Karpathy 模式是同一類做法：新來源進來時整合進既有頁並標記矛盾，再定期健檢；Tan 多了 hot 與 cold 的分層，以及 skill 這條線。[[Agent-維護知識庫的已知失效模式]] 是反面材料：那頁第 3 條記自動矛盾偵測並不可靠，第 6 條記 agent 會不成比例地引用自己寫的文件；Tan 的 contradiction checks 與多數由 agent 寫成的 220,000 頁正落在這兩條上，演講沒有交代怎麼驗。GBrain 已列入 [Memory Atlas](https://www.memoryatlas.dev/families/filesystem-markdown) 這個記憶框架目錄，可從那裡回查它和其他記憶工具的定位。跨場對照見 [[AI-Engineer-演講精華-記憶與領域知識]]。

@@ -60,7 +60,7 @@ Grok Bot 與 OpenBot **沒有查到官方的即時整合**，但可以單向搬�
 | | [openbot-hub/openbot](https://github.com/openbot-hub/openbot) | CopilotKit/OpenBot |
 |---|---|---|
 | 定位 | local-first 桌面 app，把本機現成的 coding agent CLI 變成常駐「隊友」 | 可自架的團隊 AI 工作區平台，主打企業治理 |
-| agent 來源 | 直接驅動本機 Codex App Server 與 Claude Code，其餘（[Grok CLI](https://github.com/openbot-hub/openbot/blob/main/src/backend/grok-client.ts)、OpenCode、Gemini 經 Antigravity CLI、Cursor、Cline、Kimi、Devin、Copilot CLI、Mistral Vibe、Hermes）走 [[Agent-Client-Protocol]] | 內建 Bot 跑在 OpenBot server；外部 agent 以 AG-UI endpoint 接入 |
+| agent 來源 | 直接驅動本機 Codex App Server 與 Claude Code，其餘（[Grok CLI](https://github.com/openbot-hub/openbot/blob/main/src/backend/grok-client.ts)、OpenCode、Gemini 經 Antigravity CLI、Cursor、Cline、Kimi、Devin、Copilot CLI、Mistral Vibe、Hermes）走 [ACP](https://agentclientprotocol.com/) | 內建 Bot 跑在 OpenBot server；外部 agent 以 AG-UI endpoint 接入 |
 | 認證 | 沿用各 CLI 自己的登入與方案 | 自備模型供應商金鑰或 OpenAI-compatible endpoint |
 | 權限 | agent 以 `danger-full-access`＋`approvalPolicy: never` 執行，首次同意後不逐次確認。**已被取代（2026-12-24）**：不逐次確認只是預設的 Full access；每個 agent 可在 Permissions 改成 Workspace only 或 Ask first，可選項依供應商與作業系統而定（[README](https://github.com/openbot-hub/openbot)）。Workspace only 只限制寫入，[仍可讀檔、跑指令與連網](https://github.com/openbot-hub/openbot/blob/main/docs/openbot-mcp.md)。官方文件一手，未實測 | 工具權限、action policy、approval、audit 在 API 層強制 |
 | 協作 | agent 間訊息、檔案傳遞、共享頻道、FIFO 佇列；可選帳號與團隊共享 | 公司登入、角色、多前端（web、行動、Slack、Teams 部分為 early access） |
@@ -87,7 +87,6 @@ Grok Bot 與 OpenBot **沒有查到官方的即時整合**，但可以單向搬�
 ## 關聯
 
 - [[ChatGPT-dot-與-Grok-Bot-的互通管道]]——延伸：Grok Bot 與 OpenAI dot 之間怎麼傳話；該頁另列出 webhook 以外的 routine trigger（Slack、Bot email、GitHub 等）與 MCP transport 細節。
-- [[常駐-Agent-的語音與系統入口]]——延伸：Grok Bot 在 iPhone 上的 Siri 捷徑、Action Button 通話與操作手機 app 的限制，與 dot、Muse 對照。
 - [[訊息平台到-coding-agent-的獨立-gateway]]——若目的只是從手機叫本機 Claude Code／Codex，該頁的橋接工具比本頁兩者更直接。
 - [[LLM-方案定價與-coding-agent-比較]]——訂閱額度給第三方工具用的全貌；本頁只處理 OpenBot 一例。
 - [[OpenClaw-與-Hermes-Agent-比較]]——同屬常駐 agent；該頁是自架 personal agent，本頁是雲端託管與團隊平台。

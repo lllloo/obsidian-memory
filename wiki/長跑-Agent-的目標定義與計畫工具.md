@@ -181,7 +181,7 @@ GitHub star 數，2026-07-30 以 `gh api`／`gh search` 直查核實（**star �
 | 263,351 | `obra/superpowers` | 2026-07-28 | agentic skills framework ＋開發方法論 |
 | 124,508 | `github/spec-kit` | 2026-07-29 | 純 SDD 工具，需 Python CLI |
 | 64,798 | `gsd-build/get-shit-done` | **2026-05-31** | GSD 本體，自稱 BMAD 的輕量替代 |
-| 63,099 | `Fission-AI/OpenSpec` | 2026-07-30 | 見 [[OpenSpec]] 專屬頁 |
+| 63,099 | `Fission-AI/OpenSpec` | 2026-07-30 | 實測坑見下方選擇判準 |
 | 51,261 | `bmad-code-org/BMAD-METHOD` | 2026-07-30 | 最重、多角色鏈 |
 | 25,839 | `OthmanAdi/planning-with-files` | 2026-07-24 | 計畫落盤＋每 turn 重新注入＋完工 gate |
 | 21,318 | `snarktank/ralph` | — | Ralph loop 的 `prd.json` 狀態機實作 |
@@ -192,9 +192,12 @@ GitHub star 數，2026-07-30 以 `gh api`／`gh search` 直查核實（**star �
 
 - **要「先問清楚你要幹嘛、再幫你寫 spec 與計畫、然後照計畫不偏離地做完」** → `superpowers`。star 是第二名的兩倍，Claude Code 一行裝（`/plugin install superpowers@claude-plugins-official`，亦在官方 marketplace），skills 自動觸發不需記指令，支援 11 種 harness（2026-07-30 README 快照）。**已被取代（2026-10-13）**：README Installation 節現列 16 個安裝目標（新增 Devin CLI、Grok Build CLI、Qwen Code、Hermes Agent、Muse；v6.3.0／v6.4.1 兩次 release 加入），README 本身不寫固定數字，實際支援清單以 [README Installation 節](https://github.com/obra/superpowers/blob/main/README.md#installation) 為準，勿再引用釘死的數字（官方 README 一手＋GitHub API 歷史版本對照，僅讀文件未實測各 harness 安裝）。README 描述的流程：不直接寫碼而是「steps back and asks you what you're really trying to do」→ 從對話中萃出 spec 並分段給你確認 → 你簽核設計後產出實作計畫 → subagent-driven development 逐項執行並互審，自稱「not uncommon for your agent to work autonomously for a couple hours at a time without deviating from the plan」。內建 red/green TDD、YAGNI、DRY 作為防膨脹紀律。
   ⚠️ **本頁對 superpowers 只做了 README 直讀（前 70 行），未跑對抗式查證、未核實機制實作**。「連續自主數小時不偏離計畫」是**廠商／作者自述**。它另有商業服務（`sales@primeradiant.com`），非純社群專案。（2026-10-15 補：注入機制、無官方開關、小需求放行的版本差異與官方 marketplace 落後成因已一手核實，見 [[Superpowers]]；「數小時不偏離」仍屬自述。）
-- **要最貼近 spec-kit 但更輕** → OpenSpec（見 [[OpenSpec]]，本 vault 已有逐節查證的專屬頁）。
+- **要最貼近 spec-kit 但更輕** → OpenSpec（用法看[官方文件](https://github.com/Fission-AI/OpenSpec)）。流程描述清楚，但沒有獨立證據顯示它讓 agent 做得更好。官方文件沒講清楚的三個坑：
+  - **文件說 design 可以跳過，實際會卡住**：內建 schema 的 `tasks` 依賴 `design`，沒有 `design.md` 時 `tasks` 永遠是 blocked；真要跳過得自訂 schema（2026-07-21 本機實測 1.6.0，新版未重驗）。
+  - **`openspec list --specs` 顯示 `requirements 0`，要先當成解析失敗**：主 spec 缺 `## Purpose` 時整份會被放棄，不是真的沒寫需求（同上，實測 1.6.0）。
+  - **免安裝要用 `npx @fission-ai/openspec@latest`**：npm 上不帶 scope 的 `openspec` 是另一個組織的空套件。
 - **要分數驅動的收斂迴圈** → 上述工具皆不涵蓋，需自行加 goal-md 那套（並承擔上述 scalar 分數的張力）。
-- **已在用 BMAD** → 它就是同一類的重量級版本；嫌重的輕量替代是 GSD（明確自稱如此）或 OpenSpec。要不要升 v7，流程與斷點對照見 [[BMAD-v6-與-v7-流程差異]]。
+- **已在用 BMAD** → 它就是同一類的重量級版本；嫌重的輕量替代是 GSD（明確自稱如此）或 OpenSpec。要不要升 v7 看[官方升級指南](https://github.com/bmad-code-org/BMAD-METHOD/blob/main/docs/start/upgrade-from-v6.md)：依賴的外部 module 還沒出 v7 版就留在 v6，epic 做到一半的先做完再遷移。
 
 ## 具名實踐者怎麼讓 agent 一直跑（2026-10-28 補查）
 
@@ -252,7 +255,6 @@ GitHub star 數，2026-07-30 以 `gh api`／`gh search` 直查核實（**star �
 ## 相關頁
 
 - [[AI-自主工作流的實證檢驗]] — 本頁的效果證據基礎：spec-driven／長時 loop 的獨立實證幾乎不存在，而 reward hacking（ImpossibleBench 76%、Cursor 稽核）與長任務可靠度崩落（METR）是硬證據。本頁「reward hacking 當預設會發生」的設計前提，正是該頁「規格越模糊，agent 越容易轉向讓測試通過」的操作化；本頁補上該頁 spec-driven 節缺的**可抄措辭層**。
-- [[OpenSpec]] — 本頁工具表中唯一已逐節對抗查證的一手工具頁；該頁的 delta spec、artifact DAG、`config.yaml` 脈絡注入可視為本頁「分層落盤」的一種具體 schema 化。
 - [[Agent-工作流-Pattern-藍本庫]] — 該頁自陳「只涵蓋 agent 工作流編排，軟體開發概念型流程待補」；本頁的機制清單即該缺口的軟體開發側補充（目標定義與收斂控制，非 agent 編排）。
 - [[Agent-維護知識庫的已知失效模式]] — 本頁「對抗式查證會過度否決」與該頁「壓縮系統性丟限定詞」是同一族失效：都讓經過處理的知識比原始來源更不準確，且方向不隨機。
 - [[Agent-Harness-Engineering-框架綜述]] — 該頁記載業界主張該怎麼設計 harness；本頁的停止條件、完工 gate、進度落盤是那些主張在具體工具裡的落地形態。

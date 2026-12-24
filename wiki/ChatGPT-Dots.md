@@ -76,7 +76,7 @@ OpenAI Developer Community 在 2026-10-13 有一篇[使用者轉貼](https://com
 
 **證據強度：中。** 來源是官方 learn.chatgpt.com 的 what's new（2026-10-29 時效核對時讀到，本頁未保存該期原句）。
 
-- **iOS 入口**：新增「Your dot」Home Screen widget，以及 Apple Shortcuts 的「Open your dot」動作；需較新版 iOS app（官方寫明 1.2026.279 以上，最低版本以官方 what's new 為準）。2026-12-21 回讀補：「Open your dot」動作有 Messaging、Dictation、Call 三種模式，存成捷徑後可綁 Action Button，各入口的對照見 [[常駐-Agent-的語音與系統入口]]。
+- **iOS 入口**：新增「Your dot」Home Screen widget，以及 Apple Shortcuts 的「Open your dot」動作；需較新版 iOS app（官方寫明 1.2026.279 以上，最低版本以官方 what's new 為準）。2026-12-21 回讀補：「Open your dot」動作有 Messaging、Dictation、Call 三種模式，存成捷徑後可綁 Action Button，但只是開 app 進入該模式，不是背景喚醒。dot、Grok Bot、Muse 在手機上都沒有喚醒詞，因為 iOS 與 Android 只讓內建助理在背景聽（[Cursor 論壇的官方支援工程師說法](https://forum.cursor.com/t/hey-grok-equivalent-for-hey-google-or-hey-siri-is-this-even-possible/173550)，非 Apple 或 Google 文件）；Muse 只有在 Meta 眼鏡上能喊名字叫醒。
 
 ### 2026-10-26～30
 
@@ -155,5 +155,4 @@ OpenAI Developer Community 在 2026-10-13 有一篇[使用者轉貼](https://com
 - [[LLM-方案定價與-coding-agent-比較]] — dot 只有 Pro 與 Business Premium 才有（**已被取代（2026-11-30）**：Plus 部分用戶、Business Standard、Enterprise／Edu／Healthcare 也已納入，見上方方案表；**已被取代（2026-12-24）**：Plus 不再只限部分用戶，[官方](https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/)稱 Plus、Pro、Business 全球可用，選方案時不必為了 dot 升級到 Pro），而且推出時出現了 Pro 500 這一層，該頁 2026-11-09 覆核已補記 Pro 三檔。dot 在 Codex 啟動的任務會吃同一份 Codex 額度。
 - [[長跑-Agent-的目標定義與計畫工具]] — dot 的「給目標＋設定自主規則＋持續推進」是該頁目標檔機制的產品化形態。但官方沒有公開停止條件或驗收判準怎麼定，該頁對 reward hacking 與走偏的警告同樣適用。
 - [[ChatGPT-dot-與-Grok-Bot-的互通管道]] — 延伸：dot 沒有公開 API 或 webhook 入口，要跟 Grok Bot 這類外部 agent 傳話只能借 Slack、email 或共用 app。**已被取代（2026-12-24）**：直接呼叫 dot 的公開 API 仍查無，但有事件入口。官方 [MCP Events](https://developers.openai.com/plugins/build/mcp-events) 支援 dots：自建一個支援事件的 MCP server 並做成 plugin，請 dot 訂閱後，server 就能用 webhook 送事件給它，dot 依你事先給的指示處理。要自己維護 server 與訂閱狀態，ChatGPT 依的又是 MCP Events 的早期草案（[Events 擴充規格](https://modelcontextprotocol.io/extensions/events/overview)本身已定案、仍標 Beta），日後可能要跟著改；另外受 workspace 的 plugin 管控（官方文件一手，未實測，也沒查到有人用來串 Grok Bot）。
-- [[常駐-Agent-的語音與系統入口]] — 延伸：dot 的通話、Apple 捷徑、Action Button、Apple Watch 入口，與 Grok Bot、Muse 的對照。
 - [[Mem0]] — 同屬「agent 自行累積記憶」的設計；dot 至今（2026-12-24）仍無法逐條刪除記憶，與該頁的記憶污染問題屬於同類風險。

@@ -76,7 +76,7 @@ CodeRabbit（跨 GitHub/GitLab/Bitbucket/Azure DevOps）、Greptile（全庫 con
 
 ### C. 把約束前移
 
-spec-driven development（[[OpenSpec]]、Spec Kit、Kiro、BMAD 等，採用度實據見 [[長跑-Agent-的目標定義與計畫工具]]）＋ 小批次 ＋ 把 AI 回饋給 author 而非 reviewer。
+spec-driven development（[OpenSpec](https://github.com/Fission-AI/OpenSpec)、Spec Kit、Kiro、BMAD 等，採用度實據見 [[長跑-Agent-的目標定義與計畫工具]]）＋ 小批次 ＋ 把 AI 回饋給 author 而非 reviewer。
 
 ### D. 部署層安全網
 

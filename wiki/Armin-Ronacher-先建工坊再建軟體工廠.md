@@ -66,4 +66,4 @@ Ronacher 另外提醒，大家一起加量時，GitHub 與一些老網站承受�
 - **3,000 筆客服分流**是提議的流程，沒有實跑；「幾個小時」是估計，勿引用成量測結果。
 - **分類模型的名字**：[投影片原圖](https://assets.ai.engineer/sites/aiecode2025/sha256/4f348c5072e92ef4ee28848e078a0d5ce7e7e5565d9d848b722618f6329dc5fb.webp)寫的是 Jev 與 Clef；閱讀頁圖說的 "Fev" 是把花體 J 看錯，逐字稿的 "Jeff" 即 Jev，2:51 的 "Chef" 應該也是，但沒有投影片佐證。兩者都能在 Pi 的 codemode 用 `models.classify()` 呼叫（[Pi CHANGELOG](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/CHANGELOG.md)），介紹見 [[Jev-與-System-One-模型]]。
 
-Code mode 在 Claude Code 與 Codex 的實作狀況見 [[Claude-Code-Code-Mode]]，該頁同樣把源頭追到 Cloudflare。「模型變強後工具可以更少」可對照 [[Philipp-Schmid-刪掉九成-harness-反而更好]]：Ronacher 只報了 Bash 的呼叫占比，Schmid 的數據則顯示純 Bash 的 harness 成本最高，占比高不等於划算。跨場對照見 [[AI-Engineer-演講精華-軟體工廠的規則與代價]]。
+Code mode 在 Claude Code 與 Codex 的實作差異見 [[四套-coding-agent-能力差異對照]]。「模型變強後工具可以更少」可對照 [[Philipp-Schmid-刪掉九成-harness-反而更好]]：Ronacher 只報了 Bash 的呼叫占比，Schmid 的數據則顯示純 Bash 的 harness 成本最高，占比高不等於划算。跨場對照見 [[AI-Engineer-演講精華-軟體工廠的規則與代價]]。

@@ -173,7 +173,6 @@ LLM 透過檢索讀到自己先前寫的參考資料時，會不成比例地引�
 - 自主整理的做法：[[AI-自主整理知識庫的機制]]——第 1、5、6 條是該頁「讓 AI 多整理」時要防的失效；該頁整理具名系統怎麼用偵測分級、原始層校驗與增量上限來避開
 - 記憶系統定位：[[Claude-Code-記憶系統六層比較]]——本頁的失效模式限於 Level 5（自組織知識庫）路線，向量／自動抽取路線的失效模式另見 [[Mem0]]
 - 同構的抽取污染：[[Mem0]]——其「LLM 每次寫入抽取原子事實」在長時 agent 上自我放大污染，與本頁第 1、2 條同屬「反覆重編碼」家族，是本 vault 不採自動抽取的反面對照
-- 工具清單：[[Memory-Atlas]]——本頁記這條路線怎麼壞，該頁是同一家族的中立工具目錄（含授權與自建難度），兩頁同為 2026-07-21 同一輪搜尋的產物
 - 空氣數字的既有清單：[[AI-自主工作流的實證檢驗]]——該頁已列必須停止引用的數字，本頁末節是同一紀律在 agent 記憶領域的延伸
 - 品質訊號的缺口：[[LLM-as-judge-知識庫頁面評分]]——本頁「無法驗證盲點」一節指出品質回饋全靠人眼看 diff，該頁調查自動化品質評分的可行性，結論是現成方案沒有為互聯知識庫設計者，且 LLM 自評受 self-preference bias 限制。**已被取代（2026-12-24，僅前半句）**：已有少數工具以整個 wiki 為對象（nvk 的 [Librarian](https://github.com/nvk/llm-wiki/blob/master/claude-plugin/skills/wiki-manager/references/librarian.md)、obsidian-wiki 的 [`eval-answers`](https://github.com/Ar9av/obsidian-wiki/blob/main/docs/cli.md#retrieval-evals)、LangChain 的 [WikiBench](https://www.langchain.com/blog/evaluating-openwiki-with-wikibench)），但說明文件都沒附上分數與人類判斷一致的數據，仍不能取代人看 diff
 
