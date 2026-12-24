@@ -2,7 +2,8 @@
 title: Scott Tolinski AI 寫碼為何更有產出卻更累
 description: Syntax 主持人以三千多份開發者問卷說明停不下來的 prompt、產出壓力與多 agent 決策疲勞，並整理受訪者拿回時間的做法
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/6zJIyE-Wy_8-im-more-productive-but-ive-never-felt
 published: 2026-11-30
 parent: "[[wiki/01.index]]"
@@ -25,12 +26,14 @@ Syntax 共同主持人 Scott Tolinski 從腦震盪復原時，模型剛好好到
 | 因為 AI 做得到，覺得自己該產出更多 | 71% 有這種壓力；只有 195 人答「從不」 | [7:40](https://www.youtube.com/watch?v=6zJIyE-Wy_8&t=460s) |
 | 通常同時跑幾個 coding agent | 1 個 1,109 人、2 個 1,144 人、3 個 771 人、4 個 255 人、5 個以上 314 人；63% 跑一或兩個 | [9:04](https://www.youtube.com/watch?v=6zJIyE-Wy_8&t=544s)，講者說這題約六個月前問的 |
 | 寫碼的樂趣與心流，和 AI 之前比 | 2,060 人（57%）變少；選「少很多」的 924 人，多於所有回答變多的 874 人 | [11:51](https://www.youtube.com/watch?v=6zJIyE-Wy_8&t=711s) |
-| 寫碼技能 | 63% 自評在退步；只有 120 人自評在進步 | [13:30](https://www.youtube.com/watch?v=6zJIyE-Wy_8&t=810s) |
+| 寫碼技能 | 63%（2,279 人）自評退步或有些退步，445 人（約 12%）自評進步或有些進步，869 人持平；口述的「只有 120 人」只算最高一級「進步」（[官方結果頁](https://syntax.fm/ai-health)） | [13:30](https://www.youtube.com/watch?v=6zJIyE-Wy_8&t=810s) |
 
 兩個交叉比較（投影片）：
 
 - 常常或每天超時的 1,867 人中，63% 的睡眠變化落在量表中點以上；很少或從不超時的 1,034 人是 23%。
 - 同時跑四個以上 agent 的 569 人中，80% 常常或每天超過預定收工時間；跑一到兩個的 2,253 人是 40%。
+
+[官方結果頁](https://syntax.fm/ai-health)還有演講沒提的另一面：跑四個以上 agent 的人，樂趣比以前多的占 35%，跑一到兩個的是 21%；睡眠變化達量表中點以上的則是 64% 對 39%。多開 agent 時樂趣和代價一起上升，不是只有更累。壓力來源也有關：沒有外在壓力、自己想做而超時的 173 人有 46% 樂趣變多，受外在壓力但很少超時的 564 人只有 12%。這些都是自願填答的相關，不能推因果。
 
 ## 三個讓人停不下來的機制
 
@@ -60,12 +63,12 @@ Syntax 共同主持人 Scott Tolinski 從腦震盪復原時，模型剛好好到
 
 - **利益關係**：Tolinski 是 Sentry 的 executive producer，開場提了 Sentry 的 agent tracing；演講主體沒有推銷產品。他聲明自己不是心理健康專業人員。
 - **問卷性質**：問卷掛在 Syntax 的網域、搭配節目影片發布，raw 沒有交代招募方式；是自願填答、自我回報的單次調查，沒有對照。閱讀頁明說這些答案不能建立醫學上的因果，也不能推估整個行業的比例。
-- **分母不一**：投影片的人數與百分比以 3,593 人計，口述說已超過 4,000 人。71% 與 63%（技能）兩題在 raw 裡沒有列出分母。
+- **分母不一**：投影片的人數與百分比以 3,593 人計，口述說已超過 4,000 人。71%（2,535 人）與 63%（技能，2,279 人）的分母同樣是 3,593，各題逐級人數見[官方結果頁](https://syntax.fm/ai-health)；個別回覆與留言沒有公開。
 - **交叉比較是相關**：跑四個以上 agent 的只有 569 人，Tolinski 自己說 "It's not a crazy amount of people"。
 - **勿引用**：
   - 「57 人說樂趣少很多」。這是口述（閱讀頁內文沿用），投影片是 2,060 人（57%）變少、其中 924 人選少很多。
   - 「每天約 3,000 次肌肉抽動」是講者對自己症狀的口頭估計，閱讀頁只寫 thousands。
-  - 回答觀眾時提到「好像是 Stanford 的報告，說用多個 agent 的開發者比自述的慢」。Tolinski 自己說那份報告受到很多批評，"I don't wanna like state that as fact"。
+  - 回答觀眾時提到「好像是 Stanford 的報告，說用多個 agent 的開發者比自述的慢」。Tolinski 自己說那份報告受到很多批評，"I don't wanna like state that as fact"。最接近的研究是 METR 的隨機實驗（用 AI 慢 19%，開發者卻以為變快），問卷結果頁引用它時標的出處正是 Stanford HAI 發行的 [2026 AI Index Report](https://hai.stanford.edu/ai-index/2026-ai-index-report)；這個對應是推測，講者沒有確認。該實驗測的不是多 agent，METR 的[續篇](https://metr.org/blog/2026-02-24-uplift-update/)還說，對同時用多個 agent 的開發者，每件任務的計時並不可靠。
   - 「工時減半、產出四倍」是單一受訪者的自述。
 
 人同時能盯幾個 agent，[[多-agent-的人類監督與介入]] 從切換成本推出不要把容量排滿；Tolinski 的問卷是開發者自述這一側的對應材料。[[AI-產碼加速下的-review-瓶頸]] 記錄了把 decision fatigue 視為新瓶頸的業界閉門報告，Tolinski 的「五個 agent 各問二十題」是同一件事在個人身上的樣子。講者提到的 herdr 見 [[Herdr-使用方法]]，該頁註明狀態偵測的準度沒有第三方實測。跨場對照見 [[AI-Engineer-演講精華-產碼變快後的人與組織]]。

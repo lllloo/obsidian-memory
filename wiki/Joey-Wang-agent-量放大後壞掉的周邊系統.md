@@ -3,6 +3,7 @@ title: Joey Wang agent 量放大後壞掉的周邊系統
 description: Harvey 內部 agent 平台 Spectre 量放大後，壞掉的是 alert 觸發、叢集容量與 merge，附 follow-up loop 與限流做法
 created: 2026-11-19
 updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.ai.engineer/talks/ktbAVYsAxpk-agents-were-fine-everything-around-them-broke
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -71,7 +72,7 @@ Joey Wang 是 Harvey（法律 AI 公司）的 engineering lead（[Background Age
   - dispatcher 在叢集有空位時才啟動任務，**坐在鍵盤前等的人優先**。
   - 每個人有公平份額，叢集閒時可以**借用更多**。大批工作可以用閒置機器，但下一個空位給誰，仍由 dispatcher 決定。
   - 投影片說明的參數：保留 **40 個互動式名額**；每人同時 **25 個**任務，容量允許時可到 **50 個**。
-- **壓測與成效**：逐字稿說 300 個任務的突發負載下，延遲從「將近 2 秒」降到「70 毫秒」；投影片說明則寫同時執行的任務從 240 降到 20、p95 worker heartbeat 延遲從 5.3 秒降到 19 毫秒。兩者對不上，閱讀頁正文也沒有收這組數字，見「勿引用」。2026-12-24 補：現行官方閱讀頁的 Slide chapters 圖說（[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]，8:58）寫的是合成的 300 任務突發下，同時執行數從 240 降到 20、p95 task list 延遲從 1.7 秒降到 71 毫秒；這和逐字稿的「將近 2 秒降到 70 毫秒」對得上，指標是 task list 延遲。5.3 秒降到 19 毫秒的 heartbeat 數字不在補充檔裡。
+- **壓測與成效**：逐字稿說 300 個任務的突發負載下，延遲從「將近 2 秒」降到「70 毫秒」；投影片說明則寫同時執行的任務從 240 降到 20、p95 worker heartbeat 延遲從 5.3 秒降到 19 毫秒。兩者對不上，閱讀頁正文也沒有收這組數字。**已被取代（2026-12-24）**：兩組數字量的是不同指標，並不衝突。現行官方閱讀頁的投影片圖說（[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]，8:58）寫明，逐字稿那組是 p95 task list 延遲，從 1.7 秒降到 71 毫秒；另一張圖說的 5.3 秒降到 19 毫秒是 p95 worker heartbeat 延遲。同時執行數從 240 降到 20，全部來自合成的 300 任務突發。
 - **完成率**：8 月拿來比較的那個忙碌日，約**每 10 個任務有 1 個沒跑完**；11 月 4 日處理量是那天的兩倍以上，完成比例更高。投影片圖說（[[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]，9:33）的數字：8 月 14 日約 2,000 個任務啟動、89% 跑完；11 月 4 日約 4,400 個啟動、94% 跑完。他自己說明：同時改了好幾件事，**說不出哪個修正貢獻最大**。
 
 ### 5. 新瓶頸：merge queue（10:06–10:45）
@@ -101,23 +102,27 @@ Joey Wang 是 Harvey（法律 AI 公司）的 engineering lead（[Background Age
 
 | 主張 | 結果 | 來源 |
 |---|---|---|
-| 4 月寫過 Spectre，說「harness 會變成產品」 | **成立**。〈Building Spectre〉原文有「At some point the harness becomes the product」；文中把 durable run、短命 worker、沙箱邊界、harness、協作介面、排程列為核心元件，排程工作與互動工作共用同一套 runtime | [Harvey 部落格：Building Spectre](https://www.harvey.ai/blog/building-spectre-internal-collaborative-cloud-agent-platform) |
+| 4 月寫過 Spectre，說「harness 會變成產品」 | **成立**。〈Building Spectre〉原文有「At that point the harness becomes the product」（演講裡他轉述成 At some point），前一句講明條件：需要 durability、共享可見性、重試語意、成本核算、多供應商支援與協作介面之前，薄包裝就夠用；文中把 durable run、短命 worker、沙箱邊界、harness、協作介面、排程列為核心元件，排程工作與互動工作共用同一套 runtime | [Harvey 部落格：Building Spectre](https://www.harvey.ai/blog/building-spectre-internal-collaborative-cloud-agent-platform) |
 | Spectre 是內部平台、不和 coding agent 競爭 | **成立**。部落格定位為「internal collaborative cloud agent platform」，從 Slack、web 或自動化接請求，在隔離沙箱執行，回傳摘要、diff、PR。部落格還寫了演講沒講的動機：本機 agent 繼承整台工程師電腦的權限（瀏覽器 session、SSH agent、本機檔案），企業難以回答「這次執行能碰到什麼」 | 同上 |
 | Harvey 另有對外的 cloud agent 基礎設施 | **成立，但和 Spectre 不同件**。2026-06 的部落格說明對外法律 agent 為何自建 runtime：多模型（利益衝突）、zero data retention、成本。Spectre 部落格明說兩邊架構平行發展、彼此影響 | [Harvey 部落格：Why we built our own cloud agent infrastructure](https://www.harvey.ai/blog/why-we-built-our-own-cloud-agent-infrastructure) |
 | 講者身分 | **成立**：2026-05 Background Agents Summit 講者頁寫 Engineering Lead, Harvey，該場談 Slack thread 當協作面、排程 agent | [Background Agents Summit](https://background-agents.com/summit/sessions/joey-wang/) |
 | 每台機器保留 repo 副本、任務借用 | **做法可行，但 Harvey 實際機制未公開**。git 原生的 `git clone --reference`（或 `--reference-if-able`）會設定 `.git/objects/info/alternates`，從本機既有 repo 取 object，減少網路與儲存；`git worktree` 也能從同一個 repo 分出多個工作目錄。Harvey 用哪一種沒講（已被取代（2026-12-24）：現行官方閱讀頁的投影片圖說寫明是每個 node 保留 bare clone、任務以 reference 方式 clone 並只 fetch 自己的分支，是 raw 落地時漏抓，已補存於 [[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]） | 本機 `git clone` 說明文件 |
 | merge queue 的運作 | **背景補充**。GitHub merge queue 為每個排隊項建暫存分支，疊在目標分支與前面的 PR 上一起跑 CI，失敗就移出再重建後面的分支；可調 build concurrency 與 merge group 大小（各 1–100）。插隊會讓所有進行中的項目全部重建。PR 量暴增時，這種「每個都要疊前面重跑」的設計正是演講說的瓶頸所在 | [GitHub Docs：Managing a merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) |
 | 個人工具裡有沒有 follow-up loop | **Claude Code 有對應功能**：Auto-fix 會訂閱 PR 的 GitHub 事件，CI 失敗或有 review comment 時調查並在有把握時推修正；模稜兩可的意見會先問人。需要安裝 Claude GitHub App；終端機在 PR 分支跑 `/autofix-pr` 即可開啟。限制：base 分支前進造成的 merge conflict 沒有 webhook，auto-fix 不會自己處理 | [Claude Code 文件：Auto-fix pull requests](https://code.claude.com/docs/en/claude-code-on-the-web) |
-| session 在筆電與雲端之間來回 | **Claude Code 只做到一半**：CLI 的交接是單向的，可以用 `--teleport` 把雲端 session 拉回終端機，但不能把現有終端機 session 推上雲（`--cloud` 是開新 session；Desktop app 可從 Open in 選單送上雲）。Spectre 的雙向交接是它自己的平台能力 | 同上 |
+| session 在筆電與雲端之間來回 | **Claude Code 只做到一半**：CLI 的交接是單向的，可以用 `--teleport` 把雲端 session 拉回終端機，但不能把現有終端機 session 推上雲（`--cloud` 是開新 session；Desktop app 的 Code 分頁可從 session 選單的 Continue in cloud 送上雲，對話以摘要形式帶過去）。Spectre 的雙向交接是它自己的平台能力 | 同上 |
 | 重複 alert 併入既有調查 | **一般化工具可對照**：GitHub Actions 的 `concurrency` group 同一時間只跑一個；預設 `queue: single` 只保留一個 pending、新的取代舊的，`queue: max` 最多排 100 個。這是「同一把 key 不重複開工」的現成實作，但它是丟棄或排隊，不是「把新回報附加到舊調查」 | [GitHub Docs：Control workflow concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency) |
 
 演講中所有使用量數字（460 人、10,000 PR、6,500 任務／月、110 人有自動化、4/5、1/20、+60%）都**沒有公開資料可核對**，只能當 Harvey 自報。
+
+10,000 是已合併的 PR，看不出 agent 開了多少才合進這些。Wang 在 [QCon AI New York 2026 的講者訪談](https://newyork.qcon.ai/presentation/newyork2026/be-your-toughest-customer-shipping-collaborative-agents-twice-our-own-org)給了分母：所有建立的產出有 48% 合併，只算走到 review 且有決定的則是 85%，並提醒不要把「建立的 PR」當成已交付的工作（同為自報，統計期間未註明）。估自己的導入效益時，兩個比率要分開看。
 
 ## 可以搬到個人 Claude Code／Codex 流程的做法
 
 規模不同：個人沒有共用叢集，公平佇列、dispatcher 這一整段**不需要**。能搬的是「寫完 code 之後」的那些環節，以及上限思維。
 
-1. **先做 follow-up loop，而不是多開 agent**。在 GitHub repo 裝 Claude GitHub App，agent 開完 PR 後在該分支跑 `/autofix-pr`，讓 CI 失敗與 review 意見自動回到 agent 手上。前提是 CI 真的會擋你在意的問題，否則迴圈只是在把紅燈修成綠燈。merge conflict 它不會自己處理，要另外叫它 rebase。Codex 是否有同等的自動跟 PR 功能，本頁未查證，不確定。
+1. **先做 follow-up loop，而不是多開 agent**。在 GitHub repo 裝 Claude GitHub App，agent 開完 PR 後在該分支跑 `/autofix-pr`，讓 CI 失敗與 review 意見自動回到 agent 手上。前提是 CI 真的會擋你在意的問題，否則迴圈只是在把紅燈修成綠燈。merge conflict 它不會自己處理，要另外叫它 rebase。
+   - **想連衝突一起處理**：在自己的 session 對已開的 PR 跑 [`/steward`](https://code.claude.com/docs/en/ship-command)（要先 review 就用 `/ship`），它會處理失敗的檢查、衝突與 review 意見，合併仍由人按。代價是 session 要開著、電腦不能睡、PR 分支要保持 checkout；官方警告，能合併到 base 或推到該分支的人，都可能藉此用你的憑證在你的電腦上執行程式，只在信任這些人時才跑。Team／Enterprise 組織另有公開 beta 的 [PR Steward](https://code.claude.com/docs/en/pr-steward)，在雲端做同樣的事，按 token 向組織計費（2026-12-24 官方文件，未實測）。
+   - **用 Codex**：官方文件裡沒找到同等的一鍵持續跟 PR 功能，要自己用[排程任務](https://learn.chatgpt.com/docs/automations)拼。ChatGPT 網頁與行動版的任務可由 GitHub PR 的 review、留言、commit 更新或合併觸發，但列出的事件不含 CI 失敗，CI 要靠定時檢查；Codex 的 PR 頁另有 [Checks 裡的 Fix](https://learn.chatgpt.com/docs/code-review)，把失敗的檢查帶進對話，仍要人送出（2026-12-24 官方文件，未實測）。
 2. **自動合併只開給有 required checks 的 repo**。演講的流程是「核准後才自動合」，不是跳過 review。沒設 required status checks 的 repo，auto-merge 等於沒有閘門。
 3. **把常用動作做成 CLI 或腳本**。只能在 UI 點的事（開 PR、開 auto-fix、發佈），agent 就無法替你串起來。個人層次的對應是：用 `gh`、`claude -p`、`claude --cloud "<任務>"` 這類可程式化入口，讓一個協調 session 能批次派工。
 4. **派工前先設上限**。自己寫批次派工腳本時，用 `xargs -P N` 或類似機制限制同時數量；N 從你能審的量決定，而不是從機器跑得動的量決定（盯著的通常只有 2–4 個，見下方張力）。
@@ -148,7 +153,7 @@ Joey Wang 是 Harvey（法律 AI 公司）的 engineering lead（[Background Age
 
 ## 勿引用（2026-11-19 核對）
 
-- **公平佇列的壓測數字**：逐字稿說延遲「將近 2 秒降到 70 毫秒」；投影片說明寫 p95 worker heartbeat「5.3 秒降到 19 毫秒」、同時任務「240 降到 20」。兩組數字對不上，量的也可能不是同一個指標，閱讀頁正文刻意沒收。要引用請回看影片 9:28 前後的投影片原圖。
+- **公平佇列的壓測數字**：逐字稿說延遲「將近 2 秒降到 70 毫秒」；投影片說明寫 p95 worker heartbeat「5.3 秒降到 19 毫秒」、同時任務「240 降到 20」。兩組數字對不上，量的也可能不是同一個指標，閱讀頁正文刻意沒收。要引用請回看影片 9:28 前後的投影片原圖。**已被取代（2026-12-24）**：兩組是不同指標，可以引用，但要寫明是 p95 task list 延遲（1.7 秒降到 71 毫秒）還是 p95 worker heartbeat 延遲（5.3 秒降到 19 毫秒），並註明是 Harvey 自報的合成壓測（[官方閱讀頁的投影片圖說](https://www.ai.engineer/talks/ktbAVYsAxpk-agents-were-fine-everything-around-them-broke)）。
 - **「從終端機啟動的任務 merge 比較多」**：逐字稿辨識錯誤（「merging mops」），閱讀頁未收。（已被取代（2026-12-24）：現行官方閱讀頁的投影片圖說有對應數字，10 月約 1,700 個合併 PR 來自 CLI 任務、約 1,200 個來自 web 任務，是 raw 落地時漏抓，已補存於 [[AI-Engineer-Wang-Agents-Were-Fine-Everything-Around-Them-Broke-Supplement]]；要引用請用圖說的這組數字，不要引逐字稿那一句）
 - **把「4/5 PR 經過 follow-up loop」解讀成「follow-up loop 讓 80% PR 成功合併」**：原句只說合進去的 PR 中有 4/5 經過迴圈，不是成功率。
 

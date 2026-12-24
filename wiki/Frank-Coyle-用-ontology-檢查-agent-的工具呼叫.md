@@ -2,7 +2,8 @@
 title: Frank Coyle 用 ontology 檢查 agent 的工具呼叫
 description: 在 agent 迴圈的工具執行前後各設一道檢查，再用共用詞彙、ontology 與知識圖譜提供可推論、可驗證的領域規則
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/438fSpJ-FjE-ontologies-as-guardrails-agents
 published: 2026-11-29
 parent: "[[wiki/01.index]]"
@@ -27,6 +28,8 @@ Coyle 把 LLM 比作「盒子裡的大腦」：token 進、token 出。embedding
 | 工具執行後 | 回傳結果對照領域的事實與規則是否說得通 | 以 ontology 為基礎的檢查 |
 
 工具會改動外部狀態時，要阻止動作的檢查只能放在執行前。迴圈是別人寫的時候（Coyle 以 Claude Code 為例，[11:35](https://www.youtube.com/watch?v=438fSpJ-FjE&t=695s)），用 hook 接事件：`UserPromptSubmit` 處理進來的請求、`PreToolUse` 看參數、`PostToolUse` 看結果。Coyle 提醒可用事件會隨版本變動，以官方文件為準。hook 只決定「何時」檢查，檢查的內容還是要自己定義。
+
+`PostToolUse` 擋不住結果：回傳 `decision: "block"` 只會在結果旁附上理由，Claude 仍讀得到原始輸出，要換掉得用 `updatedToolOutput`；而且工具已經跑完，檔案與外部系統的變更不會撤回（[官方文件](https://code.claude.com/docs/en/hooks)，2026-12-24 查，未實測）。會造成損失的規則要放在 `PreToolUse`。
 
 ## 先吵完熱狗算不算三明治
 
@@ -68,8 +71,12 @@ Coyle 把 LLM 比作「盒子裡的大腦」：token 進、token 出。embedding
 
 SPARQL 那格有個容易誤用的地方：圖裡查不到紀錄時 `ASK` 也回 false，這代表「不知道」，不代表主張被否定。
 
+SWRL 的地位和 SHACL 不同：[SWRL](https://www.w3.org/submissions/SWRL/) 只是 2004 年提交給 W3C 的提案，W3C 註明不代表背書；[SHACL](https://www.w3.org/TR/shacl/) 是正式的 W3C Recommendation。W3C 正在訂的規則語言 [SPARQL-RL](https://www.w3.org/TR/sparql12-rl/) 到 2026-12-22 仍是草案。講者的[工作坊 notebook](https://github.com/frankc/compass_ai/blob/main/guardrails_SOLUTION.ipynb) 示範同一條規則可改寫成 SPARQL `CONSTRUCT`，沒有 Java 環境也能跑。
+
 ## 強度與限制
 
 這是教學型演講，沒有任何攔截率、誤擋率或推論延遲的量測；退款案例全是投影片示例值。OntoExplorer 與 CodeSupreme 是講者自己的工具與網站。五種檢查工具講者口頭只各帶一句（講到這裡時說時間快用完了），表中的細節來自投影片說明。ontology 的建置與維護成本、reasoner 放進迴圈後的效能，演講都沒有處理；檢查失敗後該重試、拒絕或轉人，閱讀頁明說留給應用程式決定。投影片把顧客寫成 Ana，閱讀頁寫成 Anna，是同一個例子。
+
+規則放在模型外面這個方向有外部數據支持：[2026 年的研究](https://arxiv.org/abs/2604.15579)分析三個 agent benchmark 的安全需求，74% 可以用程式邏輯強制執行，其中 95% 只需要簡單檢查，例如退票前確認申請人就是票主（單一 preprint；測的不是 SHACL 或 OWL）。據此推論，可以先做執行前的參數與權限檢查，剩下的規則再評估要不要建 ontology。
 
 hook 各 type 實際能回傳什麼（能不能擋、能不能改寫輸入）見 [[Claude-Code-Hook-能力邊界]]，那頁的限制決定了 `PreToolUse` 檢查做得到的範圍。[[Rajath-Kotyal-規格先驗再交給-agent]] 同樣把自然語言規則轉成形式邏輯，但檢查對象是交給 agent 之前的規格，Coyle 檢查的是執行期的每一次工具呼叫，兩者可以前後接。跨場對照見 [[AI-Engineer-演講精華-領域規則與文件脈絡]]。 同一位講者同年年中在 World's Fair 有兩場較早的演講：[[Frank-Coyle-用-RDFS-與-OWL-替-agent-迴圈設護欄]] 談 ontology 檢查，那份 raw 還沒出現 SHACL 與 hook；[[Frank-Coyle-從-CCA-考題情境學-agent-工程的反模式]] 用認證考題情境講 agent 迴圈。

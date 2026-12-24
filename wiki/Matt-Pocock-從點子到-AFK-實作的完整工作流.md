@@ -2,7 +2,8 @@
 title: Matt Pocock 從點子到 AFK 實作的完整工作流
 description: 工作坊實作一條流程：grill-me 問答對齊、PRD 記下目的地、拆成垂直切片的 issue、agent 無人值守做 TDD，最後由人做 QA
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/-QFHIoCo-Ko-ai-coding-workflow
 published: 2026-04-24
 parent: "[[wiki/01.index]]"
@@ -19,7 +20,7 @@ tags:
 ## 流程建立在兩個限制上
 
 - **Smart zone 與 dumb zone**（[3:21](https://www.youtube.com/watch?v=-QFHIoCo-Ko&t=201s)）：對話剛開始時模型判斷最好，token 越積越多就越差。他當時的個人估計是 "about 100K at the moment"（[38:14](https://www.youtube.com/watch?v=-QFHIoCo-Ko&t=2294s)）。聽眾問 1M context 值不值得用滿，他的回答是 "They shipped a lot more dumb zone to you"：長 context 適合檢索，寫碼仍要留在前段（[37:53](https://www.youtube.com/watch?v=-QFHIoCo-Ko&t=2273s)）。
-- **模型像《Memento》的主角**：每個新 session 都從常駐指示重來。所以常駐指示要小（他說看過有人放 250k tokens），而且他寧可清掉 session 重來，不用 `/compact`，因為清掉後的起點每次都一樣（[10:40](https://www.youtube.com/watch?v=-QFHIoCo-Ko&t=640s)）。
+- **模型像《Memento》的主角**：每個新 session 都從常駐指示重來。所以常駐指示要小（他說看過有人放 250k tokens），而且他寧可清掉 session 重來，不用 `/compact`，因為清掉後的起點每次都一樣（[10:40](https://www.youtube.com/watch?v=-QFHIoCo-Ko&t=640s)）。**已被取代（2026-12-24）**：他[現在的建議](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md)是從訪談到拆 ticket 留在同一個 context，之後每張 ticket 之間才 `/clear`。[換階段時](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/PHASE-BOUNDARIES.md)依序考慮繼續、`/clear`、`/handoff`、subagent，都不適用就用 `/compact`；階段進行中不壓縮（作者本人 repo，個人做法、無對照數據）。
 
 示範中 Explore sub-agent 花 93.7k tokens 讀完程式庫，只把摘要交回主對話；主對話的狀態列當時顯示 24.4k。
 
@@ -32,6 +33,12 @@ tags:
 | 對齊 | `/grill-me` | 一次問一題、每題附建議答案、能從程式庫查到的自己查（[16:28](https://www.youtube.com/watch?v=-QFHIoCo-Ko&t=988s)） | 一段問答紀錄 |
 | 記下目的地 | `/write-a-prd` | 問題、解法、user stories、實作與測試決定、不做的範圍 | `issues/prd.md` |
 | 拆工 | `/prd-to-issues` | 拆成可獨立驗證的 issue，標出誰擋誰、哪些可 AFK | 依相依順序編號的 issue 檔 |
+
+**表中的 skill 名稱與問法已被取代（2026-12-24）**，照原名輸入後兩個會找不到：
+
+- `/write-a-prd` 現在是 `/to-spec`，只整理已談好的內容並發佈到 issue tracker，不再訪談；`/prd-to-issues` 的工作由 `/to-tickets` 接手（[CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md)）。
+- 有程式庫時，作者建議用 `/grill-with-docs` 取代 `/grill-me`，訪談相同，但會留下詞彙表與 ADR。拆完後每張 ticket 跑 `/implement`，或用 `/implement-spec` 平行做完整份 spec（[現行流程](https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md)）。每個 repo 第一次使用前先跑 `/setup-matt-pocock-skills`。
+- 訪談改成一輪一輪問：前提已定的問題編號後一次問完，每題仍附建議答案。想維持一次一題，要在全域 `CLAUDE.md` [加一行](https://github.com/mattpocock/skills/blob/main/docs/productivity/grilling.md)。
 
 **對齊**。示範裡 Claude 先問哪些行為給分，並提案完成一課 10 分、通過測驗 25 分、分數達 90% 再加 10 分；看影片不給分，因為放著播就能刷。後面接著問舊紀錄要不要補發、連續天數用哪個時區算。為了趕進度，他請 Claude 一次回答剩下的設計題，圖說記為 22 題。問題超出開發者能答的範圍時，要把領域專家找進同一場對話。
 
@@ -66,7 +73,7 @@ tags:
 ## 強度與限制
 
 - 講者以教學為業，逐字稿提到他錄了自己的 Claude Code 課程；示範的 skill 與 Sandcastle 都是他自己的作品，Cadence 是教學用程式庫。沒有對照實驗或前後數據。
-- 100K 的 smart zone 是他當時的個人工作門檻。閱讀頁寫明他承認能力會進步，數字不宜當成模型的固定性質。模型名稱、context 上限、Claude Code 的指令與權限行為都是 2026 年 4 月的狀態，以官方文件為準。
+- 100K 的 smart zone 是他當時的個人工作門檻。閱讀頁寫明他承認能力會進步，數字不宜當成模型的固定性質。他後來也調高了：[skills repo](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md) 在 2026 年 8 月從約 120k 改為約 150k（指當時最先進的模型），他的[術語頁](https://www.aihero.dev/ai-coding-dictionary/smart-zone)則寫 dumb zone 常從 125K–150K 開始，並註明有爭議；兩者仍是經驗值，沒有測試條件。模型名稱、context 上限、Claude Code 的指令與權限行為都是 2026 年 4 月的狀態，以官方文件為準。
 - 審查產能沒有解。被問到 agent 產出多到審不完時，他說 "I don't think there's a way to avoid this"（[59:16](https://www.youtube.com/watch?v=-QFHIoCo-Ko&t=3556s)），一次做四個 issue 的迴圈也和「PR 要小而獨立」衝突。閱讀頁同樣記他沒有提出完整解法。
 - grill-me 的題數（他說自己被問過四十、八十題，也有人到一百題）是口述印象，沒有紀錄可查。
 

@@ -2,7 +2,8 @@
 title: Lucas Meijer 讓 agent 把驗收畫面留給人
 description: 用依序決策、可重現的 review 意見和停在改動位置的預覽，減少人為了驗收而重建現場的時間
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/-ZQHi-OiED0-forget-agi-youre-surrounded-by-low-hanging
 published: 2026-12-12
 parent: "[[wiki/01.index]]"
@@ -17,6 +18,8 @@ tags:
 點一杯拿鐵，單價 3.50。按兩次加號，數量依序變成 11、111，總額則是 38.50、388.50。每次乘法都對，客人卻只想買三杯。
 
 [44:55 的錄影](https://www.youtube.com/watch?v=-ZQHi-OiED0&t=2695s)讓人兩次點擊就看到問題。Lucas Meijer 要測試者先按顧客看得到的介面走，不能查原始碼。畫面支持「數量看起來像接上字元 1」這個假設，還不足以確認程式內的成因。完整演講見 [[AI-Engineer-Meijer-Forget-AGI-Low-Hanging-Fruit]]。
+
+要做這種錄影，可參考他的 [narrated-video skill](https://github.com/lucasmeijer/lucas-skills/blob/main/skills/narrated-video/SKILL.md)：照一般使用者操作、畫出游標、字幕放上方，遇到登入牆就停下並照實說明（repo 沒標授權，未實測）。
 
 ## 開工前，讓第一個分歧就能停住計畫
 
@@ -43,4 +46,4 @@ tags:
 
 [34:15](https://www.youtube.com/watch?v=-ZQHi-OiED0&t=2055s) 他讀出個人 `land` 流程。成功提交並推送後才清掉工作區，遇到 rebase 衝突就留給人處理。他多為單人開發，可直接推主線。若團隊以 PR 合併為完成條件，推送成功還少了審查和整合結果。跨場對照見 [[AI-Engineer-演講精華-從審查到放權]]。
 
-**證據限制**：兩份公開檔案可以核對規劃與精簡提示。驗收環境和工作區清理來自講者示範，未實測他的雲端工具，也沒有證據證明整體審查時間縮短多少。
+**證據限制**：規劃與精簡之外，驗收、審查和清理工作區的提示也能在他以 MIT 授權公開的 [AgentsInTheCloud](https://github.com/lucasmeijer/AgentsInTheCloud) 核對，可直接改寫。[AGENTS.md](https://github.com/lucasmeijer/AgentsInTheCloud/blob/main/AGENTS.md) 要求交付時把程式帶到能立即驗收的狀態；`land.md` 沒有明文規定衝突時交還給人，那是講者口述。未實測他的雲端工具，也沒有證據證明整體審查時間縮短多少。

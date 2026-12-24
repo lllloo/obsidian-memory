@@ -2,7 +2,8 @@
 title: Ash Prabaker 與 Andrew Wilson 讓 agent 連跑數小時的 harness
 description: Anthropic 工作坊回顧模型與 harness 的共同演化，示範三角色迴圈與寫碼前協商的驗收契約，並列出新模型推出後刪掉的構件
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/mR-WAvEPRwE-build-agents-that-run-hours-without-losing
 published: 2026-05-18
 parent: "[[wiki/01.index]]"
@@ -30,7 +31,7 @@ tags:
 
 ## 一年的共同演化
 
-Wilson 用 METR 的 task-completion time horizon 當背景：50% 成功率下，Claude 能完成的任務長度從 Sonnet 3.7 的約 1 小時升到一年後 Opus 4.6 的約 12 小時（投影片寫 719 分鐘）。閱讀頁提醒這裡的小時是人類專家做該任務所需的時間，衡量的是任務難度，不是 agent 連續跑多久。
+Wilson 用 METR 的 task-completion time horizon 當背景：50% 成功率下，Claude 能完成的任務長度從 Sonnet 3.7 的約 1 小時升到一年後 Opus 4.6 的約 12 小時（投影片寫 719 分鐘）。閱讀頁提醒這裡的小時是人類專家做該任務所需的時間，衡量的是任務難度，不是 agent 連續跑多久。719 分鐘也是誤差很大的點估計：[METR 公開數據](https://metr.org/time-horizons/)的信賴區間約 5 到 61 小時。
 
 | 時期 | 模型側 | Harness 側 |
 |---|---|---|
@@ -101,9 +102,13 @@ Opus 4.6 推出後，Prabaker 估計前述 harness 有一半變成多餘（[34:1
 | 共用狀態 | 磁碟上的檔案 | 不變 |
 | Planner | 有 | 保留 |
 
+Context 那一列與[配套文章](https://www.anthropic.com/engineering/harness-design-long-running-apps)不同：文章說，做 retro game maker 的 Opus 4.5 版 harness 就已經不做 context 重置，整個 build 是單一 session 加自動 compaction；需要重置的是更早、用 Sonnet 4.5 的版本。
+
 精簡版做瀏覽器音樂製作 app 的帳：第一次 build 花 2 小時 7 分、$71.08；三輪 build 與測試合計 3 小時 50 分、$124.70。講者說約為先前的一半，閱讀頁註明任務不同，不是對等的成本比較。這個例子也露出評估的邊界：evaluator 能操作所有控制項，但聽不到聲音，人去聽之後的評語是音樂很糟。
 
 前半結尾的投影片引 Anthropic 工程文（2026 年 3 月）的一句話：模型進步時，值得嘗試的 harness 組合不會變少，只會移動。連續 session 也沒有取消交接的必要，因為 compaction 的摘要有損而且會漂移。
+
+Evaluator 要不要留，也得按模型重測：配套文章說，任務超出模型單獨能可靠完成的範圍時才划算。[Opus 5 的官方指南](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5)進一步建議刪掉 prompt 裡的驗證指示與舊 harness 另加的驗證步驟，說留著只會多花 token。[Haiku 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5) 與 [Sonnet 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5) 的指南則指出，低 effort 時模型可能沒檢查就回報完成，遇到時要加上驗證指示。這些是廠商自述，沒有點名這種連跑數小時的 evaluator。
 
 ## 問答裡的邊界
 
@@ -119,7 +124,10 @@ Opus 4.6 推出後，Prabaker 估計前述 harness 有一半變成多餘（[34:1
 - 遊戲製作器與音樂 app 各是單次 run 的結果，沒有重複實驗，也沒有對照不同 harness 的受控比較；時間與金額是投影片上的自報值。
 - 勿引用：Sonnet 4.5 可連跑約 30 小時，閱讀頁註明講者沒有指明 benchmark；Boris Cherny 貼文的 30 天 259 個 PR、497 個 commit 是投影片轉述的自述。
 - context anxiety 在哪一代消失，演講說是 Opus 4.5 到 4.6，閱讀頁指出配套文章寫的是 Sonnet 4.5 到 Opus 4.5；[[Agent-Harness-Engineering-框架綜述]] 記的是文章的版本。
-- auto mode、Agent Teams、Playwright MCP 等功能的行為隨版本而變，以官方文件為準；閱讀頁特別提醒 auto mode 不是全面的安全保證。
+- auto mode、Agent Teams、Playwright MCP 等功能的行為隨版本而變，以官方文件為準；閱讀頁特別提醒 auto mode 不是全面的安全保證。2026-12-24 查到的現況：
+  - 互動式終端與 VS Code 的 session 已內建從 auto mode 開始，但 `claude -p` 與 Agent SDK 仍從 `default` 開始，無人看管的腳本要自己指定（[權限模式文件](https://code.claude.com/docs/en/permission-modes)）。
+  - 只需要由另一個模型判定「做完了沒」時，可用內建的 [`/goal`](https://code.claude.com/docs/en/goal)；它只看對話內容，不會像這裡的 evaluator 去操作應用程式。
+  - Sonnet 4.5 已從 Claude API 退役，Opus 4.5 將於 2027-01-22 退役，沿用舊 harness 要換模型（[退役時程](https://platform.claude.com/docs/en/about-claude/model-deprecations)）。
 
 ## 相關頁面
 

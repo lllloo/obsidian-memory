@@ -3,6 +3,7 @@ title: Ross Cefalu 與 Dex Horthy 從提示轉向委派
 description: Factory 工作坊示範協調者、共享資料夾與沙箱委派多 agent，搭配前置規格、PR 導覽與 lint 規則，附回查結果與個人可搬做法
 created: 2026-12-17
 updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/OU0iA4Xo3Xw-stop-prompting-start-delegating
 published: 2026-12-04
 parent: "[[wiki/01.index]]"
@@ -21,8 +22,8 @@ tags:
 ## 講者與立場
 
 - **Ross Cefalu**：Factory 的 Member of Technical Staff，負責 Factory 桌面與網頁應用開發（apps development）。回查背景：先前是 YC W24 新創 Lumetric 共同創辦人兼 CEO，Lumetric 於 2026-05 被 Factory 收購後加入團隊。
-- **Dex Horthy**：Factory 團隊成員，先前是 HumanLayer 共同創辦人兼 CEO，以 context engineering、Research-Plan-Implement（RPI）工作流與演講〈Why Software Factories Fail〉聞名。回查確認：Factory 於 2026-11-04 宣布收購 HumanLayer，Horthy 與共同創辦人 **Kyle Mistele**（現場亦參與補充與問答，閱讀頁僅泛稱「Kyle, a Factory contributor」）一同加入 Factory，HumanLayer 核心隨之以 Apache 2.0 開源。
-- **產品展示 vs 通用方法論的邊界**：這是一場**廠商產品工作坊**，主軸是展示 Factory 取代早期 Missions 的新產品 **Workstreams**（底層綁定 Factory 自家 coding agent **Droid**，Cefalu 現場明言 Workstreams 無法直接插進其他 harness）。現場原訂含免費試用序號與互動實作，因聽眾無人開好環境、且 Cefalu 筆電當機，才轉為兩位講者的現場示範與 Q&A。
+- **Dex Horthy**：Factory 團隊成員，先前是 HumanLayer 共同創辦人兼 CEO，以 context engineering、Research-Plan-Implement（RPI）工作流與演講〈Why Software Factories Fail〉聞名。回查確認：Factory 於 2026-11-04 宣布收購 HumanLayer，Horthy 與共同創辦人 **Kyle Mistele**（現場亦參與補充與問答，閱讀頁僅泛稱「Kyle, a Factory contributor」）一同加入 Factory。HumanLayer 核心在收購公告之前（2026-10-23）就已以 Apache 2.0 [開源](https://www.humanlayer.dev/blog/open-sourcing-humanlayer)；[託管版已於 2026-12-04 關閉](https://www.humanlayer.dev/shutdown)，年底前刪除客戶資料，現在要用只能自架，兩位創辦人也說不再全職開發。
+- **產品展示 vs 通用方法論的邊界**：這是一場**廠商產品工作坊**，主軸是展示 Factory 取代早期 Missions 的新產品 **Workstreams**（底層綁定 Factory 自家 coding agent **Droid**，Cefalu 現場明言 Workstreams 無法直接插進其他 harness）。2026-12-24 查到的現況：Workstreams 已在所有 Factory 方案正式可用，沒有獨立費用但比單一 session 耗用更多 token（[用量說明](https://docs.factory.com/workstreams/settings)）；Missions 正在棄用，官方要新的大型專案直接開 workstream（[官方文件](https://docs.factory.com/workstreams/overview)）。現場原訂含免費試用序號與互動實作，因聽眾無人開好環境、且 Cefalu 筆電當機，才轉為兩位講者的現場示範與 Q&A。
   - **綁產品的展示**：Workstreams UI、Droid session 調度、雲端 Droid Computer／BYOM 混合路由、內建 Walkthrough 審核介面、預先烘烤（pre-baked）沙箱映像。
   - **可抽離的通用方法論**：orchestrator 與 worker 分職、共享資料夾作跨 session 決策記憶、限制同時開啟的 PR slot 保護 review bot、以 skill 封裝 SDLC 階段（如開源 `humanlayer/skills` 的 `rpi`）、把重複 review 意見固化成確定性 lint 規則、以獨立沙箱解決 worktree 搶 port 與 OOM 問題。
 
@@ -32,7 +33,7 @@ tags:
 
 ### 1. 從單次任務到持續工作流：Workstreams 的定位與六類情境（0:00–9:11）
 
-- Cefalu 先交代演進：Factory 2026-01 推出的 **Missions** 是第一代長跑 agent，主打讓 agent 自主跑數天甚至數週；**Workstreams** 是下一代演化，把焦點從單次任務擴展到「拆工作、決定要不要開子 agent、排先後順序、決定 PR 邊界」這類外圍決策。
+- Cefalu 先交代演進：Factory 2026-01 推出的 **Missions**（這是他的口述；[公開發布](https://factory.com/news/missions)是 2026-02-26，1 月中起先給內部與早期客戶用）是第一代長跑 agent，主打讓 agent 自主跑數天甚至數週；**Workstreams** 是下一代演化，把焦點從單次任務擴展到「拆工作、決定要不要開子 agent、排先後順序、決定 PR 邊界」這類外圍決策。
 - 核心角色是 **orchestrator**，他比喻為工程經理：開發者主要和它對話、給方向與護欄，orchestrator 負責派工給底下的 Droid worker、處理子問題、只把關鍵決策升級給人；想介入細節時也能直接點進個別 worker（他戲稱「founder mode」）。
 - 列出五種內建 starter 工作流加自訂模式：
   1. **Ongoing development**：長期保留同一個 bug 修復 Workstream，累積開發者對優先順序與模糊 UI 行為的偏好；瓶頸很快會轉成 PR review 量。
@@ -61,7 +62,7 @@ tags:
 - **保留 PRD 寫作 agent，其餘完工即封存**：orchestrator 會封存完工的 worker，但刻意保留最初寫 PRD 的那隻 agent。開發中途遇到意外改變設計時，orchestrator 會回頭找 PRD agent 更新共享資料夾裡的規格，讓其他 worker 讀到最新共識。
 - **Automations 的兩種路徑**：
   - 排程（cron）：例如每小時檢查 open PR 並修 merge conflict；示範中也看到一隻 agent 建了定時巡檢後，主動通知負責 slice 5 的 worker「你可以停掉自己的輪詢了，之後時間到會收到 ping」。
-  - 事件（webhook）：Horthy 提議把 PR review 的 request changes 透過 webhook 直接轉給該 PR 的負責 worker。現場他問 Cefalu 有沒有 webhook，Cefalu 回「有」，Horthy 補了一句「我知道有規劃，不確定上線沒」（閱讀頁保留了這個不確定性）。
+  - 事件（webhook）：Horthy 提議把 PR review 的 request changes 透過 webhook 直接轉給該 PR 的負責 worker。現場他問 Cefalu 有沒有 webhook，Cefalu 回「有」，Horthy 補了一句「我知道有規劃，不確定上線沒」（閱讀頁保留了這個不確定性）。2026-12-24 查到的現況：這件事已內建為預設開啟的 [auto-fix](https://docs.factory.com/workstreams/pull-requests)，失敗的必要檢查、新 review 與留言、merge conflict 會送回負責該 PR 的 agent；PR 選單另有 auto-merge 開關，先開好，條件一過就自動合併，可解上面「可合併卻沒人合併」的問題。前提是 PR 在 GitHub 或 GitLab，且 agent 跑在 Droid Computer 或開了 Remote Control 的自有電腦（官方文件，未實測）。
 
 ### 4. 雲端預烤映像、設計文件協作與「Why Software Factories Fail」的後續（32:54–38:54）
 
@@ -95,7 +96,7 @@ tags:
 - **非工程部門與組織瓶頸**：Product、Design、Sales（每個客戶帳號一個 Workstream 存脈絡）、Finance（管帳與試算表，逐字稿將同事姓名消去）都開始試用。工程側最明顯的瓶頸是 **PR review**（Cefalu 遇過同事一早丟 37 個 PR 給他審）與**可同時跑測試／效能 harness 的算力**（支援接自家 AWS EC2 當 BYOM）。
 - **三個現場沒答完的硬問題**：
   1. **怎麼評測「自動修改後的 skill」有沒有變好或造成回歸？** Cefalu 只答出「效能類有基準線看趨勢」，一般通用 skill 改動如何驗證不退步，工作坊**留白**。
-  2. **多人協作（multiplayer）與多 agent 基準數字**：多人共編文件與共談同一個 orchestrator 是產品方向（尚未上線）；被問有沒有 benchmark 證明 agent swarms 比較好，Cefalu 只提到先前 Missions V1 升級時寫過一篇部落格、記不得具體數字，現場**零對照數據**。
+  2. **多人協作（multiplayer）與多 agent 基準數字**：多人共編文件與共談同一個 orchestrator 是產品方向（尚未上線）。**部分已被取代（2026-12-24）**：建立 workstream 時已可選 [Multiplayer](https://docs.factory.com/workstreams/quickstart)，隊友能一起跟進並指揮同一個 orchestrator，Teams 方案可用，Enterprise 要管理者先開啟；多人同時編輯同一份文件則未見官方文件說明（官方文件，未實測）。被問有沒有 benchmark 證明 agent swarms 比較好，Cefalu 只提到先前 Missions V1 升級時寫過一篇部落格、記不得具體數字，現場**零對照數據**。
   3. **開 20 個 agent 真的都在做事嗎？** 聽眾指出開幾十個 sub-agent 時常有一堆在排隊乾等。Cefalu 現場在背景加開 20 個 agent 優化桌面效能，點開其中一隻看到正在查 V8，並推論 orchestrator 把 repo 不同區塊分給各 worker 避免撞車——但沒有檢查其餘 worker 的排隊耗時，且直到工作坊結束**沒有產出任何 PR 或實測加速**。
 
 ## 可以搬到個人 Claude Code／Codex 工作流程的做法
@@ -106,7 +107,7 @@ tags:
 2. **為跨 session 長任務建一個專案內 shared folder（例如 `docs/workstream/<主題>/`）**：固定放 `research.md`、`prd.md`、`tech-design.md`、`decisions.md` 與 `review-patterns.md`——程式碼交接靠 Git 分支，設計理由、偏好與未決問題靠這個資料夾交接。寫完規格後若開發中途有變更，開專門步驟回頭更新 `prd.md`，或在收尾跑一次「程式 vs 規格對帳」。
 3. **把同時開啟的 PR 數設成硬上限（例如 2 個）**：即使開多個 worktree 或背景任務，新產出先停在 draft PR；等既有的 open PR 跑過 CI、審完合併，再把下一個 draft 轉成 ready，避免把 CI、AI review bot 與自己的注意力一次灌爆。
 4. **把重複 review 意見分流到「確定性 lint → repo skill」兩層**：
-   - 能靠靜態分析攔住的（如禁用特定 hook、危險型別斷言、跨層 import），直接加進 Oxlint／ESLint 規則或參考 [`dmmulroy/anti-slop`](https://github.com/dmmulroy/anti-slop)、[`Factory-AI/eslint-plugin`](https://github.com/Factory-AI/eslint-plugin)，讓 agent 跑 lint 失敗就自我修正。
+   - 能靠靜態分析攔住的（如禁用特定 hook、危險型別斷言、跨層 import），直接加進 Oxlint／ESLint 規則，讓 agent 跑 lint 失敗就自我修正。用 Oxlint 的話先看 [`cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config)：[`dmmulroy/anti-slop`](https://github.com/dmmulroy/anti-slop) 的作者自 2026-11-20 起在 README 請人優先用它，anti-slop 只拿來補它沒有的規則。[`Factory-AI/eslint-plugin`](https://github.com/Factory-AI/eslint-plugin) 自述不打算維護、不建議直接安裝，適合參考規則寫法。
    - 需要語意判斷的專案慣例，收進 `review-patterns.md` 再整理成 review skill，不要等下次人工 review 再講第二次。
 5. **要求 PR 說明按「講解順序」組織並附驗證證據**：PR 摘要不要逐檔照字母序重述 diff，改按「使用者看到的行為變化 → 資料模型／schema → API → UI 元件」排序，UI 改動附 Playwright 錄影或截圖；且記住模型寫的產品說明只用來帶路，關鍵檔案仍要自己讀真實 diff。
 6. **在靜態設計文件上用無後端留言法加速對齊**：讓 agent 把長 PRD／技術設計輸出成單頁 HTML（加上把段內批註存 `localStorage` 並一鍵複製成「原文片段＋批註」的腳本），審完直接整包貼回 agent 修訂，比在終端機逐條口頭指位置精準得多。
@@ -121,18 +122,18 @@ tags:
 
 ## 回查結果（2026-12-17）
 
-> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Cefalu 的 Lumetric 背景與被 Factory 收購、Factory 收購 HumanLayer 的日期、Kyle Mistele 全名、HumanLayer 授權、`oxlint-plugin-jev` 作者。
+> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Cefalu 的 Lumetric 背景與被 Factory 收購、Factory 收購 HumanLayer 的日期、Kyle Mistele 全名、HumanLayer 授權、`oxlint-plugin-jev` 作者。**已被取代（2026-12-24）**：這幾項都已對到一手來源，連結附在下表各列。
 
 | 演講／閱讀頁說法 | 回查結果 | 依據 |
 |---|---|---|
-| Dex Horthy 原為 HumanLayer CEO，與 Kyle 一同加入 Factory | **成立**：2026-11-04 Factory 宣布收購 HumanLayer，共同創辦人 Dex Horthy（CEO）與 Kyle Mistele 加入 Factory，HumanLayer 核心以 Apache 2.0 開源 | Factory 公告、The New Stack、HumanLayer 公告（經搜尋彙整） |
-| Ross Cefalu 負責 Factory apps 開發 | **成立**：原為 YC W24 新創 Lumetric 共同創辦人兼 CEO，2026-05 被 Factory 收購後加入，負責桌面與網頁平台 | Factory 公告、YC 公司頁（經搜尋彙整） |
-| Workstreams 是 Missions 的後繼演進，支援 BYOM、shared folder、排程與 webhooks | **機制成立，演講當下細節有落差**：Factory 官方文件與公告確實以 Workstreams 承接 Missions，涵蓋 orchestrator、agent fleet、shared folder、Droid Computer／BYOM 與排程／GitHub／Slack／inbound webhook 觸發。但演講現場 Horthy 對「PR review webhook 轉交特定 worker」是否已上線並不確定，且未示範 | [Factory Docs](https://docs.factory.ai/)、[Missions Overview](https://docs.factory.ai/missions/overview)、Factory 公告（經搜尋彙整） |
+| Dex Horthy 原為 HumanLayer CEO，與 Kyle 一同加入 Factory | **成立**：2026-11-04 Factory 宣布收購 HumanLayer，共同創辦人 Dex Horthy（CEO）與 Kyle Mistele 加入 Factory；HumanLayer 核心早在 2026-10-23 就以 Apache 2.0 開源 | [Factory 公告](https://factory.com/news/humanlayer)、[HumanLayer 開源公告](https://www.humanlayer.dev/blog/open-sourcing-humanlayer) |
+| Ross Cefalu 負責 Factory apps 開發 | **成立**：原為 YC W24 新創 Lumetric 共同創辦人兼 CEO，2026-05 被 Factory 收購後加入，負責桌面與網頁平台 | [Factory 公告](https://factory.com/news/lumetric)（2026-05-15）、[YC 公司頁](https://www.ycombinator.com/companies/lumetric) |
+| Workstreams 是 Missions 的後繼演進，支援 BYOM、shared folder、排程與 webhooks | **機制成立，演講當下細節有落差**：Factory 官方文件與公告確實以 Workstreams 承接 Missions，涵蓋 orchestrator、agent fleet、shared folder、Droid Computer／BYOM 與排程／GitHub／Slack／inbound webhook 觸發。但演講現場 Horthy 對「PR review webhook 轉交特定 worker」是否已上線並不確定，且未示範；2026-12-24 的官方文件已把它列為預設開啟的 auto-fix | [Workstreams 文件](https://docs.factory.com/workstreams/overview)、[PR 文件](https://docs.factory.com/workstreams/pull-requests)、[Missions 文件](https://docs.factory.com/missions/overview) |
 | `humanlayer/skills` 含 `rpi` 與 `visual-pr` skill | **成立**：GitHub repo 存在，提供 `rpi`（分階段 Research／PRD／Implement，支援 Claude Code `/rpi` 與 Codex `$rpi`）與 `visual-pr`（精簡結構化 PR 摘要） | [humanlayer/skills](https://github.com/humanlayer/skills) |
 | 「Factory 有很好的開源 Oxlint rules repo」 | **與實際 repo 不符（工具名混淆）**：Factory 公開的是 ESLint 外掛 [`Factory-AI/eslint-plugin`](https://github.com/Factory-AI/eslint-plugin)（含 `@factory/no-use-effect-in-hooks` 等規則）與 `Factory-AI/factory-plugins`；演講同段提到、真正以 Oxlint 撰寫防 AI slop 規則集的是 Dillon Mulroy 的 [`dmmulroy/anti-slop`](https://github.com/dmmulroy/anti-slop) | GitHub：`Factory-AI/eslint-plugin`、`dmmulroy/anti-slop` |
-| 「整個程式庫零 `useEffect`，lint 規則讓你加不進去」 | **方向成立，細節屬口頭簡化**：Factory 確實推廣並開源禁止直接呼叫 `useEffect` 的規則與 `no-use-effect` skill，引導改用衍生狀態、事件處理器、data-fetching 套件或受限封裝（如 `useMountEffect`）；但是否整庫絕對零個無法從外部查證 | `Factory-AI/eslint-plugin`、公開技術整理 |
-| Oxlint 的 Jev plugin 可用自然語言寫規則（逐字稿有、閱讀頁漏收） | **成立**：社群專案 `oxlint-plugin-jev`（亦稱 `jev-oxlint`，作者 Robert Soriano）將 TypeSafe AI 的 Jev 決策模型接進 Oxlint，以英文是非題與 `cutoff` 機率門檻回報 lint 錯誤 | GitHub 專案資訊（經搜尋彙整） |
-| 演講稱 Missions 升級部落格有「多 agent 拆長任務的基準測試」 | **未見演講所述具體數字**：Factory 確有 Missions 介紹文，以及 Terminal-Bench、Legacy-Bench、FEII 等評測，但演講現場未給任何數字，回查亦未見證明「Workstreams 多 agent 優於單 agent」的獨立對照基準 | [Introducing Missions](https://www.factory.ai/blog/introducing-missions)、Factory 評測文章 |
+| 「整個程式庫零 `useEffect`，lint 規則讓你加不進去」 | **方向成立，細節屬口頭簡化**：Factory 確實推廣並開源禁止直接呼叫 `useEffect` 的規則與 `no-use-effect` skill，引導改用衍生狀態、事件處理器、data-fetching 套件或受限封裝（如 `useMountEffect`）；但是否整庫絕對零個無法從外部查證。要照做得選對設定：全面禁止直接呼叫的是該 plugin 的 frontend 設定（用 ESLint 內建的 `no-restricted-syntax`），單獨開 `@factory/no-use-effect-in-hooks` 只管自訂 hook，一般元件照樣能用 effect | [frontend 設定](https://github.com/Factory-AI/eslint-plugin/blob/HEAD/configs/frontend.js)、[規則說明](https://github.com/Factory-AI/eslint-plugin/blob/HEAD/rules/no-use-effect-in-hooks/README.md)、[`no-use-effect` skill](https://github.com/Factory-AI/factory-plugins/blob/HEAD/plugins/typescript/skills/no-use-effect/SKILL.md) |
+| Oxlint 的 Jev plugin 可用自然語言寫規則（逐字稿有、閱讀頁漏收） | **成立**：社群專案 `oxlint-plugin-jev`（作者 Robert Soriano，自述為實驗性質）將 TypeSafe AI 的 Jev 決策模型接進 Oxlint，以英文是非題與 `cutoff` 機率門檻回報 lint 錯誤。名稱相近的 `jev-oxlint` 是另一位作者的工具組，把 agent skill 轉成專案專用的 Oxlint 外掛，套件尚未發佈；Kyle 沒說是哪一個，依他的描述較像前者 | [oxlint-plugin-jev](https://github.com/wobsoriano/oxlint-plugin-jev)、[jev-oxlint](https://github.com/cephalization/jev-oxlint) |
+| 演講稱 Missions 升級部落格有「多 agent 拆長任務的基準測試」 | **未見演講所述具體數字**：Factory 確有 Missions 介紹文，以及 Terminal-Bench、Legacy-Bench、FEII 等評測，但演講現場未給任何數字，回查亦未見證明「Workstreams 多 agent 優於單 agent」的獨立對照基準 | [Missions 發布文](https://factory.com/news/missions)、[Missions 架構文](https://factory.com/news/missions-architecture) |
 | Horthy 先前演講〈Why Software Factories Fail〉（逐字稿誤為 Scale） | **成立**：原標題確為 *Why Software Factories Fail*，核心論點是模型被 RL 訓練成「讓測試通過」而不獎勵長期可維護性，完全關燈運作會累積架構腐化，須前移規格與保留人工架構審查 | [Why Software Factories Fail](https://ai.engineer/talks/Ib5GBkD555M-why-software-factories-fail) |
 
 ## 證據強度與限制
@@ -160,7 +161,7 @@ tags:
 - **與 [[Joey-Wang-agent-量放大後壞掉的周邊系統]] 與 [[AI-產碼加速下的-review-瓶頸]] 的瓶頸呼應**：Harvey 的 Spectre 碰到 PR 量暴增 60% 撐爆 merge queue，Horthy 則在 Factory 內部因一次開太多 open PR 被 CI 團隊叫停、改用「最多 2 個 open PR」手動節流，Cefalu 也遇過一早被丟 37 個 PR。這與 [[AI-產碼加速下的-review-瓶頸]] 的 verification tax 與 decision fatigue 觀察一致：產碼與派工拉高後，瓶頸立刻砸在 CI／review bot 容量與人類決策容量上。
 - **與 [[平行-agent-同時跑測試的-CPU-超額分配]] 直接印證**：本場 Kyle 描述的「worktree 只隔離檔案，agent 互殺服務搶 port」與 Horthy 的「同時跑三四個 `tsgo` 把 Mac 記憶體吃爆」，正好是該頁記錄的「nested parallelism／共用機器資源」第一手現場案例，也是該頁「大量平行時外移遠端沙箱」一級的具體動機。
 - **與 [[Jev-與-System-One-模型]] 的生態延伸**：Kyle 提及的 `oxlint-plugin-jev` 是 Jev 決策模型落到靜態檢查層的實際第三方應用——把自然語言規則包裝成 Oxlint 插件。不過套用 [[Jev-與-System-One-模型]] 的限制，Jev 保證的是輸出形狀合法而非判斷正確，且對長 state 與 prompt injection 敏感，拿它當 lint gate 時仍不同於純 AST 確定性規則。
-- **與 [[Context-優先與多-agent-的適用邊界]] 的張力**：該頁綜合 Anthropic、Cognition 與 MAST 指出，寫重、需全域一致的 coding 任務堆多 agent 容易因隱含決策衝突而高失敗率。Workstreams 試圖用「單一 orchestrator＋shared folder＋PR 限流＋依目錄切分」緩和寫入衝突，但現場沒有任何失敗率或衝突率數據，且 20 個 agent 實驗未完成，尚不足以推翻該頁的適用域判準。
+- **與 [[Context-優先與多-agent-的適用邊界]] 的張力**：該頁綜合 Anthropic、Cognition 與 MAST 指出，寫重、需全域一致的 coding 任務堆多 agent 容易因隱含決策衝突而高失敗率。Workstreams 試圖用「單一 orchestrator＋shared folder＋PR 限流＋依目錄切分」緩和寫入衝突，但現場沒有任何失敗率或衝突率數據，且 20 個 agent 實驗未完成，尚不足以推翻該頁的適用域判準。Factory 自己也有反面經驗：同公司的 Luke Alvoeiro 講 Missions 時說平行實作遇過改動衝突與架構決定不一致，所以那套設計讓功能逐一執行、只平行唯讀的研究與審查（[官方整理](https://factory.com/articles/multi-agent-architecture-missions)，說的是 Missions、不是 Workstreams；細節見 [[Luke-Alvoeiro-Missions-的三種角色與串行執行]]）。
 - **與 [[Matt-Pocock-的-PR-瓶頸解法]] 的方法借用**：Horthy 現場點名自己用「Matt Pocock style, like grill me thing」與 worker 做設計訪談，並和 Pocock 的 `retro` 一樣把重複 review 問題回流成檢查或規範。
 
 ## 勿引用

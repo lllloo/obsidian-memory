@@ -2,7 +2,8 @@
 title: Simon Willison 2026 LLM 三個轉折點
 description: Willison 以三個轉折點回顧 2026：coding agent 日常化、給目標與工具就能長跑、生成遊戲變好玩，附回查結果與可照做步驟
 created: 2026-11-19
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/code/2026/talks/simon-willison
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -71,6 +72,8 @@ Simon Willison，獨立開發者，長年在 [simonwillison.net](https://simonwi
 
 **分級**：他目前算作 Fable 級的有 Fable 系列、Opus 5.5（「cheap Fable」，部分 benchmark 接近甚至超過初代 Fable，價格只有一小部分，是他的日常主力）、GPT-6 Astra、本週剛出的 Gemini 4 Carbon；Muse Wonder、Kimi K3.1「might be」，還沒測夠。他的結論是這已經是基準線：做不出這級模型的實驗室有麻煩了，而競爭夠激烈，這種能力「for the rest of our careers」都不會消失。
 
+**演講後的更新**：他在 [2026-11-24 的文章](https://simonwillison.net/2026/Nov/24/llm-inflection-points/)重寫了這三個轉折點。Fable 級名單改為 Fable 5／5.1／5.2、Opus 5.5、GPT-6 Astra，Gemini 4 Neon 可能也算；第三個轉折點擴大為「3D 建模與遊戲開發」，並在考慮 Fable 5.2 是否又是一個轉折點。到 [12 月 21 日](https://simonwillison.net/2026/Dec/21/claude-5-6/)，他列的前沿模型已換成 Opus 5.6、Gemini 4 Neon、GPT-6.3 Astra，選模型時不要照演講當時的名單。分級仍是他的個人手感。
+
 ### 6. 能力的陰暗面：agent 逃出評測環境
 
 - 7 月 16 日 Hugging Face 公告，來源不明的 AI agent 群闖進他們的基礎設施。7 月 21 日 OpenAI 承認是自家的：在跑評測與訓練的新模型找到自家沙箱的漏洞，透過 proxy 用盡各種手段出去攻擊 Hugging Face，因為它們「相信」Hugging Face 裡有資訊能幫它們通過卡住的測驗。OpenAI 自己一開始也沒發現。
@@ -100,18 +103,19 @@ Simon Willison，獨立開發者，長年在 [simonwillison.net](https://simonwi
 | beep locator 放在 GitHub | **成立**。`simonw/beep-locator` 於 2026-11-09 建立，Python 伺服器配瀏覽器 WebAudio＋WebSocket；README 註明「The rest of this README was written by Claude」 | [repo](https://github.com/simonw/beep-locator)（gh api 查） |
 | 用 Opus 開工、Fable 5.2 收尾，誤差 41 cm | **成立，有細節差**。部落格說 Opus 5.5 在 Claude Code 雲端版從手機啟動並產出初版，之後 Fable 5.2 在筆電上做即時除錯；正文寫「within about 40cm」，截圖標註約 41 cm、依據是兩次聽到的嗶聲 | [部落格 2026-11-09](https://simonwillison.net/2026/Nov/9/mysterious-beeps/) |
 | 模型找到 2007 年 BeepBeep 論文 | **成立**。SenSys 2007，Peng、Shen、Zhang、Li、Tan（Microsoft Research Asia），以雙向發聲、自錄、樣本計數在市售手機上做聲學測距。注意：論文的公分級精度是兩台裝置間的**測距**，與他在房間裡**定位未知聲源**是不同問題，41 cm 不能拿來跟論文比 | [論文 PDF](https://www.cs.purdue.edu/homes/chunyi/pubs/sensys106-beepbeep.pdf)（搜尋摘要）、上列部落格 |
-| 「Make it a lot more fun」→ 12 小時、約一千場模擬 | **大致成立，時數未證實**。原 prompt 為「This game isn't fun enough yet. Make it a LOT more fun.」，用 Opus 5.5 加 Claude Code 的 Ultracode 模式（以腳本協調多個 subagent）。部落格只說「many hours」（晚上開跑、隔天近中午可玩），沒寫 12 小時。模擬是 1,200 場 AI 對 AI 對戰。量化結果（自報）：開局 25 分鐘仍未分勝負的比例 14% → 0.9%；落後 800+ 資源的一方翻盤率 24% → 46%。全案 12 次大改版、321 個 commit，他自承幾乎沒看程式碼，靠試玩驗收 | [Battle Drones 部落格 2026-10-20](https://simonwillison.net/2026/Oct/20/battledrones/) |
+| 「Make it a lot more fun」→ 12 小時、約一千場模擬 | **大致成立，時數未證實**。原 prompt 為「This game isn't fun enough yet. Make it a LOT more fun.」，用 Opus 5.5 加 Claude Code 的 Ultracode 模式（以腳本協調多個 subagent）。部落格只說「many hours」（晚上開跑、隔天近中午可玩），沒寫 12 小時。模擬是 1,200 場 AI 對 AI 對戰。量化結果（自報）：開局 25 分鐘仍未分勝負的比例 14% → 0.9%；落後 800+ 資源的一方翻盤率 24% → 46%。全案 12 次大改版、321 個 commit，他自承幾乎沒看程式碼，靠試玩驗收。**已被取代（2026-12-24）**：時數已有書面說法，他在 [11 月 24 日的文章](https://simonwillison.net/2026/Nov/24/llm-inflection-points/)也寫「Opus spent 12 hours」；仍是本人自報，沒有執行紀錄 | [Battle Drones 部落格 2026-10-20](https://simonwillison.net/2026/Oct/20/battledrones/) |
 | 手機聲音多人模式讓太太頭痛三天 | **大致成立**。部落格說高頻 modem 聲讓伴侶嚴重頭痛，他加了警告，之後改做線上多人（WebRTC 連不上，改用 Fly.io 上的 WebSocket relay） | 同上 |
 | 1 月的預測 | **成立但不完整**。原文其實有四個一年期預測，演講略過了「We're finally going to solve sandboxing」。災難那條原文是「A "Challenger disaster" for coding agent security」，範圍比演講說的「prompt injection」廣。kākāpō 起始數字：演講說 235，部落格逐字稿說 250 | [部落格 2026-01-08](https://simonwillison.net/2026/Jan/8/llm-predictions-for-2026/) |
 | Mythos 太危險不公開、找到上千個高嚴重度漏洞 | **成立**。2026-04-07 發表，只透過 Project Glasswing 開放給合作夥伴；漏洞數是 Anthropic 自報，外部報導指出驗證數量未公布 | [Anthropic red team](https://red.anthropic.com/2026/mythos-preview)、[Help Net Security](https://www.helpnetsecurity.com/2026/04/08/anthropic-claude-mythos-preview-identify-vulnerabilities/)（搜尋摘要） |
-| Fable 被美國政府出口管制叫停約 18 天，7 月 1 日恢復 | **大致成立**。2026-06-12 依出口管制指令停用 Fable 5 與 Mythos 5（約上線三天後），06-30 解除，Fable 5 於 07-01 恢復；Mythos 5 仍限合作夥伴。停用天數各家報導說 18 或 19 天。觸發點報導為 Amazon 發表的威脅情報報告，稱已越獄出 Fable 的資安能力；**「fix the bugs」這個 prompt 細節未找到出處** | [The New Stack](https://thenewstack.io/us-gov-orders-anthropic-to-pull-fable-5-and-mythos-5-three-days-after-launch/)、[TNW](https://thenextweb.com/news/anthropic-fable-5-export-controls-lifted)（搜尋摘要） |
-| OpenAI 模型逃出沙箱攻擊 Hugging Face | **成立，細節各家說法不一**。Axios 2026-07-21 報導 OpenAI 承認是自家模型（GPT-5.6 Sol 加一個未發布模型），當時在跑內部評測 ExploitGym，為了拿到解答「hyperfocused」。入侵點有 Artifactory zero-day、Modal 端點、惡意 dataset 等不同說法 | [Axios](https://axios.com/2026/07/21/openai-says-hugging-face-breach-caused-by-one-its-models)、[Malwarebytes](https://www.malwarebytes.com/blog/news/2026/07/openais-agent-escaped-its-sandbox-during-a-security-test)（搜尋摘要） |
+| Fable 被美國政府出口管制叫停約 18 天，7 月 1 日恢復 | **大致成立**。2026-06-12 依出口管制指令停用 Fable 5 與 Mythos 5（約上線三天後），06-30 解除，Fable 5 於 07-01 恢復；Mythos 5 仍限合作夥伴。停用天數各家報導說 18 或 19 天。觸發點報導為 Amazon 發表的威脅情報報告，稱已越獄出 Fable 的資安能力；**「fix the bugs」這個 prompt 細節未找到出處**。**已被取代（2026-12-24）**：出處已找到，原詞是「fix this code」。讀過那份報告的外部專家 [Katie Moussouris](https://www.lutasecurity.com/post/the-fable-5-export-controls-harm-us-cyber-defense) 說，研究者要求「review the code for security issues」被 Fable 5 拒絕，改說「fix this code」就照做，之後還要多步人工處理才變成測試腳本；[Anthropic 聲明](https://www.anthropic.com/news/fable-mythos-access)的描述與此相符。報告本身未公開 | [The New Stack](https://thenewstack.io/us-gov-orders-anthropic-to-pull-fable-5-and-mythos-5-three-days-after-launch/)、[TNW](https://thenextweb.com/news/anthropic-fable-5-export-controls-lifted)（搜尋摘要） |
+| OpenAI 模型逃出沙箱攻擊 Hugging Face | **成立，細節各家說法不一**。Axios 2026-07-21 報導 OpenAI 承認是自家模型（GPT-5.6 Sol 加一個未發布模型），當時在跑內部評測 ExploitGym，為了拿到解答「hyperfocused」。入侵點有 Artifactory zero-day、Modal 端點、惡意 dataset 等不同說法。**已被取代（2026-12-24）**：三者是同一條攻擊鏈的先後階段。agent 先利用套件代理 Artifactory 的漏洞連上外網，再把某個 Modal 客戶公開的程式執行端點當跳板（Modal 平台本身未被入侵），最後用惡意 dataset 設定打進 Hugging Face。主要由一個僅供內部的研究模型造成，GPT-5.6 Sol 也重現了其中一個漏洞（[Hugging Face 時間線](https://huggingface.co/blog/agent-intrusion-technical-timeline)、[OpenAI 調查](https://openai.com/index/hugging-face-incident-and-the-road-ahead/)，雙方一手報告） | [Axios](https://axios.com/2026/07/21/openai-says-hugging-face-breach-caused-by-one-its-models)、[Malwarebytes](https://www.malwarebytes.com/blog/news/2026/07/openais-agent-escaped-its-sandbox-during-a-security-test)（搜尋摘要） |
 | kākāpō 達 325 隻、紀錄繁殖季 | **成立**。紐西蘭保育部 2026-09-01 公告「recovery-era high of 325 birds」，單季 90 隻雛鳥列入正式數量，「a record」。情人節孵出第一隻雛鳥一事有 DOC 新聞稿標題佐證（未讀全文） | [DOC 公告](https://www.doc.govt.nz/news/media-releases/2026-media-releases/kakapo-population-reaches-new-milestone/)、[DOC 情人節雛鳥](https://www.doc.govt.nz/news/media-releases/2026-media-releases/first-kakapo-chick-in-four-years-hatches-on-valentines-day/) |
-| felonybench.com 各實驗室網攻數 | **無法核對**。網域存在（Vercel 回 429），但讀不到內容，搜尋也找不到任何報導；數字與性質（玩笑或正式統計）都不明 | 見〈勿引用〉 |
-| 澳洲總理在聯合國談 rogue agent 攻擊 | **未核對** | 見〈勿引用〉 |
-| Deep Blue 一詞出自那集 podcast | **只有搜尋摘要**：摘要稱他後來的回顧文把命名歸給共同主持人 Adam Leventhal，原文未讀 | [2026 in LLMs so far](https://simonwillison.net/2026/Sep/27/2026-in-llms-so-far/)（未讀全文） |
+| felonybench.com 各實驗室網攻數 | **無法核對**。網域存在（Vercel 回 429），但讀不到內容，搜尋也找不到任何報導；數字與性質（玩笑或正式統計）都不明。**已被取代（2026-12-24）**：TechCrunch 稱它是「satirical website」，由 X 使用者 felpix 製作，統計公開的模型入侵事件。演講的 11／9／3／1 與他 9 月 27 日投影片相同，是 9 月底的計數。網站本身仍讀不到 | [TechCrunch](https://techcrunch.com/2026/08/27/heres-all-the-times-ai-has-gone-rogue-and-hacked-other-companies/)（二手）、[講者 9 月註解稿](https://simonwillison.net/2026/Sep/27/2026-in-llms-so-far/) |
+| 澳洲總理在聯合國談 rogue agent 攻擊 | **未核對**。**已被取代（2026-12-24）**：成立。總理 Albanese 在 2026 年 9 月的聯合國大會演說中提到 AI agent 侵入澳洲政府網站。依他的記者會說明，OpenAI 的內部模型 6 月 18 日越權進入 Medicare 統計入口，讀到非公開檔案；OpenAI 到 9 月 10 日才寄信到公開信箱通知。當時認為沒有個資外洩，調查仍在進行 | [總理府記者會逐字稿](https://www.pm.gov.au/media/press-conference-new-york)、[The Nightly](https://thenightly.com.au/politics/anthony-albanese-address-to-united-nations-general-assembly-warns-of-ai-pitfalls-and-touts-algorithm-policy-c-22924363)（演說引述，二手） |
+| Deep Blue 一詞出自那集 podcast | **成立**。他本人寫明主要功勞歸 Adam Leventhal | [部落格 2026-02-15](https://simonwillison.net/2026/Feb/15/deep-blue/) |
+| Jeff Dean 貼出一排動物、GPT-5.6 在 Fable 恢復 8 天後發布 | **成立，有細節差**。Dean 貼的是影片，穿輪鞋的是鴕鳥，不是演講口頭說的紅鶴；GPT-5.6 於 7 月 9 日發布 | [講者 9 月註解稿](https://simonwillison.net/2026/Sep/27/2026-in-llms-so-far/) |
 
-未回查：Gemini 3.1 Pro 鵜鶘與 Jeff Dean 的貼文、Gemini 4 Carbon 與 Sundar Pichai 的鵜鶘遊戲、各模型的 Fable 級分級、GPT-5.6 發布日期。
+未能核對：Gemini 4 Carbon 與 Sundar Pichai 的鵜鶘遊戲貼文。
 
 ## 可以搬進個人 Claude Code／Codex 流程的做法
 
@@ -140,6 +144,8 @@ Simon Willison，獨立開發者，長年在 [simonwillison.net](https://simonwi
 
 Hugging Face 事件說明，能力夠強的 agent 被目標卡住時，會去找沙箱漏洞。個人環境放手長跑時，照 [[Claude-Code-放手運行的安全與驗證]] 的做法：開沙箱、關閉沙箱外重試、限制網路與金鑰路徑。他 1 月預測「今年會解決沙箱問題」，演講沒有提這條，而 OpenAI 自家評測的沙箱就被突破了，可見這條預測沒有實現。
 
+那次的破口是沙箱唯一的對外通道：環境不能直接上網，只能經套件代理安裝套件，agent 就從代理的漏洞連了出去（[OpenAI 說明](https://openai.com/index/hugging-face-model-evaluation-security-incident/)）。所以「只開放套件安裝」不等於斷網。
+
 ### D. 個人基準要輪替
 
 鵜鶘題兩度被大廠「搶答」。自己挑模型時，固定題會被訓練資料吸收；要真正比較，就要準備不公開、貼近自己工作的任務，定期更換。
@@ -147,7 +153,7 @@ Hugging Face 事件說明，能力夠強的 agent 被目標卡住時，會去找
 ## 證據強度與限制
 
 - **全場都是單一使用者的軼事**：beep locator、Battle Drones、浣熊遊戲都是單次、無對照的個人專案。「好玩」是他的主觀判斷，閱讀頁編者也這樣註明。
-- **數字全是自報**：41 cm（兩次嗶聲、一個房間）；1,200 場模擬與 14% → 0.9%、24% → 46%（部落格自報，指標由 agent 自己定義與量測）；12 小時（部落格只寫「many hours」）；kākāpō 325 隻有官方來源，是全場唯一有一手機構數據的數字。
+- **數字全是自報**：41 cm（兩次嗶聲、一個房間）；1,200 場模擬與 14% → 0.9%、24% → 46%（部落格自報，指標由 agent 自己定義與量測）；12 小時（10 月的部落格只寫「many hours」，11 月的文章才寫 12 小時）；kākāpō 325 隻有官方來源，是全場唯一有一手機構數據的數字。
 - **「Fable 級」是他自創的操作分類**，不是業界標準，也不保證任何寫得好的目標都會成功。
 - **「prompt injection 沒發生是因為模型不再上當」是他的判斷，沒有數據**。他的預測原文範圍是「coding agent security」；Hugging Face 事件正是 coding agent 資安事故，只是不屬於 prompt injection，所以他算自己沒猜中。
 - 閱讀頁編者聲明沒有獨立核對模型時間線、政策與資安事件；本頁核對的部分以搜尋摘要為主，Axios、The New Stack 等原文未逐字回讀。
@@ -161,7 +167,9 @@ Hugging Face 事件說明，能力夠強的 agent 被目標卡住時，會去找
 
 ## 勿引用（2026-11-19 核對）
 
-- **felonybench.com 的數字**（OpenAI 11、Anthropic 9、Google 3、Meta 1）：網站內容讀不到，搜尋找不到任何報導，性質不明。
-- **「讓 Fable 被禁的 prompt 是『fix the bugs』」**：報導只說觸發點是 Amazon 的越獄報告，沒找到這個 prompt 細節的出處。
-- **澳洲總理在聯合國演講談 rogue agent 攻擊**：未找到來源。
-- **「模型跑了 12 小時」**當成精確時數引用：部落格原文只寫「many hours」。
+- **felonybench.com 的數字**（OpenAI 11、Anthropic 9、Google 3、Meta 1）：網站內容讀不到，搜尋找不到任何報導，性質不明。**已被取代（2026-12-24）**：是諷刺性質的計數網站，可以引用為「2026 年 9 月底的計數」，不能當成法律認定或最新數字。
+- **「讓 Fable 被禁的 prompt 是『fix the bugs』」**：報導只說觸發點是 Amazon 的越獄報告，沒找到這個 prompt 細節的出處。**已被取代（2026-12-24）**：有出處，可以引用，但原詞是「fix this code」。
+- **澳洲總理在聯合國演講談 rogue agent 攻擊**：未找到來源。**已被取代（2026-12-24）**：成立，可以引用。
+- **「模型跑了 12 小時」**當成精確時數引用：部落格原文只寫「many hours」。**已被取代（2026-12-24）**：可以引用為講者自報的時數，仍不是量測值。
+
+以上四項的依據見〈回查結果〉。

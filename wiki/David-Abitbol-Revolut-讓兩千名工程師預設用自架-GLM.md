@@ -2,7 +2,8 @@
 title: David Abitbol Revolut 讓兩千名工程師預設用自架 GLM
 description: 56 張 GPU 供兩千名工程師寫碼的自架帳本：帳單降為十分之一的比較基準、首 token 延遲調校、圖片分流與受監管銀行的沙箱規則
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/Ok6QdZHCcI8-revolut-cut-ai-coding-costs-90-self
 published: 2026-10-29
 parent: "[[wiki/01.index]]"
@@ -26,6 +27,8 @@ Revolut 早期推 coding agent 時，有工程師每月花掉一千甚至一萬�
 | 2026 年 4 月前後開始自架 GLM | 改善 60% | 口述 70%；投影片 60% | 兩者不一致 |
 
 閱讀頁對這張圖的註記：投影片沒有交代比較期間與彙總方式，兩個 lead time 數字無法對起來；趨勢是觀察值，沒有把 GLM 的效果和 Revolut 同期的其他變化分開。
+
+他在 NVIDIA GTC Berlin 重講這套內容時補了一個條件：Claude Code 時期的預算是每人每月 300 美元，他認為撐不完一個月，所以幾乎看不到影響（[官方機器逐字稿](https://www.nvidia.com/assets/nvod/md/gtcberlin26-sb61234.md)，講者自述）。GLM 階段同時換了模型又取消額度，60% 與 70% 不能讀成開放模型比 Claude Code 更有生產力。
 
 他的解讀（[3:24](https://www.youtube.com/watch?v=Ok6QdZHCcI8&t=204s)）：瓶頸不一定在寫程式。翻信箱、處理 Jira 與 Confluence 都算在 lead time 裡；token 要省著用時，工程師只會留給最難的任務，額度放寬後這些雜事也交給同一套工具。現況是帳單固定、沒有月底驚嚇，Codex、Claude Code、Gemini 仍在用，只在值得時用。
 
@@ -53,12 +56,14 @@ Revolut 早期推 coding agent 時，有工程師每月花掉一千甚至一萬�
 - **Context 長度**："First one, long context is a scam." 投影片對比 256k 與 1M：長 context 吃掉 KV cache，在這個工作負載換不到什麼。
 - **Tensor parallelism**：GLM 放得進 TP4，但留給 KV cache 的空間不夠；依工作負載大小，TP8 可能更好。放得下權重只是第一關，還要留空間給進行中的請求。
 - **Cache hit**：coding 工作負載的目標是 90% 以上。
-- **Quantization**：他推薦 FP4，並說 GPU 用量約省 40% 且精度無損。見下方勿引用。
+- **Quantization**：他推薦 FP4，並說 GPU 用量約省 40% 且精度無損。口述把方向講反了，見「強度與限制」。
 - speculative decoding 與 prefill 相關最佳化只點名，沒有展開。
 
 ## 圖片分流，harness 照舊
 
 [8:14](https://www.youtube.com/watch?v=Ok6QdZHCcI8&t=494s)：這套 GLM 部署只吃文字。他的取捨是主任務選較強的文字模型，圖片辨識用本機 router 分給有視覺能力的模型（點名 Gemini）。這是按能力分支，不是每個請求都過兩個模型。
+
+2026-12-24 查到的現況：演講用的是 GLM-5.3，後繼的 GLM-5.4 已放出開放權重，[官方文件](https://docs.z.ai/guides/llm/glm-5.4.md)列的輸入包含圖片與影片。新部署可以先評估單一模型夠不夠用，再決定要不要分流（官方文件一手，未實測）。
 
 端點是 OpenAI 相容 API 並支援 Responses API，所以 OpenCode、Claude Code、Codex（含 Codex app）都能接（[9:00](https://www.youtube.com/watch?v=Ok6QdZHCcI8&t=540s)）。推論搬到自架權重，工程師慣用的介面不必換。
 
@@ -74,10 +79,11 @@ Revolut 早期推 coding agent 時，有工程師每月花掉一千甚至一萬�
 
 ## 強度與限制
 
-- **資料性質**：單一公司的前後比較，無對照組，數字全為自述。講者是 Revolut 員工；結尾投影片帶 Together AI 標誌，雙方關係演講未說明。
+- **資料性質**：單一公司的前後比較，無對照組，數字全為自述。講者是 Revolut 員工；結尾投影片帶 Together AI 標誌，雙方關係演講未說明；GTC Berlin 的同題場次則掛名 Together AI 主辦。
+- **「自架」可能是租用的專用端點**：Together AI 有一篇匿名 fintech 的[案例文](https://www.together.ai/blog/global-fintech-scales-coding-agent-traffic-with-dedicated-model-inference)，同樣用 56 張 B200、256K context 跑 GLM 供內部寫碼，每秒請求數也在 3 到 7 之間。若是同一家（推論，官方未點名），「自架」就是供應商代管的專用 GPU，人力與成本結構和自己買機器不同。該文也記錄一次改配置後請求排隊一到三分鐘，靠調整路由與併發上限解決（供應商行銷文）。
 - **兩個都要寫的數字**：自架後 lead time 改善，口述 70%、投影片 60%。
-- **勿引用**：FP4 省 40% GPU 用量（口述是「從 FP4 到 FP8」省 40%，卻推薦 FP4，方向矛盾；閱讀頁建議在自己的工作負載上兩種都測）。GLM 有 "eight hundred billion parameters"（口述，未附來源）。每秒請求數「從 3 到 7」當作 76% 的依據。Claude Code "came out around February 2025"（口述）。
+- **勿引用**：FP4 省 40% GPU 用量（口述是「從 FP4 到 FP8」省 40%，卻推薦 FP4，方向矛盾；閱讀頁建議在自己的工作負載上兩種都測）。**已被取代（2026-12-24）**：他在 GTC Berlin 講清楚了方向，是 FP4 比 FP8 省 40% GPU，並點名在 Blackwell 上用 NVFP4 或 MXFP4（[官方機器逐字稿](https://www.nvidia.com/assets/nvod/md/gtcberlin26-sb61234.md)）；數字仍是單一公司自述，採用前要自己驗品質。GLM 有 "eight hundred billion parameters"（口述，未附來源；[官方權重](https://huggingface.co/zai-org/GLM-5.3)合計約 753B）。每秒請求數「從 3 到 7」當作 76% 的依據。Claude Code "came out around February 2025"（口述）。
 - **逐字稿辨識不清**：圖片分流處口述還提到 Luna、一個辨識成「OpenCodex」的 router 與「GLM5G Flash」視覺模型，閱讀頁只採用 Gemini；UI 設計師用視覺模型後週轉變快的說法沒有量測。
-- 模型版本與價格會變，以官方文件與自己的帳單為準。
+- 模型版本與價格會變，以官方文件與自己的帳單為準。授權也會變：GLM-5.2 是 MIT，5.3 起改自訂授權，對外賣模型推論服務且營收超過門檻的公司，商用前要先過 Z.AI 安全審查（5.3 門檻是一年 100 億美元，[GLM-5.4](https://huggingface.co/zai-org/GLM-5.4/raw/main/LICENSE) 降到 10 億；授權全文一手）。只在內部使用的公司照條文不受此限，但選代管供應商時要問對方的授權狀態。
 
 共用 GPU 被灌爆時怎麼辦，這場沒談；[[Harshul-Jain-與-Parv-Khatri-自架-LLM-要會說不]] 主張在 ingress 先決定收、緩或拒，可接在「首 token 超過 5 秒就被抱怨」之後讀。帳單降九成不等於每件任務便宜九成，[[Philip-Kiely-coding-agent-的推論成本]] 提醒每 token 便宜的模型若用掉更多 token 優勢就沒了，是這場數字的反面提醒。保留 harness、換掉推論端的接法細節見 [[Francisco-Arceo-保留-harness-自架推論]]，該頁記錄相同入口接不同客戶端時續接行為不一定相同。跨場對照見 [[AI-Engineer-演講精華-隔離-coding-agent-與自架推論]]。

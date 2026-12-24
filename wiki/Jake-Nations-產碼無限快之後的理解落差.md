@@ -2,7 +2,8 @@
 title: Jake Nations 產碼無限快之後的理解落差
 description: Netflix 工程師用 easy 與 simple 的區分解釋 AI 為何加速累積意外複雜度，並以授權遷移說明三階段流程要先手做一次才跑得動
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/eIoohUmYpGI-infinite-software-crisis
 published: 2025-12-21
 parent: "[[wiki/01.index]]"
@@ -72,10 +73,11 @@ AI 幾秒鐘產出的程式碼，人要花幾小時甚至幾天才懂（[16:35](
 
 ## 強度與限制
 
-- 講者不賣產品，講的是自己團隊的工作。證據是單一公司的單一遷移，而且演講時還在進行，沒有完成率、事故數或工時比較。
+- 演講當時講者不賣產品，講的是自己團隊的工作；主辦方的[講者頁](https://ai.engineer/speakers/jake-nations)現在寫他任職 Reflection AI、曾在 Netflix（2026-12-24 查，轉職時間不明），引用他之後的言論時別再當成純使用者立場。證據是單一公司的單一遷移，而且演講時還在進行，沒有完成率、事故數或工時比較。
 - 登入功能的例子是他自稱編造的示意。「幾天變幾小時」這類效益描述沒有量測。
-- 「能力會退化」是他的經驗判斷，沒有引用研究。
-- 這是 2025 年底的演講，可能已過時的類別：當時 context window 的上限（他說沒有一個裝得下五百萬 token）、agent 處理大型重構的能力、開場提到的時事。
+- 「能力會退化」是他的經驗判斷，沒有引用研究。相近的證據有一項[隨機實驗](https://arxiv.org/abs/2601.20245)：52 名開發者學一個新的 Python 函式庫，用 AI 的一組隨後測驗低 15.4%，完成時間沒有顯著變快；有動腦參與的用法則保住學習成果。它量的是學新東西，不是既有能力退化，而且是小樣本 preprint，作者之一任職 Anthropic（數字取自 2026-11 修正數值後的 v3）。
+- 這是 2025 年底的演講，可能已過時的類別：agent 處理大型重構的能力、開場提到的時事。
+- 他說沒有 context window 裝得下五百萬 token，到 2026-12-24 對兩家主要廠商仍成立：[多數 Claude 模型](https://platform.claude.com/docs/en/build-with-claude/context-windows)為 1M，[Gemini 4 Carbon](https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon) 約 1.05M（官方文件，未查其他廠商）。Anthropic 文件也說 token 越多，準確度與回憶越差，所以先挑選再壓成規格仍有必要。
 
 ## 相關頁面
 

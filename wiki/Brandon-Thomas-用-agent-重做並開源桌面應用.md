@@ -2,7 +2,8 @@
 title: Brandon Thomas 用 agent 重做並開源桌面應用
 description: 深讀 Brandon Thomas 演講並回查 GitHub，整理 agent 以 Rust 重做 Photoshop 的做法、自報數字與 Autocraft
 created: 2026-11-19
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/code/2026/talks/brandon-thomas
 published: 2026-11-12
 parent: "[[wiki/01.index]]"
@@ -71,7 +72,7 @@ tags:
 ### 6. 擴張：從創作工具到 Office（1:32:57–1:36:51）
 
 - **範圍**：CAD、Flash、數位音訊工作站（DAW）、Microsoft Office 的核心應用、Google Docs；有些由他們做，有些來自社群。公司和大學都來詢問。
-- **PdfCraft**：他說這是目前最成熟、「ready to go」的一個，可以取代 Acrobat，能在 Linux 和 NetBSD 上跑。
+- **PdfCraft**：他說這是目前最成熟、「ready to go」的一個，可以取代 Acrobat，能在 Linux 和 NetBSD 上跑。專案自己的 [README](https://github.com/storytold/pdfcraft)（2026-12-24 讀取）保守得多：標為 alpha，日常使用就緒度約 55%。看、註解、填表、整理頁面可用；編輯既有文字（尤其中日韓文）、非拉丁文字 OCR 與 Office 轉檔還很弱，處理中文 PDF 的人不宜直接換掉 Acrobat（專案自評，未實測）。
 - **Figma 對應版**：連伺服器端也做了，可以多人協作（逐字稿寫「wrapped Paxos multi-user setup」，原意不確定）。他說基礎設施和資料模型全部開源，沒有保留任何專有部分。
 - **SolidCraft**：社群工程師主導的 3D CAD，有開放的工程核心，可以透過 MCP 很快做 3D 列印專案。
 - **他給的規模數字**：超過 30 萬 GitHub star、4,000 位貢獻者、每天約 170 萬次下載且還在加速、四分之一使用者在 Linux、社群在開發 300 多個應用。
@@ -106,11 +107,11 @@ tags:
 |---|---|---|
 | 超過 30 萬 GitHub star | **成立，但是全組織加總**：`storytold` 組織所有 repo 的 star 合計約 30.3 萬。單一 repo 最高是 PhotoCraft 約 8 萬，其次 ArtCraft 本體約 4.2 萬、Craft Anything 約 3.7 萬、PdfCraft 約 2.1 萬。另外 SolidCraft 在別的組織（`tangency-labs`），約 1.7 萬 | GitHub API |
 | 爆紅一個月 | **時間對得上**：PhotoCraft、PdfCraft、FilmCraft 等主要 repo 建立於 2026-09-30，WordCraft、GridCraft、CADCraft 等在 10 月上中旬陸續建立，距演講約 6 週 | GitHub API |
-| 重做 Photoshop，功能對等約 60% | **repo 存在，對等百分比查不到**：PhotoCraft README 寫明是「clean-room reimplementation of Adobe Photoshop, rebuilt in pure Rust」，狀態標「early alpha」，支援 macOS、Windows、Linux、FreeBSD 與 Web。README 沒有對等百分比，也沒交代「該做的事」清單怎麼定。**已被取代（2026-11-30）：**「對等百分比查不到」是當時漏查。README 連到的 [parity assessment](https://github.com/storytold/photocraft/blob/main/docs/target-app-parity.md) 公開了百分比與權重方法：功能廣度約 76%、可真正工作約 45%、核心功能使用者約 61%（該檔標 2026-10-10）。這是專案自評，部分量測、部分估計，未經第三方驗證；演講的 60% 對應哪個口徑仍無法確認 | [PhotoCraft README](https://github.com/storytold/photocraft) |
+| 重做 Photoshop，功能對等約 60% | **repo 存在，對等百分比查不到**：PhotoCraft README 寫明是「clean-room reimplementation of Adobe Photoshop, rebuilt in pure Rust」，狀態標「early alpha」，支援 macOS、Windows、Linux、FreeBSD 與 Web。README 沒有對等百分比，也沒交代「該做的事」清單怎麼定。**已被取代（2026-11-30）：**「對等百分比查不到」是當時漏查。README 連到的 [parity assessment](https://github.com/storytold/photocraft/blob/main/docs/target-app-parity.md) 公開了百分比與權重方法：功能廣度約 76%、可真正工作約 45%、核心功能使用者約 61%（該檔標 2026-10-10）。這是專案自評，部分量測、部分估計，未經第三方驗證；演講的 60% 對應哪個口徑仍無法確認。同一份文件（2026-12-12 更新）的功能廣度已升到約 79%，另兩項沒有重估；它也承認 10 月 3 日的 82% 估計「far too optimistic」，因為只數功能有沒有出現，而首版後約 1,230 個 issue 多半針對已算「有」的功能。照清單重做軟體時，完成率會高估可用度 | [PhotoCraft README](https://github.com/storytold/photocraft) |
 | 所有東西 MCP 與 CLI 可操作 | **成立（以 PhotoCraft 為例）**：README 說每個選單、工具和對話框都執行同一個 500 多個命令的 registry，UI、CLI、JSON control channel 和 MCP server 共用；有 `photocraft-cli run`、`batch` 和 `mcp` 子命令 | 同上 |
 | 4,000 位貢獻者 | **無法核實**：PhotoCraft 單一 repo 的 contributors 清單（含匿名）約 600 筆，全組織不重複人數沒有現成數據 | GitHub API |
 | Discord 從 3,000 人成長到比其他 AI 創作社群大 | **成長幅度成立**：ArtCraft Discord 邀請連結回報約 22 萬成員。是否大於 Suno、Higgsfield 沒有查證 | Discord invite API |
-| 每天約 170 萬次下載 | **無法核實，GitHub 數據看起來低很多**：PhotoCraft、PdfCraft、craft-launcher 三個 repo 的 release 下載累計各約 545 萬、457 萬、759 萬，合計約 1,760 萬，分攤到約 7 週約每天 36 萬。他們可能還有其他發行管道，所以這只能說明 GitHub 這部分支撐不了 170 萬／天 | GitHub API（release asset `download_count`） |
+| 每天約 170 萬次下載 | **無法核實，GitHub 數據看起來低很多**：PhotoCraft、PdfCraft、craft-launcher 三個 repo 的 release 下載累計各約 545 萬、457 萬、759 萬，合計約 1,760 萬，分攤到約 7 週約每天 36 萬。他們可能還有其他發行管道，所以這只能說明 GitHub 這部分支撐不了 170 萬／天。**已被取代（2026-12-24）：**上面只加了三個 repo。加總 [`storytold`](https://github.com/storytold) 全部 repo 與 SolidCraft，累計約 7,800 萬次，從 9 月 30 日起平均每天約 92 萬；光是 11 月 9 至 15 日發布的版本就累計約 1,380 萬。170 萬／天因此和 GitHub 數據在同一個數量級，但仍無法證實：API 只給累計值，且含校驗檔、自動更新與重複下載，不等於使用者數 | GitHub API（release asset `download_count`） |
 | Adobe 月繳方案退訂要付最多約 200 美元，寫在小字 | **機制成立，細節不準**：FTC 2024 年控告 Adobe，指控對「年約月繳」方案在第一年內取消收**剩餘月費的 50%** 作為提前解約費，並把揭露藏在小字和需要 hover 的圖示裡。是年約，不是他說的 12 或 18 個月；200 美元是他的個人估算。Engadget 2026-03 報導 Adobe 同意和解（7,500 萬美元付給司法部，另提供 7,500 萬美元的免費服務），仍待法院核准。**已被取代（2026-11-30）：**[MLex 2026-04-10 摘要](https://www.mlex.com/mlex/articles/2464188)載法官 Noël Wise 已核准這筆 1.5 億美元和解（只讀到摘要頁，未讀法院文件） | [FTC 新聞稿](https://ftc.gov/news-events/news/press-releases/2024/06/ftc-takes-action-against-adobe-executives-hiding-fees-preventing-consumers-easily-cancelling)、[Engadget](https://www.engadget.com/big-tech/adobe-agrees-to-pay-settlement-for-making-its-subscriptions-hard-to-cancel-210336635.html) |
 | Google 有論文說 Rust 缺陷率低 | **有一手來源，但情境是 Android**：Google 安全部落格〈Rust in Android: move fast and fix things〉說記憶體安全漏洞密度比 Android 的 C／C++ 低約 1000 倍；中大型改動的 rollback 率低約 4 倍；code review 時間少約 25%；同規模改動需要的修訂少約 20%。這是 Google 內部資料，不是同儕審查論文，也不等於桌面創作應用的缺陷率 | [Google 部落格](https://blog.google/security/rust-in-android-move-fast-fix-things/) |
 | Autocraft「很快會開源」 | **已公開**：[`storytold/autocraft`](https://github.com/storytold/autocraft) 已是公開 repo（Apache-2.0；repo 建立日 2026-11-05，比演講早一週，可能先私有後公開，公開日無法確認）。細節見下節 | GitHub |
@@ -119,12 +120,12 @@ tags:
 
 README 把它定位為「維護 backlog 很大的 GitHub repo 的 model harness」，比演講的「完全自主軟體工廠」保守很多：
 
-- **流程**：把所有 issue、PR 和留言每分鐘同步到本地 SQLite，再依序跑 Sync → Duplicates → Classify → Priority → Decide → Label → Review → Fix → Fix-up → Verify → Merge queue → Act → Post-merge review。**已被取代（2026-11-30）：**現行 [README](https://github.com/storytold/autocraft) 的同步改為 GitHub App webhook 數秒內送達，另有備援輪詢；階段表的 Decide 換成 Conversations，Fix 換成 Implement，其餘階段名與順序不變（僅讀文件，未安裝）。
+- **流程**：把所有 issue、PR 和留言每分鐘同步到本地 SQLite，再依序跑 Sync → Duplicates → Classify → Priority → Decide → Label → Review → Fix → Fix-up → Verify → Merge queue → Act → Post-merge review。**已被取代（2026-11-30）：**現行 [README](https://github.com/storytold/autocraft) 的同步改為 GitHub App webhook 數秒內送達，另有備援輪詢；階段表的 Decide 換成 Conversations，Fix 換成 Implement，其餘階段名與順序不變（僅讀文件，未安裝）。**已被取代（2026-12-24）：**現行 [README](https://github.com/storytold/autocraft) 不再是一條線性 pipeline。便宜的分類、排序、找重複之後，review、修正、CI 修復、衝突處理、實作與 merge queue 都併進 Item work：每個項目只有一個狀態，由它決定下一個任務，所有 push 過同一道 gate，遇到硬性阻礙才問維護者一個問題（僅讀文件，未安裝）。
 - **模型分工**：分類、排序、找重複用一個叫 Jev 的分類模型（README 寫是 TypeSafe 的 Jev，沒有它就由 Haiku 代替）加 Claude Haiku 第二意見、Sonnet／Opus 當仲裁；review 由 Opus 讀整個 repo 給判定和完整修正清單；修 bug 由 Sonnet／Opus 寫 patch、在沙箱測、開 PR。合併前 Opus 會用對抗方式、獨立於第一輪再 review 一次 head commit；合併後 Opus 再做一次 post-merge review，把缺陷開成後續 issue。**已被取代（2026-11-30）：**現行 [README](https://github.com/storytold/autocraft) 的 Implement 只做 maintainer 排入的 issue，由 Opus 規劃並在 workspace session 寫改動與測試；經人核准合併的 PR 不再做 post-merge review，只審沒人核准的合併，或核准後 pipeline 又改過程式碼的合併。後續 issue 也只在開了自動工作的 repo 開，且有安全修正例外。
-- **人在哪裡**：README 明說「pipeline 是圍繞維護者的判斷建的，那才是稀缺資源，不是 token 成本」。每個階段都有「停下來等人」的條件：重複判定、範圍爭議、不符規則的合併、每個 repo 的寫入權限都要 operator 核准，而且核准只能在 dashboard 上給，不能從 CLI 設。**已被取代（2026-11-30）：**依現行 [README](https://github.com/storytold/autocraft)，人對單項下的指令本身就是該項的核准；沒人啟動的項目要該 repo 的自動工作開關為 On，operator 或有寫入權的 maintainer 可從網頁、HTTP API、CLI 或 MCP 工具切換。重複判定只是訊號，不再停下等人。README 並未完全一致：部署步驟仍寫要在 Repos page 逐 repo 核准寫入，「Fix red main」也仍是獨立的 per-repo 核准。
+- **人在哪裡**：README 明說「pipeline 是圍繞維護者的判斷建的，那才是稀缺資源，不是 token 成本」。每個階段都有「停下來等人」的條件：重複判定、範圍爭議、不符規則的合併、每個 repo 的寫入權限都要 operator 核准，而且核准只能在 dashboard 上給，不能從 CLI 設。**已被取代（2026-11-30）：**依現行 [README](https://github.com/storytold/autocraft)，人對單項下的指令本身就是該項的核准；沒人啟動的項目要該 repo 的自動工作開關為 On，operator 或有寫入權的 maintainer 可從網頁、HTTP API、CLI 或 MCP 工具切換。重複判定只是訊號，不再停下等人。README 並未完全一致：部署步驟仍寫要在 Repos page 逐 repo 核准寫入，「Fix red main」也仍是獨立的 per-repo 核准。**已被取代（2026-12-24）：**[README](https://github.com/storytold/autocraft) 把單一的自動工作開關拆成 Review、Fix、Merge、Fix red main 四個，新 repo 全部預設關閉，Fix 與 Merge 要先開 Review。Fix red main 的 PR 視同由開啟者核准合併，所以 CLI 只能關、不能開。
 - **信任邊界**：不可信的程式碼只在另一個 OS 使用者的 rootless Podman 裡跑；會用工具的模型呼叫跑在 bubblewrap 沙箱裡，只拿到唯讀 checkout 和唯讀查詢工具；所有 GitHub 寫入集中在單一檔案 `src/github/write.ts`，有稽核表，而且有測試在別的檔案也寫入時會失敗；有全域與每個 repo 的開關、每一步有每日上限。
-- **依賴**：Node、`gh`、Claude Code CLI（所有 Claude 呼叫都走它）、bubblewrap，Podman 可選。
-- 演講提到的「用決策做 post-training」在我讀到的 README 前半沒有出現，**未確認**。
+- **依賴**：Node、`gh`、Claude Code CLI（所有 Claude 呼叫都走它）、bubblewrap，Podman 可選。**已被取代（2026-12-24）：**Claude 呼叫[不再由伺服器執行](https://github.com/storytold/autocraft#model-calls-on-maintainers-machines)，改排進佇列，由維護者自己機器上的 Task Runner 用各自的 Claude Code 或 Codex 訂閱跑；伺服器保留狀態、gate、GitHub 寫入與 build。成本與信任因此落在維護者個人的帳號和機器上。
+- 演講提到的「用決策做 post-training」在公開的 README 與 [pipeline 文件](https://github.com/storytold/autocraft/blob/main/docs/pipeline.md)都沒有出現（2026-12-24），**未確認**。
 
 ## 可以搬到個人 Claude Code／Codex 流程的做法
 
@@ -159,13 +160,13 @@ agent 產改動的速度一上去，CI 先倒。編譯慢的語言（Rust、C++�
 整套 Autocraft 是為「backlog 很大、有大量外部貢獻者」的開源專案設計的，要跑 dashboard、OAuth App、多個模型帳號，**個人專案用不上**。值得抄的是它的安全設計：
 
 - 所有對外寫入（GitHub comment、label、merge）集中在一個模組，用測試保證沒有別的檔案在寫；
-- 每個 repo 的寫入權限要人在 UI 上開，不能從 CLI 自己打開（已被取代（2026-11-30）：Autocraft 的開關現在也能從 CLI、API 與 MCP 切換，見上節。要抄的是這個較嚴的原則，它已不是 Autocraft 的現況）；
+- 每個 repo 的寫入權限要人在 UI 上開，不能從 CLI 自己打開（已被取代（2026-11-30）：Autocraft 的開關現在也能從 CLI、API 與 MCP 切換，只有會直接合併的 Fix red main 不能從 CLI 打開，見上節。要抄的是這個較嚴的原則，它已不是 Autocraft 的現況）；
 - 會用工具的模型呼叫在唯讀沙箱裡跑；
 - 合併前由另一個模型呼叫「獨立、對抗式」再看一次。
 
 ### 不能直接搬的
 
-- **「24 小時重做 Photoshop」**：沒有公開提示詞、模型、花費、人力投入，也沒有當天的版本可看，無法重現。
+- **「24 小時重做 Photoshop」**：沒有公開提示詞、模型、花費、人力投入，也沒有當天的版本可看，無法重現。**已被取代（2026-12-24）：**提示詞與花費仍未公開，過程仍無法重現，但早期版本與投入量查得到。git 歷史留有 2026-09-30 的 [`one-shot` commit](https://github.com/storytold/photocraft/commit/16941f7198da9ae1811a8928f4c256b5cb37c1cb)（加入 42,241 行，未註明模型），隔天起的 commit 多署名 Claude Opus 5.5。專案[自估](https://github.com/storytold/photocraft/blob/main/docs/target-app-parity.md#remaining-effort-and-calibration)到 10 月 10 日約花 2,000–4,000 agent-hours，才把「可真正工作」推到約 45%，所以別拿 24 小時估自己的專案（估算值，非計時或帳單）。
 - **「不懂 Rust 也沒關係」**：只對「讓 agent 寫、自己不必逐行讀」的工作成立。一旦要自己 debug 編譯錯誤或 lifetime 問題，還是需要語言知識；這是他的團隊經驗，不是對照結果。
 - **用決策做 post-training**：需要自己的模型與訓練管線，個人用 Claude Code／Codex 做不到。
 
@@ -178,7 +179,7 @@ agent 產改動的速度一上去，CI 先倒。編譯慢的語言（Rust、C++�
 | 功能對等 50% → 60%，最終可達 99.99% | 講者自報；基準清單未公開（已被取代（2026-11-30）：專案有公開的[加權自評](https://github.com/storytold/photocraft/blob/main/docs/target-app-parity.md)，但講者的百分比用哪個口徑無法對應）；99.99% 是推測 |
 | star、Discord 規模 | 經 GitHub API、Discord API 部分核實（見回查表） |
 | 4,000 貢獻者、300 多個社群應用、四分之一使用者在 Linux | 講者自報，未核實 |
-| 每天 170 萬次下載 | 講者自報；GitHub release 數據遠低於此，**引用前要重查** |
+| 每天 170 萬次下載 | 講者自報；GitHub release 數據遠低於此，**引用前要重查**（已被取代（2026-12-24）：全組織加總後平均每天約 92 萬，同一數量級，但仍無法證實，見回查表） |
 | 藝術家用 agent 自己寫流程、反 AI 藝術家轉向 | 講者觀察的軼聞，沒有數據 |
 | Rust 缺陷率低 | 有 Google 一手資料，但限 Android 系統程式碼情境 |
 

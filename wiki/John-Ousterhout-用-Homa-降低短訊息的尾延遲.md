@@ -2,7 +2,8 @@
 title: John Ousterhout 用 Homa 降低短訊息的尾延遲
 description: 一則慢的協調訊息會讓整組 GPU 空等；拆解 incast、傳送端壅塞控制與 byte stream 三個成因，並標出 benchmark 只比 TCP 的邊界
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/eZ8WWZzoaR0-homa-end-tcp-ai-clusters
 published: 2026-09-17
 parent: "[[wiki/01.index]]"
@@ -42,7 +43,7 @@ Homa 是針對資料中心重新設計的傳輸協定，源自學生 Behnam Mont
 2. **接收端發 grant**（[13:29](https://www.youtube.com/watch?v=eZ8WWZzoaR0&t=809s)）。壅塞主要發生在通往接收端的最後一段下行鏈路，所以由接收端控制。傳送端只先送開頭幾個封包（unscheduled packets），其餘（scheduled packets）要等接收端分批發回的 grant。同時有十則訊息進來時，接收端不會全部放行，並優先放行較短的。
 3. **交換器的優先佇列**（[14:57](https://www.youtube.com/watch?v=eZ8WWZzoaR0&t=897s)）。資料中心交換器每個 egress port 通常有八個 queue。Homa 動態指定封包進哪一個：長訊息堆在最低優先的 queue，短訊息走較高優先的 queue，越過已經在排隊的封包。
 
-Ousterhout 自己寫了 Linux kernel module，放在 [GitHub](https://github.com/PlatformLab/HomaModule)，演講當時正在走併入 kernel 上游的流程。
+Ousterhout 自己寫了 Linux kernel module，放在 [GitHub](https://github.com/PlatformLab/HomaModule)，演講當時正在走併入 kernel 上游的流程。到 2026-12-24 還沒併入：[2026-12-15 送出的第 21 版](https://patchwork.kernel.org/project/netdevbpf/cover/20261215214635.67984-1-ouster@cs.stanford.edu/)被標為要求修改。作者在[該版說明](https://patchwork.kernel.org/project/netdevbpf/cover/20261215214635.67984-1-ouster@cs.stanford.edu/mbox/)裡寫，這批只是約 8,000 行的精簡版（完整版約 20,000 行），效能和 TCP 差不多，其餘要等它被接受後才分批送。所以等到第一版進主線也得不到演講裡的尾延遲改善，要試仍得用 GitHub 上的模組。
 
 ## Benchmark 說了什麼
 
@@ -60,6 +61,7 @@ Ousterhout 自己寫了 Linux kernel module，放在 [GitHub](https://github.com
 - **利益關係**：Homa 出自講者的實驗室，kernel module 是他本人寫的。他說自己從 Stanford 半退休，好把全部時間花在 Homa（"Homa is basically my life mission right now"）。這是開源研究專案，沒有商業產品。
 - **benchmark 範圍窄**：單一 workload、講者自己調校用的測試，只和 TCP 比。閱讀頁指出圖上沒有量化對 RoCE 的優勢，也不能推成 AI 應用端到端快 13 倍；只有短訊息的等待落在關鍵路徑上時，傳輸層的改善才會變成 GPU 時間。
 - **趨勢是預測**：「短訊息的比重會繼續增加」他自己說要看接下來一兩年。現場舉手不是量測。
-- **實作缺口**：閱讀頁補充，kernel module 的 README 寫明 SIGCOMM 論文裡的 incast 最佳化尚未實作，要做大型 incast 測試的團隊請先聯絡維護者；incast 正是這場的核心情境。Homa 的 API 也和 TCP socket 不同。上游進度以 repo 與 kernel 文件為準。
+- **實作缺口**：閱讀頁補充，kernel module 的 README 寫明 SIGCOMM 論文裡的 incast 最佳化尚未實作，要做大型 incast 測試的團隊請先聯絡維護者；incast 正是這場的核心情境。Homa 的 API 也和 TCP socket 不同。
+- **試用前先對環境**：[README](https://github.com/PlatformLab/HomaModule)（2026-12-24 查）寫主分支在 Linux 6.17.8 開發，RHEL 8 與 9.5 有持續回補的分支，其他版本多半未測；已知可用的網卡只列 Mellanox ConnectX-4／5／6 與 Intel E810。API 也還在變，2026-12 才改過 `sendmsg` 的呼叫方式，README 也說上游審查很可能帶來更多變動，現在寫的整合程式要預留修改。
 
 [[Philip-Kiely-coding-agent-的推論成本]] 從 GPU kernel 的角度給了同方向的提醒：單一環節變快要通過端到端效能檢查才算數，可接在這場「13 倍不等於應用快 13 倍」之後讀。[[Harshul-Jain-與-Parv-Khatri-自架-LLM-要會說不]] 處理的是推論服務入口的 request 排隊，和這場的封包排隊在不同層，兩場都把排隊當成尾延遲的來源。跨場對照見 [[AI-Engineer-演講精華-模型訓練與基礎設施]]。

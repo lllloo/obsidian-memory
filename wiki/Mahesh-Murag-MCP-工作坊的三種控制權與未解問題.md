@@ -2,7 +2,8 @@
 title: Mahesh Murag MCP 工作坊的三種控制權與未解問題
 description: 2025 年初的 MCP 工作坊：tools、resources、prompts 各由誰控制、sampling 與遠端授權怎麼設計，與當時未解的信任、觀測與探索
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/kQmXtrmQ5Zg-building-agents-with-mcp
 published: 2025-03-02
 parent: "[[wiki/01.index]]"
@@ -50,6 +51,8 @@ Murag 沿用 Anthropic〈Building Effective Agents〉的定義，把 agent 說�
 
 被問到接多少 server 算上限（[46:39](https://www.youtube.com/watch?v=kQmXtrmQ5Zg&t=2799s)），Murag 說當時的模型大約 "good up to like fifty or a hundred tools"，Claude 依他的經驗可以到 "a couple hundred"。再多就要換做法：做一個搜尋工具的工具（對工具庫做 RAG、fuzzy 或關鍵字搜尋），或把工具分組、依任務逐步揭露，不要全部放進 system prompt。
 
+2026-12-24 查到的現況：Anthropic 文件給的門檻比他的經驗值低，可用工具超過 30–50 個，Claude 選對工具的能力就下降；「搜尋工具的工具」已是 API 內建的 [tool search](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)，[Claude Code](https://code.claude.com/docs/en/mcp#scale-with-mcp-tool-search) 也預設用它延後載入 MCP 工具，多數人不必自己做這一層（官方文件一手，門檻未附測試條件、只針對 Claude）。
+
 ## Sampling 與 composability
 
 - **Sampling**（[53:01](https://www.youtube.com/watch?v=kQmXtrmQ5Zg&t=3181s)）：server 反過來請 client 代跑一次 LLM 推論，自己不必接模型。server 可以建議模型偏好、system prompt、temperature、token 上限，要不要照辦由 client 決定，所以模型選擇、隱私與成本仍在應用程式手上。Murag 說這個功能 "underutilized"。
@@ -73,6 +76,8 @@ Murag 沿用 Anthropic〈Building Effective Agents〉的定義，把 agent 說�
 
 server 握有 token 又能寫入，所以使用者得自己挑信任的 server。
 
+其中兩題在 2026-07-28 版規格已有答案。權限提升有了 [step-up 流程](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization#step-up-authorization-flow)：權限不足時 server 回 `insufficient_scope`，client 再申請範圍較大的 token，所以可以先給最小權限（規格用詞是 SHOULD，各 client 是否實作要另查）。[Tool annotations](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) 已進規格，但 client 必須把不受信任 server 給的標註當成不可信，不能拿「唯讀」標註當安全邊界。
+
 ## Registry 與探索
 
 Murag 形容當時找 server 的狀況 "kind of a mess"：官方、夥伴與社群的 server 散在各處。提案中的官方 registry API 是一個託管的 metadata 服務，架在 npm、PyPI 之上，記錄 server 在哪、用哪種 transport、誰做的、是否驗證過、各版本的能力。他說還在開發中。
@@ -83,11 +88,14 @@ Murag 形容當時找 server 的狀況 "kind of a mess"：官方、夥伴與社�
 
 中期清單（[1:41:25](https://www.youtube.com/watch?v=kQmXtrmQ5Zg&t=6085s)）：stateful 與 stateless 連線之爭、streaming、namespacing（裝了多個 server 會有同名工具）、elicitation（server 主動向使用者要資訊）。
 
+2026-12-24 查到的現況：官方 [MCP Registry](https://modelcontextprotocol.io/registry/about) 已上線但仍是 preview，可能有不相容變更或資料重置，且不收私有 server，企業要自架。網域探索的後續是 Server Cards，[提案已定案](https://modelcontextprotocol.io/seps/2127-mcp-server-cards)、[擴充仍列 Beta](https://modelcontextprotocol.io/extensions/overview)。公開 server 的登錄與查詢可以用了，「agent 自己到網域找 server」還不宜當成必備機制（官方文件一手）。
+
 ## 強度與限制
 
 - 講者是 Anthropic 員工，介紹自家主導的協定；示範用的 mcp-agent 是合作夥伴的框架。
 - 工具數上限（fifty or a hundred、a couple hundred）是個人經驗，沒有測試條件，勿引用為門檻。社群 server 數是口頭估計，同場後段他又說 "like one thousand"。
 - 分層 agent、agent 自行從 registry 裝 server、`.well-known` 探索，在這場都是設想或提案，沒有部署案例。
 - 這是 2025 年 2 月的內容，下列類別可能已過時，以官方規格為準：遠端 transport（當時示範用 SSE）、授權規格（當時是 draft）、registry 與探索機制、sampling 在協定裡的地位、連線是否有狀態、工具數上限的經驗值、client 與 server 的生態數字。
+- 對新設計影響最大的三項已有定論（2026-07-28 版規格，2026-12-24 查到）：**sampling 已棄用**，官方改建議直接接 LLM 供應商的 API，所以上面 sampling 加 composability 的分層設想不宜再當基礎；HTTP+SSE 也已棄用，遠端 server 用 Streamable HTTP（[棄用清單](https://modelcontextprotocol.io/specification/2026-07-28/deprecated)）；協定改為無狀態，移除 session 與 `initialize` 握手（[changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog)）。
 
 Murag 後來與 Barry Zhang 合講了〈Don't Build Agents, Build Skills Instead〉，見 [[Barry-Zhang-與-Mahesh-Murag-把領域專長包成-skill]]；那是同年 11 月的場次，把 MCP 定位成對外連線、skill 提供專長，可當這場的後續。同批的 [[David-Soria-Parra-MCP-在-agent-連接層的位置與路線圖]] 是一年多後協定維護方對同一批題目的說法，逐題對照見 [[AI-Engineer-演講精華-MCP-與-agent-平台]]。既有頁：[[Building-Effective-Agents-Anthropic]] 是 augmented LLM 與 orchestrator 模式的出處；[[MCP-無狀態化-2026-07-28]] 記錄 stateful／stateless 與 sampling 這兩題後來在規範層的處置。

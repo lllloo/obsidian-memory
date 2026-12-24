@@ -2,7 +2,8 @@
 title: Galletta 與 Felisola Caso 可信任財務分析 harness 五原則
 description: Monzo 兩位資料人用婚禮付款規劃示範財務分析 harness 的五原則：共識、一致、證據、問責、驗證，附 repo 核對與可搬做法
 created: 2026-11-19
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/ATMcd9tkhhc-stop-chatting-spreadsheets
 published: 2026-11-09
 parent: "[[wiki/01.index]]"
@@ -39,7 +40,7 @@ tags:
 
 - Galletta 自己正在籌備婚禮，他和未婚妻算帳時就對不上：她手上的是晚餐單價，他算的是晚餐之外還有兩項跟人數連動的費用。用晚餐單價乘以賓客數，只會正確算出帳單的一部分。這說明一個看起來合理的數字，可能在回答錯的問題。
 - repo 分成四個部分：起步指南、婚禮範例、harness 本體，以及存放自己作品的 `my/` 資料夾。參加者可以開空白工作區問自己的財務問題，也可以載入預先跑好的婚禮計畫。
-- Galletta 的比喻（逐字稿未標講者，但同一分鐘內說「像 Filipe 說的」，以第三人稱提到 Felisola Caso，故判為 Galletta；2026-12-18 審核更正）：這有點像「拿一張桌子教你怎麼做桌子」。他們認為現在難的不是 build，而是知道要用什麼方式處理問題；不懂原則就叫 Claude「幫我做一間百萬美元公司」，只是把結果交給運氣。
+- 講者之一的比喻（逐字稿未標講者，無法確定是哪一位；「像 Filipe 說的」出現在比喻之後，只能確定接下來百萬美元公司那段是 Galletta 說的）：這有點像「拿一張桌子教你怎麼做桌子」。他們認為現在難的不是 build，而是知道要用什麼方式處理問題；不懂原則就叫 Claude「幫我做一間百萬美元公司」，只是把結果交給運氣。
 
 ### 3. Shared domain：先面談，再出計畫（20:38–30:43）
 
@@ -134,14 +135,14 @@ tags:
 | 20,000 入帳和第三筆付款同一天 | **對得上**。README 範例的家人贈款日和第三筆付款的到期日都是 2027-05-29 | README §5 |
 | 模型來源 | 支援三種：Claude Code 登入（用量算進你的方案額度）、Anthropic API key、OpenRouter。只有 `harness/model/` 會 import provider SDK，harness 本體只用標準函式庫 | README §1、`SPEC.md` §1 |
 | 講者身分與 Agent Chip | **成立**。官方講者頁有兩人的職稱；Felisola Caso 的頁面寫他參與開發 Agent Chip（從 Slack 呼叫的內部 agent），隔天的 Monzo 場次也列在講者頁上 | [Galletta](https://ai.engineer/speakers/francesco-galletta)、[Felisola Caso](https://ai.engineer/speakers/felippe-felisola-caso) |
-| 聽眾說「`/btw` 的側問題最後會變成 session 的一部分」 | **和現行官方文件不符**。文件寫明 `/btw` 的問答「never enter the conversation history」：它可以讀整段對話但沒有工具，一次只回一則，要繼續可以 fork 成背景 subagent。聽眾的經驗可能來自早期版本，也可能是誤解，演講中沒有驗證 | [Claude Code interactive mode：Side questions with /btw](https://code.claude.com/docs/en/interactive-mode) |
+| 聽眾說「`/btw` 的側問題最後會變成 session 的一部分」 | **和現行官方文件不符**。文件寫明 `/btw` 是「without adding to the conversation history」：它可以讀整段對話但沒有工具，一次只回一則，要繼續可以 fork 成背景 subagent。不過側問題彼此不隔離：在終端機的 overlay 裡，新的 `/btw` 會看到最近 20 則 `/btw` 問答，直到清除或離開 Claude Code（2026-12-24 查閱，未實測）。聽眾的經驗可能來自早期版本，也可能是誤解，演講中沒有驗證 | [Claude Code interactive mode：Side questions with /btw](https://code.claude.com/docs/en/interactive-mode) |
 
 ## 證據強度與限制
 
 - **全部是個人軼事，沒有對照**：月結預算第四次出錯、master file、簡報範例污染、BI dashboard 被外部利害關係人抓錯、開車時同一段對話重來三次，都是講者單方面的經驗，沒有量化資料。
 - **數字都是示意或自報**：「超過十輪對話」是現場舉手調查；「agent 99% 會照指示做」是口頭估計，**勿引用為量測值**；「50 位 credit analyst」是假設情境；1% 和 5% 是在說明錯誤的代價。閱讀頁也特別註明 1% 不是實測失敗率。
-- **Monzo 實務沒有公開**：講者說原則和 Monzo 的做法一樣，但 production 實作沒有展示，被問到也改為預告另一場，Galletta 還提到有些內容受 IP 限制不能講。所以「這套原則在銀行內部 production 有效」是**自報**。
-- **工作坊 harness 是示範品**：講者自己說 UI 很粗糙、部分過度工程。repo 星數很少，最後 push 在演講前，看不出會持續維護。
+- **Monzo 實務沒有公開**：講者說原則和 Monzo 的做法一樣，但 production 實作沒有展示，被問到也改為預告另一場，Galletta 還提到有些內容受 IP 限制不能講。所以「這套原則在銀行內部 production 有效」是**自報**。[隔天那場](https://ai.engineer/talks/adfw3xJBx1o-bank-built-its-own-coding-agent-it)給了數字：Agent Chip 每天執行超過 1,800 個任務，占技術團隊已合併 PR 的 10% 以上。但那是 coding agent 的採用量，同樣是講者自報，不能當成財務分析五原則有效的證據。
+- **工作坊 harness 是示範品**：講者自己說 UI 很粗糙、部分過度工程。repo 星數很少，最後 push 是 2026-10-21，看不出會持續維護。這次 push 在會期（2026-10-12 至 10-14）之後，[加入了情境分析與一次改多個值](https://github.com/francescogalletta/aienyc-harness-workshop/pull/33)，所以 `main` 比現場用的版本新；想接近現場版本，取 2026-10-12 的最後一個 commit `bd5bef4`。
 - **適用範圍**：講者自己說這是針對財務這種高風險、需要信任的場景；內容大量產出這類用途不適用。
 
 ### 勿引用
@@ -156,7 +157,7 @@ tags:
 2. **把結果和程式版本綁在一起**。腳本輸出時一起印出腳本檔案的 hash，或 git 短 SHA，以及輸入檔路徑。下個月數字對不上時，先比對 hash，就能分出是輸入變了還是方法變了（對應 master file 事件）。
 3. **要求每個數字標出來源**。請 agent 輸出表格時加一欄「來源」，分成「你說的」「我推的」「查到的」「紀錄（對帳單）」，對話裡的「可能」「大約」這類限定詞要保留在表格裡。想要更強的保證，可以參考 repo 的 `provenance.py`，寫一個小檢查：回覆中每個數字都要出現在腳本輸出或輸入裡。
 4. **只設高訊號閘門**。讓 agent 把不確定的值展開成兩到三個情境並排呈現，你只在「要選哪個情境」和「要不要真的動錢」這兩個地方決定；算術和程式碼交給測試把關，不要逐筆核准。
-5. **題外話不要進主對話**。在 Claude Code 裡，用 `/btw` 問只需要讀現有對話就能回答的問題，依官方文件，問答不會寫進歷史；需要工具的題外話，就 fork 成背景 subagent，或另開 session。結論要併回主線時，自己明確地講一句，不要讓它無聲地混進去。
+5. **題外話不要進主對話**。在 Claude Code 裡，用 `/btw` 問只需要讀現有對話就能回答的問題，依官方文件，問答不會寫進歷史；要問互不相干的題外話時，先在 overlay 按 `x` 清掉前面的側問題，免得它們帶進下一題；需要工具的題外話，就 fork 成背景 subagent，或另開 session。結論要併回主線時，自己明確地講一句，不要讓它無聲地混進去。
 6. **規則一定要成立時，從文字搬到程式**。判準和講者一樣：這個 skill 會不會給別人用、錯了代價多大、同一個錯有沒有一再發生。三項都中時，與其在 skill 裡多加一段「如果使用者這樣做就回答那樣」，不如把條件寫成腳本裡的檢查、讓它直接失敗，或用 hook 在檢查點強制執行。
 7. **另派 reviewer，而且給它限制**。用一個 subagent 只讀「計畫、假設、最近的輸出」，不讀程式碼。請它最多提 3 個 challenge，依「會不會翻轉結論」排序，並規定它不准自己算數。每一條由你決定採用或駁回，駁回的要記下來，下一輪就不會重提。
 8. **判斷要不要自建工具，先數手動交接的次數**。如果你一再複製上一個聊天的內容、重新解釋背景、開新 session，同一串動作重複三到五次，就是做成工具的訊號；還沒到這個程度，就繼續用 skill 和 command。

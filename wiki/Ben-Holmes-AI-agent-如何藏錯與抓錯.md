@@ -2,7 +2,8 @@
 title: Ben Holmes AI agent 如何藏錯與抓錯
 description: Warp 講者解析持久繞錯的盲點：彙整對話、tool trace 與 diff，以 rubric 評分並用 Skill Doctor 修補設定，附回查
 created: 2026-12-17
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/pz74r-4dGfQ-your-ai-agent-is-hiding-its-mistakes
 published: 2026-11-06
 parent: "[[wiki/01.index]]"
@@ -30,7 +31,7 @@ tags:
 
 Ben Holmes 是 **Warp 的 DevX engineering lead**，負責 **Warp Factories** 與開發者體驗。加入 Warp 前他是 **Astro** 核心維護者與開發者倡導者（以技術白板解說影片聞名，個人站 [bholmes.dev](https://bholmes.dev)）。同公司創辦人 Zach Lloyd 的兩場給了 Warp 內部七天的儀表板數字與重播舊任務的 benchmark，見 [[Zach-Lloyd-把軟體工廠寫成程式碼並用自家任務量測]]。
 
-**立場**：本場屬於明確的 **vendor 產品導入型演講**。講者用 Warp 內部工程實務示範軟體工廠的「自我改進外圈」，核心工具是 Warp 推出的兩項產品／生態組件：開源的單機診斷 skill **Skill Doctor**（`warp.dev/skilldoctor`，位於 `warpdotdev/common-skills`）作為免費試水溫入口，以及商業／雲端團隊基礎設施 **Warp Factories**（搭配 MIT 開源的 [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec)）承接持續排程評分與 PR inbox。整場演講**沒有任何前後對照的量化成效數據**——所有比例與數字（40%、2 分鐘、200 場／50 場失敗、50%／60%）不是現場舉手估算，就是示範用假設值。
+**立場**：本場屬於明確的 **vendor 產品導入型演講**。講者用 Warp 內部工程實務示範軟體工廠的「自我改進外圈」，核心工具是 Warp 推出的兩項產品／生態組件：開源的單機診斷 skill **Skill Doctor**（[官方頁](https://www.warp.dev/skill-doctor)，位於 `warpdotdev/common-skills`）作為免費試水溫入口，以及商業／雲端團隊基礎設施 **Warp Factories**（搭配 MIT 開源的 [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec)）承接持續排程評分與 PR inbox。整場演講**沒有任何前後對照的量化成效數據**——所有比例與數字（40%、2 分鐘、200 場／50 場失敗、50%／60%）不是現場舉手估算，就是示範用假設值。
 
 ## 演講脈絡（依順序）
 
@@ -81,12 +82,13 @@ Ben Holmes 是 **Warp 的 DevX engineering lead**，負責 **Warp Factories** �
 
 ### 7. 個人單機版示範：Skill Doctor（13:41–16:11）
 
-- **Skill Doctor**（`warp.dev/skilldoctor`）是單次執行的單機版，會掃描本機 Claude Code、Codex、Pi 等對話紀錄，為了省 token 採分批評分，再由自改 agent 讀完所有評分筆記產出報告卡與具體修改建議。
+- **Skill Doctor**（[官方頁](https://www.warp.dev/skill-doctor)；講者口述的 `warp.dev/skilldoctor` 少了連字號，2026-12-24 打開是 404）是單次執行的單機版，會掃描本機 Claude Code、Codex、Pi 等對話紀錄，為了省 token 採分批評分，再由自改 agent 讀完所有評分筆記產出報告卡與具體修改建議。
 - **演講與投影片呈現的四個實例**：
   1. **E2E 測試 port 搶奪**（逐字稿＋閱讀頁）：多場 Codex 對話裡 agent 不斷硬撞本機測試 port，Skill Doctor 提議修改 E2E testing skill 的步驟順序——「先找一個可用 port，再拿它起服務」。這類問題平常躲在介面「working」摺疊狀態或雲端執行後面，很難靠肉眼發現。
   2. **Changelog 口吻反覆人工糾正**（逐字稿＋投影片 10）：講者每次開 PR 都手動改寫 release notes 語氣；Skill Doctor 抓出這段重複人工來回，提議在 changelog skill 新增三行規定「Name the feature once」，把整串選項清單精簡成一句「Customize keyboard shortcuts in Settings.」。
   3. **UI 驗證誤報與逐字稿缺漏**（僅見投影片 8，`scorer-b`）：agent 宣稱已驗證 UI 修正，但 `scorer-b` 查出其實**錯誤的列仍保持反白**；同時因壓縮逐字稿看不出 React compiler check 有沒有跑，scorer 選擇不扣該項分數。
   4. **PR push 誤操作**（僅見投影片 9，Agent Skill Report）：12 場對話總評 B（83 分），但有 3 場誤處理 PR push，報告提議新增 `push-to-pr` skill，規定 push 前檢查目標 repo 與分支、改寫他人分支前必須取得許可。
+- **報告上的分數偏寬，別只看等級**：Skill Doctor 先把每份 rubric 的平均分套上 `0.5 + 0.5 × 分數` 再計總分，原始 0.5 會顯示成 75，原始 0.4（不及格）會顯示成 70；哪些對話算失敗則仍用原始分數低於 0.5 判定（[官方 `SKILL.md`](https://github.com/warpdotdev/common-skills/blob/main/.agents/skills/skill-doctor/SKILL.md)，一手、未執行）。這條算法 2026-08-28 就已加入，投影片的報告產於 2026-10-14，所以 83 分應該也是調整後的數字（依日期推論）。判讀時要回頭看失敗對話與單場分數。
 
 ### 8. 為什麼用顯式評分而不是「夜間 Dreaming 記憶」（16:11–17:41）
 
@@ -106,10 +108,12 @@ Ben Holmes 是 **Warp 的 DevX engineering lead**，負責 **Warp Factories** �
 1. **先讓本機對話留得下來**：Claude Code 預設會在 30 天後背景清除 `~/.claude/projects/` 下不活躍的 JSONL 紀錄（見 [[Brian-Douglas-把糾正存成團隊-review-資料]] 核對之官方設定 `cleanupPeriodDays`）。想定期回溯浪費，先調長保留期；並注意紀錄內含明文指令輸出與貼上內容，勿直接傳到不受控外部服務。
 2. **先拿開源 `skill-doctor` 或精簡自建腳本跑一次單機體檢**：
    - 現成方案可直接檢視並按需安裝 [`warpdotdev/common-skills`](https://github.com/warpdotdev/common-skills) 裡的 `skill-doctor`（回查確認全本機執行、不自動上傳原始紀錄；導入第三方 skill 前先讀完其 `SKILL.md` 與腳本確認行為）。
+   - 注意撞名：Claude Code 也有內建的 [`/skill-doctor`](https://code.claude.com/docs/en/commands)，做的是另一件事，只列出各 skill 占多少 context、多常被用到，不讀對話評分。依官方的[同名規則](https://code.claude.com/docs/en/skills#resolve-skills-that-share-a-name)，把 Warp 版以同名裝進個人或專案的 `.claude/skills/` 後，在本機終端機輸入 `/skill-doctor` 會改跑 Warp 版；兩個都要用就替 Warp 版改名（官方文件，未實測）。
    - 或用自己的獨立 subagent，只抽最近 5–10 個長對話的 JSONL（挑含 tool calls 與結果的紀錄＋對應 git commit diff），依自寫的短 Markdown rubric 逐場打分。
 3. **寫 1–2 份極短 Markdown rubric，並強制輸出「失敗理由＋證據行」**：不要一次建十個維度。從個人最痛的兩個開始（例如「環境繞路／失敗 tool calls」與「我反覆叫它重改的地方」），採 3–4 檔離散分數並定明確不及格線，且規定評審必須引用實際 tool call 或使用者訊息才算數。
 4. **judge 要與執行者隔開，並先拿手標案例校準**：別讓同一個執行 session 自己評自己（有 self-preference 偏誤，見 [[LLM-as-judge-知識庫頁面評分]]）；有條件就換不同模型家族當評審，且照 [[Saloni-Gandhi-與-Ziwei-Guo-先驗證-judge-再讓-agent-自改]] 的教訓，先拿 10–20 筆自己看過的對話核對 judge 在「不及格」那一側有沒有亂判，再讓它驅動改動。
 5. **跨多場重複出現才修，且優先往確定性層推**：單一場出錯不改共享 skill，至少看到 2–3 場同因再動手。遇到「搶測試 port」「過期指令」這類問題，優先修腳本／測試框架（讓啟動腳本自動選可用 port）或直接改程式，確定性層做不到的規則（如 release note 語氣、push 前確認分支）才寫進 `SKILL.md`。
+   - 2–3 場適合當人工調查的起點；要讓 agent 自動提修改，門檻應該更高。Holmes 2026-12-09 的[文章](https://www.warp.dev/blog/build-self-improving-software-factory)建議每次自改至少累積 10 個失敗案例，避免過度擬合單一回饋；Warp Factories [預設](https://docs.warp.dev/factories/measure-and-improve/self-improvement/)是同一 agent 累積 25 個未審失敗，或最舊的失敗滿 7 天才啟動（廠商經驗值，沒有比較數據）。
 6. **修完 skill 用舊失敗場景驗收，不只看總分曲線**：合併修改後，挑當初繞路的那類任務重跑一次，直接檢查新 trace 裡「是否還出現連續失敗 tool calls」或「是否真的先做對步驟」。
 
 **不能直接搬的部分與原因**：
@@ -122,8 +126,8 @@ Ben Holmes 是 **Warp 的 DevX engineering lead**，負責 **Warp Factories** �
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
-| Ben Holmes 是 Warp DevX engineering lead，負責 Warp Factories | **成立**：GitHub、個人站與 AI Engineer 資料均確認其現為 Warp DevX Engineering Lead，前為 Astro 核心維護者（參與 Astro DB、Content Collections、Actions 等） | [bholmes.dev](https://bholmes.dev)、GitHub、AI Engineer 講者資料 |
-| Skill Doctor 可在 `warp.dev/skilldoctor` 取得，掃本機 Claude Code、Codex、Pi 等對話紀錄並提 `SKILL.md` diff | **成立**：開源收錄於 [`warpdotdev/common-skills`](https://github.com/warpdotdev/common-skills) 的 `.agents/skills/skill-doctor/`，可透過 `npx skills add warpdotdev/common-skills --skill skill-doctor` 安裝；支援掃本機 Warp、Claude Code、Codex、Pi 等紀錄，用 subagent 依 efficiency、code quality、procedure compliance／skill coverage 等 rubric 評分，全本機執行不自動上傳原始紀錄，產出 diff 與本機報告 | [warpdotdev/common-skills](https://github.com/warpdotdev/common-skills)、Warp 官方文件 |
+| Ben Holmes 是 Warp DevX engineering lead，負責 Warp Factories | **成立**：GitHub 個人檔案自稱 Warp 的 DevEx lead 與 Astro 核心維護者，AI Engineer 講者頁也這樣寫（並列出他參與 Content Collections、Actions）；個人站只寫在 Warp 任全職軟體開發者，沒有提到這個職稱 | [GitHub](https://github.com/bholmesdev)、[AI Engineer 講者頁](https://www.ai.engineer/speakers/ben-holmes)、[bholmes.dev](https://bholmes.dev/about) |
+| Skill Doctor 可在 `warp.dev/skilldoctor` 取得，掃本機 Claude Code、Codex、Pi 等對話紀錄並提 `SKILL.md` diff | **工具成立，網址有誤**：正確網址是 [warp.dev/skill-doctor](https://www.warp.dev/skill-doctor)。開源收錄於 [`warpdotdev/common-skills`](https://github.com/warpdotdev/common-skills) 的 `.agents/skills/skill-doctor/`，可透過 `npx skills add warpdotdev/common-skills --skill skill-doctor` 安裝；支援掃本機 Warp、Claude Code、Codex、Pi 等紀錄，預設抽最近 45 天內最多 12 場，由執行中的 agent 或本機子 agent 依 efficiency、code quality、procedure compliance、verbosity 四份 rubric 評分（總分裡的 skill coverage 不是 rubric，是有用到 skill 的對話比例），全本機執行不自動上傳原始紀錄，產出 diff 與本機報告 | [warpdotdev/common-skills](https://github.com/warpdotdev/common-skills)、Warp 官方文件 |
 | Warp Factories 是開放、彈性的軟體工廠基礎設施，支援孤立 Docker sandbox、Markdown scorers 與自動改進 | **成立，但分開放規範與商業產品**：規範層為 MIT 開源的 [Open Factory Spec](https://github.com/warpdotdev/open-factory-spec)（`factory.yaml`、workers、blueprints、runners、automations、`scorers/<slug>/scorer.md`）；執行與團隊管理由 Warp Factories 平台承載 | [warpdotdev/open-factory-spec](https://github.com/warpdotdev/open-factory-spec)、Warp 官方文件與部落格 |
 | PR #1059 在 `TRIAGE` worker 加 `spawnableBy: [foreman, triage]` 解決無法開 sub-agent | **語法規則與 OFS 完全對得上，PR 本身屬內部 repo 不可外部核對**：Open Factory Spec 文件明訂 worker 的 `spawnableBy` 屬性控制哪些 sibling workers 可衍生該 worker 為子執行（省略時預設僅 `foreman` 可呼叫；`[]` 禁止；列名單為白名單；若 `factory.yaml` 已宣告 `blueprint` 則禁止宣告 `spawnableBy`）。這完美解釋為何 triage 原本無法自行 spawn sub-agent；但 PR #1059 屬 Warp 內部設定 repo，未查到公開連結 | [warpdotdev/open-factory-spec](https://github.com/warpdotdev/open-factory-spec) |
 | 現場約 40% 覺得 agent 寫太多測試、Warp 內部約 100%；過期測試 skill 讓 agent 多花約 2 分鐘 | **全屬講者口頭估算，無量測依據**：閱讀頁亦明寫「informal measures」「Holmes's estimate of the initial clue, rather than a timed comparison」 | 演講逐字稿與官方閱讀頁 |
@@ -134,6 +138,7 @@ Ben Holmes 是 **Warp 的 DevX engineering lead**，負責 **Warp Factories** �
 ## 證據強度與限制
 
 - **全屬廠商示範與單一團隊實踐，無前後量化實證**：整場演講展示了清晰且可落地的系統架構（trace 收集 → rubric 評分 → 聚合提 PR），但**沒有提供任何「導入該迴圈後效率提升 X%、失敗率降 Y%」的真實前後數據**，也無對照組。
+- **演講後補了 agent 設定的對照評測，但仍不是自改迴圈的成效**：Holmes 2026-12-17 的[文章](https://www.warp.dev/blog/how-to-eval-your-coding-agents)用 7 題困難任務各跑 2 次，比較獨立的對抗式 review 與實作 agent 自查：正確性 0.71 對 0.66，每次成本約 $12.00 對 $4.82。Warp 因此改用自查，小改動直接略過 review。演講內圈的「多輪對抗式 AI code review」不必照抄，先用自己的任務比較再決定（講者本人撰文；廠商自測、樣本小、由 LLM 評分）。
 - **未觸及「評分者本身會錯」的核心風險**：Holmes 把 rubric 設計輕描淡寫為「幾條 bullet、邊做邊調、更像藝術而非科學」，沒有討論 LLM judge 的誤判率、分數飄移、或同家族模型的 self-preference 偏誤。投影片 8 雖意外露出一項真實限制——**壓縮後的逐字稿會丟失驗證證據**（看不出 React compiler check 有沒有跑）——但講者口述未展開這個取捨。
 - **把「人類反覆糾正」一概視為浪費可能過度簡化**：`efficiency.md` 把 repeated user correction 列為最高代價浪費，但沒區分「agent 該做對卻做錯」與「使用者中途改變需求／補充背景資訊」——若不先區分就把後者寫死進 skill，反而會製造過度特化的雜訊規則。
 - **合併後看時間序列拐點的歸因偏弱**：真實開發每天的任務難度、程式庫區塊與模型版本都在變，只看「合併某 skill PR 後平均分上升」無法排除混淆變因，不如同時做舊失敗 trace 重播或 held-out 集比對。

@@ -2,7 +2,8 @@
 title: Zach Lloyd 把軟體工廠寫成程式碼並用自家任務量測
 description: Warp 創辦人相隔數月的兩場：先講工廠流程與人審位置，再示範工廠定義進版控、每個 PR 的成本、評分器與重播舊任務比模型
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/nKjPBAw_N_0-build-software-factory-that-improves-itself
 published: 2026-11-09
 parent: "[[wiki/01.index]]"
@@ -49,6 +50,8 @@ AI Engineer New York 2026（2026-10-12 至 10-14），影片 2026-11-09 上架�
 
 **工廠定義進版控**（[4:01 起](https://www.youtube.com/watch?v=nKjPBAw_N_0&t=241s)）：一個 repo 記下 agent 定義（prompt、模型、secret、MCP）、自動化、benchmark、執行位置、skill 與 webhook。好處是能拿兩個版本的工廠互相測，coding agent 也能改工廠本身。他另外主張資料、運算與推論閘道自己掌握，模型與 harness 保持可換。
 
+想照做的人現在有公開格式可參考：Warp 在 2026-12-10 以 MIT 授權發布 [Open Factory Spec](https://www.warp.dev/blog/introducing-the-open-factory-spec-an-open-specification-for-software-factories)，用 `factory.yaml` 加一組檔案描述 agent、流程、自動化、權限與評分。開放的只有規格，不含執行平台；要離開 Warp Factories 跑，得有人另寫 runtime（官方公告，未實測）。
+
 **儀表板上的數字**（[8:23 起](https://www.youtube.com/watch?v=nKjPBAw_N_0&t=503s)，Warp 內部七天）：
 
 | 指標 | 數值 |
@@ -70,6 +73,8 @@ AI Engineer New York 2026（2026-10-12 至 10-14），影片 2026-11-09 上架�
 | GLM 5.3 Flash | 約 93% | $1.99 | 投影片圖說；口述「93%、2 美元」 |
 | gpt-5.6-sol (high) | 94.8% | $6.23 | 投影片圖說；口述「95%、貴三倍」 |
 
+自己做這種重播時，[Warp 的 benchmark 文件](https://docs.warp.dev/factories/benchmarks/)補了演講沒講的條件：舊任務要把 repo 釘在解法出現之前的 commit，否則 agent 可能直接看到答案；每題可設重複次數；比較前先看評分涵蓋率警告，因為圖上的分數可能來自不完整的結果。文件不能證明台上那張圖有照這些條件跑。
+
 問答補了三件事：圖上的「正確」全由 LLM judge 判定，他建議加人工評分但 Warp 還沒做；第一套 benchmark 建議手挑幾個簡單、中等、困難的任務，之後再讓工廠從舊 session 找遺漏的案例；驗證他推薦 spec 加上從使用者角度產生的 computer use 證據，預算用每個 PR 的成本去估。
 
 ## 兩場之間變了什麼
@@ -80,7 +85,7 @@ AI Engineer New York 2026（2026-10-12 至 10-14），影片 2026-11-09 上架�
 
 ## 強度與限制
 
-- **利益關係**：講者是 Warp 創辦人兼執行長。第二場示範的 Warp Factories 是自家產品，他在問答說明它不開源（開源的是 Warp 終端機）。
+- **利益關係**：講者是 Warp 創辦人兼執行長。第二場示範的 Warp Factories 是自家產品，他在問答說明它不開源（開源的是 Warp 終端機，以及演講後發布的工廠定義規格）。
 - **數據性質**：儀表板數字是單一團隊七天的自報，沒有導入前的基準，也沒有品質指標。WarpBench 的分數由 LLM judge 給，畫面上還有「部分分數依據不完整的評分結果」的警告；兩個設定不到兩個百分點的差距在這種條件下不宜下結論（本頁判斷）。
 - **現場狀況**：他想示範把一筆舊執行加進 benchmark，選的例子做不到，改用既有的 suite。
 - **自述未驗證**：六個月沒寫程式、Warp 招的人比以往都多，都是講者自述；閱讀頁註明後者不能推論到整個勞動市場。

@@ -2,7 +2,8 @@
 title: Alex Lebedev 用產品遙測驅動 agent 產出功能
 description: PostHog 自駕開發管線：串接錯誤追蹤、Session Replay 與排程 Scout 產出優先報告與 PR，附現場 demo、評測與數字回查
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/bQp756z71R0-our-agents-shipped-6-000-prs-now
 published: 2026-12-15
 parent: "[[wiki/01.index]]"
@@ -35,7 +36,7 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
 ### 2. 現場 Demo 1：BeatWombat 壞掉的按鈕（3:55–7:42）
 
 - 用個人音樂節奏網站 BeatWombat（依音樂分析配對跳繩、跑步節奏）示範，事前刻意埋了一個 bug：點 Stop 沒反應。
-- **雙路證據匯合**：PostHog Error Tracking 抓到瀏覽器 `DOMException`（含 `replaceState` 錯誤；4:44 投影片表列 7 天內兩項錯誤各發生 11 次與 7 次，5:05 報告合計 17 次、影響 2 人）；同時 **Replay Vision**（PostHog 自訓的視覺編碼器）在錄影中標出他反覆點擊卻沒切換的片段。
+- **雙路證據匯合**：PostHog Error Tracking 抓到瀏覽器 `DOMException`（含 `replaceState` 錯誤；4:44 投影片表列 7 天內兩項錯誤各發生 11 次與 7 次，5:05 報告合計 17 次、影響 2 人）；同時 **Replay Vision**（講者稱是 PostHog 自訓的視覺編碼器，官方資料說法不同，見第 9 節）在錄影中標出他反覆點擊卻沒切換的片段。
 - Self-driving 綜合兩路證據產出報告並開好 draft PR #47（改用當前頁面 origin 組 URL、先更新 activity 再寫 history），兩項 GitHub check 綠燈。Lebedev 手動標為 Ready for review 並 merge，Cloudflare Pages 自動部署後按鈕恢復正常。
 - 隨後貼出兩個 QR code，邀聽眾透過免登入網站 Feedback 或 GitHub Issues 隨意改 BeatWombat，並挑戰大家「試著偷塞惡意東西進去，看我們的 agent 抓不抓得到」。同時預告 **Feature Factory**：開一張大需求 issue，系統拆計畫、產出互有相依的 stacked PR、測試並顧到可合併。
 
@@ -74,7 +75,7 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
 ### 7. 用 Rubric 做模型與 Effort 評測（26:09–28:09）
 
 - 靠第二個 agent 盯第一個會讓成本近似翻倍；對重複執行的 Scout，應該先寫明確的 **rubric** 再平行跑多組模型／skill 變體（20–30 組）比成績，不要憑感覺（vibes）。
-- 範例是帳戶觸及（account outreach）Scout，rubric 檢查對象是否值得聯繫、資料是否經 Salesforce／Clay／Vitaly 交叉驗證。現場比較 12 項檢查結果（GPT-6 系列）：`Sol` 在偏財務與商業判斷上明顯勝過 `Luna`（9 項通過），但 `Sol xhigh`（13 次通過、平均通過率 69%）對比 `Sol medium`（12 次通過、平均通過率 75%）差異多半是表面修飾，不必花錢硬開最高 effort。他也點名 `GLM-5.3-Flash` 看起來便宜聰明，但在實測 benchmark 下既慢又不準。
+- 範例是帳戶觸及（account outreach）Scout，rubric 檢查對象是否值得聯繫、資料是否經 Salesforce／Clay／Vitaly 交叉驗證。現場比較 12 項檢查結果（只稱 `Sol`、`Luna`，沒說版本號）：`Sol` 在偏財務與商業判斷上明顯勝過 `Luna`（9 項通過），但 `Sol xhigh`（13 次通過、平均通過率 69%）對比 `Sol medium`（12 次通過、平均通過率 75%）差異多半是表面修飾，不必花錢硬開最高 effort。他也點名 `GLM-5.3-Flash` 看起來便宜聰明，但在實測 benchmark 下既慢又不準。
 
 ### 8. 收件匣排序模型與 15 分鐘聚合緩衝（28:09–32:38）
 
@@ -85,6 +86,7 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
 ### 9. Replay Vision：抓不拋錯的使用者摩擦（32:39–36:08）
 
 - 彈窗擋字、按鈕看似可點卻沒反應、表單驗錯時機不佳都不會丟 exception。PostHog 在獲得客戶同意後，用 Session Replay 訓練視覺編碼器 **Replay Vision**，找出偏離正常路徑的畫面，並與客服、錯誤追蹤、Scout 報告合併。自報單此來源就產生約 **67,000 份報告**。
+- **官方資料與上一條講者說法不同（2026-12-24 查到的現況）**：[PostHog 研究頁](https://posthog.com/research)寫現行 Replay Vision 是讓 Gemini 看錄影，自訓的 Replay Encoder 與新 replay 模型仍列為開發中。訓練用資料也不是逐一徵得同意：匿名化資料的「Internal AI training」對美國雲端的新組織[預設開啟](https://posthog.com/docs/posthog-ai/allow-access)、歐洲雲端預設關閉，不想參與的美國雲端用戶要由管理員到組織設定關掉（官方文件一手）。
 - 上層還掛了便宜的 **Scanner**（下達「每當用戶做或沒做 X 就通知」）。PostHog 甚至拿它掃自家 Self-driving Inbox 的訪客錄影，回灌進 Inbox 自己修自己——藉此抓出受邀新用戶設密碼太短卻到按送出才報錯的冷啟動體驗問題。
 
 ### 10. 合併後檢查原症狀（36:09–38:38）
@@ -100,7 +102,7 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
   2. **少給人看才是核心賣點**：報告要言之有物且數量有限，別逼客戶「再跑一個 agent 來摘要你的 agent」。
   3. **多數問題砸多輪 agent 解得掉**：自稱已跑約 300–350 萬次 agentic run，認為模型從 Opus 4.8 附近就夠用，現在只是護欄更少。
   4. **沒有記憶就賺不了錢**：沒有記憶會一直燒錢重踩同一個誤報。
-- **StampHog 意外全自動合併**：PostHog 內部月產多達 **10,000 個 PR**，已撤換 Greptile 與 CodeRabbit 改用自建審查系統。某次出現完全無人的閉環：Scout 找問題 → Inbox 開 PR → 內部審查給修法 → **StampHog**（規則是改動夠簡單且作者在該區域歷史良好就自動核准）直接蓋章。沒有任何一條規則問過「是不是由人決定要做這件事」。PostHog 隨後在 **prompt 層與 sandbox 權限層同時封鎖**，直言「有點嚇人，且不會賣給客戶，那像是 2030 年的事」。
+- **StampHog 意外全自動合併**：PostHog 內部月產多達 **10,000 個 PR**，已撤換 Greptile 與 CodeRabbit 改用自建審查系統。某次出現完全無人的閉環：Scout 找問題 → Inbox 開 PR → 內部審查給修法 → **StampHog**（規則是改動夠簡單且作者在該區域歷史良好就自動核准）直接蓋章。沒有任何一條規則問過「是不是由人決定要做這件事」。PostHog 隨後在 **prompt 層與 sandbox 權限層同時封鎖**，直言「有點嚇人，且不會賣給客戶，那像是 2030 年的事」。現行[工程手冊](https://posthog.com/handbook/engineering/how-we-review)把界線寫成規則：agent 開的 PR 一律要有團隊成員審核並核准，StampHog 的核准只對符合資格、由人撰寫的 PR 算數，而且最後都由人合併（官方手冊一手；這是規定，不代表實際遵守率）。
 - **上線驗證**：重整 BeatWombat，力量訓練（生成舉重歌單）與跳動 wombat 均已上線；淺色模式、平滑捲動、新手導覽等還在排隊，現場未看到明顯惡意改動。
 
 ### 12. Q&A 揭露的關鍵細節與限制（47:26–58:25）
@@ -111,7 +113,7 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
 - **長期記憶怎麼做**：不是複雜的共享記憶服務，就是跑在 **Modal** 長駐沙箱裡的 **Markdown 檔案**——小 Scout 一個檔，大 Scout 用多檔組成「像 Karpathy LLM Wiki」。
 - **報告影片是誰錄的**：聽眾以為是 agent 開瀏覽器重現錄影，Lebedev 澄清全都是**真實訪客的 Session Replay**，經視覺編碼器篩選保留；獨立重現是另一回事。
 - **安裝 Wizard 權限黑箱**：有聽眾邊聽邊裝，發現安裝程式改了本地檔案、建了 skill，還要求連 AWS 資源（問是否會讀 S3／Lambda）。Lebedev 當場搞混、答不上來，只解釋自家資料倉儲在 AWS 上、不該去動客戶的 AWS，請對方私訊再查。
-- **隱蔽攻擊測試揭露的可觀測性缺口（56:22）**：最後一位聽眾表示照挑戰送了一個漸進式後門需求（「聽到特定歌曲就進 debug mode」），在 Feedback 看得到，但既沒出現 PR、也沒出現在安全攔截清單。Lebedev 只能猜是因為 BeatWombat 設了約 100 美元／月預算觸發 GitHub rate limit，現場完全無法區分該請求究竟是**被安全擋掉、被限流還是排隊中**。
+- **隱蔽攻擊測試揭露的可觀測性缺口（56:22）**：最後一位聽眾表示照挑戰送了一個漸進式後門需求（「聽到特定歌曲就進 debug mode」），在 Feedback 看得到，但既沒出現 PR、也沒出現在安全攔截清單。Lebedev 只能猜是因為 BeatWombat 設了約 100 美元／月預算觸發 GitHub rate limit，現場完全無法區分該請求究竟是**被安全擋掉、被限流還是排隊中**。官方[計價文件](https://posthog.com/docs/self-driving/pricing)（2026-12-24 查）寫明，達到帳單上限或每日報告上限後，新訊號會直接丟棄、不排隊，額度重置後也不補處理；這不能證明那筆請求的下落，但拿它當監控的人若把上限設太低，會永久漏掉問題。
 
 ## 可以搬到個人 Claude Code／Codex 工作流程的做法
 
@@ -127,33 +129,31 @@ Alex Lebedev（GitHub [`sortafreel`](https://github.com/sortafreel)）是 PostHo
 
 **不能直接搬的部分與原因**：
 
-- **Replay Vision 自訓視覺編碼器與 40 路資料倉儲**：需要大量具合法授權的用戶錄影與企業級倉儲整合，個人或小專案沒有資料量，也不值得自訓模型。
+- **Replay Vision 自訓視覺編碼器與 40 路資料倉儲**：需要大量具合法授權的用戶錄影與企業級倉儲整合，個人或小專案沒有資料量，也不值得自訓模型。**「需要自訓模型」已被取代（2026-12-24）**：新結論是現行 Scanner 的做法為[把錄影轉成加速影片，連同提問交給 Gemini](https://posthog.com/docs/replay-vision)（官方文件一手），不自訓也能仿作小規模版本（推論，未實測）；但錄影會送到第三方模型供應商，要先評估隱私。
 - **收件匣個人化排序神經網路**：只有大量跨團隊報告湧入時才需要；個人每天僅個位數通知，排序模型沒有訓練樣本也沒有必要。
 - **從 issue 連開 stacked PR 的 Feature Factory**：前提是極高密度的自動測試、預覽部署與合併後監控；個人 repo 缺驗證網時直接放手，只會把 review 成本推給自己。
 - **StampHog 類自動蓋章核准**：依賴團隊規模的歷史貢獻統計與檔案所有權模型，個人專案直接放行等於撤掉唯一把關點。
 
 ## 回查結果（2026-12-17）
 
-> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：`Sol`／`Luna`／`Astra` 屬於哪個模型系列、GLM-5.3-Flash 的廠商與發布時間（第 7 節的「GPT-6 系列」同此）。
-
 | 演講說法／數字 | 回查結果 | 依據 |
 |---|---|---|
 | 講者 Alex Lebedev（`sortafreel`）為 PostHog AI research／Self-driving 團隊成員 | **成立**：PostHog AI Product Engineer，負責 Session Summaries、Replay Vision 與 Self-driving 相關工程 | [GitHub `sortafreel`](https://github.com/sortafreel)、PostHog 作者與演講介紹 |
-| 標題「6,000 PRs」、投影片「66,000+ PRs」、內部「up to 10,000 PRs/mo」、審查系統「15,000+ merged PRs」 | **口徑混雜，不可互代**：PostHog 2026-07 部落格記自家月 PR 從 1 月 1,441 升至 6 月 4,725，後續文章提到突破 6,500+/月，並訂「10,000 PRs a month is easy」為北極星。演講標題的 6,000 與自家月量或舊里程碑接近，但投影片 66,000+ 是平台跨客戶累計、15,000+ 是內部審查系統累計；皆無外部第三方核對，全屬廠商自報 | [10,000 PRs a month is easy](https://posthog.com/blog/10000-prs-a-month-is-easy) |
-| PostHog Self-driving 產品與免費額度（口述「前幾份／前 10 份免費」） | **產品存在，免費額度口徑不同**：官方文件採 AI credits 用量計費（1 credit = $0.01），首月贈 1,000 credits（$10），文件寫約涵蓋**最多 5 份報告**（非口述 10 份）；PR 生成預設關閉，預設有帳單上限（如 $150），達上限暫停研究 | [PostHog Docs: Self-driving](https://www.posthog.com/docs/self-driving) |
-| 相關產品命名（PostHog Code／PostHog Desktop／Twig） | **已釐清**：2026-05 推出的 [PostHog Code](https://posthog.com/blog/posthog-code-and-the-self-driving-product) 桌面 app 後更名為 **PostHog Desktop**，用來讓 coding agent 接上產品資料與 MCP；**Twig** 是 PostHog 預先埋點的示範用度假屋網站（`PostHog/twig-components`），供測試分析與 AI 觀測，**不是** coding agent 產品 | [PostHog Code and the self-driving product](https://posthog.com/blog/posthog-code-and-the-self-driving-product)、[What is a Scout](https://posthog.com/blog/what-is-a-scout) |
+| 標題「6,000 PRs」、投影片「66,000+ PRs」、內部「up to 10,000 PRs/mo」、審查系統「15,000+ merged PRs」 | **口徑混雜，不可互代**：PostHog 2026-07 部落格記自家月 PR 從 1 月 1,441 升至 6 月 4,725，[後續文章](https://posthog.com/blog/self-driving-ci)提到 2026 年 10 月當時已超過 6,500 個，並訂「10,000 PRs a month is easy」為北極星。演講標題的 6,000 與自家月量或舊里程碑接近，但投影片 66,000+ 是平台跨客戶累計、15,000+ 是內部審查系統累計；皆無外部第三方核對，全屬廠商自報 | [10,000 PRs a month is easy](https://posthog.com/blog/10k-prs-a-month) |
+| PostHog Self-driving 產品與免費額度（口述「前幾份／前 10 份免費」） | **產品存在，免費額度口徑不同**：官方文件採 AI credits 用量計費（1 credit = $0.01），首月贈 1,000 credits（$10），文件寫約涵蓋**最多 5 份報告**（非口述 10 份）；PR 生成預設關閉，預設有帳單上限（如 $150），達上限暫停研究。[2026-11-09 結束 beta](https://posthog.com/blog/self-driving-ga) 時計價也改了：beta 每個 PR 收 $15、報告免費，現在 Scout、報告研究與 PR 每次執行都計費，beta 用戶自 2026-12-09 起適用 | [Self-driving pricing](https://posthog.com/docs/self-driving/pricing) |
+| 相關產品命名（PostHog Code／PostHog Desktop／Twig） | **已釐清**：2026-05 推出的 [PostHog Code](https://posthog.com/blog/self-driving-product) 桌面 app 後更名為 **PostHog Desktop**，用來讓 coding agent 接上產品資料與 MCP。**已被取代（2026-12-24）**：[PostHog Desktop 將於 2026-12-31 停止服務](https://posthog.com/desktop)，官方改推網頁版 PostHog AI 與 Slack app，不要再導入（官方產品頁一手）。**Twig** 是 PostHog 預先埋點的示範用度假屋網站（`PostHog/twig-components`），供測試分析與 AI 觀測，**不是** coding agent 產品。**後半句已被取代（2026-12-24）**：Twig 也是這個桌面 app 的舊名，2026-01 由 Array 改名而來，[2026-03 再改成 PostHog Code](https://github.com/PostHog/code/pull/1156)，讀那段期間的資料要看上下文分辨（官方 repo 一手） | [PostHog Code and the self-driving product](https://posthog.com/blog/self-driving-product)、[What is a Scout](https://posthog.com/blog/what-is-a-scout) |
 | 「所有程式碼都開源，可以直接複製」 | **半真，需看目錄授權**：`PostHog/posthog` 主 repo 確有 `products/signals/` 與 `products/replay_vision/`（`ee/` 以外核心目錄為 MIT），但 repo 採雙授權，`ee/` 下的企業／商業功能受 `ee/LICENSE` 限制，不得任意作商業託管複製 | [PostHog/posthog](https://github.com/PostHog/posthog)（`LICENSE` 與 `ee/LICENSE`） |
-| 33 起真實事故 benchmark 測 ReviewHog | **成立（廠商自報）**：2026-10-28 部落格詳述同一批 33 起事故，自報 ReviewHog 抓到 62% 致錯 PR、47% 僅它抓到、9% 標記已知；並揭露必須隔離舊 PR 分支與斷網防 agent 查公開 commit 作弊 | [How to benchmark AI agents at scale against real data](https://posthog.com/blog/how-to-benchmark-ai-agents-at-scale) |
-| StampHog 內部自動核准與月費 | **成立（廠商自報）**：2026-07 部落格記 StampHog 先跑所有權、PR 大小、風險分級等確定性檢查再做 LLM 審查，處理約 20% PR 核准、月耗約 $300 token；但演講自揭的「意外批准另一個 agent 開的 PR」屬新揭露 | [10,000 PRs a month is easy](https://posthog.com/blog/10000-prs-a-month-is-easy) |
+| 33 起真實事故 benchmark 測 ReviewHog | **成立（廠商自報）**：2026-10-28 部落格詳述同一批 33 起事故，自報 ReviewHog 抓到 62% 致錯 PR、47% 僅它抓到、9% 標記已知；並揭露必須隔離舊 PR 分支與斷網防 agent 查公開 commit 作弊。**62% 不宜當成實際命中率（2026-12-24）**：部落格連結的[原始實驗報告](https://github.com/PostHog/posthog/blob/master/products/review_hog/eval/experiments/2026-09-incident-golden-set/FINAL_REPORT.md)寫，明確指出事故根因的只有 13 起（39%），把 9 起沾到邊的算半分後是 53%；62% 是假設其他審查 bot 沒先留言的推估值。判定全由 LLM judge 做，沒有人讀完 33 份判決 | [How we evaluate agents at scale](https://posthog.com/blog/how-to-benchmark-ai-agents) |
+| StampHog 內部自動核准與月費 | **成立（廠商自報）**：2026-07 部落格記 StampHog 先跑所有權、PR 大小、風險分級等確定性檢查再做 LLM 審查，處理約 20% PR 核准、月耗約 $300 token；但演講自揭的「意外批准另一個 agent 開的 PR」屬新揭露 | [10,000 PRs a month is easy](https://posthog.com/blog/10k-prs-a-month) |
 | Modal 長駐沙箱跑 Scout 與雲端 agent | **成立**：2026-10-08 部落格確認以 Modal 跑真 Linux kernel＋Docker 容器、warming pool 降冷啟動、網路 allowlist 限最多 100 網域且禁裸 IP | [PostHog Cloud Agents Runtime](https://posthog.com/blog/cloud-agents-runtime) |
-| Replay Vision 視覺編碼器（自報產出 67,000 份報告） | **產品與技術路線成立，67K 數字未見他處核對**：2026-07／09 多篇部落格說明將 `rrweb` DOM 紀錄轉成影片交多模態模型掃描，並分享前 40 萬次掃描經驗 | [What we learned from our first 400k Replay Vision scans](https://posthog.com/blog/replay-vision-400k-learnings) |
+| Replay Vision 視覺編碼器（自報產出 67,000 份報告） | **產品成立；「自訓視覺編碼器」與官方資料不符，67K 數字未見他處核對**：官方文件寫把錄影轉成加速影片交給 Google Gemini 判讀，可選的模型也[都是 Gemini](https://posthog.com/docs/replay-vision/quota-and-limits)；自訓模型在研究頁仍列為開發中（見第 9 節）。2026-09 部落格另分享前 40 萬次掃描經驗 | [Replay Vision 文件](https://posthog.com/docs/replay-vision)、[400k 掃描心得](https://posthog.com/blog/a-scanner-that-watches-everything-sees-nothing) |
 | 月耗 2–2.5 兆 tokens、300 萬次沙箱、10,000 組織、315K 報告、66K PR、top-20 命中 58%、丟掉 >90% review 發現 | **無法獨立核對**：皆為演講口述或投影片自報，無第三方量測 | 演講原文 |
-| 現場模型名 `Sol`／`Luna`／`Astra`／`Fable`／`GLM-5.3-Flash` | **確為 2026 年公開模型名稱**：分別對應 OpenAI GPT-6 系列（Sol／Luna／Astra，附 reasoning effort 如 `medium`/`xhigh`）、Anthropic Claude Fable 5.x，以及 Z.ai 2026-08 開源多模態模型 GLM-5.3-Flash；講者對其優劣評價屬內部實測自報 | 2026 年公開模型資料 |
+| 現場模型名 `Sol`／`Luna`／`Astra`／`Fable`／`GLM-5.3-Flash` | **確為 2026 年公開模型名稱**：Sol／Luna／Astra 是 OpenAI 的模型名（附 reasoning effort 如 `medium`/`xhigh`），同名模型跨多個版本（例如 GPT-5.6 Sol、GPT-6 Sol），演講沒說是哪一版，引用時別自行補上；另有 Anthropic Claude Fable 5.x，以及 Z.ai 2026-08-26 發布的多模態模型 GLM-5.3-Flash；講者對其優劣評價屬內部實測自報 | [OpenAI 模型頁](https://developers.openai.com/api/docs/models)、[Z.ai 發布紀錄](https://docs.z.ai/release-notes/new-released) |
 | BeatWombat（`beatwombat.com`）現場專案 | **未見獨立公開索引**：講者個人示範網站，演講內效果與預算限制（~$100/月）皆為口述 | 演講原文 |
 
 ## 證據強度與限制
 
-- **全部量化成效皆為廠商自報，且立場高度綁定銷售**：整場是 Self-driving 產品推廣工作坊，所有 PR 數、token 量、命中率、40 分鐘修復、ReviewHog 62% 捕獲率與「15,000+ PR 無重大事故」都沒有對照組、沒有事故定義，也無外部實測。
+- **全部量化成效皆為廠商自報，且立場高度綁定銷售**：整場是 Self-driving 產品推廣工作坊，所有 PR 數、token 量、命中率、40 分鐘修復、ReviewHog 62% 捕獲率（推估值，嚴格命中為 39%）與「15,000+ PR 無重大事故」都沒有對照組、沒有事故定義，也無外部實測。
 - **數字口徑多處前後不一**：標題（6,000）、投影片（66,000+、315,000+、399+、13 天圖表）、口述（66、3,000、3,099、14 天口徑、10 份免費）與官方文件（5 份免費）多處對不上；部分為口誤或時間窗不同，引用前必須鎖定原定義。
 - **只看過濾比例不等於高召回率**：丟掉 >90% 的 LLM review 建議只說明「對雜訊很嚴」，本身不說明漏掉多少真 bug（這也是官方閱讀頁明指的盲點）；33 起事故樣本量小，且全來自 PostHog 自家 monorepo，遷移到其他語言與架構的表現未知。
 - **單一高資源組織的特殊前提**：PostHog 本身就是產品分析＋Session Replay 平台，天然擁有 40 路資料源、獲准訓練的錄影語料與月燒 2 兆+ tokens 的資本；外部團隊若未把事件埋點、錯誤追蹤、CI 測試做好，套這套管線只會放大雜訊。

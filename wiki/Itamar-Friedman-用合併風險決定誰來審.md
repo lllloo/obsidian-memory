@@ -2,7 +2,8 @@
 title: Itamar Friedman 用合併風險決定誰來審
 description: 把合併風險拆成損害、影響範圍與行為複雜度，另問能否退回，再和審查意見一起決定自動核准、人審或重開規格
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/u97zh6Rx8to-should-this-merge
 published: 2026-12-04
 parent: "[[wiki/01.index]]"
@@ -41,7 +42,9 @@ tags:
 - **中風險** → 人審 PR 或整個 work package。
 - **高風險或未知** → 擴大審查，必要時回頭看規格與實作計畫。逐字稿原話："Do not allow unknown. That's high risk."
 
-風險評估與審查意見兩條輸入彙整到團隊政策。示例中兩個同為 Medium 的 PR，只有一個能核准；差別不在風險維度，而在審查意見有沒有處理（處理可以是說明 reviewer 為何錯）。
+風險評估與審查意見兩條輸入彙整到團隊政策。示例中兩個同為 Medium 的 PR，只有一個能核准；他說差別不在風險維度，但沒點名是哪一項檢查造成的，只舉例團隊可以另外要求所有審查意見都處理過（處理可以是說明 reviewer 為何錯）。
+
+Qodo 已能把這套政策寫成條件式，例如沒有高嚴重度意見且 merge risk 為 low 才核准（[官方文件](https://docs.qodo.ai/governance/manage-workflows-in-git)，Beta，2026-12-24 查）。另有演講沒提的 [approval guards](https://docs.qodo.ai/governance/set-up-approval-workflows)，自建流程時值得照抄：指定的 repo、路徑或作者永不自動核准，優先於任何條件式。
 
 ## Work package 與自評偏差
 
@@ -51,4 +54,4 @@ agent 把一個功能拆成跨四個 repo 的九個 PR。小 PR 方便出事時�
 
 ## 強度與限制
 
-講者是 Qodo 共同創辦人，示範的是自家產品；沒有提供自動核准後的事故率或漏放率。三個維度如何合成總分沒有給公式，閱讀頁也註明這點。跨場對照見 [[AI-Engineer-演講精華-合併前的風險與權限]]。
+講者是 Qodo 共同創辦人，示範的是自家產品；沒有提供自動核准後的事故率或漏放率。這類數據可參考 Meta 的 [RADAR 論文](https://arxiv.org/abs/2605.30208)：自動審查 53.5 萬個以上 diff，revert 率是其他 diff 的 1/3，正式環境事故率是 1/50。但這是公司自評的 preprint，diff 先經低風險篩選、非隨機分派，不能解讀成比人審安全。三個維度如何合成總分沒有給公式，閱讀頁也註明這點。跨場對照見 [[AI-Engineer-演講精華-合併前的風險與權限]]。

@@ -2,7 +2,8 @@
 title: Ryan Lopopolo 人掌舵 agent 執行的 harness engineering
 description: OpenAI 講者主張產碼已不是瓶頸，工程師要把隱性標準寫成文件、lint、結構測試與審查 agent，並在需要的時刻才把要求送進 context
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/am_oeAoUhew-harness-engineering
 published: 2026-04-17
 parent: "[[wiki/01.index]]"
@@ -61,7 +62,7 @@ React 的例子（[25:15](https://www.youtube.com/watch?v=am_oeAoUhew&t=1515s)�
 
 - **結構**：從一個簡單的 app repo 改成有 750 個套件的 pnpm workspace，依業務領域與技術層切開，用套件隱私與依賴邊界、自訂 ESLint 規則強制共用工具與去重的 Zod schema（[34:31](https://www.youtube.com/watch?v=am_oeAoUhew&t=2071s)）。目的是讓多數改動在一個小子樹內就能理解。
 - **一致性**：併發上限 helper、ORM、語言、CI script 都只留一種寫法，agent 在每個角落需要重新取得的 context 就少。
-- **Garbage Collection Day**（[37:43](https://www.youtube.com/watch?v=am_oeAoUhew&t=2263s)）：三人團隊每人每天三到五個 PR，PR 大又重疊，merge conflict 很痛，PR 開著是因為在等人審。他要求每人每週五把這週看到的 slop 分類，寫成文件、失敗測試或 reviewer agent，讓同類問題不再出現。審查意見按角色（前端架構、可靠性、擴展性）分桶，每個角色一個 reviewer agent，每次 push 觸發，只回報 P2 以上的問題。
+- **Garbage Collection Day**（[37:43](https://www.youtube.com/watch?v=am_oeAoUhew&t=2263s)）：三人團隊每人每天三到五個 PR，PR 大又重疊，merge conflict 很痛，PR 開著是因為在等人審。他要求每人每週五把這週看到的 slop 分類，寫成文件、失敗測試或 reviewer agent，讓同類問題不再出現。審查意見按角色（前端架構、可靠性、擴展性）分桶，每個角色一個 reviewer agent，每次 push 觸發，只回報 P2 以上的問題。照搬時別只留每週一天的人工整理：他 2026 年 2 月的[原文](https://openai.com/index/harness-engineering/)寫，團隊曾每週五花 20% 工時手動清 slop，撐不住規模，後來改由背景 Codex 任務定期掃描偏離、開小型重構 PR，多數一分鐘內審完並自動合併（單一團隊自述）。
 - **回饋不必全收**：實作 agent 可以 acknowledge、defer 或 reject 任何回饋（[29:21](https://www.youtube.com/watch?v=am_oeAoUhew&t=1761s)）。要求每則留言都處理會壓垮它。
 
 ## 問答裡的幾個判斷
@@ -74,8 +75,9 @@ React 的例子（[25:15](https://www.youtube.com/watch?v=am_oeAoUhew&t=1515s)�
 
 ## 強度與限制
 
-- 講者是 OpenAI 員工，工作流程建在 Codex 上；「模型已和人同等」「程式碼免費」是立場宣示，沒有數據。
-- 全部做法來自單一小團隊的自述，沒有前後比數字；slop「一直減少」是口述印象。
+- 講者是 OpenAI 員工，工作流程建在 Codex 上；「模型已和人同等」「程式碼免費」是立場宣示，沒有數據。**已被取代（2026-12-24）**：OpenAI 是他演講當時的雇主，現職是 Google Cloud 的 Principal Engineer（[本人網站](https://hyperbo.la/contact/)），他後來的文章不宜當成 OpenAI 立場；其餘判斷不變。
+- 「模型夠好」要連同他後來的限定一起讀：2026-09-12 的[文章](https://hyperbo.la/w/aligned-to-whom/)說，他從來不滿意模型寫軟體的預設行為，靠 agent 產出維持長期一致性是 "a very unsolved problem"（本人意見，非量測）。
+- 全部做法來自單一小團隊的自述，沒有前後比數字；slop「一直減少」是口述印象。演講外有自報數字：他 2026-03-13 的[文章](https://hyperbo.la/w/agents-agents-agents/)寫，每人每天 3–5 個 PR 是沒用 Symphony（從 ticket 自動派工給 agent 的 orchestrator）時的產量，用了之後約每人每週 75 個；[OpenAI](https://openai.com/index/open-source-codex-orchestration-symphony/) 也說部分團隊前三週合入的 PR 增加 500%。兩者都只算 PR 數，沒有品質或 revert 率。
 - 750 個套件、5 到 10 個 skill、每人每天三到五個 PR 都是自報。
 - 勿引用：主持人介紹他每天花超過 a billion output tokens、「over $1,000」，是主持人的口頭估算。
 - 勿引用：token 三等分是他當場的粗估，用詞是 probably。

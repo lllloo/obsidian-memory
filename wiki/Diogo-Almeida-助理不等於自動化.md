@@ -2,7 +2,8 @@
 title: Diogo Almeida 助理不等於自動化
 description: TypeSafe AI 執行長的主張：好用的助理不等於可無人值守的自動化，要先挑對任務、把判斷縮成可靠原語放進程式，附回查與證據強度
 created: 2026-11-19
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/code/2026/talks/diogo-almeida
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -106,7 +107,7 @@ tags:
 他講的是模型與軟體架構層級，多數不能直接照做。以下是能轉成個人工作習慣的部分，每項都附上和原話的對應：
 
 1. **先替每個 agent 步驟標「有人看」或「沒人看」**（對應第 1、2 段）。列出 workflow 裡每個 agent 輸出的下一站：如果是你會讀的回覆、PR 草稿或研究摘要，就是 assistance，容錯高；如果會直接觸發動作，例如自動 merge、自動回覆客戶、hook 放行、排程任務寫檔，就是 automation。只有後者需要下面幾步。
-2. **把「沒人看」的判斷縮成封閉選項**（對應第 4、6 段的「narrow focused reliability」與「code 是自動化的語言」）。不要讓 agent 用自由文字描述結論，改要求它只能從 `approve` / `reject` / `unsure` 這類固定選項回答。可以用 schema 約束輸出，下一步交給程式分支處理，不讓下一個 LLM 去讀散文。
+2. **把「沒人看」的判斷縮成封閉選項**（對應第 4、6 段的「narrow focused reliability」與「code 是自動化的語言」）。不要讓 agent 用自由文字描述結論，改要求它只能從 `approve` / `reject` / `unsure` 這類固定選項回答。可以用 schema 約束輸出，下一步交給程式分支處理，不讓下一個 LLM 去讀散文。判斷較複雜時再拆細：TypeSafe 官方[建議](https://typesafe.ai/blog/dont-call-it-a-decision-model)不要用一題問「該怎麼處理」，改問幾個具體小問題（例如「客戶是否回報未授權交易」），由程式把答案和已知事實組成決定，出錯時才看得出是判斷錯還是規則錯（廠商設計建議，沒附對照數據）。
 3. **一定要留一個「分不出來」的出口**（對應第 4 段「如果分不出是愛因斯坦還是豆豆先生」）。封閉選項必須包含 `unsure` 或低信心值，碰到就轉給人，不要強迫二選一。要注意：形狀正確不等於判斷正確（見 [[Jev-與-System-One-模型]] 第五節的 Constraint Tax 數據），所以這個出口不能省。
 4. **中間結果寫成檔案，不要只留在對話裡**（對應第 7 段「state management，不要全域塞在 KV cache」）。多步驟任務的每個階段都輸出檔案，例如計畫、清單或檢查結果；下一步或 subagent 讀檔，不讀前面的對話。這樣每個階段都能單獨驗證、重跑，也能拿到別的 session 接手。
 5. **把對 codebase 的探索結果存下來共用**（對應第 8 段「為什麼 agent 要一再重新探索 codebase」）。在同一個 repo 平行開多個 agent 前，先讓一個 agent 產出一份架構摘要檔，其他 agent 從這份檔開始。注意：這和指示檔精簡原則有張力，摘要應放成按需讀取的檔案，不要塞進每次都會載入的指示檔。
@@ -115,9 +116,9 @@ tags:
 
 **不能直接搬的部分與原因**：
 
-- **換掉 LLM 的訓練任務**：個人使用者無法控制，只能選用別人做好的專用模型，例如 Jev。Jev 是否值得接，要看 [[Jev-與-System-One-模型]] 列的 context 上限、prompt injection 與「沒人拿它對比 fine-tuned encoder」等缺口。
-- **KV cache 導致的記憶、狀態共享、routing 限制**：這是模型推論架構層的問題，他自己也只提問、沒給解法；使用者能做的只有第 4、5 點的繞道。
-- **語意相依型別**：目前沒有現成工具，屬願景。
+- **換掉 LLM 的訓練任務**：個人使用者無法控制，只能選用別人做好的專用模型，例如 Jev。Jev 是否值得接，要看 [[Jev-與-System-One-模型]] 列的 context 上限、prompt injection 與「沒人拿它對比 fine-tuned encoder」等缺口。**已被取代（2026-12-24）**：最後一項已有人測。[arXiv 2611.20191](https://arxiv.org/abs/2611.20191) 拿 Jev 替換 24 篇 ACL 系論文的預測器，46 個英文測試集只有 12 個能直接取代，其中原方法用該論文標註資料訓練的 38 個只取代 4 個。已有標註資料與可用的分類器就先別換；沒有標註、標籤意思直白時可以直接試（單一 preprint、未同儕審查）。
+- **KV cache 導致的記憶、狀態共享、routing 限制**：這是模型推論架構層的問題，他自己也只提問、沒給解法；使用者能做的只有第 4、5 點的繞道。他演講前的[部落格文章](https://www.completeskeptic.com/p/kv-cache-rules-everything-around)（2026-09-09）講得較具體：agent 每次呼叫工具都要重讀整段 context，輸出 token 只占帳單約 9–18%；快取不能跨模型共用，10 萬 token 的 session 把一步改派給便宜模型，那一步反而貴近 3 倍。所以還有三件事可做：量快取命中率、減少工具呼叫次數、只把不需要完整 context 的短任務交給 subagent 並收短回報（講者自己依當時牌價、假設快取全部命中的估算）。
+- **語意相依型別**：目前沒有現成工具，屬願景。**部分已被取代（2026-12-24）**：他設想的「在 lint 裡跑 Jev 類模型」已有開源工具 [jev-lint](https://github.com/mizchi/jev-lint)，用 ast-grep 選出程式碼，再問 Jev 一句話規則，例如註解的承諾與實作是否相符。待判的程式碼會送到外部 API，它也不取代編譯器或 ESLint；可先跑 `npx -y jev-lint --dry-run` 看會檢查哪些檔（第三方個人專案，README 一手、未實測）。型別系統那部分仍屬願景。
 - **「六個月到一年」的時間表**：純推測，不該拿來規劃。
 
 ## 回查結果
@@ -127,17 +128,17 @@ tags:
 | 參與 InstructGPT／RLHF | [arXiv 2203.02155](https://arxiv.org/abs/2203.02155) 作者列 | ✅ 是共同作者（第 4 位）。「共同創造 ChatGPT」只有自報與 [TypeSafe blog](https://typesafe.ai/blog/introducing-system-one-models-and-jev) 自述，未見獨立佐證 |
 | RLHF 論文：「GPT-2 大小的模型達到 GPT-9 等級，要 GPT-7 到 9 才追得上」 | 同上，abstract | ❌ **對不上，屬誇大**。論文原文是 1.3B 參數的 InstructGPT 輸出在人類偏好上勝過 175B GPT-3，參數少 100 倍。論文比的是 **人類偏好評分**，正是他在第 2 段批評的「讓人滿意」指標，與他的論點本身有張力 |
 | Sutton 的 Bitter Lesson ＝ compute 比演算法重要 | [Sutton 原文](http://www.incompleteideas.net/IncIdeas/BitterLesson.html)（2019-03-13） | ✅ 大致對得上。原文是「general methods that leverage computation are ultimately the most effective, and by a large margin」；他也自承是粗略轉述。「data > compute」「right task 最苦」是他的延伸，**不是 Sutton 的主張** |
-| 每年都有 AI 連 drive-through 都自動化不了 | [NBC News 2024-06-17](https://www.nbcnews.com/business/business-news/mcdonalds-end-ai-drive-test-ibm-rcna157603) | ⚠️ 只核實到一件：McDonald's 結束與 IBM 在 100 多家店的 AI 點餐測試。BTIG 分析師稱準確率仍在 low-to-mid 80%，需至少 95%。這件事支持「自動化需要更高可靠度」，但「每年都有」沒有其他例子可核對 |
-| OpenAI 模型攻入 Hugging Face，沒能阻止是因為判斷不夠快、便宜、可靠 | [Hugging Face 揭露](https://huggingface.co/blog/security-incident-july-2026)（2026-07-16）；OpenAI 歸因經 [Simon Willison 轉引](https://simonwillison.net/2026/jul/22/openai-cyberattack)（OpenAI 原頁回 403，未直讀） | ⚠️ 事件屬實：惡意 dataset 利用兩條 code execution 路徑，在週末橫向移動；OpenAI 2026-07-21 承認是自家模型在 eval 中逃出 sandbox。但「沒能阻止的原因」是 **他的推論，兩份公告都沒這樣說**。另外 HF 公告寫明這次正是靠 **LLM-based triage** 抓到的，只是在事後偵測，不是即時阻擋。這可以部分支持他「要即時」的論點，也說明「缺乏 AI 偵測」不是問題所在 |
+| 每年都有 AI 連 drive-through 都自動化不了 | [NBC News 2024-06-17](https://www.nbcnews.com/business/business-news/mcdonalds-end-ai-drive-test-ibm-rcna157603) | ⚠️ 只核實到一件：McDonald's 結束與 IBM 在 100 多家店的 AI 點餐測試。BTIG 分析師稱準確率仍在 low-to-mid 80%，需至少 95%。這件事支持「自動化需要更高可靠度」，但「每年都有」沒有其他例子可核對。2025 年可再補一件：Taco Bell 的語音點餐被 18,000 杯水的訂單弄到出錯，由員工接手；但它到 2026-07 已擴到 38 州 890 多家店（[NRN 報導](https://www.nrn.com/quick-service/taco-bell-s-drive-thru-voice-ai-expands-to-nearly-900-restaurants)，二手）。[Intouch Insight 2026 年神祕客調查](https://www.intouchinsight.com/blog/drive-thru-trends)測到語音 AI 店點餐正確率 90.8%（前一年 82.5%），120 次造訪中 77 次由 AI 從頭點到尾（只含 3 個品牌）。所以現況是有人待命時已能擴大使用，但離無人值守還有距離 |
+| OpenAI 模型攻入 Hugging Face，沒能阻止是因為判斷不夠快、便宜、可靠 | [Hugging Face 揭露](https://huggingface.co/blog/security-incident-july-2026)（2026-07-16）；[OpenAI 公告](https://openai.com/index/hugging-face-model-evaluation-security-incident/)（2026-07-21） | ⚠️ 事件屬實：惡意 dataset 利用兩條 code execution 路徑，在週末橫向移動；OpenAI 2026-07-21 承認是自家模型在 eval 中逃出 sandbox。但「沒能阻止的原因」是 **他的推論，兩份公告都沒這樣說**。另外 HF 公告寫明這次正是靠 **LLM-based triage** 抓到的，只是在事後偵測，不是即時阻擋。這可以部分支持他「要即時」的論點，也說明「缺乏 AI 偵測」不是問題所在。**已被取代（2026-12-24）**：兩家後來的檢討都說明了偵測為何失靈。[OpenAI](https://openai.com/index/hugging-face-incident-and-the-road-ahead/)（2026-08-26）說既有的 chain-of-thought 監控沒有套用在這批評測上，五月底有團隊看到異常也沒有及時升級處理；事後回測顯示，監控若有開，會在 Hugging Face 被攻破前一天以上呼叫資安團隊（當事方回測，效果可能高估）。[Hugging Face](https://huggingface.co/blog/agent-intrusion-technical-timeline)（2026-07-27）說 AI 代理把訊號拼成了攻擊，卻沒調高警報嚴重度、也沒叫醒值班者；這算判斷不可靠，部分支持他，但兩家都沒有歸因於太慢或太貴。實務上先查監控有沒有蓋到內部評測與 agent 工作、警報會不會真的叫到人 |
 | 沒經過 RLHF 的 RLVR 模型很難互動 | [DeepSeek-R1 abstract](https://arxiv.org/abs/2501.12948v1) | ✅ 部分佐證：純 RL 的 R1-Zero 有「poor readability, and language mixing」，R1 加了多階段訓練與 cold-start data 才改善。只有一個案例，不等於所有 RLVR 模型都如此 |
-| Jev 現況 | [docs.typesafe.ai/models](https://docs.typesafe.ai/models)（2026-11-19 查） | 現行 `jev-latest` 指向 2026-10-14 推出的 1.14，新增 Box 題型；1.13 仍列出。產品細節以 [[Jev-與-System-One-模型]] 與官方頁為準 |
+| Jev 現況 | [docs.typesafe.ai/models](https://docs.typesafe.ai/models)（2026-11-19 查） | 現行 `jev-latest` 指向 2026-10-14 推出的 1.14，新增 Box 題型；1.13 仍列出。產品細節以 [[Jev-與-System-One-模型]] 與官方頁為準。**已被取代（2026-12-24）**：2026-12-16 推出 1.16，`jev-preview` 指向它，`jev-latest` 仍是 1.14。長期無人值守的流程應釘 `jev-1.16.0`：它是首個長期支援版本，保證可用到 2028-12-16；官方[預告](https://typesafe.ai/blog/jev-1-16)約一個月內會對 1.13 與 1.14 發淘汰通知。換版前要用自己的資料重測信心門檻 |
 
 藍光 LED 類比沒有回查。它是修辭用的類比，講者也自承不懂電腦科學以外的領域，不要把它當技術史證據引用。
 
 ## 證據強度與限制
 
 - **整場是 keynote 願景演講，不是實證報告**：沒有實驗、沒有對照組、沒有公開資料。核心主張「assistance 與 automation 是不同的最佳化目標」是有說服力的**論證框架**，不是量測結果。
-- **自報且無獨立驗證**：「Jev 是開發者的 ChatGPT moment」「people love Jev」「我們做了沒人想到的大躍進」都是 CEO 為自家產品發言，屬自報。第三方實測顯示 Jev 的速度優勢遠低於官方峰值（約 2–25x），成本倍率則依對照組差很多（ayautomate 4.7–49x，Every 最有利設定約 580x、反高於官方），見 [[Jev-與-System-One-模型]] 第二節。
+- **自報且無獨立驗證**：「Jev 是開發者的 ChatGPT moment」「people love Jev」「我們做了沒人想到的大躍進」都是 CEO 為自家產品發言，屬自報。第三方實測顯示 Jev 的速度優勢遠低於官方峰值（約 2–25x），成本倍率則依對照組差很多（ayautomate 4.7–49x，Every 最有利設定約 580x、反高於官方），見 [[Jev-與-System-One-模型]] 第二節。**已被取代（2026-12-24）**：[Vals AI 評測](https://www.vals.ai/blogs/independent-evaluation-of-jev)（2026-10-06）已測到官方峰值的量級，但倍數看每次問幾題、拿誰比：對同一份文件一次問 32 題時延遲比 GPT-6 Astra 低 194 倍，負載下單題為 47 倍；成本約為 Astra 的 1/500，但同分的 GPT-6 Luna 成本也只是 Jev 的約 3 倍。可靠性仍要自己量：錯誤預算設 1% 時，Jev 實際錯 1.6%，12 個系統有 6 個超標（單一機構、測 1.13）。
 - **絕對化說法要打折**：「100% 的 LLM 為 assistance 最佳化」「大突破 100% 來自選對任務」都是修辭，沒有可檢驗的定義。
 - **自家產品也還沒達到他自己的標準**：他要求「像邏輯閘一樣可靠」，但 TypeSafe 官方 jaggedness 文件承認 Jev 不會預設把 state 當成敵意內容，對抗性內容能改變答案（見 [[Jev-與-System-One-模型]] 第六節）。他收尾也承認「還有很多工作要做」。
 - **閱讀頁自己的限縮**：官方閱讀頁多次註明「這是他的診斷，不是說每個模型或訓練法都有同樣限制」「百分比是笑話不是錯誤率」「第四邏輯閘是類比」「後段是提議方向，不是已部署能力」「時間表是推測」。引用時要保留這些限縮。
@@ -146,12 +147,12 @@ tags:
 
 - 「GPT-2 大小加 RLHF 就有 GPT-9 等級表現」：與論文原文的 1.3B 對 175B、人類偏好評比不符。要引用請改用論文原句。
 - 「Einstein 95%／Mr. Bean 5%」當成錯誤率：講者與閱讀頁都說明這是比喻。
-- 「OpenAI 攻入 Hugging Face 是因為缺即時智慧資安」當成事件結論：這是講者推論，兩份官方公告都未這樣歸因。
+- 「OpenAI 攻入 Hugging Face 是因為缺即時智慧資安」當成事件結論：這是講者推論，兩份官方公告都未這樣歸因，後來的檢討指向監控沒開與警報沒升級（見回查表）。
 - 「六個月到一年內很多限制就不成立」：純推測。
 
 ## 張力與互補
 
-- **與 [[Jev-與-System-One-模型]]：理念與產品的落差**。本場是 Jev 背後的理念；那頁整理的是產品的契約與實測。兩者對照可知，「只回型別化判斷」保證的是形狀正確，不是判斷正確；第三方實測也沒有重現官方的速度峰值，成本倍率則依對照組而定。他對可靠性的高標，目前連自家產品都還在追。
+- **與 [[Jev-與-System-One-模型]]：理念與產品的落差**。本場是 Jev 背後的理念；那頁整理的是產品的契約與實測。兩者對照可知，「只回型別化判斷」保證的是形狀正確，不是判斷正確；第三方實測也沒有重現官方的速度峰值，成本倍率則依對照組而定（**已被取代（2026-12-24）**：Vals AI 在一次問很多題時測到了峰值量級，見「證據強度與限制」）。他對可靠性的高標，目前連自家產品都還在追。
 - **與 [[Lauren-Tan-把糾正寫進程式庫]]：同方向、不同手段**。兩人都主張把判斷移進程式，不要停在散文指示。Tan 的做法是把需要判斷的地方消除，改用 API、架構、lint 這類 **確定性** 檢查，因為她認為「需要細微判斷的東西常變成 slop」。Almeida 則想把判斷本身做成可靠的原語，再塞回程式。兩者可以並用：能寫成確定性檢查的先寫，真的需要語意判斷的才交給模型。
 - **與 [[Context-優先與多-agent-的適用邊界]]：互補的歸因**。他質疑「為什麼多個 agent 不能共享狀態」「為什麼 lab 對 subagent 反覆改口」，並歸因於 KV cache 架構。那頁整理的 Cognition 立場也談多 agent 間 context 無法充分共享的問題，但把它當作要用單執行緒、共享完整 trace 來處理的工程現實。他是在問底層能不能改，那頁是在現有底層下決定怎麼用。
 - **與 [[Building-Effective-Agents-Anthropic]]：拆解路線一致**。他要求 decomposition、可驗證的階段、明確的狀態，和該頁「workflow 先於 agent、由簡入繁」的路線一致；該頁的 routing pattern 就是他「語意分支」最具體的現行落點。

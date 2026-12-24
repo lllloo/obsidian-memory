@@ -2,7 +2,8 @@
 title: Lance Martin 舊提示讓新模型變貴變差
 description: 以約 50 張合成工單示範 prompt audit、快取排序與 hill climbing，另談 eval 設計、effort 起點與長時 agent 復原
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/ys6YQ2yfBpM-your-old-prompts-are-making-claude-worse
 published: 2026-11-07
 parent: "[[wiki/01.index]]"
@@ -27,7 +28,9 @@ tags:
 | 加強語 | be maximally thorough | 第一個答案已經夠好時仍多做工作 |
 | 互相矛盾的規則 | — | 舊模型會忽略其中一條；新模型 "often get confused"。投影片：植入一組矛盾規則掉 9 個百分點 |
 
-Claude Code 有兩個入口跑同一份 prompt audit（[2:50](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=170s)）：`/checkup` 用在 Claude Code 自己的設定，`/claude-api` 用在呼叫 API 的應用程式碼。它會掃工作目錄裡的 skill、工具與 prompt。指令寫法以官方文件為準。
+表中「叫模型思考」那一列，現在的後果不只是多花錢：要求模型把推理寫進輸出（`<thinking>` 或 scratchpad 區段、JSON 的 `reasoning` 欄位）可能讓請求以 `reasoning_extraction` 被拒，Opus 5 以後的 Opus、Sonnet 5.5 以後的 Sonnet、Haiku 5.5 與 Fable 5 系列都可能發生。官方的處理方式是改提示，不是換模型重試（[官方文件](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/categories)，未公布觸發率，2026-12-24 查）。
+
+Claude Code 有兩個入口跑同一份 prompt audit（[2:50](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=170s)）：`/checkup prompt-audit` 用在 Claude Code 自己的設定，`/claude-api prompt-audit` 用在呼叫 API 的應用程式碼，會檢查 skill、工具與 prompt。`prompt-audit` 不能省略：`/checkup` 是 `/doctor` 的別名，單打只會健檢安裝與設定。稽核先列出建議，使用者同意才改檔；`/doctor prompt-audit` 後面可加路徑縮小範圍（[官方文件](https://code.claude.com/docs/en/memory#audit-your-instruction-files)，未實測）。
 
 工單實驗模擬從 Opus 4.8 遷移到 Opus 5.5，逐一注入反模式再取平均當中間點（[3:49](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=229s)）。下表數字出自投影片圖說，講者口述只講方向：
 
@@ -39,11 +42,13 @@ Claude Code 有兩個入口跑同一份 prompt audit（[2:50](https://www.youtub
 
 閱讀頁的編輯補充：中間那個點值得量，因為一次同時換模型又清 prompt，只會得到一個結果，分不出兩個決定各貢獻多少。
 
-適用到哪一代模型，他在問答講得保守（[49:32](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=2972s)）：5.5 系列確定不需要這些句子；往回推到哪一代 "a little bit squishy"。skill 內有依目標模型調整的但書，遷到 Haiku 是否需要多一點明確指示，他說 "I don't know if that's true"。
+適用到哪一代模型，他在問答講得保守（[49:32](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=2972s)）：5.5 系列確定不需要這些句子；往回推到哪一代 "a little bit squishy"。skill 內有依目標模型調整的但書，遷到 Haiku 是否需要多一點明確指示，他說 "I don't know if that's true"。演講後 Anthropic 的〈[Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/)〉（2026-12-08）寫明：從 Opus 5 開始，模型不經提醒就會檢查自己的工作。
+
+該文也把稽核擴到 harness 程式碼，用 `/claude-api harness-audit` 檢查迴圈上限、subagent 等為舊模型寫的結構。只清提示會漏掉更貴的部分：在 44 張工單的示範上，每次工具呼叫都加審查模型使成本增約 89%，強制委派給專責 subagent 增約 55%。數字是廠商自己植入反模式量出來的，原文說只供示意。
 
 ## 二、把不變的內容排在前面，讓快取命中
 
-agent 每一輪只多一點新內容，其餘都是重複。cache read 的價格約為基礎 token 的十分之一，他提醒各模型不同、要查定價頁（[5:54](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=354s)）。快取是嚴格的前綴比對：投影片的例子是第 4 個位置的時間從 9:41am 變成 9:42am，可重用的前綴就從 8 個位置縮到 3 個，後面文字完全相同也沒用。
+agent 每一輪只多一點新內容，其餘都是重複。cache read 的價格約為基礎 token 的十分之一，他提醒各模型不同、要查定價頁（[5:54](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=354s)）。2026-12-24 查到的現況是新模型更低：Opus 與 Sonnet 的 5.5、5.6 版是基礎輸入價的 5%，Fable 5.1、5.2 是 2.5%，其餘仍是 10%（[官方模型總覽](https://platform.claude.com/docs/en/models/overview)）。命中與沒命中的單價因此差到 20 或 40 倍。快取是嚴格的前綴比對：投影片的例子是第 4 個位置的時間從 9:41am 變成 9:42am，可重用的前綴就從 8 個位置縮到 3 個，後面文字完全相同也沒用。
 
 排序由不變到常變（[6:58](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=418s)）：system 指示與工具定義（跨 session 共用）→ `CLAUDE.md` 與 memory（每個專案）→ session state → 逐輪增加的 messages。Claude Console 看得到應用的 cache hit rate；`/claude-api cost-optimize` 會找出哪裡打斷了前綴，也順便檢查 effort 與 prompt。
 
@@ -75,7 +80,7 @@ headroom 要讀實際題目才知道。80 分的 eval 看起來還有 20 分，�
 他承認 effort 連自己都覺得難懂（[38:45](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=2325s)）：
 
 - **有 eval**：讓 hill climber 從各模型的 low effort 搜起，直到分數低於 baseline。他試過 Haiku 4.5 low，明顯退步，所以圖上沒放。
-- **沒有 eval**：從強模型配 low effort 開始，他舉 Opus 5.5 low；不夠再調高。理由是許多人一開始就用 max，token 花得最兇。
+- **沒有 eval**：從強模型配 low effort 開始，他舉 Opus 5.5 low；不夠再調高。理由是許多人一開始就用 max，token 花得最兇。這是他的個人起點；[官方 effort 文件](https://platform.claude.com/docs/en/build-with-claude/effort)（2026-12-24 查）對 Opus 5.5、Opus 5.6 與 Sonnet 5.6 都建議從預設的 `medium` 起步，Sonnet 5.6 在 `low` 會較少檢查自己的工作。沒有 eval 時照官方起點較穩。
 - **原則的措辭**：18 分處他說強模型配低 effort "often cheaper and more performant"；[39:24](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=2364s) 講到 "more effective" 時當場改口成 "more token efficient and therefore cheaper"。答案是否更好要另外量。
 - **effort 不是 token 硬上限**（[51:13](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=3073s)）：簡單題在高 effort 下不會亂花；難的 coding 題在 extra high 或 max 會比 medium、low 多花很多 token 做驗證，結果卻差不多。他說手上沒有 eval 能佐證這段。
 
@@ -85,7 +90,7 @@ headroom 要讀實際題目才知道。80 分的 eval 看起來還有 20 分，�
 - **多級量表可以用**（[33:44](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=2024s)），條件是人能依規則分辨相鄰等級、重複評分變異低、跨模型可重現。judge 每輪都跑，他通常希望便宜的小模型就能做。
 - **兩兩比較**（[31:55](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=1915s)）：兩個網頁選比較喜歡的一個，比給單一網頁打 0 到 5 分容易，對人和模型都是。
 - **別只收某個模型答錯的題**（[32:49](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=1969s)）：他稱為 adversarial sampling。只收 Sonnet 5 答錯的題，換 Opus 5 可能全對，因為模型能力 "jagged"。留題的理由要換模型後仍成立：從第一原理、自己的直覺或正式資料判斷它難或重要。
-- **人先定義什麼算失敗**（[24:25](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=1465s)、[41:53](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=2513s)）：Hamel 給 `build-eval` 的回饋是先帶人看原始資料。Martin 同意，演講當時 skill 仍直接分析並建 eval，他說有一個 PR 要加中間的檢視步驟；現況以官方文件為準。
+- **人先定義什麼算失敗**（[24:25](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=1465s)、[41:53](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=2513s)）：Hamel 給 `build-eval` 的回饋是先帶人看原始資料。Martin 同意，演講當時 skill 仍直接分析並建 eval，他說有一個 PR 要加中間的檢視步驟。2026-12-24 的[公開版](https://github.com/anthropics/skills/blob/main/skills/claude-api/shared/evals/build-eval.md)有兩個必停的確認點：全部輸入要給人看過並同意，評分方式要讓人讀過幾個案例的完整對話才核准。流程裡沒看到「選題前先讀原始 trace」這一步，要自己做。
 - **飽和後補題**（[1:01:00](https://www.youtube.com/watch?v=ys6YQ2yfBpM&t=3660s)）：線上 evaluator 給正式 trace 打分，低分的成為離線 eval 候選，修好後轉成回歸測試。
 
 ## 長時 agent：session log 要活得比 sandbox 久
@@ -101,10 +106,10 @@ headroom 要讀實際題目才知道。80 分的 eval 看起來還有 20 分，�
 
 - **利益關係**：講者是 Anthropic 員工，介紹的 prompt audit、`build-eval`、hill climb 與 Managed Agents 都是自家產品或 Claude Code 內建 skill。
 - **工單實驗**：講者自建的合成資料，約 50 張；反模式是刻意注入後取平均，沒有真實流量。成本與正確率的精確數字只在投影片圖說。
-- **90% 與其他出處不一致**：口述與閱讀頁都寫成本降 90%。[[Claude-5-世代的指示精簡原則]] 先前回查他的部落格時記的是約五分之一成本；同日重讀[部落格](https://claude.dev/blog/automating-eval-design-and-hillclimbing)：全文沒有把 90% 用在成本上，成本只寫每張工單 4.6¢（Opus 4.8、預設 effort、原 prompt）降到約 1¢（Sonnet 5 low、改良 prompt），以及 held-out 工單上「about one fifth of the cost」；文中唯一接近 90% 的數字是 held-out 正確率 90.5%。4.6¢ 到 1¢ 換算約降 78%（本頁自行計算），所以演講的 90% 查無文字依據，成本數字以部落格的每張金額為準。**勿引用 90%。**
+- **90% 與其他出處不一致**：口述與閱讀頁都寫成本降 90%。[[Claude-5-世代的指示精簡原則]] 先前回查他的部落格時記的是約五分之一成本；同日重讀[部落格](https://claude.dev/blog/automating-eval-design-and-hillclimbing)：全文沒有把 90% 用在成本上，成本只寫每張工單 4.6¢（Opus 4.8、預設 effort、原 prompt）降到約 1¢（Sonnet 5 low、改良 prompt），以及 held-out 工單上「about one fifth of the cost」；文中接近 90% 的數字都是正確率，例如 held-out 的 90.5%。部落格寫的第一步是換到 Opus 5.5 low，與演講說的 Opus 5 low 不同。4.6¢ 到 1¢ 換算約降 78%（本頁自行計算），所以演講的 90% 查無文字依據，成本數字以部落格的每張金額為準。**勿引用 90%。**
 - **72% 是上限**：來自幾個原本沒用好快取的內部 harness。口述說表現沒有實質變化，圖說則記 LegalBench 的信賴區間整段在零以下，兩者有出入。
 - **66.1% 到 87.9%**：期間同時改了 skill、題目與 grader，分數上升不全來自 skill 變好。
 - **勿引用**：「舊提示從 Opus 4.5 開始失效」（他說是粗略測試、分界不精確）；「生成式 UI 的兩兩比較用 Elo 彙整」（他說 "something like an ELO score"，不確定）；「Haiku 需要較多加強語」（他說不知道是否為真）；「hill climb skill 可搬到 DSPy」（他沒用過 DSPy）。
-- **沒有給的東西**：最小資料集大小、train／test 比例、成本、品質、速度三個目標如何加權。
+- **沒有給的東西**：最小資料集大小、train／test 比例、成本、品質、速度三個目標如何加權。前兩項在公開的 skill 有部分答案（官方經驗法則，2026-12-24 查）：[第一個 eval](https://github.com/anthropics/skills/blob/main/skills/claude-api/shared/evals/build-eval.md) 用 15 到 100 個輸入，要 hill climb 就用 50 個以上或增加重複次數，25 題各跑 2 次的誤差約 ±14 個百分點；[切分](https://github.com/anthropics/skills/blob/main/skills/claude-api/shared/evals/eval-hillclimb.md)要隨機並依標籤分層，不可按基線分數挑題，題數太少就不切、結果只當方向參考。
 
 先前只靠機器字幕與部落格查證這場的紀錄在 [[Claude-5-世代的指示精簡原則]]，本頁補上官方閱讀頁與投影片數字。兩兩比較的說法要對照 [[LLM-as-judge-知識庫頁面評分]]：該頁查證時沒有找到「pairwise 勝過絕對評分」的存活證據，Martin 這裡給的是經驗、沒附數據。Managed Agents 的 session、harness、sandbox 三層在 [[Agent-Harness-Engineering-框架綜述]] 有依官方工程文整理的版本。跨場對照見 [[AI-Engineer-演講精華-模型變強後的-harness-與提示]]。

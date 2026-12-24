@@ -2,7 +2,8 @@
 title: Boris Cherny 讓 Claude Code 保持簡單通用的理由
 description: Claude Code 作者在 2025 年中回顧程式介面的演變，說明為何從終端機起步、少加 scaffolding，並示範問答、教工具、先規劃與給迭代目標
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/Lue8K2jqfKk-claude-code-evolution-agentic-coding
 published: 2025-07-05
 parent: "[[wiki/01.index]]"
@@ -54,13 +55,17 @@ SDK 的例子是事故分流：把 GCP log 用 pipe 餵給 `claude -p`，結果�
 
 1. **先問程式庫**。Anthropic 新進工程師第一天就學 Claude Code；他估計 onboarding 從兩到三週縮到大約兩天。他自己每週一站會前問 Claude「我上週出了什麼」，讓它翻 git commit。
 2. **教它用你的工具**（[12:51](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=771s)）。傳統編輯器要寫外掛；這裡只要讓它能跑那支 CLI，叫它執行 `--help`，再把學到的寫進 `CLAUDE.md`。成組的工具或需要串流時才用 MCP。
-3. **先探索、提計畫、等確認，再寫**（[13:53](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=833s)）。extended thinking 要放在它已經把相關內容拉進 context 之後；一開始就想多半只是浪費 token。
+3. **先探索、提計畫、等確認，再寫**（[13:53](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=833s)）。extended thinking 要放在它已經把相關內容拉進 context 之後；一開始就想多半只是浪費 token。2026-12-24 的現況：近期模型[自己決定每一步要不要想](https://code.claude.com/docs/en/model-config.md#adaptive-reasoning-and-fixed-thinking-budgets)，使用者主要調 effort；`think hard` 只是普通提示文字，只有 `ultrathink` 還會要求該回合深入推理（官方文件，未實測）。
 4. **TDD 交給模型做**（[14:25](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=865s)）。講清楚實作還不存在、測試現在不會過、先不要跑；寫測試、commit，再寫實作、commit。
 5. **給它可以迭代的目標**（[14:54](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=894s)）。單元測試、整合測試、iOS 模擬器或 Puppeteer 的截圖都算。他舉的例子是讓 Claude 操作 3D 印表機並用攝影機看成品："The first shot will be all right, but the second or third shot will be pretty good."
 
 ## Plan mode 與 context
 
 Plan mode 在演講當天發表（[15:30](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=930s)）：按 `Shift+Tab` 切換，Claude 只提計畫、等核准，等於把第 3 點做成產品功能。
+
+現在的規劃功能不保證「核准前一定不動檔案」（[官方文件](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode)，2026-12-24，未實測）。plan mode 通常只擋檔案編輯工具，規劃時跑的 shell 指令仍可能改檔。在全螢幕模式、至少 110 欄寬的終端機，`/plan` 可能改開側欄，權限模式不變，Claude 規劃途中可以改檔，`Shift+Tab` 也會跳過 plan；這時要用 `claude --permission-mode plan` 啟動才會進 plan mode。
+
+Cherny 在 2026 年 2 月上架的[訪談](https://www.youtube.com/watch?v=PQU9o_5rHC4&t=1508s)說 plan mode「probably has a limited lifespan」，因為 Claude 開始會自己判斷何時該規劃；他同時說自己約 80% 的 session 仍從 plan mode 開始（口頭自述，依自動字幕）。
 
 給 context 的三條路（[15:55](https://www.youtube.com/watch?v=Lue8K2jqfKk&t=955s)）：repo 根目錄的 `CLAUDE.md`（子資料夾的版本按需載入，家目錄的也會載入）；放在 `.claude/commands` 的 Markdown 檔會變成 slash command，用來重複叫用同一套流程；輸入 `#` 請 Claude 記住一件事，它會問要存進哪一份記憶。他說這個記憶介面還很粗糙，是第一個能用的版本，想聽回饋。
 
@@ -73,7 +78,10 @@ Plan mode 在演講當天發表（[15:30](https://www.youtube.com/watch?v=Lue8K2
 - **勿引用**：他說把模型當 Unix 工具用「maybe 10% explored」，是口頭比喻，閱讀頁只寫「大致尚未被探索」，沒有採用這個數字。
 - **3D 印表機的「第二、三次就不錯」** 是單一口述案例；閱讀頁提醒重點是回饋迴路，不是保證幾次會成功。
 - **歷史段落有簡化**：ed 是否為第一個文字編輯器已被閱讀頁更正；「Devin 是第一個把自然語言寫程式帶進主流的產品」是他的個人看法。
-- **可能過時的類別**：2025 年 6 月的演講，安裝方式與訂閱方案支援、Plan mode 的快捷鍵行為、`#` 記憶介面、slash command 的檔案位置、SDK 的形式與名稱、IDE 整合程度都可能已變。閱讀頁在 Plan mode 與 SDK 兩處已註明現行介面不同，實際用法以官方文件為準。
+- **可能過時的類別**：2025 年 6 月的演講，安裝方式與訂閱方案支援、Plan mode 的快捷鍵行為、`#` 記憶介面、slash command 的檔案位置、SDK 的形式與名稱、IDE 整合程度都可能已變。閱讀頁在 Plan mode 與 SDK 兩處已註明現行介面不同，實際用法以官方文件為準。2026-12-24 查到的現況（官方文件與 changelog，未實測）：
+  - `#` 快捷鍵[已移除](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)，改成直接叫 Claude 編輯 `CLAUDE.md`。
+  - 自訂 slash command [併入 skills](https://code.claude.com/docs/en/skills.md)。`.claude/commands/` 的舊檔仍可用，但 Claude 可能自行觸發；部署這類指令要加 `disable-model-invocation: true`。
+  - Claude Code SDK [改名 Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/migration-guide.md)，套件名也換了；`claude -p` 仍可用。
 
 ## 相關頁面
 

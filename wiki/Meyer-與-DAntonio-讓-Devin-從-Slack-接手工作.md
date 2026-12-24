@@ -2,7 +2,8 @@
 title: Meyer 與 DAntonio 讓 Devin 從 Slack 接手工作
 description: 拆解 Slack 自動分流如何跨任務保留審查偏好，從仍失效的付款按鈕看出評分器漏驗的最後一步
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/G5HSZdJKzCQ-do-it-all-devin
 published: 2026-12-14
 parent: "[[wiki/01.index]]"
@@ -27,7 +28,7 @@ Santiago 在預覽環境按不了 **Request Payment**，把問題貼進 Slack。
 
 ## 換了 session，誰還記得先前的事
 
-[20:10 的問答](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=1210s)拆開了三件容易混在一起的事。以下於 2026-12-17 對照產品文件。
+[20:10 的問答](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=1210s)拆開了三件容易混在一起的事。以下於 2026-12-24 對照產品文件。
 
 | 狀態 | 誰能用 | 對設計的影響 |
 |---|---|---|
@@ -35,11 +36,15 @@ Santiago 在預覽環境按不了 **Request Payment**，把問題貼進 Slack。
 | 個人記憶 | [Memory 文件](https://docs.devin.ai/product-guides/memory)明載自動化開出的 session 不讀寫個人記憶 | 講者提到 dreaming，不能據此推定個人筆記會自動傳給頻道內所有任務 |
 | Slack 原對話 | 取決於授權身分能讀哪些討論串 | Meyer 說有些私訊只有他能看到。把內容帶回多人頻道前還要判斷回覆對象，能取得內容不代表適合轉述 |
 
-Auto-triage 文件已把它列為舊功能，新通報流程導向 [Devin Oncall](https://docs.devin.ai/product-guides/devin-oncall)。這場可用來理解狀態歸屬，安裝入口應另查現行文件。與 [[AI-Engineer-演講精華-Harness-與委派實戰]] 的長期記憶比較時，先問「這份記憶屬於哪一個人或哪一組工作」。
+Auto-triage 文件已把它列為舊功能，新通報流程導向 [Devin Oncall](https://docs.devin.ai/product-guides/devin-oncall)，但 Oncall 只供 Teams 與 Enterprise 方案，Free、Pro、Max 不含。
+
+要重做 Meyer 那種常駐隊友，現在可先看 [Devin Bots](https://docs.devin.ai/work-with-devin/bots)（2026-11-19 [推出](https://docs.devin.ai/release-notes/overview)）：Bot 有自己的身分、權限與 Slack app，可由排程或事件觸發。它的記憶與個人記憶分開，但所有能用這個 Bot 的人都讀得到，別讓共用的 Bot 記住私人內容（官方文件，未實測）。
+
+這場可用來理解狀態歸屬，安裝入口應另查現行文件。與 [[AI-Engineer-演講精華-Harness-與委派實戰]] 的長期記憶比較時，先問「這份記憶屬於哪一個人或哪一組工作」。
 
 ## 評分器漏掉的最後一步
 
-[24:53 的速度比較](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=1493s)用模擬重播比較 800 個 token。每秒 200 與 60 個 token 分別約需 4 秒和 13.3 秒。這段沒有把取資料、等工具和跑測試的時間算進去。**勿引用成完整 PR 審查快了三倍。**
+[24:53 的速度比較](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=1493s)用模擬重播比較 800 個 token。每秒 200 與 60 個 token 分別約需 4 秒和 13.3 秒，前者是 SWE-2 Flash，後者是較大的 SWE-2。換成快的模型不一定保住能力：[廠商自報](https://cognition.com/blog/swe-2-flash)兩者在 FrontierCode 2.0 幾乎同分（24.0 對 24.1），DeepSWE 1.1 則是 60.1 對 73.0。這段沒有把取資料、等工具和跑測試的時間算進去。**勿引用成完整 PR 審查快了三倍。**
 
 [42:27 的問答](https://www.youtube.com/watch?v=G5HSZdJKzCQ&t=2547s)轉向誰能判定任務完成。若模型產生題目又替題目寫驗證器，得分捷徑就可能被強化。D’Antonio 提到團隊仍做人工評分。他的[評測文章](https://www.giovannidantonio.com/blog/science-of-benchmarking-part-1)把每題輸出、判定、延遲、token 與成本分開存，讓人能回看分歧。
 

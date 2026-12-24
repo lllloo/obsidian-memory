@@ -3,6 +3,7 @@ title: Kundel 與 Guo 的 Codex 新工作方式
 description: OpenAI 講者示範 Codex 的 context 收集、快速迭代、雲端環境、Sites 與委派，附官方文件回查與可搬做法
 created: 2026-11-19
 updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.youtube.com/watch?v=IPh9YsWvDQk
 published: 2026-11-17
 parent: "[[wiki/01.index]]"
@@ -81,6 +82,7 @@ tags:
 
 - **Cutroom**：團隊內部用 ChatGPT Sites 做的剪片網站。攝影師上傳素材，團隊留言、補螢幕錄影或 B-roll，送審後交給遠端的 Codex agent。這個 agent 能操作 DaVinci Resolve，也有剪輯 skill，會自己剪出新版本、上傳並通知大家 review。他說發表影片的剪輯「大部分快要自動化了」，一些次要影片完全由 agent 剪好。這是自報，沒有給影片數量或品質標準。
 - **Sites 不只是靜態託管**：有 D1 資料庫、R2 物件儲存、Sign in with ChatGPT 驗證、analytics、secrets、plugin。他最喜歡的是 Sign in with ChatGPT：不必自己做 auth，可以依使用者限制功能，或對不同受眾做不同版本。還有 remix，讓別人複製你的網站再改。
+  - 託管費用：免費到 2027-01-31，官方預告 2027-02-01 起 Plus、Pro、Business 超過每月額度的部分要付費。Plus 每月額度 125 credits，而有資料庫或檔案儲存的 site 即使是空的，每月也約用 25 credits（[Sites 用量與費用](https://learn.chatgpt.com/docs/sites/usage-and-cost)，2026-12-24 查；費率為官方約略值）。
   - Sites 裡的 plugin 會載入每位訪客自己連接的 app 資料，能存取的範圍由該訪客自己的權限決定；這項功能要求 Site 是 workspace 私有，且該 workspace 已啟用這項功能（依 [[OpenAI-AIE-Codex-Workshop-Resource]] 落地時的說法，未重測）。
 - 他看到的內部用法：把內部資料做得更好讀，例如 8-bit 遊戲風格的發表回顧、書冊風格的架構回顧、iPhone 樣式的社群內容檢視器。他認為這比 Google Doc 或簡報好讀。
 - **Wiki race**：用 Sites 加 Agents API 的 computer use，讓模型和他比賽在 Wikipedia 從 Frida Kahlo 頁面點到 Rubik's Cube 頁面。他說試玩時勝負「大約五五波」。這只是展示，不是評測。
@@ -90,7 +92,7 @@ tags:
 
 - **Codex Voice**：他說多數人只把語音當打字的替代品，但它可以當成整個 app 的「控制平面」，你在 app 裡能做的事它幾乎都能代做，例如管理 threads、查進度、用 computer use 從別的 app 拿資料、開新 thread。現場 demo 一次交代四件事：查剛才的 PR review、看 Matt 在 Slack 說了什麼、開新 thread 評論演講投影片、完成後釘選該 thread。結果 Codex 反問「是哪個 Matt」，列出四個人名；因為時間不夠，沒看到完成結果。他自己常開著語音只讓它操作、不讓它回話。
 - **Dots**：他坦白「身為 Codex 重度使用者，Dots 用起來有點彆扭」，因為它是新的工作方式、擅長的事不同。他分三種用法：
-  1. **安全網**：主動提醒 PR 有 bug、有 merge conflict、同事在你不在的頻道做的東西和你衝突、行程撞期，甚至 East Bay 山火可能影響通勤。他說一般的 Codex 不會做這些事。
+  1. **安全網**：主動提醒 PR 有 bug、有 merge conflict、行程撞期，甚至 East Bay 山火可能影響通勤；也會根據你在、但同事不在的頻道裡的訊息，提醒你去告訴同事他手上的 PR 已經過時。他說一般的 Codex 不會做這些事。
   2. **委派收件匣**：在 Slack 一直把訊息轉給它，請它查清楚或建待辦，當成虛擬同事或直屬部屬。
   3. **到處都在**：ChatGPT、Slack、Teams、電話、簡訊（iMessage／RCS）都能找到它。
 - **Agents API**（beta）：把 Codex harness 包成服務，讓你在自己的產品裡開成百上千個短命 session，共用 sandbox 與 plugin。workshop 頁說它處理 session、context compaction 和 subagent 分派，sandbox 可以由 OpenAI 託管或自帶。
@@ -120,10 +122,12 @@ tags:
 3. **換新模型時，推理量降一級做對照**：原本用最高檔的任務，換模型後先降一級跑同類任務，比較結果再決定。這與 [[Claude-5-世代的指示精簡原則]] 的「較強模型配較低 effort」經驗法則方向一致；但該頁也提醒，降 effort 會減少驗證，重要工作要保留明確的完成條件。
 4. **模型分工寫成設定，而不是每次手選**：
    - Codex：照 workshop 頁的 `coordinate` skill，存成 `coordinate/SKILL.md`，用 `$coordinate` 呼叫。重點是子 agent 用 `fork_turns: "none"` 啟動，因為 `openai/codex` 原始碼的提示文字寫明，完整複製歷史的 fork 會繼承父模型與推理量、不接受覆寫。
+   - 照抄這份 skill 前先換型號：它把顧問寫死為 `gpt-6-astra`，而官方現在推薦的是 GPT-6.3 Astra，每 token 的 credits 單價較低，Plus 每五小時的估計訊息數也較多（18–150 則對 5–45 則）。新型號仍在逐步開放，先用 `/model` 確認帳號看得到（[模型頁](https://learn.chatgpt.com/docs/models)、[定價頁](https://learn.chatgpt.com/docs/pricing)，2026-12-24 查，未實測當顧問的效果）。
    - 同一份 skill 也規定等待與交接（依 [[OpenAI-AIE-Codex-Workshop-Resource]] 落地時的說法，未重測）：派出 helper 後用 `collaboration.wait_agent`（`timeout_ms: 120000`，慢的延長到五分鐘）等待完成；逾時後繼續等，不發狀態 ping、也不輪詢 transcript；要告訴 Luna 不得再開 agent；使用者追加指示時維護一份精簡的 worklog 檔，compaction 或交接後回查。
+   - Codex 也能用設定檔固定分工，不必只靠 skill 文字：在 `~/.codex/agents/`（個人）或 `.codex/agents/`（專案）放 TOML 定義自訂 agent，檔內的 `model` 與 `model_reasoning_effort` 優先於派工時指定的值；所有子 agent 的預設值則設在 config.toml 的 `agents.default_subagent_model` 與 `agents.default_subagent_reasoning_effort`（[subagents 文件](https://learn.chatgpt.com/docs/agent-configuration/subagents)，官方文件一手、未實測）。
    - Claude Code：用 `.claude/agents/*.md` 的 `model` 與 `effort` frontmatter 定義「便宜模型做探勘」「強模型當顧問」兩種 subagent（[sub-agents 文件](https://code.claude.com/docs/en/sub-agents)載有這兩個欄位，也說明可以覆寫內建 Explore 改用 haiku）。
    - 兩邊都要記得講者自己的提醒：委派會多花時間和 token，模型分派判斷不一定對。是否值得，看 [[Context-優先與多-agent-的適用邊界]] 的判準：是知識問題還是編排問題。
-5. **遠端 dev box 不必裝桌面 app**：在主機上執行 `codex login`（沒有瀏覽器時用 `--device-auth`），再執行 `codex remote-control start`，就能從手機 ChatGPT app 的 Remote 操作；停止用 `codex remote-control stop`。這已在原始碼確認（見回查）。
+5. **遠端 dev box 不必裝桌面 app**：在主機上執行 `codex login`（沒有瀏覽器時用 `--device-auth`），再執行 `codex remote-control start`，就能從手機 ChatGPT app 的 Remote 操作；停止用 `codex remote-control stop`。這已在原始碼確認（見回查）。手機第一次連這台主機要先配對：daemon 啟動後執行 `codex remote-control pair` 取得短效配對碼（[CLI 指令文件](https://learn.chatgpt.com/docs/developer-commands?surface=cli)）。但官方 [Remote connections 頁](https://learn.chatgpt.com/docs/remote-connections)仍寫手機設定要從桌面 app 開始、不能從 CLI 設定，純 CLI 主機的手機配對因此不算官方文件載明的流程；2026-12-17 仍有使用者回報在 iOS 輸入配對碼會當機，改掃自製 QR code 才成功（[issue #56971](https://github.com/openai/codex/issues/56971)，未重測）。iOS app 的入口現在叫 Codex，舊版才顯示 Remote。
 6. **新模型時清掉舊鷹架**：定期把指示檔裡為舊模型加的規則拿掉重測，再把仍需要的加回來。
 
 不適用或要先確認的：
@@ -131,7 +135,7 @@ tags:
 - **Appshots**：只在 ChatGPT 桌面 app（macOS／Windows）上有；官方功能表顯示 Enterprise／Education 沒有。在 WSL 的 CLI 裡不能建立新的 appshot。
 - **Computer History**：只有 macOS 桌面 app，Pro 自己開啟，Business／Enterprise 要管理員授權，而且需要 Memories。在 Windows 或 WSL 上用不到。
 - **Ultrafast**：官方 pricing 頁標示只有部分 Pro、Enterprise、Edu 方案有，並另外消耗額度。一般方案無法照抄演講的 Ultrafast 迴圈，只能用一般或 Fast 速度加低推理量來近似。
-- **Sites、Space、Dots、plugin 共用連線**：都綁 ChatGPT 帳號生態，Claude Code 沒有對應功能。把計畫移出 repo 改用共享文件，和本 vault「規範與計畫都在 repo 內」的做法不同，要用就是另一套工作流程。
+- **Sites、Space、Dots、plugin 共用連線**：都綁 ChatGPT 帳號生態，Claude Code 沒有對應功能。**已被取代（2026-12-24）**：「沒有對應功能」不成立，Claude Code 有部分對應。用 claude.ai 帳號登入時，在 claude.ai 加的 connector 會自動可用（[MCP 文件](https://code.claude.com/docs/en/mcp)）；產出可以發佈成能分享的 artifact 網頁，也能透過 connector 讀即時資料，但需要後端的內部工具，官方建議自己部署，不像 Sites 附資料庫；給別人看的文件可以寫進 Claude Docs（[artifacts 文件](https://code.claude.com/docs/en/artifacts)；官方文件一手、未實測）。把計畫移出 repo 改用共享文件，和本 vault「規範與計畫都在 repo 內」的做法不同，要用就是另一套工作流程。
 - **讓 agent 代你在 Slack 回同事**（文件站上線的例子）：演講當成好處，但這等於讓 agent 用你的身分對外發言，需要事先限定範圍。可參考 [[ChatGPT-Dots]] 記載的權限與記憶共享問題。
 
 ## 回查結果（2026-11-19）
@@ -140,14 +144,14 @@ tags:
 |---|---|---|
 | Codex harness 開源、驅動多個介面 | [openai/codex](https://github.com/openai/codex)、workshop 頁 | 相符。repo 為 Apache-2.0，查詢當天仍有 push。workshop 頁列出 desktop app、CLI、Dots、ChatGPT Work、Slack、Agents API 共用 harness |
 | `codex remote-control start` 可在沒有桌面 app 的主機啟動 Remote | `openai/codex` 原始碼 `codex-rs/cli/src/remote_control_cmd.rs`、workshop 頁 | 相符。原始碼有 `remote-control` 的 `start`／`stop`／`pair` 子命令；workshop 頁寫明 `codex login --device-auth` 等步驟 |
-| Ultrafast「快 8 倍、成本 6 倍」 | [Speed 文件](https://developers.openai.com/codex/agent-configuration/speed)、workshop 頁 | **部分相符、要加條件**。官方寫的是演講當時的 Astra 型號「最高 8 倍」；之後推出的較新型號，官方寫最高約 4.5 倍。「6 倍額度」只有 workshop 頁寫，我讀到的 pricing 表只顯示 Fast 的倍率（2–2.5 倍），Ultrafast 分頁要 JS 才能載入，沒有讀到。方案限制：部分 Pro、Enterprise、Edu，而且 Enterprise 預設關閉 |
+| Ultrafast「快 8 倍、成本 6 倍」 | [Speed 文件](https://developers.openai.com/codex/agent-configuration/speed)、workshop 頁 | **部分相符、要加條件**。官方寫的是演講當時的 Astra 型號「最高 8 倍」；之後推出的較新型號，官方寫最高約 4.5 倍。「6 倍額度」只有 workshop 頁寫，我讀到的 pricing 表只顯示 Fast 的倍率（2–2.5 倍），Ultrafast 分頁要 JS 才能載入，沒有讀到。方案限制：部分 Pro、Enterprise、Edu，而且 Enterprise 預設關閉。**已被取代（2026-12-24）**：6 倍有[官方定價頁](https://learn.chatgpt.com/docs/pricing)佐證，但要看計費方式。演講當時的 GPT-6 Astra 與 GPT-6.1 Sol，用方案內額度是 8 倍，用 credits 才是 6 倍；GPT-6.2 Astra 與 Sol 用方案內額度是 6 倍，用 credits 到 2027-02-28 為 3 倍，之後 6 倍。Pro 200 只能用 GPT-6.2 Sol 的 Ultrafast，GPT-6.3 Astra 則[不支援](https://help.openai.com/en/articles/20001516) |
 | Appshots 會一起送畫面外的文字，Mac 和 Windows 都能用 | [Appshots 文件](https://developers.openai.com/codex/appshots) | 相符，但有官方寫明的例外：Google Docs、Gmail、Sheets、Slides 可能只收到可見截圖，要改用對應的 plugin |
 | Computer History 用事件串流不用截圖、可暫停、清除、排除，只有 macOS | [Computer History 文件](https://developers.openai.com/codex/customization/computer-history) | 相符。官方寫明不存截圖、不錄音、不收無痕瀏覽；預設關閉，需要 Memories；是重做的系統，取代先前的 Chronicle 研究預覽 |
 | Codex Cloud 自動設定環境、snapshot、背景更新、Tailscale 與 OIDC | [Cloud 文件](https://developers.openai.com/codex/cloud)、[cloud environments 文件](https://developers.openai.com/codex/environments/cloud-environments) | 相符。官方流程是 Codex 檢查 repo、安裝依賴、測試流程，你看過報告後 publish；repo 在背景自動更新並保留依賴快取。Tailscale 是目前唯一支援的 VPN，auth key 要同時開 Reusable 與 Ephemeral。官方提醒保存的狀態不能取代版本控制 |
 | Dots 可以在 ChatGPT、Slack、Teams、電話、簡訊找到 | [Dots 文件](https://developers.openai.com/codex/dots) | **Teams 只在推出公告**：本次讀到的開發者 Dots 頁只列 ChatGPT、通話、簡訊、Slack；但[官方推出公告](https://openai.com/index/introducing-dots/)原文寫「message your dot in Slack and Teams」，見 [[ChatGPT-Dots]]。簡訊是 beta，依[官方 Channels 頁](https://learn.chatgpt.com/docs/dots/channels)（2026-11-30 查）漸進開放給美國、加拿大、墨西哥的 ChatGPT Pro。加進 Slack 頻道不等於開始監看，要另外指定要看哪些頻道與事件 |
 | Annotations API 可以自訂可選範圍 | workshop 頁、GitHub code search | workshop 頁給了 `oai-annotatable` 屬性範例。GitHub 上已有第三方採用：WordPress Playground 的網站原始碼使用了 `oai-annotatable` |
 | 子 agent 可以指定不同模型與推理量 | `openai/codex` 的 `codex-rs/prompts/src/multi_agent_instructions.rs` | 相符，有附帶條件：完整歷史的 fork 不接受模型覆寫，要用 `fork_turns: "none"`，與 `coordinate` skill 的寫法一致 |
-| Daybreak Blue 個人可申請、需要 YubiKey、有折扣 | workshop 頁、[Yubico 合作頁](https://www.yubico.com/openai-and-yubico/) | 部分相符。Yubico 頁有 OpenAI 合作的 YubiKey 組合優惠，但沒有提 Daybreak；「個人可申請」只有 workshop 頁寫，另外要求付費方案與身分驗證 |
+| Daybreak Blue 個人可申請、需要 YubiKey、有折扣 | workshop 頁、[Yubico 合作頁](https://www.yubico.com/openai-and-yubico/) | 部分相符。Yubico 頁有 OpenAI 合作的 YubiKey 組合優惠，但沒有提 Daybreak；「個人可申請」只有 workshop 頁寫，另外要求付費方案與身分驗證。**已被取代（2026-12-24）**：個人可申請已有官方文件佐證，條件是年滿 18 歲、付費個人帳號、身分驗證與 FIDO2 實體金鑰（[申請條件](https://help.openai.com/en/articles/20001734-openai-daybreak-trusted-access-requirements)）。申請不保證核准，核准後也不含 API；而且個人的 Blue 只在 GPT-6 Sol、GPT-6 Luna 與更早的支援型號上減少拒答，GPT-6 Astra、GPT-6.1 之後的型號仍套用標準防護（[適用範圍](https://help.openai.com/en/articles/20001258)） |
 
 ## 證據強度與限制
 
@@ -159,7 +163,7 @@ tags:
 
 ### 勿引用
 
-- 「Ultrafast 一律快 8 倍、6 倍成本」：8 倍只適用特定型號且是「最高」，較新型號的倍率不同；6 倍只有 workshop 頁的單一說法（2026-11-19 核對）。
+- 「Ultrafast 一律快 8 倍、6 倍成本」：8 倍只適用特定型號且是「最高」，較新型號的倍率不同；6 倍只有 workshop 頁的單一說法（2026-11-19 核對）。**已被取代（2026-12-24）**：仍勿引用，但理由改為 6 倍是有條件的官方數字，會隨型號與計費方式變動（用方案內額度跑 GPT-6 Astra 是 8 倍），見上方回查表。
 
 ## 與既有頁的張力與互補
 

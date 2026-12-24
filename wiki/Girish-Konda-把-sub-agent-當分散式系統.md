@@ -2,7 +2,7 @@
 title: Girish Konda 把 sub-agent 當分散式系統
 description: 深讀 Girish Konda 演講：以分散式系統失效模型看 sub-agent 交接，整理 SAFE handoffs、Pacemaker 回查與可照做步驟
 created: 2026-11-19
-updated: 2026-12-18
+updated: 2026-12-24
 source: https://ai.engineer/talks/DxP5aW4VknQ-your-sub-agents-are-distributed-system-treat
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -160,7 +160,7 @@ Claude Code sub-agent 回到主對話的是最後一則**文字**報告，官方
  "side_effects": [{"action": "...", "target": "...", "confirmed_by": "read back 的指令與結果，沒有就寫 null"}]}
 ```
 
-主 agent 收到後先看 `status` 和 `not_done`，不要只讀摘要文字。若你用腳本或 SDK 編排，能用 schema 驗證輸出就用，讓「格式不符」成為硬失敗。
+主 agent 收到後先看 `status` 和 `not_done`，不要只讀摘要文字。若你用腳本或 SDK 編排，能用 schema 驗證輸出就用，讓「格式不符」成為硬失敗。Claude Code 的 [dynamic workflows](https://code.claude.com/docs/en/workflows) 已內建這個做法：`agent()` 帶 `schema` 時，sub-agent 改回傳符合格式的 JSON，預設連續五次驗證不過，該次呼叫就失敗。遇到無法復原的 API 錯誤或被手動停止時回傳的是 `null`，腳本要當成 `unknown` 處理，不要直接濾掉（官方文件，未實測）；schema 也只保證格式，證據與數字仍要另外檢查。
 
 **2. 區分觀察與推論（S 的輕量版）**
 
@@ -174,17 +174,23 @@ Claude Code sub-agent 回到主對話的是最後一則**文字**報告，官方
 
 - 以「能查回來的名字」當 identity，例如固定的 branch 名稱。建 PR 前先 `gh pr list --head <branch>`，已有就不建。
 - sub-agent 逾時或被中斷後，**不要整個任務重新委派**；新的委派第一步是查「上次那個寫入是否已發生」。
-- Claude Code 的 Agent 工具在被 rate limit、過載或伺服器錯誤中斷時，會回傳已產生的部分輸出並註明被切斷（同上官方文件）。這正是 `partial`／`unknown` 的情境，主 agent 應依此判斷，而不是當成完成。
+- Claude Code 的 sub-agent 被 rate limit、過載或伺服器錯誤中斷時，主 agent 收到的東西依執行方式而不同（同上官方文件）。從主對話派出的預設在背景執行：sub-agent 被標為 failed，主 agent 之後收到一則附錯誤名稱與最後輸出的訊息。前景執行時，已產生文字的會回傳部分輸出並註明被切斷，沒產生文字的直接以錯誤失敗。這些都是 `partial`／`unknown` 的情境，主 agent 應依此判斷，而不是當成完成。
 - 不可逆動作（push、merge、刪除）留在主 agent 或人手上，不交給 sub-agent。這與 [[Claude-Code-放手運行的安全與驗證]] 用 deny 擋不可逆操作的做法互補：deny 擋的是「能不能做」，A 管的是「做了沒、會不會做兩次」。
 
 **5. fan-out 預算（F）**
 
-- Claude Code 有同時執行 sub-agent 的預設上限，可用環境變數調整（官方文件）。若 sub-agent 都會冷啟動 `npx`／`uvx` 類 MCP server，同時開太多可能重演 Pacemaker 的 lock compromised；這時把平行數壓低，或分批派。
+- Claude Code 有同時執行 sub-agent 的預設上限，可用環境變數調整（官方文件）。但別拿預設值當預算：v2.1.349 起由 20 提高到 64（記憶體 4 GB 以下為 32，[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)），要保護下游就自己設 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`。
+- 若 sub-agent 都會冷啟動 `npx`／`uvx` 類 MCP server，同時開太多可能重演 Pacemaker 的 lock compromised；這時把平行數壓低，或分批派。這主要發生在 server 直接定義在 agent 檔 `mcpServers` 裡的情況；只以名稱引用既有 server 的 sub-agent 共用主 session 的連線（官方文件，風險高低為推論）。
 - 讀到 rate limit（429、503 或 MCP `isError` 內的「rate limit exceeded」文字）時，主 agent 應降低後續派工，不是繼續派。
 
 **6. 檢查放在程式碼或 hook，不放 prompt（E 的強制部分）**
 
 個人工作流程裡「程式碼檢查」的落點：編排腳本的輸出驗證，或 Claude Code 的 `SubagentStop` hook（sub-agent 結束時觸發，官方文件）。prompt 裡寫「請確實檢查」屬於 Konda 說的「request，不是 boundary」。
+
+`SubagentStop` 有兩個會讓檢查落空的例外：
+
+- **auto mode**：多數 sub-agent 改用 `SubagentHandback` 工具交報告，v2.1.353 以前這個 hook 擋不住它們；該版起可以擋，`last_assistant_message` 也改為那份報告（[CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)）。[hooks 文件](https://code.claude.com/docs/en/hooks)仍寫該欄位不是報告，兩者不一致，依賴前先實測；舊版改用 `PreToolUse` hook 匹配 `SubagentHandback`，檢查 `tool_input.message`。
+- **帶 schema 的輸出**：這個 hook 擋不住，要改用 `PreToolUse` hook 匹配 `StructuredOutput`（同一份 CHANGELOG，v2.1.354）。
 
 **不能直接用的部分**
 
@@ -201,9 +207,9 @@ Claude Code sub-agent 回到主對話的是最後一則**文字**報告，官方
 | 同時 `npx` 冷啟動導致 lock compromised 全數失敗；gate 預設 2、等 15 秒後不經 gate 啟動 | CHANGELOG 記「17 simultaneous `npx` invocations here produced `npm error code ECOMPROMISED / Lock compromised` and failed every one of those sessions」；[configuration 文件](https://github.com/girishkvs/mcp-pacemaker/blob/main/docs/configuration.md)：`MCP_MAX_CONCURRENT_SPAWNS`、`MCP_SPAWN_GATE_WAIT_MS` 預設 `2`、`15000`，逾時「the spawn proceeds ungated rather than hold a client request」 | **對得上**；「17 個同時啟動」是 CHANGELOG 的細節，演講沒提 |
 | session 上限等 10 秒後拒絕、拒絕計入健康失敗；容量在非同步啟動前預留 | configuration 文件：`MCP_QUEUE_TIMEOUT_MS` 預設 10 秒，逾時回 HTTP 503；CHANGELOG：「The bridge's own 503 counts as a failure」「Reserve session capacity before asynchronous startup, preventing queued cold starts from overbooking the configured cap」 | **對得上** |
 | 不重播不確定的 tool call；過期 exit／已刪 resume 不能移除或復活替代 session | configuration 文件：「A timeout or child exit never triggers automatic replay of a potentially executed tool call.」；CHANGELOG：「A stale exit or deleted resume cannot remove or resurrect a replacement session.」 | **對得上** |
-| MCP tool 錯誤用 `isError: true`，規格範例把 rate limit 寫成一句話；idempotent hint 只是 hint、預設 false | [MCP tools 規格](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)的 tool 執行錯誤範例文字為「Failed to fetch weather data: API rate limit exceeded」；[schema](https://modelcontextprotocol.io/specification/2025-06-18/schema)：ToolAnnotations「all properties… are **hints**」，`idempotentHint`「Default: false」，且客戶端不應依不可信 server 的 annotation 做決策 | **對得上** |
+| MCP tool 錯誤用 `isError: true`，規格範例把 rate limit 寫成一句話；idempotent hint 只是 hint、預設 false | [MCP tools 規格](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)的 tool 執行錯誤範例文字為「Failed to fetch weather data: API rate limit exceeded」；[schema](https://modelcontextprotocol.io/specification/2025-06-18/schema)：ToolAnnotations「all properties… are **hints**」，`idempotentHint`「Default: false」，且客戶端不應依不可信 server 的 annotation 做決策 | **對得上**；rate limit 範例見於 2025-06-18 版，[2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) 與 [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) 版已換成日期不合法的例子，錯誤仍是 `isError: true` 加一句文字，論點不受影響 |
 | A2A task 可 completed／failed／canceled／rejected，或停下要輸入 | [A2A 規格](https://a2a-protocol.org/latest/specification/)的 TaskState：COMPLETED、FAILED、CANCELED、REJECTED 為終態；INPUT_REQUIRED、AUTH_REQUIRED 為中斷態 | **對得上**（演講沒提 auth-required） |
-| 個人 Internet-Draft 區分「檢查為否」與「無法檢查」 | [draft-konda-agentproto-evaluation-state](https://datatracker.ietf.org/doc/draft-konda-agentproto-evaluation-state/)（-01 版，2026-10，Informational，單一作者）：區分 established-negative、not-established、stale 等；REQ-1 要求不得把未建立的輸入回報成負值 | **對得上**；草案是需求文件，尚未定義欄位與編碼；未查到工作組採納紀錄（未逐一確認，不確定） |
+| 個人 Internet-Draft 區分「檢查為否」與「無法檢查」 | [draft-konda-agentproto-evaluation-state](https://datatracker.ietf.org/doc/draft-konda-agentproto-evaluation-state/)（-01 版，2026-10，Informational，單一作者）：區分 established-negative、not-established、stale 等；REQ-1 要求不得把未建立的輸入回報成負值 | **對得上**；草案是需求文件，尚未定義欄位與編碼。2026-12-24 查的現況：已到 -03 版（2026-11-26），datatracker 仍列為個人提交，沒有工作組採納；資料年齡剛好等於新鮮度上限時，-02 版算有效，-03 版改算過期，照草案實作要看版本 |
 | Kleppmann 的 fencing token | [How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)：client 暫停、lease 過期，storage 以遞增 token 拒絕舊寫入 | **對得上** |
 
 未逐一回查：FLP（1985）、Chandra & Toueg（1996）、Gifford weighted voting（1979）、Berenson 等人的 SQL 隔離層級批判（1995）、Birrell & Nelson RPC（1984）、Lamport（1978）、Sagas（1987）、PACELC。演講引用的年份與論點與這些文獻的通行理解一致，但本頁未讀原文。

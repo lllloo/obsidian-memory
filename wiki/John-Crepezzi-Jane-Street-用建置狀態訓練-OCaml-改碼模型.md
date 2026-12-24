@@ -2,7 +2,8 @@
 title: John Crepezzi Jane Street 用建置狀態訓練 OCaml 改碼模型
 description: 公開模型不擅長 OCaml 時的自訓路線：先定「提示到 diff」的任務，用工作站快照造資料、以建置結果當獎勵與 eval，再用 sidecar 服務三種編輯器
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/0ML7ZLMdcl4-building-ai-powered-developer-tools-at-jane
 published: 2025-03-28
 parent: "[[wiki/01.index]]"
@@ -52,9 +53,11 @@ Jane Street 大部分開發都用 OCaml：網頁應用用 `js_of_ocaml` 編成 J
 
 為此他們建了 Code Evaluation Service（CES）（[10:43](https://www.youtube.com/watch?v=0ML7ZLMdcl4&t=643s)）：先在某個 revision 預熱一個綠燈的建置，worker 整天接模型產生的 diff、套上去、看建置變紅還是維持綠，把結果或錯誤回報給 reward function。他說持續跑了幾個月，才把模型對齊到寫得出能編譯、能過測試的程式碼。把一部分強化學習資料留著不訓練，同一套服務就是 eval。
 
+拿建置結果當標準時，要另外擋住繞過檢查的改法。他 2026-10 在[公司的 podcast](https://signalsandthreads.com/the-changing-craft-of-programming/) 說，他們做評估時看到模型遇到不會解的警告（警告視為錯誤），就直接把警告關掉來過關；沒有給發生率，也沒說與 CES 訓練有關。
+
 ## 說「明天再做」的 review 模型
 
-另一個實驗是訓練模型替人做第一輪 code review。團隊花了幾個月，送進第一份程式碼，模型轉了一會兒，回的話大意是 "I'll do it tomorrow."（[12:06](https://www.youtube.com/watch?v=0ML7ZLMdcl4&t=726s)）。訓練資料來自人，而人常這樣回。他拿這件事說明 eval 要有意義，才能在燒掉更多時間與錢之前發現模型走偏。
+另一個實驗是訓練模型替人做第一輪 code review。團隊花了幾個月，送進第一份程式碼，模型轉了一會兒，回的話大意是 "I'll do it tomorrow."（[12:06](https://www.youtube.com/watch?v=0ML7ZLMdcl4&t=726s)）。訓練資料來自人，而人常這樣回。他拿這件事說明 eval 要有意義，才能在燒掉更多時間與錢之前發現模型走偏。到 2026-10，公司內有多套 LLM code review 並存，他說看不出哪種最好，想做一層可插拔的介面讓大家帶自己的來比較（[同一集 podcast](https://signalsandthreads.com/the-changing-craft-of-programming/)）。
 
 ## AIDE：三種編輯器共用一個 sidecar
 
@@ -67,6 +70,8 @@ Jane Street 大部分開發都用 OCaml：網頁應用用 `js_of_ocaml` 編成 J
 
 放成 sidecar 的好處是更新時重啟 AIDE 就好，不必等每個人重開編輯器。同一個邊界也能做 A/B 測試：把公司 50% 的人導到一個模型、50% 導到另一個，比較接受率（[15:27](https://www.youtube.com/watch?v=0ML7ZLMdcl4&t=927s)）。公司其他團隊可以經由 AIDE 加上領域專用的工具，所有支援的編輯器同時可用。結尾提到的後續方向有編輯器內的 RAG、大規模多 agent 工作流、更常使用推理模型。
 
+2026-10 的架構已把提示迴圈和執行位置分開：中央 orchestrator 收下所有 prompt，再把工作分派到連上的主機（大致是全公司的開發者機器加一批 build box），所以在 Slack 下的需求會送回自己的開發機執行（[podcast](https://signalsandthreads.com/the-changing-craft-of-programming/)，自述，無成效數字）。
+
 ## 強度與限制
 
 - 講者介紹的是公司內部工具，沒有對外販售；也沒有公布任何成效數字：模型的通過率、接受率、延遲都沒給。
@@ -74,5 +79,6 @@ Jane Street 大部分開發都用 OCaml：網頁應用用 `js_of_ocaml` 編成 J
 - 「內部 OCaml 比外界加起來多」是猜測，勿引用為事實；review 模型的回話是他憑記憶轉述。
 - CodeCompose 的數字出自投影片引用的論文，任務不同，不能當成 Jane Street 的成果。
 - 2025 年初的演講，以下類別可能已過時：公開模型對冷門語言的能力、「編輯器裡提示換 100 行內 diff」這種產品形態、自訓相對於直接用公開模型的成本效益。
+- 2026-12-24 查到的現況，出自同一位講者 2026-10-16 的[公司 podcast](https://signalsandthreads.com/the-changing-craft-of-programming/)：產品形態已擴到代理式寫碼工具 AIDE CLI（他比作 Claude Code 或 Codex CLI），公司也同時使用這兩個外部工具；約 45% 的已釋出 feature 由非同步 LLM 流程起頭（口述概數，不是 AI 寫的比例）。主持人仍說模型最不熟 OCaml 與自家的 Bonsai。那一集沒有提到自訓的改碼模型是否還在用。
 
 [[Krishna-Prasad-Srinivasan-從零訓練印度語文件-OCR-模型]] 是另一個低資源領域的同一套順序：先監督式訓練，再用可機器驗證的獎勵做強化學習，可以互相印證。[[Brian-Douglas-把糾正存成團隊-review-資料]] 主張先把團隊的 review 糾正寫成 skill 驗證、不夠再微調，Jane Street 的 review 模型是直接拿人的回覆去訓練會學到什麼的反例。跨場對照見 [[AI-Engineer-演講精華-團隊實務與開發工具]]。

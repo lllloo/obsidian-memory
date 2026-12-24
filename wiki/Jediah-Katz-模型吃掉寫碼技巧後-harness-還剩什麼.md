@@ -2,7 +2,8 @@
 title: Jediah Katz 模型吃掉寫碼技巧後 harness 還剩什麼
 description: 模型學會探索程式庫與跑測試後，Cursor 刪掉寫碼專用護欄；Grok Bot 又為新任務加回護欄，runtime、權限與成本仍由 harness 負責
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/7Y4sbZgBdnc-is-agent-harness-dead
 published: 2026-10-20
 parent: "[[wiki/01.index]]"
@@ -66,6 +67,9 @@ Grok Bot 的 harness 由長壽的 coordinator bot 面對使用者、擁有策略
 
 - **利益關係**：講者在介紹自家的 Grok Bot，並以前雇主 Cursor 的經驗為主要例子。
 - **兩項研究只有口述**：閱讀頁註明材料沒有附論文。96.7% 到 97.8% 與「同模型同時間預算」只出現在投影片圖說，逐字稿沒有唸出，引用時要註明出處並回查原論文。
+  - 第一項的數字與 [HarnessTax](https://arena.ai/blog/coding-agents-harness-tax/) 相符，可改引原文：成功率平均只差 ±2%（SWE-bench Lite）與約 ±5%（Terminal-Bench 2.0），Claude Code 在 SWE-bench Lite 的成本卻約為 Pi 的 2 倍。每個 benchmark 只抽 30 題，作者提醒模型可能在訓練時看過題目（研究作者的部落格文章，未同儕審查）。
+  - 第二項是 [arXiv 2609.40303](https://arxiv.org/html/2609.40303v1)，成本方向相反：以 GLM 5.2 跑時，極簡 harness 因單一 session 每輪重送全部 context，推估每次執行 12.12 美元，約為多執行緒 harness AiScientist 的 6.2 倍。長任務把 harness 砍到最簡不一定省 token 費（單一 preprint，費用是推估值，且總成本仍以硬體為主）。
+- **「harness 不影響分數」的範圍**：[一份 SWE-bench 稽核](https://arxiv.org/abs/2609.17394)看到同一模型換 scaffold，分數最多差 29.8 個百分點，因此不宜推到所有模型與 harness（單一 preprint 的觀察性資料，不能認定因果，只核對摘要）。
 - **Grok Bot 的效率成果沒有量測方法**：他口述 "bring down the cost and the speed of Grokbot significantly for users without any hit to quality"，沒給數字；閱讀頁正文也寫沒有數字與評估方法，並指出這句措辭無法確定速度是變快還是變慢。Slide chapters 的圖說另寫回覆時間中位數降 65%、第 90 百分位降 72%，有效使用量平均多 10%、部分重度使用者多 35%。這四個數字只見於圖說，**勿當量測結果引用**。
 - **勿引用**：逐字稿把瀏覽器專案的 harness 聽寫成 "Grind swarm"，閱讀頁沒有採用這個名稱。
 - **預測**：「六個月內 90% 不在筆電上跑」是他的預測，沒有資料。資料飛輪是解釋模型，他沒有說明使用資料實際如何進入訓練。

@@ -2,7 +2,8 @@
 title: Rajath Kotyal 規格先驗再交給 agent
 description: AWS Kotyal 主張規格交給 agent 前先驗：LLM 譯成邏輯、SMT solver 抓矛盾與缺口、歧義交人決定，附 Kiro 對照與實作步驟
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/code/2026/talks/online-aws-specification-analyzer
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -93,7 +94,7 @@ Kotyal 自我介紹是 AWS automated reasoning group 成員，講的是他近期
 - **一律問二選一**：A 一律是「維持原樣」，B 一律是「改成某個具體方案」；也可以讓 LLM critic 代為選擇。回答完由 LLM 改寫受影響的需求。
 - **部落格自承的弱點**：最大瓶頸是隱含領域知識（「訂單送出前不能取消」「已退款的款項不能再退一次」這類「暗物質」）。少了這些約束，solver 會在現實中根本不可能發生的情境裡回報問題，也就是誤報。
 
-**產品現況**（2026-11-19 讀官方文件）：Kiro 產生 requirements 之後，chat 和編輯器的 Continue 選單都會出現 **Analyze Requirements**，與 Proceed to Design 並列；分析要跑「幾分鐘而非幾秒」，結果以釐清問題的形式陸續出現在 chat；目前只支援 feature spec，不支援 bugfix 等其他 spec 類型。支援範圍可能變動，以官方文件為準。
+**產品現況**（2026-11-19 讀官方文件）：Kiro 產生 requirements 之後，chat 和編輯器的 Continue 選單都會出現 **Analyze Requirements**，與 Proceed to Design 並列；分析要跑「幾分鐘而非幾秒」，結果以釐清問題的形式陸續出現在 chat；目前只支援 feature spec，不支援 bugfix 等其他 spec 類型。2026-12-24 查到的現況：[官方功能表](https://kiro.dev/docs/specs/)標示這項分析在 Kiro IDE 與 Kiro CLI 都能用，Web 與 Mobile 不支援；除了 feature spec，沒有記錄類型的 spec 也能分析（官方文件一手，未實測）。支援範圍可能變動，以官方文件為準。
 
 ## 回查結果
 
@@ -106,7 +107,7 @@ Kotyal 自我介紹是 AWS automated reasoning group 成員，講的是他近期
 | 專案就是 Kiro Requirements Analysis | [Kiro 部落格](https://kiro.dev/blog/deep-spec-analysis/)、[Kiro 文件](https://kiro.dev/docs/specs/analyze-requirements/) | **高度吻合**。例子、數字、pipeline、團隊名字都對得上，功能已正式上線。演講沒點名 Kiro，所以仍屬推斷。 |
 | 「solver 回傳 valid 的 true/false」 | SMT 常識；部落格用語 | 演講口語簡化了。部落格的實際用法是做可滿足性（sat／unsat）查詢，並回報最小矛盾規則集，不只是一個布林值。不影響主旨。 |
 
-貿易媒體（The New Stack）報導「AWS 在 60% 的軟體需求裡找到 bug」，本輪找不到 AWS 一手出處，列入勿引用。
+貿易媒體（The New Stack）報導「AWS 在 60% 的軟體需求裡找到 bug」，找不到 AWS 一手出處，列入勿引用。這個標題也比 AWS 的說法誇大：[The Letter Two 的報導](https://thelettertwo.com/2026/05/12/aws-kiro-neurosymbolic-ai-reliable-coding/)轉述 AWS 說，35 個內部 Kiro 專案的需求草稿約 60% 需要改寫，才適合拿來產生程式碼。分母是 Kiro 專案的草稿，不是一般軟體需求；「需要改寫」也不等於「有 bug」（二手轉述的廠商內部數字，未找到公開的測量方法）。
 
 ## 搬到自己的 Claude Code／Codex 工作流程
 
@@ -127,6 +128,7 @@ Kiro 的完整 pipeline（多次形式化取樣、用 solver 判定邏輯等價�
 - 20–40%、60–90% 兩個數字：**單一 preprint、未同儕審查**，基準是人為改壞的 HumanEval／MBPP 小題，不能外推成「真實專案的規格不清會讓 agent 錯六到九成」。
 - 「AWS 內部評估顯示 LLM 形式化單條驗收條件表現不錯」：**廠商自述、未公開數據**。
 - 機制描述（semantic entropy 分群、最小矛盾集、情境生成）：**廠商技術部落格一手描述，可信度高，但只是描述，不代表效果已被證明**。
+- 「同一條需求多次形式化，再用 solver 比對是否等價來抓歧義」這一步，另有 AWS 以外的研究支持：[VeriMed](https://arxiv.org/html/2605.13817v1) 對 64 條血液透析機需求各取樣 5 次，12 條（18.8%）出現不等價的譯法，由 LLM 依 solver 找出的分歧改寫後降到 0 條。這只表示各次翻譯變得一致，不表示譯對了原意；論文沒有直接測量忠實度，也不主張結果適用於醫療器材以外的領域，更沒有測對 coding agent 產出的影響（單一 preprint，樣本小）。
 - 演講只有約 8 分鐘，是 online 場次，深度主要靠部落格補足。
 
 ## 勿引用
@@ -134,7 +136,7 @@ Kiro 的完整 pipeline（多次形式化取樣、用 solver 判定邏輯等價�
 | 主張 | 理由 |
 |---|---|
 | 「規格不清會讓部署後 regression 多兩倍」 | 原論文講的是換模型或改 prompt 時退步機率多兩倍，跟部署無關，演講轉述失真（2026-11-19 核對 arXiv 2505.13360 摘要） |
-| 「AWS 在 60% 的軟體需求裡找到 bug」 | 只見於貿易媒體轉述，找不到 AWS 一手出處 |
+| 「AWS 在 60% 的軟體需求裡找到 bug」 | 找不到 AWS 一手出處，標題也誇大：媒體轉述的 AWS 說法是「35 個內部 Kiro 專案的需求草稿約 60% 需要改寫」，不是一般軟體需求的 bug 率 |
 
 ## 與既有頁的關係與張力
 

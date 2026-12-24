@@ -2,7 +2,8 @@
 title: Dex Horthy 用刻意壓縮 context 在既有程式庫解難題
 description: 把 context 用量壓在約四成以下，用 subagent 查碼，人先審研究與含程式片段的計畫再實作；附 Boundary ML 兩例與一個回到白板的失敗案例
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/rmvDxxNubIg-context-engineering-for-complex-codebases
 published: 2025-12-03
 parent: "[[wiki/01.index]]"
@@ -17,7 +18,7 @@ Coding agent 在新專案很順，一進到有年紀的大程式庫就產出一�
 
 ## 起點：產出變多，重工也變多
 
-他引用同年 6 月場一份調查 100,000 名開發者的研究（[0:53](https://www.youtube.com/watch?v=rmvDxxNubIg&t=53s)）：用 AI 寫碼時出貨變多，其中一大塊是在重做上週的產出，複雜任務與既有程式庫尤其不順。逐字稿把研究者記為 Igor；同頻道 6 月場的 Stanford 研究 raw 是 [[AI-Engineer-Denisov-Blanch-Does-AI-Boost-Developer-Productivity]]，應為同一場，本頁沒有逐項核對兩邊的說法。
+他引用同年 6 月場一份涵蓋 100,000 名開發者的研究（[0:53](https://www.youtube.com/watch?v=rmvDxxNubIg&t=53s)）：用 AI 寫碼時出貨變多，其中一大塊是在重做上週的產出，複雜任務與既有程式庫尤其不順。逐字稿把研究者記為 Igor；同頻道 6 月場的 Stanford 研究 raw 是 [[AI-Engineer-Denisov-Blanch-Does-AI-Boost-Developer-Productivity]]，應為同一場。原研究分析的是 Git 歷史，不是問卷，結論也比這段轉述正面：扣掉重工後，[平均淨生產力仍約增加 15–20%](https://ai.engineer/talks/tbDDYKRFjhk-ai-developer-productivity)（研究者自稱是粗略彙總），只是既有程式庫的複雜任務估計只剩 0–10%。
 
 他自己的經驗是：三人團隊花了八週改掉協作方式，之後產能約為原本的兩到三倍（[1:54](https://www.youtube.com/watch?v=rmvDxxNubIg&t=114s)、[2:12](https://www.youtube.com/watch?v=rmvDxxNubIg&t=132s)）。閱讀頁把這個數字定位為單一團隊的自述。目標有四個：能處理既有程式庫、能解複雜問題、不產 slop、團隊維持 mental alignment。
 
@@ -65,16 +66,19 @@ Subagent 的用途也在這裡。投影片標題是 "Subagents are not for playi
 
 - 有人說這就是 spec-driven development，他回 "Spec-driven development is broken. Not the idea, but the phrase"（[10:19](https://www.youtube.com/watch?v=rmvDxxNubIg&t=619s)）。他借 Martin Fowler 的 semantic diffusion 解釋：這個詞現在可以指寫更好的 prompt、寫 PRD，甚至某個函式庫的文件。他因此拿掉了原本放在開頭的 Sean Grove 投影片（[11:07](https://www.youtube.com/watch?v=rmvDxxNubIg&t=667s)）。
 - 流程深度看任務：改按鈕顏色直接講；小功能寫個簡單計畫；跨多個 repo 的中型功能先研究再計畫（[17:54](https://www.youtube.com/watch?v=rmvDxxNubIg&t=1074s)）。"Pick one tool and get some reps"，不建議在多個工具之間來回調校。
-- 他不認為 research、plan、implement 會是最終的步驟名，重要的是壓縮、context engineering 與留在 smart zone（[18:36](https://www.youtube.com/watch?v=rmvDxxNubIg&t=1116s)）。
+- 他不認為 research、plan、implement 會是最終的步驟名，重要的是壓縮、context engineering 與留在 smart zone（[18:36](https://www.youtube.com/watch?v=rmvDxxNubIg&t=1116s)）。流程後來確實改了：2026 年 3 月他以〈[Everything We Got Wrong About Research-Plan-Implement](https://www.youtube.com/watch?v=YwZR6tc7qYg)〉為題，說這套流程讓團隊把思考外包給 agent，改推步驟更明確、人負更多責任的 QRSPI。他公司的[回顧](https://www.humanlayer.com/blog/humanlayer-resources)把修正後的第一條建議寫成 "read the code"，所以本頁「審計畫」的做法不能拿來取代讀程式碼（講者與公司自述；演講只核對到官方摘要）。
 - 他預期 coding agent 的用法會變成大家都會的事，難的是團隊與流程怎麼調整。他描述的裂痕：資深工程師覺得 AI 沒讓自己快多少而不用；資淺與中階大量使用，也產出 slop；資深的人每週清別人的 slop，越來越反感。他說這不是 AI 或中階工程師的錯，文化改變要從上面開始（[19:21](https://www.youtube.com/watch?v=rmvDxxNubIg&t=1161s)）。
 
 ## 強度與限制
 
 - 講者是 HumanLayer 創辦人，結尾徵人並介紹自家在做的 agentic IDE（[19:54](https://www.youtube.com/watch?v=rmvDxxNubIg&t=1194s)）；逐字稿提到有數千人取用他們放在 GitHub 的 Research、Plan、Implement prompt。
 - 兩到三倍產能是三人團隊的自述，沒有量法。Boundary ML 兩例是單次經驗，行數含產生碼；閱讀頁註明這些不是受控量測，行數也不等於生產力。
+- 引用「兩到三倍」時要附上後續：他在台上說程式碼全部有人審，2026 年 7 月的[文章](https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/blob/main/wsff.md)卻寫團隊從 2025 年 7 月起只看規格與 ticket、不讀程式碼，到 11 月決定重寫，共同創辦人花了兩週手工重鋪架構。兩種說法可能指不同時段或程式庫，他沒有解釋（講者自述）。
 - 勿引用：七小時相當於「一到兩週的工作量」，是合作對象事後的估計（[9:31](https://www.youtube.com/watch?v=rmvDxxNubIg&t=571s)）；「99% 的程式碼由 AI 出貨」是他描述的未來情境，不是當時的數據。
 - 40% 是經驗值，講者自己說因模型與任務而異。
 - 這是 2025 年底的演講，可能已過時的類別：Claude Code 的 context 大小與自動 compaction 行為、各工具的 subagent 與 skill 功能、HumanLayer 的產品與公司狀態、spec-driven development 一詞的流行用法。
+  - 2026-12-24 查到的 Claude Code 現況：他講的視窗約 168,000 tokens，40% 大約是 6 萬 7 千；現在原生 1M 視窗的模型預設接近 400K 才[自動壓縮](https://code.claude.com/docs/en/model-config.md#compaction-near-400k-on-a-1m-model)，要早一點壓縮可用 `/autocompact 200k` 這類指令。查不到 40% 在 1M 視窗上的量測，不要直接換算。MCP 工具定義現在也預設[延後載入](https://code.claude.com/docs/en/mcp.md#scale-with-mcp-tool-search)，開場就占掉四成的情況較少見（官方文件一手，未實測）。
+  - HumanLayer 已併入 Factory，代管服務在 2026-12-04 [關閉](https://www.humanlayer.com/shutdown)，只剩 Apache 2.0 開源版可自架。
 
 ## 相關頁面
 

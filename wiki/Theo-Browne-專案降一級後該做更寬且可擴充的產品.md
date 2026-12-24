@@ -2,7 +2,8 @@
 title: Theo Browne 專案降一級後該做更寬且可擴充的產品
 description: 以工具呼叫、長時工作、編排三個模型時代說明同樣的專案變小一級，例行服務可縮成 Markdown 加 cron，新創該拚涵蓋面並讓使用者自己補深度
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/xUnRQ9vLXxo-everything-we-knew-about-software-has-changed
 published: 2026-07-09
 parent: "[[wiki/01.index]]"
@@ -25,7 +26,9 @@ tags:
 | Opus 4.5 | 長時間工作不跟丟，會自己測試 | 講目標就好，不必一步一步指揮；任務從幾分鐘拉到幾小時 |
 | Mythos | 編排：拆工作、叫出其他模型、事後驗證 | 提示它去委派與驗證就會做 |
 
-第三段他特別說不需要自訂工具或 "some fancy software factory"，提示模型再多走一步就夠（[2:51](https://www.youtube.com/watch?v=xUnRQ9vLXxo&t=171s)）。他前一份工作關掉的 Jira 工單，多數 Opus 4.5 就能輕鬆解決，所以拿同樣的工單測 Mythos 看不出差別。他也收回自己以前的判斷："I was wrong when I claimed that we were hitting a wall before."（[3:26](https://www.youtube.com/watch?v=xUnRQ9vLXxo&t=206s)）
+表中的 Mythos 5 只開放給少數獲准的對象，一般人能用的是同一底層模型、加上安全防護的 Fable 5（[官方公告](https://www.anthropic.com/news/claude-fable-5-mythos-5)）。2026-12-24 仍是這個分法，現行的一般版本是 Fable 5.2（[模型總覽](https://platform.claude.com/docs/en/models/overview.md)）。
+
+第三段他特別說不需要自訂工具或 "some fancy software factory"，提示模型再多走一步就夠（[2:51](https://www.youtube.com/watch?v=xUnRQ9vLXxo&t=171s)）。現在寫提示時，宜說明什麼情況值得委派，別一律要求委派：Anthropic 2026-12-08 的測試裡，規定查證必須交給專家 agent，每張客服工單成本多約 55%（[文章](https://claude.dev/blog/unhobbling-agent-harnesses/)；廠商自測的小型 benchmark，數字不可外推）。模型會不會主動委派也看 harness，Fable 5.2 在只有精簡 subagent 工具的短任務裡很少這麼做（[官方指南](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2.md)）。他前一份工作關掉的 Jira 工單，多數 Opus 4.5 就能輕鬆解決，所以拿同樣的工單測 Mythos 看不出差別。他也收回自己以前的判斷："I was wrong when I claimed that we were hitting a wall before."（[3:26](https://www.youtube.com/watch?v=xUnRQ9vLXxo&t=206s)）
 
 ## 軟體開發還在擬物化階段
 
@@ -68,7 +71,7 @@ cron 每天早上 9 點把這份檔交給 Codex 或 Claude，他說大約 9:15 �
 
 ## 強度與限制
 
-- 講者是內容創作者兼創辦人，Lakebed 是他自己即將推出的產品，演講中順帶預告。
+- 講者是內容創作者兼創辦人，Lakebed 是他自己的產品，演講當時還沒推出，他順帶預告。2026-12-24 的現況是免費的公開 alpha，官方標明不可用於正式環境：定位為做小型全端 TypeScript app 的工具，不支援任意 npm 套件，每個部署預設每天 1,000 次寫入、資料庫存 1 MiB，也沒有備份或復原保證（[支援範圍](https://docs.lakebed.dev/support/)、[限額](https://docs.lakebed.dev/limits/)）。它還不能當作「涵蓋面變得可行」的證據。
 - 三個時代、專案降級都是個人經驗，沒有對照實驗；「Mythos 只靠提示就會委派並驗證」沒有示範驗證的品質。
 - 「一兩天加進資料庫平台」是未驗證的口述，勿引用為工期；PR 分流的例子沒有說報告的正確率。
 - 環境變數檔一段容易被讀成「可以提交憑證」，閱讀頁已明確否定這個讀法。

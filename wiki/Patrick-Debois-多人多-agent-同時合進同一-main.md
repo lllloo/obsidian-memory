@@ -2,7 +2,8 @@
 title: Patrick Debois 多人多 agent 同時合進同一 main
 description: Debois 的 concurrent delivery：派工公告改動、意圖衝突檢查、merge train 與依風險分級 review，附回查與落地判斷
 created: 2026-11-19
-updated: 2026-12-17
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/fTUinMqA1XQ-your-teams-agents-are-all-shipping-same
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -35,7 +36,7 @@ tags:
 
 ### 2. 開了工廠之後，merge 變成瓶頸（1:58–3:50）
 
-- **PR 量**：他說開啟 multiplayer factory 後 PR 量「almost like a factor 10」。**自報、無量測方式、無基準**，只能當印象。
+- **PR 量**：他說開啟 multiplayer factory 後 PR 量「almost like a factor 10」，口述沒給量測方式與基準，只能當印象。同一時間點的投影片放的是 Anthropic 的案例：[每日合併改動從 2026 年 5 月平均約 2,500 筆增到 9 月的 30,000 筆以上](https://www.anthropic.com/engineering/redesigning-source-control)（約 12 倍，Anthropic 自述）。那是單一公司的合併量，不是一般團隊開啟 multiplayer factory 後的 PR 量。
 - **agent 互相來回改**：一個 agent 改了，另一個又改回去，兩邊都在產出 merge queue 的工作，程式碼卻回到原點。
 - **最明顯的副作用是等 release 更久**：每合一個 PR，其他排隊中的 PR 都要 rebase、通常要重跑測試。CI/CD 因此變慢、也更貴（他說成本是副作用）。閱讀頁把這畫成「一個 merge → B、C 各自 rebase、各自重測」，佇列愈長，一次成功的合併觸發的 CI 工作愈多。
 - **PR 佇列不只是功能**：還有 agent 造成的事故修復，以及「工廠本身的維護」——改 skill、改 loop 的 PR 也要人核准。
@@ -70,14 +71,15 @@ tags:
 - 同時 PR 2 改了報表輸出，報表仍預期收到「元」（dollars）。
 - 兩者改不同的行、各自測試都過、合併也沒有文字衝突，但計算的輸出就是報表的輸入，**以分計的數字會被當成元讀**。
 
-他說這是「不在程式碼衝突、而在意圖衝突」。提議：讓 agent 比對進來的多個 PR 的**意圖**是否仍一致，有不一致就警告人或修正 PR。閱讀頁把做法寫得更具體：沿著「總額」這個值追過兩個改動，問「轉成報表要的單位這件事，由誰負責」，兩邊認知不一致就是具體可標記的問題。這是**提案**，他沒有展示實作或效果。
+他說這是「不在程式碼衝突、而在意圖衝突」。提議：讓 agent 比對進來的多個 PR 的**意圖**是否仍一致，有不一致就警告人或修正 PR。閱讀頁把做法寫得更具體：沿著「總額」這個值追過兩個改動，問「轉成報表要的單位這件事，由誰負責」，兩邊認知不一致就是具體可標記的問題。這是**提案**，他沒有展示實作或效果。[投影片](https://ai.engineer/talks/fTUinMqA1XQ-your-teams-agents-are-all-shipping-same)畫的機制比口述具體：把 B 的假設（總額以元計）記成一筆依賴，合併時檢查；A 改了單位就會被抓到，並讓 B 在新的 `main` 上重跑。這仍是圖示，不是實作。
 
 ### 6. speculative merge train（8:20–9:40）
 
 - 一般 merge 佇列逐一處理：某個 PR 合不進去時，其他都要 rebase、重做。
-- **speculative merge train** 先看所有進來的 PR，**預先成對檢查**哪些彼此相容。某一個掉出去時，佇列已經知道哪些其他改動可以一起過，那些先走，問題那個等著。用事前多花的檢查換事後少等。
+- **speculative merge train** 先看所有進來的 PR，**預先成對檢查**哪些彼此相容。某一個掉出去時，佇列已經知道哪些其他改動可以一起過，那些先走，問題那個等著。用事前多花的檢查換事後少等。投影片的例子是平行測 A、A+B、A+C：A+B 失敗時，A 與 C 照樣進 `main`，B 的 agent 在更新後的 `main` 上重試。
 - 閱讀頁補了一個重要限制：train 能保證什麼，取決於它測什麼。**只檢查「能不能合、現有測試過不過」的 train，會把第 5 段的單位錯誤原封不動送上線。**
 - 他預期規劃、合併處理、concurrent 改動的分析會變成**獨立的開發者基礎設施層**，並說現在多數工廠只是「glorified loops」，但 concurrency 只會增加。
+- **量極大時有人走相反方向**：Anthropic 在每日合併三萬筆的規模下，認為正規的 merge queue 在 agent 規模不太合用，也沒能有效做出業界慣用的全域鎖佇列，於是[改投資合併後與部署前的自動測試](https://www.anthropic.com/engineering/redesigning-source-control)。代價是同時進來的改動可能互相衝突，再由 Claude 修。這是單一公司自述，沒給合併後的失敗率；一般規模的團隊不必據此放棄 merge train。
 
 ### 7. 人的面：共用 board 與把 agent 拉進聊天（9:40–12:54）
 
@@ -126,8 +128,8 @@ tags:
 | speculative merge train：預先檢查組合，一個失敗時其他可繼續 | **概念成立且早有實作**，不是新發明。GitLab merge train 把每個 MR 與「排在它前面的所有 MR」合起來測、平行跑；某個失敗就移出，後面的重開 pipeline（例：A、B、C 中 B 失敗，C 改測 A+C），預設最多 20 條平行、Premium 以上才有。Zuul 的 gate pipeline 做 speculative execution：假設前面的都會過、平行測，一個失敗就把後面的去掉它重測，並以會伸縮的 window 控制浪費。**差異**：兩者都是「依佇列順序疊加」，不是演講說的「成對檢查相容性」；成對檢查的具體實作他沒給出處 | [GitLab merge trains](https://docs.gitlab.com/ci/pipelines/merge_trains/)、[Zuul gating](https://zuul-ci.org/docs/zuul/latest/gating.html) |
 | concurrent.cd 研究站 | **存在且是他的**：首頁把問題拆成 Plan、Isolate、Coordinate、Integrate、Verify、Remember 六個張力，正好對應演講結構；起源文署名連到 jedi.be（他的部落格），說靈感來自與 Steve Yegge 談 Beads／Gas Town、Anthropic 重設計 source control 的文章、E2B 的演講。站上收錄引述與工具，如 Steve Kinney「worktree 減少檔案衝突，但不隔離服務、port、資料庫、secret 或決策」 | [concurrent.cd](https://concurrent.cd)、[起源文](https://concurrent.cd/notes/hello-concurrent-cd) |
 | Helix ML 的「卡住時人跳進 agent IDE、再交回」 | **部分對得上**：Helix 部落格〈Giving every agent its own desktop〉（2026-06-03）描述每個 agent 有自己的桌面與 IDE，「when the agent needs your help, you've already got a proper IDE to search around in」，也談跨時區由不同人接手。但沒找到「卡住自動開 IDE、做完交回」的文件化流程，搜尋只看到行銷頁的說法 | [Helix 部落格](https://helix.ml/blog/giving-every-agent-its-own-desktop) |
-| Tessl factory | **存在**：SD Times 報導 Tessl 於 2026-11-06 發布「open standards platform for building software factories」，以 skills、loops、verifier 組成，附 Ticket to PR、Code Review、弱點修補等起始 workflow。報導**沒提到** multiplayer、merge train、decision log、聊天室 agent 或 board，所以演講中這些功能是否已在產品裡，無法確認。報導中的「80% PR 不需人手修」「每 PR 成本 75→13 美元」是 Tessl 自報 | [SD Times](https://sdtimes.com/?p=61713) |
-| PR 量「約 10 倍」 | **無法回查**：演講沒給來源、期間或基準。搜尋只找到第三方摘要轉述同一句 | 無 |
+| Tessl factory | **存在**：SD Times 報導 Tessl 於 2026-11-06 發布「open standards platform for building software factories」，以 skills、loops、verifier 組成，附 Ticket to PR、Code Review、弱點修補等起始 workflow。報導**沒提到** multiplayer、merge train、decision log、聊天室 agent 或 board，所以演講中這些功能是否已在產品裡，無法確認。**已被取代（2026-12-24）**：Tessl 官方文件可回答一部分。已有的是列出每個 issue 進度的 [Factory floor 看板、私有 repo 才有的衝突修復（只修工廠自己的 PR）](https://docs.tessl.io/introduction-to-tessl/build-your-first-factory.md)，以及[由 Slack 事件觸發 loop](https://docs.tessl.io/automations/overview.md)；agent 需要人決定時，會在 issue 上提問等人回覆。文件全文搜不到 merge train、merge queue 或 decision log，試用時不要預期這些現成可用（官方文件一手、未實測；沒寫不等於沒有）。報導中的「80% PR 不需人手修」「每 PR 成本 75→13 美元」是 Tessl 自報 | [SD Times](https://sdtimes.com/?p=61713) |
+| PR 量「約 10 倍」 | **口述沒給來源，投影片有相近的案例**：同一時間點的投影片引 Anthropic 每日合併改動從 2,500 筆（2026 年 5 月）增到 30,000 筆以上（9 月），與 Anthropic 工程文相符。兩者的對應是依時間點推斷；這是一家公司的合併量，不能證明一般團隊的 PR 量會變 10 倍 | [Anthropic 工程文](https://www.anthropic.com/engineering/redesigning-source-control)（2026-10-13） |
 | 意圖衝突（發票單位） | 這就是傳統的 semantic merge conflict，屬 git 逐行合併的基本限制，不需外部證據；「讓 agent 比對意圖」是否有效**沒有實證** | 演講本身 |
 
 ## 可搬到個人 Claude Code／Codex 工作流程的做法
@@ -150,7 +152,7 @@ tags:
 ## 證據強度與限制
 
 - **整場是方向性提案與單一公司自述**：沒有對照、沒有成效數據，也沒展示意圖比對、成對相容性檢查的實作。
-- 「PR 量約 10 倍」：自報、無基準，**勿當數據引用**。
+- 「PR 量約 10 倍」：口述沒有基準，**勿當通則引用**；要引數字，改引 Anthropic 自家合併量的一手資料，並註明是單一公司。
 - 「Tessl 同事在聊天室直接開工」「決策 log」：自家工廠的經驗，且講者在推自家產品；回查的產品報導沒提這些功能。
 - speculative merge train 的概念有一手文件支持（GitLab、Zuul），但演講說的「成對檢查」與這兩者的佇列疊加做法不同，**「pairwise 相容檢查」勿當成現成機制引用**。
 - Helix ML 的接手流程：只對得上「agent 有可進入的 IDE」，自動開 IDE 再交回的流程未查到文件。

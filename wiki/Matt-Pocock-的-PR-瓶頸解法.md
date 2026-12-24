@@ -2,7 +2,7 @@
 title: Matt Pocock 的 PR 瓶頸解法
 description: 查證 Matt Pocock 演講與 AI懶人報 EP412，整理自動檢查、AI review、人工 review 三層做法，並對照其 skills 實作差異
 created: 2026-11-19
-updated: 2026-12-22
+updated: 2026-12-24
 source: https://www.youtube.com/watch?v=T-5FW3KRpgI
 published: 2026-10-02
 parent: "[[wiki/01.index]]"
@@ -41,7 +41,9 @@ tags:
 ## 影片沒講清楚的限制
 
 - **`code-review` 不是完整的 AI review 層**。[官方說明](https://github.com/mattpocock/skills/blob/main/docs/engineering/code-review.md)指出，要找 null path、race、off-by-one 等 bug，應使用 Claude Code 內建 review，不是這個 skill。它查的是規範和 Spec 是否符合。
-- **「review 很輕」和「review 要 commit」有張力**。演講用 reviewer 不必實作、除錯來說明 context 較空，接著又主張 reviewer 預設要改碼並 commit。現行 skill 把修復交給另一個 implementer，反而較符合前一個前提。
+- **`code-review` 和 Claude Code 內建的 `/code-review` 同名**。用 skills.sh 裝成檔案會蓋掉內建版；用 plugin 安裝則以 `/mattpocock-skills:code-review` 叫用作者版。作者建議設 `disableBundledSkills: true` 避開衝突，但這會[移除所有內建 skill](https://code.claude.com/docs/en/settings-reference#disablebundledskills)，包括上一條說的抓 bug 用內建 review；兩個都想留，就 fork 一份改名（2026-12-24 查閱官方說明；一手、未實測）。
+- **`code-review` 的 subagent 可能又叫用 `/code-review`，一路分岔**。官方說明記載有一例超過 50 個 agent，作者[決定不在 skill 裡加防護](https://github.com/mattpocock/skills/blob/main/.out-of-scope/subagent-recursion.md)，認為該由執行環境處理。無人值守時要盯 agent 數量。
+- **「review 很輕」和「review 要 commit」有張力**。演講用 reviewer 不必實作、除錯來說明 context 較空，接著又主張 reviewer 預設要改碼並 commit。現行 `/implement-spec` 把修復交給另一個全新的 implementer，較符合前一個前提；單張 ticket 用的 [`/implement`](https://github.com/mattpocock/skills/blob/main/skills/engineering/implement/SKILL.md) 則由寫碼的同一個 session 呼叫 `code-review` 再自己修。想要獨立的 review，官方說明建議另開乾淨 session 手動跑 `/code-review`。
 - **規範全搬出 `AGENTS.md` 是取捨，不是定論**。Anthropic 的 [Best practices](https://code.claude.com/docs/en/best-practices) 範例仍把影響寫法的少量慣例放在 `CLAUDE.md`。本頁判讀：能機械檢查的進 lint；寫錯就會走錯方向的少量慣例留在常駐指示或 path-scoped rules；風格與品味再交給 review，避免 implementer 先照錯的方向做完才返工。
 - **雙向門可能被標錯**。`pr` skill 由寫 PR 的 agent 填寫，而演講的「改一點卻寄信給 6 萬人」正是作者容易漏看的情況。涉及資料寫入、對外通知、權限與遷移的路徑，宜用規則強制列為高風險，不只靠自評。
 - **自動 commit 後要重跑檢查**。reviewer 改完的版本才是人要審的版本，CI 必須針對最新 commit 再跑一次。
@@ -50,6 +52,8 @@ tags:
 ## 演講有、影片略過的重點
 
 Matt 建議不要把自動 review 完全外包，因為通用工具不是太泛而誤報，就是太專而不適用；團隊應逐步累積自己的規範。`pr` skill 也強調用虛擬碼、呼叫樹或 Mermaid 讓人快速看懂改動，不只標風險。
+
+規範沒寫到的問題，AI review 多半擋不下來。Matt 在 2026-11-18 公開一個[實際案例](https://www.aihero.dev/watch-me-ship-a-21-000-line-feature-with-mattpocock-skills~ez95n)：約 21,000 行的 PR，自動 review 只報出一項明確違規和幾處範圍外改動，他自己又留了 12 則意見，`retro` 發現這 12 則書面規範都沒寫到，既有文件甚至教相反的做法（作者自述的單一案例，沒有對照組或工時）。本頁判讀：規範檔還薄時，要先靠人工 review 加 `retro` 累積。
 
 ## 一手 raw 補充（2026-12-22）
 
@@ -67,7 +71,7 @@ Matt 建議不要把自動 review 完全外包，因為通用工具不是太泛�
 
 **reviewer 的產出是 commit**（[15:53](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=953s)）。一長串 PR 留言等於把「判斷哪些要修、安排修」丟回給人。預設直接改掉並 commit，有疑問的才留言。不外包自動 review 的理由是他自己試過做通用的 bug 與安全審查 skill，結果不是太泛而誤報，就是太專（只懂 TypeScript 的 reviewer 對 Rust 團隊沒用）（[14:22](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=862s)）。
 
-**好審的 PR**。三個條件：程式碼品質高、說明短、有具體證據。先分單向門與雙向門（Matt 說這是 AWS 的用語，多數 PR 是雙向門，[17:14](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1034s)），再問 blast radius，兩者寫成 PR 底部的摘要（[18:14](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1094s)）。說明「改了什麼」時用虛擬碼與圖，Matt 歸功於 humanlayer/skills 的 Show Me skill（[18:44](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1124s)）；示例是一個 CLI 的 PR 摘要，直接列出新增的 `clip restore` 指令與兩個 `--archived` 旗標。閱讀頁註明 `pr` skill 在錄影當時還在開發中。
+**好審的 PR**。三個條件：程式碼品質高、說明短、有具體證據。先分單向門與雙向門（Matt 說這是 AWS 的用語，多數 PR 是雙向門，[17:14](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1034s)），再問 blast radius，兩者寫成 PR 底部的摘要（[18:14](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1094s)）。說明「改了什麼」時用虛擬碼與圖，Matt 歸功於 humanlayer/skills 的 Show Me skill（[18:44](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1124s)）；示例是一個 CLI 的 PR 摘要，直接列出新增的 `clip restore` 指令與兩個 `--archived` 旗標。閱讀頁註明 `pr` skill 在錄影當時還在開發中；它已和 `retro`、`implement-spec` 一起在 2026-10-04 的 v1.3 正式釋出，作者建議除了 diff 也把 spec 給它，風險才判斷得準（[作者說明](https://www.aihero.dev/skills-changelog-v13-implement-spec-pr-retro-and-glossary-md)）。
 
 **人工 review 同時審產出程式碼的流程**（[19:44](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1184s)）。團隊共用 skill 檔與指示檔，重複出現的錯誤可能有共同原因，所以 Matt 把流程看得和程式碼一樣重。目標是同一句 review 意見不寫第二次。
 
@@ -79,6 +83,8 @@ Matt 建議不要把自動 review 完全外包，因為通用工具不是太泛�
 | 導航指標 | agent 找資訊順不順，要不要在 `AGENTS.md` 加一個指向 |
 | 工具用量 | session 裡有沒有可以換成更省 token 的工具 |
 | 指示膨脹 | 指示檔或 skill 是否過大而拖累結果，能不能重新整理 |
+
+作者明講不要把 `retro` 自動化：自動跑會抓到假問題並一直修，把 repo 帶偏。他建議有空時抽幾個 session 跑，或在 agent 行為異常時跑（[作者說明](https://www.aihero.dev/skills-changelog-v13-implement-spec-pr-retro-and-glossary-md)；經驗建議，沒有量測）。
 
 **結尾的分配原則**（[21:44](https://www.youtube.com/watch?v=LlgiOCmFG_w&t=1304s)）："You really don't need to review every single two-way door. Every single one-way door you do."
 

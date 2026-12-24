@@ -2,7 +2,8 @@
 title: Ankit Jain 把審查從讀 diff 移到決策紀錄
 description: Aviator 九人團隊 PR 量翻四倍後的審查改法：agent 先互辯、記下意圖與決策、把重複意見變成有主人的不變量
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/Hs6nyeN5-bw-fighting-slop
 published: 2026-12-04
 parent: "[[wiki/01.index]]"
@@ -42,7 +43,9 @@ Aviator 的九名工程師一年前每週合併約 100 個 PR，後來變成 400
 
 ## 結果與導入
 
-[19:50](https://www.youtube.com/watch?v=Hs6nyeN5-bw&t=1190s)：中位合併時間從 2.1 天降到 3.4 小時（逐字稿原話 "three point four hours, where it used to be two point one days"），PR 討論串變少，revert 也變少。這是單一團隊的前後比較，無法分離審查改法的效果，也不知道漏了多少缺陷；討論串變少部分只是討論搬到決策紀錄。
+[19:50](https://www.youtube.com/watch?v=Hs6nyeN5-bw&t=1190s)：中位合併時間從 2.1 天降到 3.4 小時（逐字稿原話 "three point four hours, where it used to be two point one days"），每個 PR 的人類討論串從 6.2 降到 1.3，每 100 個 PR 的 revert 少了 40%（投影片與[公司 blog](https://www.aviator.co/blog/how-we-review-4x-more-ai-code-without-reading-every-line/) 數字相同）。這是單一團隊的前後比較，無法分離審查改法的效果，也不知道漏了多少缺陷；討論串變少部分只是討論搬到決策紀錄。
+
+不讀 diff 有例外，也有漏網：每個 PR 仍由人核准，安全、認證與計費仍逐行審；曾有變更通過所有關卡，卻因沒有索引的查詢停機 18 分鐘。後兩點出自 [InfoQ 對他 2026 年 11 月 QCon 演講的報導](https://infoq.com/news/2026/11/qcon-sf-26-kill-code-review)（二手，內容為講者自述）。
 
 [21:13](https://www.youtube.com/watch?v=Hs6nyeN5-bw&t=1273s) 的導入建議：第一個月同時審程式碼和規則，預留雙倍工作；起手式是讓 agent 讀最近 1,000 條審查留言、挑前 20 個重複主題寫成 CI 檢查。結尾一句："You can't outsource your understanding."
 

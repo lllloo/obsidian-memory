@@ -2,7 +2,8 @@
 title: Krishna Prasad Srinivasan 從零訓練印度語文件 OCR 模型
 description: Sarvam 以區塊級 OCR 加外圍 harness、state-space 語言骨幹與四階段訓練做出 30 億參數文件模型，並用可機器驗證的獎勵做強化學習
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/T72nqdC92PM-from-scratch-sota-training-3b-state-space
 published: 2026-09-24
 parent: "[[wiki/01.index]]"
@@ -47,16 +48,16 @@ OCR 的正確性多半能自動檢查，所以適合 RLVR（reinforcement learni
 
 ## 成績與部署
 
-- **英文**：發布時在兩個全球英文文件 benchmark 上取得當時最高分，Srinivasan 承認之後發布的模型已經把分數往前推（[9:58](https://www.youtube.com/watch?v=T72nqdC92PM&t=598s)）。
-- **印度語文**：自述在 22 種語言上持續領先 frontier 模型。對應的公開 benchmark 錄影時尚未釋出，預計涵蓋 22 種語言、1800 年代到現代的文件，含散文、詩、表格與財務文件。
+- **英文**：發布時在兩個全球英文文件 benchmark 上取得當時最高分，Srinivasan 承認之後發布的模型已經把分數往前推（[9:58](https://www.youtube.com/watch?v=T72nqdC92PM&t=598s)）。**已被取代（2026-12-24）**：[Sarvam 自己的發布文圖表](https://www.sarvam.ai/blogs/sarvam-vision)只有一項第一。olmOCR-Bench 英文子集 84.3 最高；OmniDocBench V1.5 英文子集 93.28，輸給 PaddleOCR VL 1.5 的 94.37（廠商自測）。
+- **印度語文**：自述在 22 種語言上持續領先 frontier 模型。對應的公開 benchmark 錄影時尚未釋出，預計涵蓋 22 種語言、1800 年代到現代的文件，含散文、詩、表格與財務文件。**已被取代（2026-12-24）**：benchmark 已以 Apache-2.0 [公開在 Hugging Face](https://huggingface.co/datasets/sarvamai/indic-ocr-bench)，6,909 筆區塊級樣本，可以自己重跑。同時推出的 [Sarvam Vision 2.1](https://www.sarvam.ai/blogs/sarvam-vision-2-1) 自報整體準確率 87.39%（次高 Bodhan Indic-OCR 84.94%），但 Santhali、Bodo 輸給 Bodhan，Odia 輸給 Gemini 3.6 Flash，處理這些語言要另外比較。
 - **產品**：模型接在一個 human-in-the-loop 的文件工作台上，提供信心分數、區塊級 grounding 與 agentic proofreading。
 - **規模**：保險、銀行、政府與歷史保存機構正用它數位化超過 3,500 萬頁（[11:23](https://www.youtube.com/watch?v=T72nqdC92PM&t=683s)）。閱讀頁註明這是進行中的工作規模，不是已完成頁數。
 - **部署**：API、on-premises 與平台三種。政府單位要能控制文件送到哪裡、何時被使用，on-prem 是這項要求的具體選項。各邦的部署已開始回收使用回饋，拿回饋訓練是下一步。
 
 ## 強度與限制
 
-講者是 Sarvam 員工，全場介紹自家模型。「贏過大 100 倍的模型」「22 種語言領先 frontier 模型」都是自報、限於文件任務，沒有公開的評測資料可查；印度語文 benchmark 尚未釋出。四階段的資料量是講者陳述。區塊級設計把版面與閱讀順序的錯誤移到 harness，harness 的準確率這場沒有數字。價格只說「極具競爭力」，沒有金額。問答中「22 種語言的能力讓英文也變好，且適用任何低資源語言」是口頭說法，沒有附數據。
+講者是 Sarvam 員工，全場介紹自家模型。「贏過大 100 倍的模型」「22 種語言領先 frontier 模型」都是自報、限於文件任務，演講時沒有公開的評測資料可查；印度語文 benchmark 後來已釋出（見上），但成績仍是出題廠商自測，沒查到第三方重跑結果。四階段的資料量是講者陳述。區塊級設計把版面與閱讀順序的錯誤移到 harness，harness 的準確率這場沒有數字。價格只說「極具競爭力」，沒有金額；2026-12-24 的[官方價目](https://docs.sarvam.ai/api/getting-started/pricing)是隨用隨付每頁 Parse ₹0.50、Extract ₹1.00（進階模式 ₹2.50），未稅。問答中「22 種語言的能力讓英文也變好，且適用任何低資源語言」是口頭說法，沒有附數據。
 
-**勿引用**：發布時的英文 benchmark 分數。Srinivasan 口述 84.3 與 93.2 兩個數字，機器逐字稿把 benchmark 名稱辨識得不清楚（記成「CRB bench」「omnidoc bench」），閱讀頁沒有採用這兩個數字，講者也說已被後來的模型超過。
+**勿引用**：發布時的英文 benchmark 分數。Srinivasan 口述 84.3 與 93.2 兩個數字，機器逐字稿把 benchmark 名稱辨識得不清楚（記成「CRB bench」「omnidoc bench」），閱讀頁沒有採用這兩個數字，講者也說已被後來的模型超過。**已被取代（2026-12-24）**：出處已可確認，就是上面兩個英文子集；2.1 版改了題組，分數不能和初版相減。Sarvam 在 2.1 發布文也說這兩個 benchmark 可能已飽和，選型宜改看自己的文件。
 
 同批的 [[Jerry-Liu-先快速解析再挑頁做視覺檢查]] 從解析服務的角度講同一個問題，同樣把版面處理和辨識拆開、同樣提供信心分數與 grounding，可對照兩邊各自承認的限制。vault 內目前沒有其他談 OCR 模型訓練的頁面。跨場對照見 [[AI-Engineer-演講精華-領域規則與文件脈絡]]。

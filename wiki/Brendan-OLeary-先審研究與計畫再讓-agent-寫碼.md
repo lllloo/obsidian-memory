@@ -3,6 +3,7 @@ title: Brendan OLeary 先審研究與計畫再讓 agent 寫碼
 description: 把 agent 當成博學但常自信犯錯的新人，整理 context 的四種處理、研究計畫實作三階段，以及模式、指示檔、skill 與 MCP 的取捨
 created: 2026-12-22
 updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/BEKc4P87XKo-agentic-engineering-working-ai-not-just-using
 published: 2026-04-08
 parent: "[[wiki/01.index]]"
@@ -27,7 +28,7 @@ tags:
 ## Context 的三個問題與四種處理
 
 - **貴**：對話歷史每次請求都會重送成輸入 token。投影片的示例值是 10K tokens 約 $0.03，600K 是 $1.50 以上。
-- **多了會變笨**：他說用量過了大約 50%，品質可能下降（[5:26](https://www.youtube.com/watch?v=BEKc4P87XKo&t=326s)）。常駐開啟的 MCP server 是常見的來源。
+- **多了會變笨**：他說用量過了大約 50%，品質可能下降（[5:26](https://www.youtube.com/watch?v=BEKc4P87XKo&t=326s)）。常駐開啟的 MCP server 是常見的來源。2026-12-24 的 [Claude Code 官方建議](https://code.claude.com/docs/en/best-practices.md#what-you-can-stop-doing)已把「積極管理 context」列為可以放下的舊習慣，因為多數現行模型有 1M 視窗又會自動壓縮；但換任務仍值得 `/clear`，答案較好也較便宜。所以「一個 session 一件事」照做，不必死守 50%（廠商建議，未附量測）。
 - **壞 context 會汙染後面全部**：混在一起的任務、過時的註解、agent 自己先前走錯的路，都會被當成事實繼續用。糾正它並不會把那段歷史移除。
 
 四種處理（[7:11](https://www.youtube.com/watch?v=BEKc4P87XKo&t=431s)）：
@@ -43,7 +44,7 @@ tags:
 
 ## Research、plan、implement
 
-他把各種工作流整理在 path.kilo.ai，最常回到這一套（[11:19](https://www.youtube.com/watch?v=BEKc4P87XKo&t=679s)）。他明說借自 Dex Horthy，並轉述為 "A bad line of research can potentially be hundreds of lines of bad code"（[13:17](https://www.youtube.com/watch?v=BEKc4P87XKo&t=797s)）。
+他把各種工作流整理在 path.kilo.ai，最常回到這一套（[11:19](https://www.youtube.com/watch?v=BEKc4P87XKo&t=679s)）。該站 2026 年 9 月起轉址到 Kilo 首頁，內容改看 [GitHub 原始檔](https://github.com/Kilo-Org/agentic-path/blob/main/src/content/docs/introduction/patterns/rpi.md)。他明說借自 Dex Horthy，並轉述為 "A bad line of research can potentially be hundreds of lines of bad code"（[13:17](https://www.youtube.com/watch?v=BEKc4P87XKo&t=797s)）。
 
 | 階段 | 做法 | 他加的細節 |
 |---|---|---|
@@ -52,6 +53,8 @@ tags:
 | Implement | 開新 session，只帶審過的計畫；逐步看變更、常 commit | 計畫夠清楚時，可以交給較小、較快或較便宜的模型（[15:54](https://www.youtube.com/watch?v=BEKc4P87XKo&t=954s)） |
 
 他對三階段的分工有一句明確的排序：人的時間花在研究與規劃階段槓桿最高，困難的決定要在動手實作之前就寫明（閱讀頁原句 "The highest-leverage human work happens during research and planning."，講者口述見 [16:55](https://www.youtube.com/watch?v=BEKc4P87XKo&t=1015s)）。
+
+照做時別把時間花在逐行審長計畫。Horthy 在 2026 年 3 月的[演講](https://www.youtube.com/watch?v=YwZR6tc7qYg&t=529s)已修正自己的說法："don't read the plans. Please, read the code."，因為一千行計畫大約對應一千行程式碼，實作還會偏離計畫。他改成先審約 200 行的設計討論與只列簽名、型別的大綱，長計畫抽查即可，深入審查留給程式碼；11 月他又補充，模型變強後可能不再讀大部分程式碼，但[目前仍依風險挑一部分審](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=1100s)（都是個人經驗，依機器字幕，沒有對照數據）。
 
 實作階段他把本機的 Git 檢視當成第一輪 PR review，之後才送真正的 PR 給同事（[16:21](https://www.youtube.com/watch?v=BEKc4P87XKo&t=981s)）。閱讀頁把這個習慣整理成一串指令：`git status --short`、`git diff --stat`、`git diff`，看完用 `git add -p` 只挑要的片段，再用 `git diff --cached` 確認下一個 commit 的內容。這串指令是編輯補充的具體化，不是投影片原文。
 
@@ -62,6 +65,8 @@ tags:
 | Modes | 決定目前的角色 | Ask 對應研究、Architect 對應規劃、Code 對應實作 |
 | `AGENTS.md` | 每次都要的專案指引 | 怎麼 build 與測試、慣例、commit 前要檢查什麼；保持精簡 |
 | Skills | 需要時才載入的流程 | 例如做 changelog 這類重複性的程序 |
+
+現行 Kilo 把 modes 改稱 [agents](https://kilo.ai/docs/code-with-ai/agents/using-agents)，Architect 對應現在的 plan，只能編輯 `.kilo/plans/` 裡的計畫檔，正好符合規劃階段不改碼的要求（官方文件，2026-12-24）。
 
 他口頭把 skill 的檔名說成 `SKILLS.md`（[19:35](https://www.youtube.com/watch?v=BEKc4P87XKo&t=1175s)）；閱讀頁的編輯補充指出 Agent Skills 規格用的是單數的 `SKILL.md`。
 
@@ -87,7 +92,7 @@ MCP 的取捨（[24:13](https://www.youtube.com/watch?v=BEKc4P87XKo&t=1453s)）�
 - 開場的「九成工程師用過 AI 工具、約一半固定使用」：閱讀頁寫明講者沒有指出調查來源。投影片另引 Google DORA 報告的 90%，對象是在工作中使用 AI 的 tech workers，和口述的對象不同，兩個數字不要混用。
 - 勿引用為量測：他轉述 Armin Ronacher 靠機器協助每天多出超過 30% 的時間（[4:01](https://www.youtube.com/watch?v=BEKc4P87XKo&t=241s)），閱讀頁註明沒有量法與任務拆解。
 - 50% 是他用的警戒點，閱讀頁註明未經證實、也不保證跨模型適用。成本數字是投影片示例，不是任何模型的報價。
-- 產品資訊會變：閱讀頁的編輯補充記錄，他在結尾提到的 KiloClaw 在 2026-08-28 查核時文件已標為 end of life、不收新用戶。Kilo 的模式名稱與功能以官方文件為準。
+- 產品資訊會變：閱讀頁的編輯補充記錄，他在結尾提到的 KiloClaw 在 2026-08-28 查核時文件已標為 end of life、不收新用戶；之後 Kilo [以產品已停止為由](https://github.com/Kilo-Org/kilocode/pull/14658)把它移出公開文件，舊連結會轉到入門頁。Kilo 的模式名稱與功能以官方文件為準。
 
 ## 相關頁面
 

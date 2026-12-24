@@ -2,7 +2,8 @@
 title: Dex Horthy 軟體工廠的十二條做法與反 slop 宣言
 description: 從 Slop Code Bench 的逐關演化成績談起，列出起工與回壓、依預期痛苦決定規劃深度、確定性檢查等十二條，並發表反 slop 宣言
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/-NFMsM2y0Vk-12-rules-software-factory-that-doesnt-ship
 published: 2026-11-24
 parent: "[[wiki/01.index]]"
@@ -19,9 +20,10 @@ Coding agent 可以讓今天的測試全過，同時留下讓下一個功能更�
 
 他這次帶了 Slop Code Bench 的數據（[6:24 起](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=384s)）。這個 benchmark 分 checkpoint 逐次給需求，每個新需求都落在上一關留下的程式碼上，量的是模型**演化**程式庫的能力。一次拿到完整需求時，模型可以繞著全部需求設計；逐關給時，新功能會暴露先前的壞抽象。
 
-- 成績很低：閱讀頁寫他引用的最佳成績約 16%。逐字稿是「GPT 5.5 拿 15%、Astra 16.3」，後者他自己加了 "I think"。
+- 成績很低：閱讀頁寫他引用的最佳成績約 16%。逐字稿是「GPT 5.5 拿 15%、Astra 16.3」，後者他自己加了 "I think"。這是 strict 通過率，當關與先前各關的測試要全過才算，不是程式碼品質分數。Astra 不計舊關測試時是 [31.63%](https://www.scbench.ai/leaderboard)，只看規格明講的功能則有 [69.39%](https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/blob/main/benchmarking-new-models-on-slop-code-bench.md)（只跑一次）：主要功能多半做得出來，掉分的是邊角情況和舊行為。
 - 除了總分，還看 cyclomatic complexity、高複雜度函式占比、每個 symbol 的行數。共 200 條自訂規則，其中 50 條來自既有實務，其餘多半是拿模型寫的程式和 AI 出現前的 repo 比對出來的。
 - 兩個 Python 習慣走向相反：模型學會用 exception 取代回傳 `(value, error)` tuple；`%` 字串格式化卻回來了。投影片圖說寫 Opus 5.5 XHigh 在 36 題中有 20 題偏好 `%`，Opus 4.6 是 0 題、4.7 是 3 題。
+- 問題正往設計層移：他在台上展示的 [benchmark 作者文章](https://gabeorlanski.github.io/posts/slop-moves-up)指出，逐行的壞習慣明顯減少，新模型較常犯的是例外抓得太寬，以及手寫函式庫已有的功能；只簡短告知函式庫可用時，12 個模型各有 73%–100% 的解答這樣做。回壓檢查因此不能只靠行級 lint，還要查重造與被吞掉的例外（作者部落格，未同儕審查；後項只有 15 題）。
 
 他的結論是第二條做法：無人看管的模型不擅長長期維持程式庫品質，要活三到六個月以上的系統，人得保有對系統與程式碼的理解。
 
@@ -37,7 +39,7 @@ Coding agent 可以讓今天的測試全過，同時留下讓下一個功能更�
 | 4 | Don't over-plan（[10:08](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=608s)） | 用 expected pain 決定規劃深度：之後要改的機率乘上改起來多難。按鈕顏色看到再改，資料庫 schema 要在動工前審 |
 | 5 | 用畫面對齊（[11:02](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=662s)） | 他的 `show me` skill 讓 agent 產 HTML mockup、表格與圖表，取代整面文字 |
 | 6 | 讓 agent 能測自己的成果 | 瀏覽器、截圖、影片、`curl`；iOS app 要有能 build、run、test 的環境 |
-| 7 | Fight slop with deterministic tools（[11:37](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=697s)） | TypeScript 用 Anti-Slop repo 的約 100 條規則與 Factory 的 ESLint plugin；Python 可取用 Slop Code Bench 的品質規則 |
+| 7 | Fight slop with deterministic tools（[11:37](https://www.youtube.com/watch?v=-NFMsM2y0Vk&t=697s)） | TypeScript 用 Anti-Slop repo 的約 100 條規則與 Factory 的 ESLint plugin；Python 可取用 Slop Code Bench 的品質規則。2026-12-24 查到的現況：[Anti-Slop](https://github.com/dmmulroy/anti-slop) 已在 11-20 請人優先改用 [cloudflare/oxlint-config](https://github.com/cloudflare/oxlint-config)；[Factory plugin](https://github.com/Factory-AI/eslint-plugin) 自述不打算維護，建議參考後自寫規則；Python 可直接跑 [scb-check](https://github.com/gabeorlanski/scb-check)（各 repo README，未實測） |
 | 8 | Slop is a tool | 放在 feature flag 後面的粗糙原型，用來先確認有沒有人要這個功能 |
 | 9 | Let models experiment | 讓模型接上 PostHog、Statsig 或 LaunchDarkly 這類 feature flag 系統，自己試、看成效再決定留什麼 |
 | 10 | 隨時間累積 | 口述只有一句 "eval everything, learn from past sessions"；閱讀頁補的例子是把先前 session 的失敗變成 eval case |
@@ -61,9 +63,9 @@ Coding agent 可以讓今天的測試全過，同時留下讓下一個功能更�
 ## 強度與限制
 
 - **利益關係**：他口述約一週前還是 HumanLayer 的 CEO，公司剛併入 Factory；第 5、7 條提到的是自己的 skill 與 Factory 的 plugin。十二條是經驗整理，沒有附成效數據。
-- **Slop Code Bench 成績**：閱讀頁註明總分沒有拆出各 checkpoint 與品質指標的貢獻；模型名與分數來自機器逐字稿，可能有辨識錯誤。
-- **Faros 研究（勿引用）**：口述是「30% 的 PR 未經審查就合併」，閱讀頁寫的是未審查合併的 PR「增加 31.3%」，一個是占比、一個是增幅，兩者不一致；閱讀頁也註明講者沒交代樣本與比較基準。要用請回查 [Faros 原文](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways)。
-- **「告訴 Fable 它擁有程式庫就會保持乾淨」（勿引用為已驗證做法）**：講者說還沒測，benchmark 當時還在跑；閱讀頁圖說的依據是 Anthropic 在小型任務上的測試。
+- **Slop Code Bench 成績**：閱讀頁註明總分沒有拆出各 checkpoint 與品質指標的貢獻；模型名與分數來自機器逐字稿，可能有辨識錯誤。**已被取代（2026-12-24）**：兩者都對得上[官方榜](https://www.scbench.ai/leaderboard)（14.80 與 16.33）。
+- **Faros 研究（勿引用）**：口述是「30% 的 PR 未經審查就合併」，閱讀頁寫的是未審查合併的 PR「增加 31.3%」，一個是占比、一個是增幅，兩者不一致；閱讀頁也註明講者沒交代樣本與比較基準。[Faros 原文](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways)寫的是增幅：同一組織從 AI 採用最低到最高的期間，人與 agent 都沒審就合併的 PR 增加 31.3%；9 月的[後續報告](https://www.faros.ai/blog/ai-speed-trap-takeaways)寫 76.3%，比較的階段不同。可引用的是增幅，不是「三成 PR 沒人審」（廠商遙測，只有相關性）。
+- **「告訴 Fable 它擁有程式庫就會保持乾淨」（勿引用為已驗證做法）**：講者說還沒測，benchmark 當時還在跑；閱讀頁圖說的依據是 Anthropic 在小型任務上的測試。[官方提示指南](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2.md)的數字是：加上擁有權那句後，合併重複程式碼的 run 從不到 10% 升到約 75%，但輸出 token 多約 70%–80%，還會做沒人要求的改動；要最小改動時不要加（廠商自測，2026-12-24 查）。這不代表能長期乾淨：[SlopCodeBench 論文](https://arxiv.org/abs/2603.24755)發現，明示品質要求能改善起點，不影響逐關惡化的速度。
 - **示例值**：重做機率 50%／10%／0% 是投影片上的假設例子，不是量測。`show me` 的安裝數，投影片是 37.3K、口述約 40,000。
 
 第 4 條的判準和 [[單向門與雙向門-用可逆性決定驗證強度]] 同方向：兩者都把力氣放在收不回來的決定上，該頁另外要求退回路徑本身被測過。第 7 條和 [[Lauren-Tan-把糾正寫進程式庫]] 互相支持，都主張把重複的糾正放進 lint 這類 agent 繞不過的檢查。跨場對照見 [[AI-Engineer-演講精華-軟體工廠的規則與代價]]。

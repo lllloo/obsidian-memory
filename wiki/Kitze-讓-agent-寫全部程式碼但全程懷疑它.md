@@ -2,7 +2,8 @@
 title: Kitze 讓 agent 寫全部程式碼但全程懷疑它
 description: 區分 vibe coding 與 vibe engineering：程式碼全交給 agent，人負責認出錯的抽象、口述完整脈絡、判斷何時夠好；數字多為玩笑或自估
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/JV-wY5pxXLo-from-vibe-coding-vibe-engineering
 published: 2025-12-15
 parent: "[[wiki/01.index]]"
@@ -59,6 +60,8 @@ tags:
 
 用 GPT-5-Codex 時等太久，他會跑去看 YouTube Shorts。Composer 1 快到他能看著 agent 改，方向不對就當場喊停，他形容是回到駕駛座（[14:45](https://www.youtube.com/watch?v=JV-wY5pxXLo&t=885s)）。條件是看得出錯：看不出來的人只會更快得到錯的結果。
 
+他後來多了一層自動檢查：2026 年 7 月上架的 [podcast 節目單](https://xebia.com/podcasts/cracked-solo-dev-why-the-fastest-engineers-are-falling-behind-258/)提到，他把每次不滿寫成規則（稱為 police files），讓 agent 每輪結束前自我修正到零錯誤，並自述一人用 agent 迴圈維護 140 個專案。這是節目方的摘要，不能當成效證據。
+
 他自述的成果：兩週內做的事比前一年多；差點放棄的 Benji 從 Blitz 搬到 Next.js 16（App Router、Better Auth、tRPC、Turborepo monorepo，加一個 React Native app），不到一週搬完 90% 的功能（[15:34](https://www.youtube.com/watch?v=JV-wY5pxXLo&t=934s)）；Sizzy 的 Electron 程式碼從 JavaScript 轉 TypeScript、webpack 換成 Vite。閱讀頁註明 90% 是他的估計，沒有功能清單或完成標準。
 
 ## 體驗不好的六個原因，與對工作的看法
@@ -76,9 +79,10 @@ tags:
 
 - 講者在台上推銷自己的付費 starter kit Zero To Shipped，語音輸入工具也因為自己在做競品而不肯說名字。
 - 這是喜劇式演講，數字多是笑話或自估，沒有任何對照量測。「兩週勝過一年」「90% 功能」都是自述。
-- **勿引用**：「說服資深工程師會得到 10X 成果」（閱讀頁註明是熱情的表達）；「供應商為了擴容把模型調笨」（他的指控，同一段投影片顯示 Anthropic 說明的是兩個 bug 並否認刻意降低品質）；「Shopify 有 token 排行榜」（他轉述聽來的例子）；「歷來薪水最高的是維護舊系統的資深工程師」（沒有給薪資證據）。
+- **勿引用**：「說服資深工程師會得到 10X 成果」（閱讀頁註明是熱情的表達）；「供應商為了擴容把模型調笨」（他的指控，同一段投影片顯示 Anthropic 說明的是兩個 bug 並否認刻意降低品質）；「歷來薪水最高的是維護舊系統的資深工程師」（沒有給薪資證據）；「Shopify 有 token 排行榜」（他轉述聽來的例子）。**已被取代（2026-12-24）**：確有其事，但 Shopify 工程主管說已改名為 usage dashboard，以免鼓勵大家搶榜首，並加上用量暴衝時切斷的機制（[The Pragmatic Engineer](https://blog.pragmaticengineer.com/the-pulse-tokenmaxxing-as-a-weird-new-trend/) 引述本人回覆）。
 - 投影片與口述不一致：「超過 15 個 app」在機器逐字稿是 "over fifty"，以投影片為準，逐字稿數字勿引用；手動工時投影片寫 20 分鐘、口述十五分鐘；月費比較 $3 對 $200 出自他反駁的一則貼文。
 - 場次：raw 標頭記為 AI Engineer World's Fair 2025（2025-06-03 至 06-05），但片尾卡是 AI Engineer Code Summit，投影片引用 2025-10-29 發表的 Composer 與 8、9 月的事故說明，內容對應的是 2025 年底。實際場次本頁無法確認。
 - 2025 年的演講，以下類別可能已過時：他偏好的模型與工具、各家速度與價格、`select` 樣式的瀏覽器支援、職缺趨勢的判斷。
+- **現況（2026-12-24）**：他賴以盯著看的 Composer 1 已在 2026-03-16 [退役](https://forum.cursor.com/t/clarification-on-composer-1-retirement-march-16-migration-email/154239)，[官方模型表](https://docs.grok.com/build/agents-window/models-and-pricing)的 Composer 只剩 2.5；[Cursor 已被 SpaceX 收購](https://cursor.com/blog/joining-spacex)並[改名 Grok Build](https://cursor.com/)。該保留的是「回饋夠快才看得住」這個條件，模型要重選。`select` 的 `appearance: base-select` 自 Chrome 135、Safari 27 起支援，Firefox 仍要開旗標（[MDN 相容性資料](https://github.com/mdn/browser-compat-data/blob/main/css/properties/appearance.json)）。
 
 賭場比喻在 [[Scott-Tolinski-AI-寫碼為何更有產出卻更累]] 有問卷資料支持：Tolinski 把「差一點就對」的結果比作 variable reward，受訪者自己用了買彩券的說法。什麼程式碼可以不細看，[[Max-Kanat-Alexander-程式碼品質為何仍關鍵]] 用可拋棄與耐用的光譜給了比 Kitze 更明確的判斷因子，是這場「夠好就好」的延伸。跨場對照見 [[AI-Engineer-演講精華-團隊實務與開發工具]]。

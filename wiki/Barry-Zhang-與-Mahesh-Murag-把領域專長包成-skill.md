@@ -2,7 +2,8 @@
 title: Barry Zhang 與 Mahesh Murag 把領域專長包成 skill
 description: Anthropic 兩位 Agent Skills 作者說明 skill 為何只是資料夾、腳本怎麼當工具、分段載入，以及和 MCP 的分工與待補的評測與版本管理
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/CEvIs9y1uog-agent-skills
 published: 2025-12-09
 parent: "[[wiki/01.index]]"
@@ -35,6 +36,8 @@ Zhang 先講他們想法的轉變（[1:20 起](https://www.youtube.com/watch?v=C
 | `SKILL.md` | agent 判斷需要時才讀 | 核心指示，加上資料夾其餘內容的目錄 |
 | 其餘檔案 | 依目錄按需取用 | 腳本、文件、素材 |
 
+metadata 也有上限（2026-12-24 查）：Claude Code 的 skill 清單[預算是 context window 的 1%](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)，超出時從最少叫用的 skill 開始拿掉描述，這些 skill 就較難自動觸發。裝很多時可用 `/skill-doctor` 找出該關掉的（官方文件）。
+
 ## 生態與架構
 
 Murag 說發表五週後已有數千個 skill（[4:59](https://www.youtube.com/watch?v=CEvIs9y1uog&t=299s)），分三類：
@@ -54,8 +57,11 @@ Murag 說發表五週後已有數千個 skill（[4:59](https://www.youtube.com/w
 講者把以下三項列為要投入的方向，演講時都還不是成品（[10:54 起](https://www.youtube.com/watch?v=CEvIs9y1uog&t=654s)）：
 
 - **測試與評測**：agent 有沒有在對的時機載入對的 skill；裝上 skill 後的輸出品質有沒有達標。
+  - 現況（2026-12-24）：兩套官方工具都能比較有無 skill 的差別。[skill-creator plugin](https://code.claude.com/docs/en/skills#run-evals-with-skill-creator) 適合在對話中修改單一 skill；[`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals) 適合以 plugin 發佈的 skill，可擋 CI（官方文件，未實測）。
 - **版本管理**：skill 一改，agent 的行為跟著改，需要可追溯的沿革。
 - **明示相依**：讓 skill 能宣告它依賴哪些 skill、MCP server 與環境裡的套件，換環境時行為才可預期。
+
+版本與相依的現況（2026-12-24）：要鎖版本，Claude API 的 [Skills API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) 可釘住特定版本，不指定就跟著最新版走；要宣告相依，Claude Code 的 plugin 可[列出依賴的其他 plugin 與版本範圍](https://code.claude.com/docs/en/plugins/dependencies)。[Agent Skills 規格](https://agentskills.io/specification)本身仍沒有正式的版本或相依欄位，在 `SKILL.md` 自創欄位不保證各工具會讀。
 
 ## 當成持續學習的一步
 
@@ -67,7 +73,8 @@ Zhang 的說法是（[13:20 起](https://www.youtube.com/watch?v=CEvIs9y1uog&t=8
 
 - **利益關係**：兩位講者是 Anthropic 員工，介紹的是自己設計的格式，生態案例也由他們挑選。
 - **沒有成效數據**：官方閱讀頁明寫這場的主張是架構層面的，逐字稿沒有效能提升、對照評測或金融與生命科學方案的實作細節。「數千個 skill」「數千到數萬名開發者」是講者口述的約略說法，沒有來源。
-- **願景多於現況**：評測、版本、相依三項是待辦；跨組織共享的知識庫與 day 30 曲線是目標，不是量測結果。
+- **願景多於現況**：評測、版本、相依三項在演講時是待辦；跨組織共享的知識庫與 day 30 曲線是目標，不是量測結果。
+- **Claude 能自己寫 skill，不代表寫了就有用**：[SkillsBench](https://arxiv.org/html/2602.12670v4) 讓 agent 解題前先用 skill-creator 自寫 skill、不經人審，三組配置的通過率都比不用 skill 低 8.1 到 11.5 個百分點，人工整理的 skill 則高 18.2 到 24.8（單一 preprint 的診斷性實驗，和講者說的長期累積不同）。自動產生的 skill 值得先人審再留用。
 - **可能過時的類別**：2025 年 11 月的演講，skill 的載入細節、生態規模、夥伴名單、評測與版本工具的進度都可能已變，以官方文件為準。
 
 ## 相關頁面

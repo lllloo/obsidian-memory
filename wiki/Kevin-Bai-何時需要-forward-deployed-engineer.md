@@ -2,7 +2,8 @@
 title: Kevin Bai 何時需要 forward deployed engineer
 description: Kevin Bai 以產品複雜度與買方技術能力兩軸判斷何時該設 FDE，並說明缺少共用平台元件的 FDE 團隊只是接案公司
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/KwhgfwOSToQ-forward-deployed-engineering-101
 published: 2026-07-28
 parent: "[[wiki/01.index]]"
@@ -57,9 +58,11 @@ FDE 把軟體和工程服務合成一個買得到的結果：工程師去學客�
 
 ## 強度與限制
 
-- **利益關係**：講者是 FDE 從業者，另有一篇同主題的入門文章；這場沒有推銷產品，也不談現職。
+- **利益關係**：講者是 FDE 從業者，另有一篇同主題的入門文章；這場沒有推銷產品，也不談現職。但他的雇主就在做這門生意：Anthropic 在 2026-05-04 宣布與 Blackstone 等投資方[成立企業 AI 服務公司](https://www.anthropic.com/news/enterprise-ai-services-company)，由 Applied AI 工程師一起替客戶做客製系統；OpenAI 同月成立以 FDE 為核心的 [Deployment Company](https://openai.com/index/openai-launches-the-deployment-company)。買方因此多了向模型商購買這種服務的選項；兩則都是廠商公告，不是成效證明。
 - **數據性質**：全場是經驗談與判斷框架，沒有成效數據。Rippling 的 FDE 團隊「一年長到約 25 人」是自述。
 - **勿引用**：他為了說明商業成績，口述了上市 SaaS 公司的平均合約金額（[6:52](https://www.youtube.com/watch?v=KwhgfwOSToQ&t=412s)）：Palantir $4 million（「上次查的時候」）、ServiceNow $1.2 million、Workday $600,000（原話 "I wanna say"），其餘沒有一家超過 $500,000。閱讀頁註明這組數字沒有日期、算法與獨立查核，只能當成他的論據；ACV 在這裡指 average contract value。
+  - 財報裡有反例，這組排名不能用來證明 FDE 帶來較高單價。[Veeva 2026 會計年度](https://www.veeva.com/resources/veeva-announces-fourth-quarter-and-fiscal-year-2026-results/)訂閱營收 26.8 億美元、客戶 1,552 家，平均約 173 萬美元，高於他排第二的 ServiceNow；不過他開頭限定 Fortune 500 內的 SaaS 公司，Veeva 未必在這個範圍。
+  - Palantir 的平均值由少數大客戶拉高：[2025 年 10-K](https://investors.palantir.com/files/2025%20FY%20PLTR%2010-K.pdf) 營收約 44.8 億美元、客戶 954 家，平均約 470 萬美元，但前 20 大客戶平均 9,390 萬美元，約占四成營收。以上平均值是用公司自報數字相除，營收不等於合約金額。
 - **閱讀頁的編輯補充**：ontology 不只是合併資料表，還包含業務物件、關係、動作與函式；他把 Palantir 早期市場放在 2004 或 2005 年前後，是不確定的回想。
 - **AI 讓 FDE 需求變多**是講者標明的個人假說。
 

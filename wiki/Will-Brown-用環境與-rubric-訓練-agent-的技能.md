@@ -2,7 +2,8 @@
 title: Will Brown 用環境與 rubric 訓練 agent 的技能
 description: prompt 給得了知識給不了技能；以單檔 GRPO 實驗說明 rubric 設計與 reward hacking，並提出把環境接上訓練器的 verifiers
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/JIsgyk0Paic-what-rl-means-agents
 published: 2025-03-08
 parent: "[[wiki/01.index]]"
@@ -61,6 +62,8 @@ R1 發布後的那個週末，他用 Hugging Face 的 GRPO trainer 訓練 Llama 
 
 他接著做的 [verifiers](https://github.com/PrimeIntellect-ai/verifiers) 是多步環境裡做 RL 的框架（[14:37 起](https://www.youtube.com/watch?v=JIsgyk0Paic&t=877s)）。分工是：環境的作者只寫互動協定（模型怎麼行動、環境怎麼回應）與 rubric，不必碰權重與 token；環境再接到 trainer。他明說這是很新的研究用程式碼，不是叫大家明天拿去解所有問題。
 
+到 2026-12-24，多步訓練已經不必自建框架，但演講當時的 verifiers 寫法不能照抄。Hugging Face 的 [GRPO trainer](https://huggingface.co/docs/trl/grpo_trainer) 可用 `tools` 接無狀態工具，或用 `environment_factory` 替每次執行建一個有狀態、能自己給 reward 的環境。verifiers 改成由 Taskset（題目）與 Harness（模型怎麼跑）[組成環境](https://github.com/PrimeIntellect-ai/verifiers/releases/tag/v0.2.0)，[舊版 API 已移除](https://github.com/PrimeIntellect-ai/verifiers/releases/tag/v0.4.0)（皆為官方文件，未實測）。
+
 ## 為什麼不只靠 prompt
 
 [15:52](https://www.youtube.com/watch?v=JIsgyk0Paic&t=952s) 的原話："it is really hard to include a skill in a prompt. You can include knowledge in a prompt." 人第一次做一件事通常不會一次到位，模型看來也是靠反覆嘗試把技能練穩。
@@ -69,12 +72,12 @@ R1 發布後的那個週末，他用 Hugging Face 的 GRPO trainer 訓練 Llama 
 
 ## 強度與限制
 
-- **利益關係**：verifiers 是他自己的開源專案，演講有推廣成分；他同時明說這不是 production 建議。
+- **利益關係**：verifiers 是他自己的開源專案，演講有推廣成分；他同時明說這不是 production 建議。他後來轉到 Prime Intellect 帶領 Applied Research（[本人網站](https://willcb.com/)，2026-12-24 查閱），verifiers 也與該公司的 [Hosted Training 平台緊密整合](https://github.com/PrimeIntellect-ai/verifiers)，現在評估這個工具要當成有商業平台在後面。
 - **數據性質**：單檔實驗沒有報正確率數字，也沒有 held-out 評估方法；「看起來在自我修正」是單一輸出範例，閱讀頁註明這不能證明特定的推理過程。
 - **勿引用**：
   - Deep Research「最多一百次工具呼叫」：口述加了 potentially，閱讀頁標明是他的說法，不是查證過的上限。
   - 成功率七成到九成：假設值。
   - Pre-training 報酬遞減：他的評估，沒有附數據。
-- **可能已過時的類別**（2025 年初的演講）：哪些產品算得上長時間自主、各家 reinforcement fine-tuning 服務是否支援多步工具呼叫（他當時說還不支援）、開源與閉源模型的差距、verifiers 與 GRPO trainer 的介面。閱讀頁註明 gist 的預設模型後來已改；verifiers 的 repo 連結現在掛在 PrimeIntellect-ai 之下。
+- **可能已過時的類別**（2025 年初的演講）：哪些產品算得上長時間自主、各家 reinforcement fine-tuning 服務是否支援多步工具呼叫（他當時說還不支援）、開源與閉源模型的差距、verifiers 與 GRPO trainer 的介面。閱讀頁註明 gist 的預設模型後來已改；verifiers 的 repo 連結現在掛在 PrimeIntellect-ai 之下。微調服務方面，OpenAI 這條路已經關閉：自助式 fine-tuning API 於 2026-12-15 停用，不能再開訓練工作，既有的微調模型可推論到其 base model 下線（[官方棄用頁](https://developers.openai.com/api/docs/deprecations.md)；其他廠商未逐家查）。
 
 跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。用可機器驗證的獎勵做 RL 的一個實作例子見 [[Krishna-Prasad-Srinivasan-從零訓練印度語文件-OCR-模型]]；把 RL 看成訓練目標之爭、主張第三種目標的說法見 [[Diogo-Almeida-RLHF-為何讓模型離不開人]]。

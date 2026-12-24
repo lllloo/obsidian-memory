@@ -2,7 +2,8 @@
 title: Lance Martin 千個 agent 形式化費馬最後定理
 description: Anthropic 談多 agent 以 Git 與 SQL 自治協作，及記憶分層、dreaming 與 wiki 整理實驗，附一手回查
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/wrfbI5eyLAI-1-000-claude-agents-formalized-fermats-last
 published: 2026-11-25
 parent: "[[wiki/01.index]]"
@@ -23,7 +24,7 @@ tags:
 
 - **標題與比例落差**：題目只提「千個 agent 形式化費馬最後定理」，但該主題僅佔前半不到 8 分鐘（0:19–7:34），後半逾 11 分鐘（7:35–18:43）都在講 agent memory 與 dreaming。
 - **CL-Bench 題數自相矛盾**：講者逐字稿口述「40 questions about a database」，閱讀頁正文照寫「Forty questions」，但同一頁上方的投影片圖說寫「30 questions」；回查 Anthropic 原文確認該任務是 **30 題**，演講口誤。
-- **9 月實驗的 agent 數量**：逐字稿說「about a dozen agents（約 12 個）」，閱讀頁正文寫「About a dozen」，投影片圖說卻寫「Dozens of Claude agents（數十個）」。
+- **9 月實驗的 agent 數量**：逐字稿說「about a dozen agents（約 12 個）」，閱讀頁正文寫「About a dozen」，投影片圖說卻寫「Dozens of Claude agents（數十個）」。Anthropic 的 [9 月公告](https://www.anthropic.com/research/formalizing-fermats-last-theorem)與 [11 月工程文](https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/)都寫 dozens，應以「數十個」為準，確切數量官方沒有公布。
 - **細節來源差異**：投影片上的精確數字（如 18 小時讀寫次數、Langlands–Tunnell 2,418 個子任務、Pokémon 檔案字元數、wiki 連結數與 `escrow-agreement` 實例）多由閱讀頁從簡報截圖轉寫，逐字稿只口述方向。機器逐字稿時間碼全停在 `[0:00]` 且含多處專有名詞辨識誤差（如 `for mats`、`Wilds`、`fable 52`、`prove to me`、`9999 helper`、`lran's tunnel`、`Kirkard`、`open 55`、`email set`），分段時間依閱讀頁 Slide chapters 對照。
 
 ## 講者與立場
@@ -37,7 +38,7 @@ Lance Martin 是 Anthropic 的 Member of Technical Staff（研究與應用團隊
 ### 1. 前情提要：9 月的費馬最後定理形式化與 Prove2Me（0:19–2:44）
 
 - 費馬最後定理（$n > 2$ 時 $a^n + b^n = c^n$ 無正整數解）懸置逾 350 年，Andrew Wiles 於 1995 年耗時七年給出證明。要讓電腦驗證每一步（包括數學家通常跳過的步驟），需以 **Lean** 寫成形式化證明；僅第一階段 blueprint 就達 86 頁（投影片）。
-- Anthropic 於 2026 年 9 月公布用 Claude 完成 FLT 形式化：最初僅讓一小隊 agent 共用專案狀態很快失靈（但早期嘗試仍貢獻最終非樣板程式碼約 7%，投影片）；改導入領域專用協調平台 **Prove2Me**（提供可查詢的定理依賴圖與伺服器端 Lean 檢查器）加上研究員大量引導後，約一打 agent 在 **11 天**內完成，驗證 30,300 個定理、最終用到 29,500 個，總計 **1,300 萬行 Lean 碼**（逾 Mathlib 五倍，投影片）。
+- Anthropic 於 2026 年 9 月公布用 Claude 完成 FLT 形式化：最初僅讓一小隊 agent 共用專案狀態很快失靈（但早期嘗試仍貢獻最終非樣板程式碼約 7%，投影片）；改導入領域專用協調平台 **Prove2Me**（提供可查詢的定理依賴圖與伺服器端 Lean 檢查器）加上研究員大量引導後，約一打 agent（講者口述；官方書面為數十個）在 **11 天**內完成，驗證 30,300 個定理、最終用到 29,500 個，總計 **1,300 萬行 Lean 碼**（逾 Mathlib 五倍，投影片）。
 
 ### 2. 1,000 個 Fable 5.2 agent：拔掉領域鷹架，只留 Git 與 SQL（2:45–4:03）
 
@@ -58,6 +59,7 @@ Lance Martin 是 Anthropic 的 Member of Technical Staff（研究與應用團隊
 - **資料庫活動與任務樹**（投影片）：至第 18.0 小時累積 231,053 次讀取與 18,138 次寫入，其中 helper 讀 `Notes` 就佔 136,500 次。面對最難的 **Langlands–Tunnell** 定理，agent 自行建出依賴任務樹（共寫出 2,418 個任務，第 28.4／28.9 小時標記完成 2,364 個），先證出的葉節點反饋給後續分支。
 - **跨 60 個敘述的動態調度**（投影片）：全案拆為 60 個敘述；第 1.1 小時完成 8 個（559 名 helper 分派中）、第 2.4 小時完成 20 個、第 7.8 小時完成 44 個（大量人力湧向 level lowering 與 modularity lifting，同時有 330 名 helper 閒置）。隨敘述逐一解開，lead 改派或 helper 自行移轉。
 - **收尾**：全輪跑了**約 30 小時**，有 agent 貼出公告宣布立即凍結 `origin/main` 並稱讚 999 名 helper。閱讀頁註明：因模型、人數、鷹架三個變數同時改變，無法拆解人數放大本身省了多少時間。
+- **演講沒提的介入**：這輪不是放手一次跑完。約第 18 小時活動停止，研究者從最後存檔點重啟並再給 12 小時；harness 全程自動提醒 lead 剩餘時間 19 次，並鼓勵它繼續。最後完成的是 60 個敘述中的 54 個，另外五個是不再需要的替代路線、一個被放棄。agent 早期曾把 47 個敘述判為預算內做不到，結果多數仍證完，所以仿照這種長跑時要準備存檔續跑、時間提醒和防止提早放棄的機制（[官方工程文](https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/)，廠商自述）。
 
 ### 4. 轉場至 Agent Memory：前瞻寫入的盲點（7:35–9:04）
 
@@ -89,22 +91,22 @@ Lance Martin 是 Anthropic 的 Member of Technical Staff（研究與應用團隊
 3. **記錄「從程式碼推不出的戰術規則」，刪流水帳**：比照 Pokémon 中 Fable 5 與 Sonnet 3.7 的對比，記憶檔只存「坑在哪、為什麼這樣做、下次如何繞過」，不記「今天改了哪些檔」這類 `git log` 就查得到的過程紀錄。
 4. **把記憶整理移到任務結束後的離線 pass，且一定回錨原始紀錄**：不要每次工具呼叫後都覆寫記憶；定期（或連續踩同一個坑後）開獨立 session，拿原始 transcript、git diff 或 raw 來源去核對既有筆記／wiki，專修「記錯的前提」「重複條目」與「斷鏈占位頁」。
 5. **用「回到原失敗點重跑」驗證記憶有沒有修對**：修完一條錯誤記憶或規則後，不要只看文字順不順眼——拿當初讓 agent 掉進迴圈的同一個輸入重跑，確認它這次走得過去。
-6. **Wiki／索引配搜尋工具，不要二選一**：Stainless 實驗顯示純 wiki（48%）仍輸純搜尋（53%），**wiki＋搜尋（61%）** 才勝出。個人專案保留精簡結構化索引／wiki 做跨檔導航，同時保留 `rg`／搜尋工具讓 agent 隨時鑽回原始碼與原檔。
+6. **Wiki／索引配搜尋工具，不要二選一**：Stainless 實驗顯示純 wiki（48%）仍輸純搜尋（53%），**wiki＋搜尋（61%）** 才勝出。個人專案保留精簡結構化索引／wiki 做跨檔導航，同時保留 `rg`／搜尋工具讓 agent 隨時鑽回原始碼與原檔。值不值得建 wiki，先看答案要不要跨文件綜合：同一篇[原文](https://www.anthropic.com/research/components-of-agent-memory)的 24 題併購問答中，需要跨文件、判斷或計算的題目查 wiki 得 87%、只用搜尋得 73%；另一個多數答案在單一文件就搜得到的任務，wiki 沒有明顯增益（廠商自報、題數少）。
 
 **不能直接搬的部分與原因**：
 
 - **1,000 agent 平行跑 30 小時與自建 Postgres 協調**：算力成本遠非個人可負擔（見回查：推估光 output token 即等效數萬美元），且其成立前提是 **Lean 核心提供 100% 確定性的單步對錯裁決**；一般軟體開發充滿規格歧義與整合副作用，沒有這種免費預言機，直接照搬極易引發大規模衝突與垃圾碼。
-- **不給領域規範、全靠強模型自己長出協調結構**：Anthropic 實驗用的是未公開細節的 1,000-VM 沙箱＋即時分類器 gateway＋每 10 分鐘離線監控，而且實測中事先給了 60 個敘述與 47 個既有引理；個人若沒安全隔離與預先切分就「只給問題敘述放手跑」，成本與破壞面都不可控。
+- **不給領域規範、全靠強模型自己長出協調結構**：Anthropic 實驗用的是 1,000-VM 沙箱＋即時分類器 gateway＋每 10 分鐘離線監控（VM 隔離、kernel 限制、權限與 gateway 的設計見[官方工程文](https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/)），而且實測中事先給了 60 個敘述與 47 個既有引理；個人若沒安全隔離與預先切分就「只給問題敘述放手跑」，成本與破壞面都不可控。
 - **每輪全自動無閘門 dreaming**：演講沒提的原文副作用（wiki 膨脹 1.77 倍、共寫覆蓋）與外部研究（反覆固化導致記憶退化，見下方張力）都說明，離線整理必須有明確觸發點與單一寫入邊界，不宜盲目排程狂跑。
 
 ## 回查結果（2026-12-17）
 
-> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Anthropic 工程文的 28.7 小時、約 1/7 產出、約 1/3 output tokens、約 20 億 tokens、定價、47 個既有引理、逾百萬次工具呼叫，以及 Buzzard 部落格的編譯通過、零 `sorry`、三條公理。
+> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Anthropic 工程文的 28.7 小時、約 1/7 產出、約 1/3 output tokens、約 20 億 tokens、定價、47 個既有引理、逾百萬次工具呼叫，以及 Buzzard 部落格的編譯通過、零 `sorry`、三條公理。**已被取代（2026-12-24）**：這些項目都有一手頁面可引用。28.7 小時、1/7 長度、1/3 output tokens、47 個引理與逾百萬次工具呼叫在 [claude.dev 工程文](https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/)，定價在[官方定價頁](https://platform.claude.com/docs/en/about-claude/pricing)，編譯通過在 [Buzzard 部落格](https://xenaproject.wordpress.com/2026/09/04/flt-anthropic-has-beaten-me-to-it/)，零 `sorry` 與三條公理在 [repo README](https://github.com/anthropics/fermats-last-theorem)。只有「約 20 億 tokens」是由 60 億乘 1/3 推算，官方沒有給絕對數字。
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
-| 9 月用約一打 agent＋Prove2Me，11 天完成 FLT 形式化（1,300 萬行、約 29,500 定理） | **成立，且經獨立數學家驗證零 `sorry`**：由哥大／Anthropic 研究員 Tianyi Peng 團隊主導（2026-08-07～08-17 實跑、09-04 公布），開源於 [`anthropics/fermats-last-theorem`](https://github.com/anthropics/fermats-last-theorem)，29,511 定理、約 1,300 萬行 Lean 4 碼，耗約 60 億 output tokens（社群按 $50/M 粗估等效約 30 萬美元）。Imperial College London 教授 **Kevin Buzzard** 在 Xena Project 部落格〈FLT: Anthropic has beaten me to it〉確認下載編譯通過 Lean 核心、**無 `sorry`**、僅用三條標準公理（`propext`、`Classical.choice`、`Quot.sound`），並指出此舉走經典 Darmon–Diamond–Taylor 路線、數學上無新發現，且 1,300 萬行不可讀、無法直接併入 Mathlib | [GitHub repo](https://github.com/anthropics/fermats-last-theorem)；Anthropic 2026-09 公告；Kevin Buzzard Xena Project 部落格（2026-09） |
-| 11 月用 1,000 個 Fable 5.2 agent、無領域鷹架、無人類導引，約 30 小時完成 FLT | **核心數據有官方報告，但演講略去關鍵起點且查無外部獨立編譯審查**：Anthropic 技術文〈Safely scaling multi-agent teams with Claude Fable 5.2〉（2026-11-09，作者含 Lance Martin）記載實跑 **28.7 小時**、使用早期版 Fable 5.2、產出約為 9 月版的 **1/7 長度**、耗約 **1/3 output tokens**（推估約 20 億 output tokens；Fable 5.2 公開定價為 $8/M input、$40/M output，僅計 output 即等效約 8 萬美元）。關鍵省略：**團隊並非只給題目，而是提供了 60 個敘述清單（含簡介）、一句經典路線大綱、所需定義，以及 47 個 9 月已證完的引理**。本輪搜尋未查到這份 28.7 小時版 Lean 碼的獨立公開 repo 或外部數學家重編譯報告 | Anthropic〈Safely scaling multi-agent teams with Claude Fable 5.2〉（2026-11-09）與 Fable 5.2 發布公告 |
+| 9 月用約一打 agent＋Prove2Me，11 天完成 FLT 形式化（1,300 萬行、約 29,500 定理） | **成立，但 agent 數量官方書面是數十個，不是一打**；外部數學家也編譯通過：由哥大／Anthropic 研究員 Tianyi Peng 團隊主導（歷時 11 天，美東時間 2026-08-17 完成、09-04 公布），開源於 [`anthropics/fermats-last-theorem`](https://github.com/anthropics/fermats-last-theorem)，29,511 定理、約 1,300 萬行 Lean 4 碼，耗約 60 億 output tokens（社群按 $50/M 粗估等效約 30 萬美元，查不到出處，勿引用）。repo README 載明**無 `sorry`**、僅用三條標準公理（`propext`、`Classical.choice`、`Quot.sound`），並自述程式碼是寫來給機器檢查、不是給人讀。Imperial College London 教授 **Kevin Buzzard** 在 Xena Project 部落格〈FLT: Anthropic has beaten me to it〉寫他編譯了程式碼並跑過 comparator，結果通過；證明走 Darmon–Diamond–Taylor 的經典路線，數學上幾乎沒有新資訊。他用的是 Anthropic 提供的 96 核、500 GB 機器，[自己的機器記憶體不夠](https://xenaproject.wordpress.com/2026/11/12/and-the-proof-is-checked-in-lean/)。他參與具名的 [10 月客座文](https://xenaproject.wordpress.com/2026/10/16/how-to-formalize-all-of-mathematics/)另評這份程式碼「probably has little ongoing value」 | [GitHub repo](https://github.com/anthropics/fermats-last-theorem)；[Anthropic 2026-09 公告](https://www.anthropic.com/research/formalizing-fermats-last-theorem)；[Buzzard 部落格](https://xenaproject.wordpress.com/2026/09/04/flt-anthropic-has-beaten-me-to-it/)（2026-09-04） |
+| 11 月用 1,000 個 Fable 5.2 agent、無領域鷹架、無人類導引，約 30 小時完成 FLT | **核心數據有官方報告，但演講略去關鍵起點且查無外部獨立編譯審查**：Anthropic 技術文〈Safely scaling multi-agent teams with Claude Fable 5.2〉（2026-11-09，作者含 Lance Martin）記載實跑 **28.7 小時**、使用早期版 Fable 5.2、產出約為 9 月版的 **1/7 長度**、耗約 **1/3 output tokens**（推估約 20 億 output tokens；Fable 5.2 公開定價為 $8/M input、$40/M output，僅計 output 即等效約 8 萬美元）。關鍵省略：**團隊並非只給題目，而是提供了 60 個敘述清單（含簡介）、一句經典路線大綱、所需定義，以及 47 個 9 月已證完的引理**。本輪搜尋未查到這份 28.7 小時版 Lean 碼的獨立公開 repo 或外部數學家重編譯報告 | [Anthropic〈Safely scaling multi-agent teams with Claude Fable 5.2〉](https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/)（2026-11-09）與 [Fable 5.2 發布公告](https://www.anthropic.com/claude-fable-and-mythos-5-2) |
 | 1,000 agent 的安全監控（沙箱、即時檢查、每 10 分鐘離線監控） | **對得上**：官方技術文記載每個 agent 處於無外網隔離沙箱，即時分類器於執行前審查每次 shell 指令與檔案編輯（全輪逾百萬次工具呼叫），並配離線監控 | 同上 |
 | CL-Bench 資料庫任務「40 題」，強模型不給提示即善用記憶 | **題數口誤且省略回饋條件**：Anthropic 原文載明為 CL-Bench 1.0 的 **30 題**資料庫任務（與演講投影片一致，演講口述 40 題有誤），且**每題作答後系統會告知正確答案**供其更新筆記。數字對得上：Opus 4.7（0.383→0.700）、Sonnet 4.6（0.330→0.364），另有 Opus 5.5（0.655→0.838）。原文另揭露：**若明確提示 Sonnet 4.6 讀記憶並驗證假設，分數跳到 0.641**；強制「只記失敗」反而讓 Opus 4.7 掉 0.150 分 | [Anthropic〈The components of agent memory〉](https://www.anthropic.com/research/components-of-agent-memory)（2026-11-06） |
 | 2026 年 5 月收購 Stainless，25 題評測純搜尋 53%、純 wiki 13%→48%、wiki＋搜尋 61% | **成立，但演講未提原文兩個副作用**：Anthropic 於 2026-05-18 公告收購 Stainless；語料約 35 萬檔／4.2 億 tokens，128 個 Opus 5 session 建 wiki，wiki＋搜尋 61% 且每題省約 2 萬 tokens。**未提的副作用**（本 vault [[AI-自主整理知識庫的機制]] 先前回讀原文核對）：① 另一個 10 檔 115 KB 語料長成 68 頁、203 KB（1.77 倍膨脹）且有孤立頁；② 多 agent 共寫同一張合約表時互相覆蓋，57 項事實僅保住 41 項，改為一合約一頁＋單 agent 逐字引用才保住 57/57 | 同上；Anthropic 2026-05-18 收購公告；[[AI-自主整理知識庫的機制]] |
@@ -112,10 +114,10 @@ Lance Martin 是 Anthropic 的 Member of Technical Staff（研究與應用團隊
 
 ## 證據強度與限制
 
-- **全部屬 Anthropic 第一方展示，外部驗證只覆蓋 9 月版**：9 月 11 天版（Prove2Me）有公開 GitHub 程式碼與 Kevin Buzzard 獨立編譯背書，證據強度高；但演講主角「11 月 1,000-agent、28.7 小時版」與後半段所有記憶／dreaming 數字均為廠商自報，未見獨立複現或同儕審查。
+- **全部屬 Anthropic 第一方展示，外部驗證只覆蓋 9 月版**：9 月 11 天版（Prove2Me）有公開 GitHub 程式碼，Kevin Buzzard 也編譯並檢查通過（在 Anthropic 提供的機器上），證據強度高；但演講主角「11 月 1,000-agent、28.7 小時版」與後半段所有記憶／dreaming 數字均為廠商自報，未見獨立複現或同儕審查。
 - **數學形式化有「完美預言機」，外推到一般工程會失真**：Lean 編譯器能對每一行程式碼給出確定性對／錯裁決，讓 999 個 helper 就算走錯路也不會污染主分支。這與商業軟體開發（需求模糊、無形式化規格、語意 bug 過得了編譯與單測）結構不同，不可把「不給領域鷹架就能 1,000 agent 自治」直接推論為一般 coding 的常態。
 - **「無鷹架」不等於「從零開始」**：11 月實驗先給了 60 個敘述、路線大綱、定義與 47 個既有引理；此外「無領域鷹架」的另一面是極重度的**安全與監控基礎設施**（1,000 台無外網 VM＋即時工具分類器＋10 分鐘離線審計），並非零基礎設施。
-- **三個變數混在一起**：從 9 月到 11 月同時換了模型（Fable 5.2）、人數（~12 → 1,000）與協調方式（Prove2Me → Git＋SQL），無法歸因 28.7 小時加速有多少來自模型變強、多少來自千人並行、多少來自 47 個既有引理。
+- **三個變數混在一起**：從 9 月到 11 月同時換了模型（Fable 5.2）、人數（數十個 → 1,000）與協調方式（Prove2Me → Git＋SQL），無法歸因 28.7 小時加速有多少來自模型變強、多少來自千人並行、多少來自 47 個既有引理。官方只補了一組換模型的對照：同樣的 1,000-agent 設定改用 Opus 5.5，18 小時只完成 26%，到 30 小時幾乎沒再前進（[Fable 5.2 發布公告](https://www.anthropic.com/claude-fable-and-mythos-5-2)；廠商自報，每個模型只跑一次）。「少鷹架、多 agent」換成次一級的模型未必做得完。
 - **記憶實驗樣本偏小且缺負面平衡**：Stainless 評測僅 **25 題**、Pokémon 糾錯與斷鏈修補屬**單次軼事級案例**；CL-Bench 雖有 6 模型對照，但每題答後會拿到正確答案的設定，比真實開發「沒人立刻告訴你對錯」容易得多。
 
 ## 與既有頁的關係與張力
@@ -131,7 +133,7 @@ Lance Martin 是 Anthropic 的 Member of Technical Staff（研究與應用團隊
 ## 勿引用
 
 - **「1,000 個 Claude agent 在 30 小時內從零證明（或獨立發現）了費馬最後定理」**：兩個錯——(1) 是把 Wiles 既有證明翻成 Lean 4 程式碼的**形式化**，不是新數學證明；(2) 11 月那輪並非從零開始，而是給了 **60 個敘述清單、路線大綱、定義與 47 個 9 月已證完的引理**。
-- **「Kevin Buzzard 已獨立驗證 1,000-agent 30 小時版的程式碼」**：Buzzard 下載編譯確認零 `sorry` 的是 **9 月 11 天版**（`anthropics/fermats-last-theorem`，1,300 萬行、Prove2Me）；11 月 28.7 小時版未見外部獨立編譯報告，兩者勿混為一談。
+- **「Kevin Buzzard 已獨立驗證 1,000-agent 30 小時版的程式碼」**：Buzzard 編譯並用 comparator 檢查通過的是 **9 月 11 天版**（`anthropics/fermats-last-theorem`，1,300 萬行、Prove2Me）；11 月 28.7 小時版未見外部獨立編譯報告，兩者勿混為一談。
 - **「CL-Bench 資料庫任務有 40 題」**：演講口誤，投影片與 Anthropic 原文皆為 **30 題**，且該實驗每題答後會提供正確答案回饋。
 - **「只要開 dreaming 整理 wiki 就會越整理越好、沒有副作用」**：演講省略了原文揭露的兩個副作用（wiki 膨脹為原語料 1.77 倍且產生孤立頁；多 agent 共寫同一張表遺失 16/57 條事實），且與 [[Agent-維護知識庫的已知失效模式]] 的反覆固化退化實證存在張力。
 - **「純 wiki 的檢索效果已經贏過語意搜尋」**：Stainless 實驗中純 wiki 經 128 輪也只達 **48%**，仍低於純搜尋的 **53%**；贏過搜尋的是 **wiki＋搜尋（61%）**，不可錯引成純 wiki 勝出。

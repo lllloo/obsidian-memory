@@ -3,6 +3,7 @@ title: Philipp Schmid 刪掉九成 harness 反而更好
 description: DeepMind 講者以約 350 題比較 Bash 與結構化工具 harness，主張指標該看每題 token 而非只看準確率，附投影片與官方回查
 created: 2026-12-17
 updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/AnUH-wLTizU-i-deleted-90-my-harness-it-got
 published: 2026-12-07
 parent: "[[wiki/01.index]]"
@@ -83,6 +84,7 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 - **關鍵讀表落差（必須注意）**：
   - 演講口述「只看分數四套差不多，但換成 Bash 後 token 變低、cache hit 變高，以 `Bash + media` 當基準幾乎便宜兩倍」；**官方閱讀頁第 04 節更進一步寫成「The Bash-based runs used fewer tokens per task」**，完全沒指出表格中 **`Bash only` 其實是四套裡 token 最多（5.30M）、cache hit 最低（72%）、最貴（$5.33）的一組**，比兩套結構化工具都貴。
   - 演講沒有解釋為何 `Bash only` 的 cache hit 掉到 72%（可能來自讀圖片失敗重試、binary 污染或快取前綴實作差異）。同時，`$2.33` 便宜約兩倍只對 `Structured tools A`（$4.68）成立，對 `Structured tools B`（$3.01）差距僅約 1.29 倍。
+- **這張表現在無法照原條件重跑（2026-12-24 查）**：Gemini 4 Argon 已棄用，12 月 15 日起既有專案呼叫 `gemini-4-argon` 會自動改由 `gemini-4-carbon` 執行，新專案則不能呼叫；想重測哪套 harness 較省，要換模型重建基準。Argon 與 Carbon 的優惠價也在 11 月底結束，現為每百萬 token 輸入 $4、輸出 $20（Carbon 原本是 $2、$10），投影片又沒註明用哪個價格計算，所以表中美元數只適合看相對差距（[Gemini API 更新紀錄](https://aistudio.google.com/docs/changelog)，官方一手）。
 
 ### 6. Pi 實機錄影對照：省不省 token 取決於模型會不會串指令（9:13–13:14）
 
@@ -116,7 +118,7 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 
 對使用現成 CLI（Claude Code、Codex、Pi、OpenCode）的個人開發者，不能改寫廠商內建的 agent loop，但核心原則可直接落到指示檔、工具設定與評估習慣上：
 
-1. **換主力模型時，把常駐指示與 skill 當成有保存期限的代碼來刪減**：每逢換代，審視 `CLAUDE.md`／`AGENTS.md` 裡「不要用 grep」「回覆限幾行」「一定要按這五步思考」這類針對舊模型補洞的規則。Claude Code 可先跑 `/doctor prompt-audit` 抓冗餘與衝突規則（細節與驗收法見 [[Claude-5-世代的指示精簡原則]]），流程型與知識型規則的篩法見 [[Nikolay-Petrov-量出-skill-裡模型已知的內容]]。
+1. **換主力模型時，把常駐指示與 skill 當成有保存期限的代碼來刪減**：每逢換代，審視 `CLAUDE.md`／`AGENTS.md` 裡「不要用 grep」「回覆限幾行」「一定要按這五步思考」這類針對舊模型補洞的規則。Claude Code 可先跑 `/doctor prompt-audit` 抓冗餘與衝突規則（細節與驗收法見 [[Claude-5-世代的指示精簡原則]]），流程型與知識型規則的篩法見 [[Nikolay-Petrov-量出-skill-裡模型已知的內容]]。Schmid 在 2026-11-25 的[後續文](https://www.philschmid.de/gemini-4-neon-context-engineering)示範了取捨：刪掉僵硬的程式風格禁令與重複的工具說明，專案指示檔只留簡短摘要和模型無法從程式碼推知的坑，核准、來源查證、長工作監控這類規則則保留在使用者層級。這是他使用 Gemini 4 Neon 的個人經驗，沒有公布量測數字。
 2. **評估改動時，同時記下通過率、模型呼叫數、總 token 與 cache hit**：改 skill、加 MCP 或換工具設定前後，挑 5–10 個自己的真實重複任務，**每題至少跑多次**（避免 Schmid 350 題只跑一次的單輪雜訊），不要只看「有沒有修好」。若加了某組 MCP server 讓 Turn 0 工具定義暴增或害快取失效，分數沒掉但帳單可能翻倍。
 3. **減少多餘 MCP 與重複微工具，保留真正補結構缺口的工具**：能用現有 CLI＋Bash 解決的工作，不必再裝一層包薄 API 的 MCP；反之像看截圖／圖片、瀏覽器互動這類純文字 stdout 表達不了的能力，不要為了極簡硬刪，以免模型用錯誤繞路把 token 燒爆（正如本場 `Bash only` 反而最貴的教訓）。
 4. **善用檔案系統取代額外狀態工具，把長跑指令的背景 log 寫成可讀檔**：在專案裡用簡單 Markdown checklist 追蹤跨輪狀態；跑長時間 build／測試時讓輸出落地檔案，讓 agent 只讀需要的片段，避免把整段 log 灌進 context。
@@ -133,8 +135,8 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
 | 2026-11-10 開放 Gemini 4 Carbon，在 CursorBench 與 Perplexity Benchmark 皆第一 | **成立，補齊確切名與日期**：Carbon 先於 2026-10-28 透過 Fairwind Program 對資安人員釋出，2026-11-10 全面開放；官方文列「CursorBench 4.0」與「Perplexity’s WANDR」皆為第一（均屬廠商發布文引用，未逐一核對排行榜原始頁面） | [Google 官方部落格](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/) |
-| Gemini Decisions API（`gemini-decision-1`）150–250 ms、最多 1,000 題、輸入 $0.10/M、輸出免費、ECE 0.0250 優於 Jev 1.14（0.0494）但 Jev 較便宜（$0.68 vs $0.88） | **成立（官方一手規格與自報基準）**：官方發布文與文件均逐字符合（多模態上限 256K tokens；3 種題型 `noul`、`choice`、`score`；模型計算中位 50–100 ms、端到端 150–250 ms）。基準數據為 Google 自測，與 Jev 第三方實測限制同類 | [Gemini Decisions API 部落格](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/)、[Decisions API 文件](https://aistudio.google.com/docs/decisions-api) |
-| DeepSWE 1.1 `aiomonitor-task-snapshots-diff` 題目存在 | **成立**：DeepSWE 為 Datacurve 推出的原創長時軟體工程基準，確有 `aiomonitor-task-snapshots-diff` 任務（為 Python `aiomonitor` 補 snapshot 擷取、diff、CLI 與 web endpoint）；47 vs 18 次呼叫與 4.2M vs 1.7M tokens 為講者自報，未公開 trace | [DeepSWE](https://deepswe.lol) |
+| Gemini Decisions API（`gemini-decision-1`）150–250 ms、最多 1,000 題、輸入 $0.10/M、輸出免費、ECE 0.0250 優於 Jev 1.14（0.0494）但 Jev 較便宜（$0.68 vs $0.88） | **成立（官方一手規格與自報基準）**：官方發布文與文件均逐字符合（多模態上限 256K tokens；3 種題型 `noul`、`choice`、`score`；模型計算中位 50–100 ms、端到端 150–250 ms）。基準數據為 Google 自測，與 Jev 第三方實測限制同類。Google 已在 2026-12-15 推出 `gemini-decision-2`，與第一版並存；兩版給出的機率不同，`score` 信心值的算法也改了，[官方文件](https://aistudio.google.com/docs/decisions-api#calibration-migration)要求換版時用自己的標註資料重調門檻，左列的 ECE 與花費也只屬於第一版 | [Gemini Decisions API 部落格](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/)、[Decisions API 文件](https://aistudio.google.com/docs/decisions-api) |
+| DeepSWE 1.1 `aiomonitor-task-snapshots-diff` 題目存在 | **成立**：DeepSWE 為 Datacurve 推出的原創長時軟體工程基準，確有 `aiomonitor-task-snapshots-diff` 任務（為 Python `aiomonitor` 補 snapshot 擷取、diff、CLI 與 web endpoint）；47 vs 18 次呼叫與 4.2M vs 1.7M tokens 為講者自報，未公開 trace | [DeepSWE 官方網站](https://deepswe.datacurve.ai/)、[題目原始檔](https://github.com/datacurve-ai/deep-swe/tree/main/tasks/aiomonitor-task-snapshots-diff) |
 | 350+ 題四套 harness 評測、四套 harness 名稱、自建 1-tool agent 與實驗 repo | **未公開、無法重現**：投影片四套 harness 均匿名（`Bash + media`、`Bash only`、`Structured tools A`、`Structured tools B`），未列出哪三個 benchmark；查 [github.com/philschmid](https://github.com/philschmid) 公開 repo（僅有 `mcp-cli`、`ai-agent-benchmark-compendium` 等）無對應 eval set 或 1-tool agent 原始碼 | 投影片 Slide 16/24、[GitHub](https://github.com/philschmid) |
 | 閱讀頁稱「Bash-based runs 用較少 token、cache hit 較高」，且總結投影片稱「heaviest vs leanest harness 差 +39% tokens」 | **與投影片表格數據衝突**：Slide 16 明確顯示 `Bash only` 耗 5.30M tokens（1.39x）、72% cache hit、$5.33/題，是四套最耗 token 且最貴的一組；+39% 其實是 `Bash only` 對 `Bash + media`（3.82M）的差，不是最重結構化工具（5.19M／1.36x）對最簡工具 | 投影片 Slide 16/24 與 Slide 22/24 比對 |
 | 同為純 Bash，Argon 換 Carbon 少 34% tokens／題 | **無法核對，且與官方定位有張力**：演講未交代題集、樣本數與 thinking level；Google 官方發佈文描述 Carbon 的定位為「using more tokens than Argon to explore thoroughly, reason deeply, and run extended verification loops」 | 投影片 Slide 22/24、[Carbon 官方部落格](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/) |
@@ -147,6 +149,8 @@ Philipp Schmid 為 Google DeepMind 的 Member of the Technical Staff（投影片
 - **全部效能與成本數字皆為講者／廠商自報，無開源重現路徑**：350+ 題評測集、四套匿名 harness 的實作細節、DeepSWE 單題 trace、6 題 Pi 基準與 `-34%` 模型對比均未公開程式碼或完整日誌，無法獨立驗證。
 - **350+ 題每題只跑一次**：講者本人明承「I only ran each task one time, so might be just some noise」，因此 69.4%–74.9% 之間的準確率差距不能當作統計顯著排名；且這也意味著 token 與費用數字同樣缺乏多次重跑的變異範圍。
 - **單一模型家族（Gemini）**：跨模型對比只在 Gemini 3.5 Flash、4 Argon、4 Carbon 之間進行，未測 Claude、GPT 等其他家族在相同 harness 下的行為差異。
+- **其他模型的對照研究顯示，純 Bash 划不划算要看模型與任務**：[arXiv 2609.20804](https://arxiv.org/html/2609.20804v1) 固定 harness 只換工具集，Nemotron-3 550B 改用純 bash 後，SWE-Bench Verified 與 Terminal-Bench 2.1 的每題成本分別降 53% 與 30%，成功率沒有下降；較弱的 30B 成功率大跌，Mistral-Medium-3.5 在 SWE-Bench 也少 23.2 個百分點。[arXiv 2609.11999](https://arxiv.org/abs/2609.11999) 用 Opus 4.8 與 GPT-5.5 測企業任務，純 bash 分數較高，總 token 還少 19–72%。所以上表「`Bash only` 最貴」不能當成通則，選工具前要用自己的模型與任務重測（兩篇都是未見同儕審查標示的 preprint，後一篇只核對摘要；模型、任務與 harness 都和本場不同，不算重現）。
+- **DeepSWE 的過關與否不是可靠裁判**：Epoch AI 在 2026-09-07 [審查 DeepSWE 1.1](https://epoch.ai/benchmarks/deepswe/review)後評為「Flawed」，113 題中至少 23 題會把正確解判為失敗，其中 18 題是因為模型改動既有測試而弄壞評分器。審查頁沒有點名本場這一題，兩組又都通過，因此不影響 47 對 18 次的對照；自己拿它測 harness 時，要先檢查失敗題是不是誤判。
 - **利益衝突明顯**：整場由 Google DeepMind 冠名，夾帶 Gemini 4 Carbon 與 Decisions API 兩項產品發表；對自家新模型「更會串指令、吃掉 harness」的敘事自然對最新旗艦有利。
 - **「刪掉 90%」欠缺程式碼層量測**：投影片未比較重寫前後的實作行數，能對上的量測只有 Turn 0 的 prompt＋工具定義從 12.4k 降到 574 tokens（約少 95%），而實際上把保護搬進 harness（輸出截斷、超時轉背景、沙箱政策）仍需要相當的工程量，只是不在模型看得到的工具表面上。
 

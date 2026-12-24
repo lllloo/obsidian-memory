@@ -2,7 +2,8 @@
 title: Matt Pocock 用四項清單檢查 agent skill
 description: 從誰來觸發、步驟與參考資料怎麼分、用 leading words 與隱藏後續步驟引導行為，到刪重複、沉積與 no-op，檢查一個 skill 好不好
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/UNzCG3lw6O0-building-great-agent-skills
 published: 2026-06-30
 parent: "[[wiki/01.index]]"
@@ -33,9 +34,11 @@ skill 到處都下載得到，裝了一堆卻拼不出一套能用的流程，Ma
 
 他拿自己的 skill 和 Superpowers 對照：後者以 model-invoked 為主，他偏好自己掌控。理由是 context pointer 帶來不確定性，"the model may just choose not to follow it"（[6:42](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=402s)），就算 skill 完全適用也可能不被叫用；一旦靠模型觸發，就得替「有沒有在對的時機被叫」寫 eval，他寧可整類問題都不要有。閱讀頁註明他沒有說哪一種普遍較好，兩者只是把成本移到不同的人身上。
 
+還有一條功能限制：user-invoked 的 skill，其他 skill 也叫不動。作者現行的判準是，要 agent 自行觸發、或要被別的 skill 呼叫時才用 model-invoked（[SKILL-MECHANICS.md](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL-MECHANICS.md)；作者指引，一手）。
+
 ## Structure：steps 與 reference
 
-[7:22 起](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=442s)。多數 skill 可以拆成兩種單位：steps 是程序，reference 是支援程序的資料。他的 `/to-prd` 有三步（找相關脈絡、和使用者確認 test seam、寫 PRD），兩份 reference（test seam 是什麼、PRD 範本）；第二步是人工檢查點。
+[7:22 起](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=442s)。多數 skill 可以拆成兩種單位：steps 是程序，reference 是支援程序的資料。他的 `/to-prd` 有三步（找相關脈絡、和使用者確認 test seam、寫 PRD），兩份 reference（test seam 是什麼、PRD 範本）；第二步是人工檢查點。**已被取代（2026-12-24）**：`/to-prd` 已改名 `/to-spec`，產物改叫 spec，三步與 seam 確認不變；下文的 `CONTEXT.md` 也改名 `GLOSSARY.md`，skill 只讀新檔名，既有專案要自己改檔名（[CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md)；官方一手、未實測）。
 
 主檔 `SKILL.md` 越小越好：好維護、好稽核，每刪一個字都省 token。判準是這份 reference 是否每次都用得到。
 
@@ -46,7 +49,7 @@ skill 到處都下載得到，裝了一堆卻拼不出一套能用的流程，Ma
 
 **Leading words**（[12:23](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=743s)）是把很多意思壓進很短的詞。他的說法是 agent 會在思考與輸出裡重複這個詞，行為跟著被帶過去。例子：agent 接到大任務會一層一層做，先做完整個資料庫層，再做 schema、API、前端，很晚才有東西能跑。與其寫一長段警告，他在 skill 裡反覆用 "vertical slice" 這個開發圈熟悉的詞。檢查方法是看 reasoning trace 有沒有出現 "thin vertical slice"；沒有的話換更具體的詞，也可以請 agent 幫忙想候選。
 
-**Legwork**（[14:54](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=894s)）指 agent 在某一步下的工夫不夠。他說試過的每一種 plan mode 都有這個問題：agent 看得到最終目標是產出計畫，問幾個問題就急著寫。他的解法是拆成兩個 skill，`/grill-with-docs` 只負責追問，跑完再由他叫 `/to-prd`；agent 一次只看得到一個階段（[15:46](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=946s)）。他提醒不必把每個 skill 都拆成單步，只用在真的需要多下工夫的階段。
+**Legwork**（[14:54](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=894s)）指 agent 在某一步下的工夫不夠。他說試過的每一種 plan mode 都有這個問題：agent 看得到最終目標是產出計畫，問幾個問題就急著寫。他的解法是拆成兩個 skill，`/grill-with-docs` 只負責追問，跑完再由他叫 `/to-prd`；agent 一次只看得到一個階段（[15:46](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=946s)）。他提醒不必把每個 skill 都拆成單步，只用在真的需要多下工夫的階段。他現行的指引補上先後順序：先把該步的完成條件寫明確，條件實在無法更明確、又確實看到 agent 趕工，才拆。拆開後要靠交接或 subagent 換一個 context 才藏得住；在原本的 context 裡直接呼叫，後續步驟仍看得到（[`writing-for-agents`](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md)；經驗法則，沒有量測）。
 
 ## Pruning：三種該刪的東西
 
@@ -56,7 +59,7 @@ skill 到處都下載得到，裝了一堆卻拼不出一套能用的流程，Ma
 - **Sediment**：多人往同一份 Markdown 加東西，沒人敢刪改別人寫的，累積出一層和這個 skill 無關或沒整理的內容。處理從結構開始：這段是否每條分支都用得到，不是就移到對應的外部檔，過時的刪掉。
 - **No-op**：看起來有作用、實際不改變行為的指示，他說 agent 代寫的 skill 特別常見。例子是 implement skill 裡有一整段要求寫詳細的 commit message；deletion test 問的是刪掉這段會怎樣，他估計 agent 多半還是會寫出像樣的訊息（[18:38](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=1118s)）。
 
-他說這套檢查已寫成 repo 裡的 Writing Great Skills skill，可以拿去審自己的 skill，也能在採用社群 skill 前先跑一遍（[19:46](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=1186s)）。
+他說這套檢查已寫成 repo 裡的 Writing Great Skills skill，可以拿去審自己的 skill，也能在採用社群 skill 前先跑一遍（[19:46](https://www.youtube.com/watch?v=UNzCG3lw6O0&t=1186s)）。**已被取代（2026-12-24）**：這個 skill 已改名 `writing-for-agents`，舊名移除且沒有別名，要用新名重裝。範圍擴大到 `AGENTS.md`、`CLAUDE.md` 等給 agent 讀的文件，編輯 skill 或這兩種檔時 agent 會自動叫用（[CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md)；官方一手、未實測）。
 
 ## 強度與限制
 

@@ -2,7 +2,8 @@
 title: Diogo Almeida RLHF 為何讓模型離不開人
 description: Jev 發布前的 World's Fair 場次：把模型需要人看著歸因於 RLHF 以人的偏好為目標，並提出第三種訓練目標「校準的決策」
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/cJ0EOzey--o-jev-ceo-made-chatgpt-building-whats-next
 published: 2026-08-01
 parent: "[[wiki/01.index]]"
@@ -38,7 +39,7 @@ tags:
 
 由此推出兩個後果：
 
-- **過度承諾是設計結果**（[6:56](https://www.youtube.com/watch?v=cJ0EOzey--o&t=416s)）。投影片放的是一份研究圖表：專家與開發者預期 AI 會加速，有經驗的開源貢獻者用 AI 工具後反而多花 19% 時間。他的例子是有人把放屁音效檔傳給 ChatGPT 問「我做的音樂如何」，得到的回覆把它當成一首詭異的氛圍曲。
+- **過度承諾是設計結果**（[6:56](https://www.youtube.com/watch?v=cJ0EOzey--o&t=416s)）。投影片放的是一份研究圖表：專家與開發者預期 AI 會加速，有經驗的開源貢獻者用 AI 工具後反而多花 19% 時間（這個數字已有後續，見文末「勿引用」）。他的例子是有人把放屁音效檔傳給 ChatGPT 問「我做的音樂如何」，得到的回覆把它當成一首詭異的氛圍曲。
 - **錯的答案也會看起來對**（[8:22](https://www.youtube.com/watch?v=cJ0EOzey--o&t=502s)）。他歸因於 reward model 的不對稱：猶豫很容易被看出來並受罰，錯誤比較難看出來，模型於是學會有把握地回答。問答時他把這比作 GAN 的 mode dropping，並說問題不在 pre-training，在於怎麼把預訓練得到的能力引出來（[14:47](https://www.youtube.com/watch?v=cJ0EOzey--o&t=887s)）。
 
 Claude Code 因此被他歸在同一個時代（[9:18](https://www.youtube.com/watch?v=cJ0EOzey--o&t=558s)）：它仍經過 RLHF，若純用 RLVR（以可驗證獎勵做強化學習）訓練會是很不一樣的東西。模型有時 agentic 能力變強、卻更不照使用者的意思做，他看成是在兩個最佳化目標之間擺盪，兩邊都沒有往自動化靠近。
@@ -79,8 +80,8 @@ Claude Code 因此被他歸在同一個時代（[9:18](https://www.youtube.com/w
 - **對 Bitter Lesson 的轉述**：他說該文在遊戲成立、在現實不成立。閱讀頁補充 Sutton 原文也涵蓋語音辨識與電腦視覺，論點是隨算力擴展的通用方法。
 - **勿引用**：
   - 「依用量算約 100% 的 LLM 都用 RLHF 訓練」：他自己加了 "As far as I can tell"，是估計，不是市場統計。
-  - 19% 這個數字：來自投影片引用的研究，他口頭只說是舊研究、數字可能已變，不宜當成他的主張引用。
+  - 19% 這個數字：來自投影片引用的研究，他口頭只說是舊研究、數字可能已變，不宜當成他的主張引用。數字確實變了：它與 METR 的 2025 年初實驗相符，而 [METR 2026-02-24 的後續](https://metr.org/blog/2026-02-24-uplift-update/)估計，原班開發者中續參加者的耗時變動為 -18%（變快，信賴區間 -38% 至 +9%），新招募者為 -4%（-15% 至 +9%）。兩個區間都跨零，METR 也因選樣偏誤自稱證據很弱，所以既不能再說「現在的 AI 讓資深開發者慢 19%」，也不能把 -18% 當定論。
   - 已自動化的工作量是 "a rounding error"：沒有量化。
-  - 「原本的 scaling laws 是錯的」：只是預告，這場沒有展開。
+  - 「原本的 scaling laws 是錯的」：只是預告，這場沒有展開。他後來在[部落格文章](https://www.completeskeptic.com/p/scaling-laws-honestly)（2026-07-04）說明，指的是 OpenAI 最早那版（Kaplan 等人）：所有模型都用固定的訓練 token 量，學習率又降到零，看起來像是再加資料也沒用，結果大家把模型做得太大、資料給得太少。他主張改以 Chinchilla 的版本為準，並不是說 scaling 無效；[Chinchilla 論文](https://arxiv.org/abs/2203.15556)也指出過固定 token 量這個差異，但稱它為 bug、並否定「參數計數方式不同」這個主流解釋，是他個人的說法。
 
 跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。同樣主張把判斷移進程式、但改用確定性檢查取代判斷的做法見 [[Lauren-Tan-把糾正寫進程式庫]]。

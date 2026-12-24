@@ -2,7 +2,8 @@
 title: Zachary Blumenfeld 把成功的執行編譯成圖狀 skill
 description: Neo4j 用貸款審核示範把成功的執行軌跡編譯成圖狀 skill：硬規則交給腳本、未決案才進決策模型，並比對允許路徑與實際路徑
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/g_NgCLTibiM-make-your-ai-agents-predictable-graph-engineering
 published: 2026-11-03
 parent: "[[wiki/01.index]]"
@@ -35,6 +36,8 @@ Neo4j 執行長 Emil Eifrem 在 2024 年談的是把知識圖譜放進 RAG 的�
 
 **把寫好的 skill 編譯成圖**（[6:32](https://www.youtube.com/watch?v=g_NgCLTibiM&t=392s)）。Agent Instruction Protocol（AIP）把 `SKILL.md` 連同 scripts、references、assets 轉成由決策點、路由點與可執行步驟組成的圖，部分散文指示改寫成確定性腳本。投影片的 SkillsBench 結果：27 個任務各跑五次，Claude Sonnet 的通過率從人寫 skill 的 53.3% 升到 67.4%，平均 reward 從 0.599 升到 0.705，AIP 贏 12 題、平 13 題、輸 2 題。數字出自團隊的 [workshop 論文](https://vldb.org/2026/Workshops/VLDB-Workshops-2026/Agents%2BGraphs/AgentGraph26-4.pdf)；Blumenfeld 說這是較早的結果，新模型的實驗還在做，模型名口頭只說「I think it was Sonnet」。
 
+這組數字不能當成「路由交給程式」有效的證據，[論文](https://arxiv.org/html/2606.04781)自己列了限制：受測版本是 agent 把整份 YAML 讀進 context 再自己照著走，沒有任何機制強制；也分不出功勞來自圖的格式，還是編譯時寫好的腳本。結果也只適用於從人寫 skill 編譯：早期試驗中，只憑任務說明直接生成的版本 15 次全沒過，人寫 skill 過了 11 次。
+
 **從記憶圖蒸餾 skill**（[8:01](https://www.youtube.com/watch?v=g_NgCLTibiM&t=481s)）。成功的執行已經含有決策與工具呼叫的實例。Neo4j Agent Memory Service（NAMS）從執行軌跡導出步驟與相依，LLM 只負責依引用來源寫描述。每一步都連回原本的軌跡與紀錄，工具呼叫變了可以回查來源、比版本、決定要不要改 skill。
 
 客戶例子有兩個，Blumenfeld 說明對方不一定用同一套 Labs 專案：資產管理公司的稽核報告要先解決同一實體在不同來源有不同名稱或代號的問題（投影片：同一資產有三個識別碼）；Uber 把散在各 microservice 的車輛與地區規則連成 configuration graph。閱讀頁依 Uber 案例頁補充了後果：司機通過 onboarding，派單端卻認定車輛不符當地產品，結果核准了卻接不到單。這段後果出自閱讀頁引用的 Uber 案例頁；講者口頭只講到各地區、各車輛零件的規則散在不同 microservice。
@@ -52,11 +55,23 @@ Neo4j 執行長 Emil Eifrem 在 2024 年談的是把知識圖譜放進 RAG 的�
 3. **路由器決定是否轉人**。投影片說明：低於信心門檻的問題由人回答。另有一條保護規則：往來五年以上的客戶被拒，送出前先給人看。
 4. 不轉人的案子由 agent 寫報告，再跑 check-and-lint 迴圈。
 
+這是演講當時的格式，照著寫在現行 AIP 上跑不起來。[2026-11-19 的 0.9.0](https://github.com/zach-blumenfeld/aip/releases/tag/v0.9.0) 把 YAML 換成自己的小語言（`procedure.aip`），由編譯器檢查後打包執行，舊 skill 載不進來，也沒有升級工具；台上這類 [loan-demo](https://github.com/zach-blumenfeld/graph-memory-system-one-demo) 要另裝舊版 0.5a0。專案仍未到 1.0。
+
 每次執行與各步驟都存回圖裡。檢視器能看一筆申請是被政策直接決定還是用到模型；跨多次執行還能問哪些分支從來沒被走過（[18:12](https://www.youtube.com/watch?v=g_NgCLTibiM&t=1092s)）。只看一疊核貸結果看不出這件事。
 
 ## 時間與成本
 
 現場重跑卡在網路，數字來自先前幾次執行（[19:12](https://www.youtube.com/watch?v=g_NgCLTibiM&t=1152s)）：較大的模型（逐字稿記為 Fable）直接在資料圖上作答，幾乎每次都對，耗時 2.7 分鐘；加上 AIP 程序後同一模型時間接近減半；路由交給腳本後剩下的工作換成 Haiku，模型時間與成本再降。
+
+有次數與正確率的數字，要看他之後公開的[另一份貸款 benchmark](https://github.com/zach-blumenfeld/aip#research-and-evidence-so-far)（AIP 0.9、30 份虛構申請、低 effort 各跑五次；作者自測、題目自產）：
+
+| 設定 | 結果正確 | 每次成本 | 秒數 |
+|---|---|---|---|
+| Haiku 5.5，只給 SOP 與政策 | 141/150 | $0.0011 | 8.1 |
+| Haiku 5.5，走 AIP | 150/150 | $0.0024 | 13.7 |
+| Sonnet 5.5，只給 SOP 與政策 | 150/150 | $0.0112 | 6.3 |
+
+省錢來自能換小模型：和 Sonnet 比，成本約少八成；和同樣低 effort 的 Haiku 比，AIP 反而更貴更慢，換到的是正確率與逐步紀錄。
 
 ## 強度與限制
 

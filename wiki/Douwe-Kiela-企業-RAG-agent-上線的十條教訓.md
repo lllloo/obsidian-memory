@@ -1,8 +1,8 @@
 ---
 title: Douwe Kiela 企業 RAG agent 上線的十條教訓
-description: Contextual AI 執行長用 context paradox 解釋企業 AI 為何難見回報，給十條教訓：看系統、為正式環境設計、接進流程、讓錯誤可追查
+description: Contextual AI 前執行長用 context paradox 解釋企業 AI 為何難見回報，給十條教訓：看系統、為正式環境設計、接進流程、讓錯誤可追查
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 source: https://ai.engineer/talks/kPL-6-9MVyA-production-rag-agents
 published: 2025-04-11
 parent: "[[wiki/01.index]]"
@@ -13,7 +13,7 @@ tags:
 
 # Douwe Kiela 企業 RAG agent 上線的十條教訓
 
-RAG demo 給十個同事試用，人人說好；執行長看完決定三個月內用它取代一半客服。接下來要面對的文件量、使用者數、資安與合規，demo 一樣都沒碰過。Contextual AI 執行長 Douwe Kiela 在 [[AI-Engineer-Kiela-Specialized-RAG-Agents]] 整理了這類專案的十條教訓。這場是 AI Engineer Summit 2025 的演講（2025 年 2 月場次，影片 2025-04-11 上架）。Kiela 自述 RAG 最初是他在 Facebook AI Research 帶團隊做出來的，Contextual AI 在演講時成立約兩年。全場沒有程式碼與量測，內容是經驗談。
+RAG demo 給十個同事試用，人人說好；執行長看完決定三個月內用它取代一半客服。接下來要面對的文件量、使用者數、資安與合規，demo 一樣都沒碰過。時任 Contextual AI 執行長的 Douwe Kiela 在 [[AI-Engineer-Kiela-Specialized-RAG-Agents]] 整理了這類專案的十條教訓。這場是 AI Engineer Summit 2025 的演講（2025 年 2 月場次，影片 2025-04-11 上架）。Kiela 自述 RAG 最初是他在 Facebook AI Research 帶團隊做出來的，Contextual AI 在演講時成立約兩年。全場沒有程式碼與量測，內容是經驗談。
 
 ## Context paradox
 
@@ -54,10 +54,13 @@ Kiela 先擺出落差：McKinsey 估計 AI 可為全球經濟增加 4.4 兆美�
 
 ## 強度與限制
 
-- 講者是 RAG 平台公司的執行長。第 4 條（現成開源工具做不到）與第 6 條（交給平台）直接對應自家產品的賣點。
-- 十條都是經驗歸納，沒有任何一條附專案數、成功率或對照。Qualcomm 是單一客戶的單一故事，沒有使用量或成效數字。
+- 講者當時是 RAG 平台公司的執行長。第 4 條（現成開源工具做不到）與第 6 條（交給平台）直接對應自家產品的賣點。
+- **這家平台已換人**：Kiela 現為 Google DeepMind 研究員（[個人網站](https://douwekiela.github.io/)）。Reuters 2026-05-19 引一名知情人士報導，DeepMind 同意招攬二十多名 Contextual AI 研究員並取得技術授權（[報導](https://finance.yahoo.com/sectors/technology/articles/google-deepmind-hires-staff-contextual-194051475.html)，二手）。網站與定價頁在 2026-12-24 仍可開啟，但官方 [2026 年 release notes](https://docs.contextual.ai/release-notes/2026) 停在 2 月；要採用前先確認維護與支援。
+- 十條都是經驗歸納，沒有任何一條附專案數、成功率或對照。Qualcomm 是單一客戶的單一故事，演講只提到數千名客戶工程師；[官方案例頁](https://contextual.ai/case-study/qualcomm)補了規模（數百萬頁文件、每年數萬件支援案件），成效仍只說超過正式環境的準確門檻，沒有數字。
 - 語言模型占系統 20% 是講者的概略說法，不是量測值。
-- **可能已過時**：對當時模型能力的描述（寫程式與數學強、處理情境弱）、通用助理只能帶來方便的判斷、開源 RAG 工具的規模上限，都是 2025 年初的狀態。
+- **可能已過時**：對當時模型能力的描述（寫程式與數學強、處理情境弱）、通用助理只能帶來方便的判斷、開源 RAG 工具的規模上限，都是 2025 年初的狀態。2026-12-24 查到的現況：
+  - 開源的 Onyx 在[部署文件](https://github.com/onyx-dot-app/onyx/blob/main/documentation/deployment/local/terraform.mdx)列出千名以上使用者、數百萬份文件的規格。這是專案自述，不是壓測，也沒說答案品質。
+  - 通用助理已能接公司資料並沿用既有權限，例如 ChatGPT 的 [Company Knowledge](https://help.openai.com/en/articles/12628342-company-knowledge-in-chatgpt)與 Claude 的 [enterprise search](https://support.claude.com/en/articles/12489464-use-enterprise-search)，採購專用 RAG 前可先拿來當比較基準。官方頁沒有與專用系統的對照。
 - 閱讀頁標題寫「10 Lessons」，講者口頭沒有逐條編號；上表的編號是依演講順序排的。
 
 **勿引用**：

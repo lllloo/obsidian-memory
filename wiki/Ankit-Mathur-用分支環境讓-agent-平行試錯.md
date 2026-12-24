@@ -2,7 +2,8 @@
 title: Ankit Mathur 用分支環境讓 agent 平行試錯
 description: Databricks 把資料表、運算、權限與 agent 的對話、記憶、檔案一起分支，讓多個 agent 平行驗證修法與事故假設
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/1KedACPCONk-rise-agent-workforce-rethinking-agent
 published: 2026-12-08
 parent: "[[wiki/01.index]]"
@@ -26,8 +27,8 @@ Databricks 上有數萬條資料 pipeline。修半壞的 pipeline 很危險：�
 ## agent 自己的狀態也要分支
 
 - **對話**：用 [Neon 的 copy-on-write 分支](https://neon.com/docs/introduction/branching)，分叉前的歷史共用，之後各自的回覆只寫進自己的分支。
-- **檔案**：agent 在沙箱裡寫的筆記、計畫和腳本，分出去的 agent 沒有就做得比較差。他們同步本地快取與遠端快取，讓新沙箱接得到檔案、原 agent 讀檔仍快。
-- **記憶**：多個 agent 共用記憶時品質會下降。夜間有另一個 agent 用離線運算讀對話、標出衝突、整併筆記（他比喻成做夢）。只對某個假設有用的發現，可以在記憶分支裡先「提議」，證明有普遍價值再合併回去；判斷什麼能推廣仍是另一個問題。
+- **檔案**：agent 在沙箱裡寫的筆記、計畫和腳本，分出去的 agent 沒有就做得比較差。他們同步本地快取與遠端快取，讓新沙箱接得到檔案、原 agent 讀檔仍快。對外的 [Databricks Sandbox](https://developers.databricks.com/docs/agents/sandbox.md)（Beta）文件沒提到分支，而且 2026-12-08 起新建的沙箱預設不保留檔案（既有工作區有過渡期），閒置停止後就遺失；要留住得在建立時設 `persistence_enabled`。
+- **記憶**：多個 agent 共用記憶時品質會下降。夜間有另一個 agent 用離線運算讀對話、標出衝突、整併筆記（他比喻成做夢）。只對某個假設有用的發現，可以在記憶分支裡先「提議」，證明有普遍價值再合併回去；判斷什麼能推廣仍是另一個問題。資料庫不會代為合併：官方說明 [Lakebase 分支不會合回主分支](https://www.databricks.com/blog/lakebase-and-agentic-sdlc-branching-databases-coding-agents)，寫回與去重要自己設計。夜間整併則已有對外產品 [Agent Memory](https://www.databricks.com/blog/introducing-agent-memory-databricks)（Beta）。
 
 ## 事故調查從同一條時間線分叉
 

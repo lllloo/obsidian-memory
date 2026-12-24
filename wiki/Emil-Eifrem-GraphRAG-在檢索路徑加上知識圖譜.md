@@ -2,7 +2,8 @@
 title: Emil Eifrem GraphRAG 在檢索路徑加上知識圖譜
 description: Neo4j 執行長定義 GraphRAG 為向量搜尋找起點、沿圖擴充脈絡再排序，列出三項好處，並承認從非結構化資料建圖是最難的一步
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/knDDGYHnnSI-graphrag
 published: 2024-08-29
 parent: "[[wiki/01.index]]"
@@ -73,13 +74,14 @@ lexical graph 與 domain graph 的區別，Eifrem 只提了名字就跳過。
 ## 強度與限制
 
 - 講者是 Neo4j 執行長，圖資料庫與 Knowledge Graph Builder 都是自家產品，Neo4j 也是場次贊助商。三份研究是他自己說隨手挑的、他喜歡的三篇，不是系統性回顧。
-- 準確度數字全部來自他人研究，場景各不相同（SQL 問答、客服工單檢索、敘事型私有資料）。閱讀頁明寫這些增益不能推論為普遍成立。
+- 準確度數字全部來自他人研究，場景各不相同（SQL 問答、客服工單檢索、敘事型私有資料）。閱讀頁明寫這些增益不能推論為普遍成立。後續的 [GraphRAG-Bench](https://arxiv.org/html/2506.05690v3) 量到同樣的界線：簡單事實查詢用一般 RAG 就相當或更好，圖的優勢在複雜推理與跨段摘要；代價是 prompt 變長，小說資料集上一般 RAG 平均 879 token，Microsoft GraphRAG 的 local 模式要 38,707（作者稱已獲 ICLR 2026 接受；主要用 GPT-4o-mini，沒有測 Neo4j 產品）。
 - 金融科技公司的回饋是未具名的單一證詞。示範只顯示抽出了什麼，沒有顯示問答品質；建圖與維護圖的成本沒有討論。
 - **可能已過時**：Knowledge Graph Builder 的功能與支援來源、非結構化資料建圖工具的成熟度、被引用研究的後續版本、Google 搜尋的技術描述，都是 2024 年年中的狀態，產品功能以官方文件為準。
+- **Knowledge Graph Builder 現況（2026-12-24）**：[線上版](https://llm-graph-builder.neo4jlabs.com/)回 503、顯示 Service is disabled，查不到停用原因或期限，照演講開線上工具會失敗。[開源 repo](https://github.com/neo4j-labs/llm-graph-builder) 仍在維護，但標明是實驗性專案、不屬於 Neo4j 受支援的產品。自架要用 2026-12-21 之後的 `main`，不要用更早的 release：舊版收到只帶 `uri`、沒帶密碼的請求時，會拿伺服器自己的 Neo4j 帳密去登入對方指定的主機，憑證可能被套走（[修補 PR](https://github.com/neo4j-labs/llm-graph-builder/pull/1666)，官方一手、未實測）。
 
 **勿引用**：
 
-- data.world 的題數。講者口述時加了 "I think"，閱讀頁沒有採用。
+- data.world 的題數。講者口述時加了 "I think"，閱讀頁沒有採用。**已被取代（2026-12-24）**：[原論文](https://arxiv.org/pdf/2311.07509)寫明就是 43 題，可以引用，出處註論文即可（廠商自測）。
 - 「知識圖譜結合向量搜尋，準確度三倍」這個說法。閱讀頁對同一份 benchmark 的描述是 SPARQL 對 SQL，引用請用閱讀頁的兩個百分比並回查原報告。
 - LinkedIn 研究的口述數字。講者自己不確定是哪一個，而且把 MRR 說成 accuracy；引用請用 77.6% 並註明是 MRR。
 - Google I/O 示範背後是知識圖譜的說法，演講未附來源。

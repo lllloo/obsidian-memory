@@ -2,7 +2,8 @@
 title: Brian Douglas 把糾正存成團隊 review 資料
 description: Brian Douglas 主張保存 agent session、標記 pushback，先把團隊糾正寫成 skill 驗證，再考慮微調 reviewer
 created: 2026-11-19
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/code/2026/talks/online-brian-douglas
 published: 2026-11-12
 parent: "[[wiki/01.index]]"
@@ -21,7 +22,7 @@ tags:
 
 ## 講者與立場
 
-Brian Douglas（網路代號 bdougie），Paper Compute 共同創辦人（Paper 部落格作者頁的職稱是 Co-Founder）。**整場示範的都是自家產品**：capture 工具 tapes、agent runtime stereOS、團隊版 Paper console。他嘴上說「重點不是 tapes，用別的 session capture 也行」，但示範的每一步（集中儲存、標籤、匯出）都靠 Paper 的商業產品。演講本身短（他自己說「沒太多內容」），只示範一個例子，沒有給任何量測結果。
+Brian Douglas（網路代號 bdougie），Paper Compute 共同創辦人（[Paper 部落格作者頁](https://papercompute.com/blog/bdougie/)的職稱是 Co-Founder）。**整場示範的都是自家產品**：capture 工具 tapes、agent runtime stereOS、團隊版 Paper console。他嘴上說「重點不是 tapes，用別的 session capture 也行」，但示範的每一步（集中儲存、標籤、匯出）都靠 Paper 的商業產品。演講本身短（他自己說「沒太多內容」），只示範一個例子，沒有給任何量測結果。
 
 ## 演講脈絡（按順序）
 
@@ -69,7 +70,7 @@ Brian Douglas（網路代號 bdougie），Paper Compute 共同創辦人（Paper 
 ### 7. 先寫 skill，再考慮訓練
 
 - 建議是「choose your own adventure」：可以訓練或 post-train 模型，也可以只做自己的本地 review harness；他認為**光靠自己的 harness 就能做到很多**。
-- 他實際的起點：從 Paper traces 產生 skill，例如「去查 tapes」的 skill（tapes 在他機器上就是本機 Postgres）。Paper console 目前要排 waitlist，所以一般人先用 tapes、Braintrust 之類的工具 capture。
+- 他實際的起點：從 Paper traces 產生 skill，例如「去查 tapes」的 skill（tapes 在他機器上就是本機 Postgres）。Paper console 目前要排 waitlist，所以一般人先用 tapes、Braintrust 之類的工具 capture。（這是演講當時的說法。2026-12-08 起 papercompute.com [改成 GPU 租金比價站](https://papercompute.com/blog/paper-compute-gpu-prices/)，首頁與 About 頁都不再介紹 console；截至 2026-12-24 登入頁還在，也沒找到停服公告，但不宜把它當成等得到的選項。）
 - 順序：**有 skill → 能做 eval → 有 eval 才去 post-train**（例如判斷 Rust 程式是否符合組織的寫法）。
 - 他寫過一篇「訓練模型而不是寫 skill」的文章，但結論是**先寫 skill，今天多半能從 skill 拿到大部分效益**。
 - 他說團隊有將近 80,000 個 session 可以拿來產 skill。
@@ -83,19 +84,18 @@ Brian Douglas（網路代號 bdougie），Paper Compute 共同創辦人（Paper 
 
 當互動裡有一個有價值的糾正時，保存那個 session，標上發生了什麼。團隊本來就在產生好的工程判斷範例，記錄下來，才能教會下一個 agent，而不是讓同一位資深工程師在每個 PR 重講一次。最後推薦《The Creative Act》與 Addy Osmani 的系列文章。
 
-## 回查結果（2026-11-19）
-
-> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Paper 部落格作者頁上的職稱。
+## 回查結果（2026-11-19，部分列 2026-12-24 更新）
 
 | 主張 | 回查 | 結果 |
 |---|---|---|
 | tapes 開源、Apache-2.0、本機 Postgres | [papercomputeco/tapes](https://github.com/papercomputeco/tapes) README、[tapes.dev](https://tapes.dev/) | **對得上**。README 自述是 agent 對話的 append-only capture＋OpenTelemetry，資料存 PostgreSQL；客戶端 `tapesctl start` 可包起 `claude`、`codex`、`pi` 來 capture。查詢當下 star 數三百多 |
 | 從 traces 產 skill | [papercomputeco/skills-cassette](https://github.com/papercomputeco/skills-cassette) | **對得上**。repo 描述「Turn tapes sessions in skills」：從你指定的 session 產生 `SKILL.md`，並儲存、版本化、提供給下一個 agent |
-| session 可加 `pushback` 等標籤 | GitHub code search（papercomputeco 組織內搜 `pushback`）、Paper 部落格 | **開源 tapes 裡沒有**這類標籤；標籤功能在 Paper 的商業 CLI `paperctl label` 與 Paper console（部落格有指令範例）。也就是說，演講的核心步驟依賴付費產品 |
+| session 可加 `pushback` 等標籤 | GitHub code search（papercomputeco 組織內搜 `pushback`）、Paper 部落格 | **開源 tapes 裡沒有**這類標籤；標籤功能在 Paper 的商業 CLI `paperctl label` 與 Paper console（部落格有指令範例）。也就是說，演講的核心步驟依賴付費產品。**已被取代（2026-12-24）**：Paper 的實驗組織 pcc-labs 另有 MIT 授權的開源版。[tapes-test](https://github.com/pcc-labs/tapes-test) 把本機 Claude Code 與 Codex 紀錄匯進本機 tapes，並產生 skill 草稿；[tapes-eject-fireworks](https://github.com/pcc-labs/tapes-eject-fireworks) 用字串樣式標 `pushback`、`apology`，`golden`、`regression` 由人手動標，再切出訓練集與 eval（README 一手、未實測；兩個 repo 的星數是 0 到 1，2026-10 之後沒有更新） |
 | stereOS 是 agent runtime | [papercomputeco/stereOS](https://github.com/papercomputeco/stereOS) | **存在**。描述為「為 AI agent 打造並強化的 Linux 作業系統」；另有 `masterblaster` 負責建立和編排 stereOS sandbox（AGPL-3.0） |
-| Sweeper Agent、TwinReview | GitHub 搜尋 | **都沒找到公開 repo**。TwinReview 符合他當場「沒開源」的更正；Paper 部落格有一篇〈Run the Sweep on Daytona. Keep the tapes.〉，只看到標題、未讀內文 |
-| 用 Fireworks post-train | [Fireworks fine-tuning 文件](https://docs.fireworks.ai/fine-tuning/fine-tuning-models) | **現況已變**：文件寫「Managed SFT and DPO no longer accept new jobs」，要改走 Training API。照他（或下方部落格）的 `firectl sftj create` 路線做之前要先確認 |
-| 他寫過訓練模型的文章 | [Train a Model on Your Own Agent Sessions](https://papercompute.com/blog/train-a-model/)（bdougie，2026-10-01） | **存在**。用 Qwen3-4B＋LoRA，資料放 Databricks、實驗記在 MLflow；標籤用 `golden`（人工挑的好 session）、`regression`、`pushback`、`apology`、`no-outcome`。**文中沒有任何成效數字**，演講說的「效果還不錯」沒有公開佐證 |
+| Sweeper Agent、TwinReview | GitHub 搜尋 | **Sweeper Agent 已開源**：[pcc-labs/sweeper](https://github.com/pcc-labs/sweeper)（Apache-2.0），也支援在 Daytona 上跑。他的[文章](https://papercompute.com/blog/daytona-fanout-keep-the-tapes/)記錄第一次大規模執行清掉了 lint 錯誤，卻引發 61 個下游 TypeScript 錯誤，所以不能只看 lint 數字驗收。**TwinReview 沒找到公開 repo**，符合他當場「沒開源」的更正 |
+| 用 Fireworks post-train | [Fireworks fine-tuning 文件](https://docs.fireworks.ai/fine-tuning/fine-tuning-models) | **現況已變**：文件寫「Managed SFT and DPO no longer accept new jobs」，要改走 Training API。舊的 `firectl sftj create` 指令已不能開新工作。[Training API](https://docs.fireworks.ai/fine-tuning/training-api/introduction.md) 可自助做 SFT 與 DPO，serverless 版按 token 計費，另有限定模型、用閒置容量排隊的[免費層](https://docs.fireworks.ai/fine-tuning/training-api/free-training.md)（官方文件，2026-12-24 查） |
+| 他寫過訓練模型的文章 | [Train a Model on Your Own Agent Sessions](https://papercompute.com/blog/train-a-model/)（bdougie，2026-10-01） | **存在**。用 Qwen3-4B＋LoRA，資料放 Databricks、實驗記在 MLflow；標籤用 `golden`（人工挑的好 session）、`regression`、`pushback`、`apology`、`no-outcome`。**文中沒有任何成效數字**，演講說的「效果還不錯」沒有公開佐證。**已被取代（2026-12-24）**：成效數字在他另一篇文章，見下一列 |
+| 「訓練模型而不是寫 skill」那篇的成效 | [I Trained a Model Instead of Writing a Skill](https://briandouglas.me/posts/2026/05/20/i-trained-a-model-instead-of-writing-a-skill/)（個人部落格，2026-05-20；依標題與內容對應，演講沒點名） | **微調沒有穩定贏過原模型**。30 題比較中，32B 微調後在 skill 專用評分表上 3 勝 12 敗 15 平，整體品質 6 勝 9 敗 15 平；4B 小贏，7 題 4 比 3、30 題 16 比 14。他也發現評審模型把答案順序對調後有 53% 會改判，換評審、加評分表並採計兩種順序一致的結果後才降到約 3%。講者自報、單人實驗、樣本小 |
 | Addy Osmani 在 Anthropic 做 Claude Code | [addyosmani.com](https://addyosmani.com/) | **對得上**。個人網站自述是 Anthropic 的 Member of Technical Staff、做 Claude Code |
 
 ### 同公司另一篇更完整的一手資料
@@ -112,11 +112,11 @@ Paper 的 DevEx Lead BekahHW 寫的 [A Beginner's Guide to Fine-tuning with Sess
 - **資料格式與評估**：Fireworks 吃 OpenAI chat 格式 JSONL，每則訊息可設 `weight` 0／1，只有目標那一則設 1；依 session 切分，約四分之一留作 held-out；用 LLM 當評審（不讓它看到原本的糾正），並預先挑 20 個案例人工核對評審，不同意超過 6 個就不採信分數。
 - **最重要的一點**：作者明說**這篇不回答微調到底有沒有用**，「訓練後」那一欄刻意留空，要等模型在真實 session 跑夠久再另文報告。
 
-**勿把兩邊的數字混用**：演講說團隊有「將近 80,000 個 session」，部落格的同期窗口只有 593 個 session。兩者口徑不同（時間範圍、session 的定義都可能不同），無法互相印證。
+**勿把兩邊的數字混用**：演講說團隊有「將近 80,000 個 session」，部落格的同期窗口只有 593 個 session。兩者口徑不同（時間範圍、session 的定義都可能不同），無法互相印證。他 5 月的[文章](https://briandouglas.me/posts/2026/05/20/i-trained-a-model-instead-of-writing-a-skill/)寫約 77,000 個原始 session，去掉不完整的只剩約 6,300 個，最後產出約 2,100 筆 SFT 範例與 235 組偏好對；演講的「將近 80,000」若是同一批（依數量級推測），指的就是未清理的原始量，可用的不到一成。
 
 ## 能搬到個人 Claude Code／Codex 流程的做法
 
-前提：你沒有 Paper console、也沒有 TwinReview。下面只用本機已有的東西。
+前提：你沒有 Paper console、也沒有 TwinReview。下面只用本機已有的東西；想用現成工具，可試回查表列的 tapes-test 與 tapes-eject-fireworks（要裝 Docker）。注意 tapes-test 預設會呼叫 OpenAI 來寫 skill 和建搜尋索引，加 `--ollama` 才全程留在本機；tapes-eject-fireworks 的遮罩只比對常見的金鑰樣式，送去訓練前要自己讀過訓練檔。
 
 **A. 先讓 session 留得住**
 
@@ -141,7 +141,7 @@ Paper 的 DevEx Lead BekahHW 寫的 [A Beginner's Guide to Fine-tuning with Sess
 
 **D. 什麼時候才微調：個人幾乎不用**
 
-- 個人單人的糾正量太少，而且 Fireworks 的 managed SFT／DPO 已不收新工作；Paper 自己也還沒公布微調的成效。
+- 個人單人的糾正量太少，而且 Fireworks 的 managed SFT／DPO 已不收新工作；Paper 自己也還沒公布微調的成效。**已被取代（2026-12-24）**：不建議微調的結論不變，但理由要換。Fireworks 仍可走 Training API；真正的問題是成效，Douglas [自己的實驗](https://briandouglas.me/posts/2026/05/20/i-trained-a-model-instead-of-writing-a-skill/)裡，原模型加上 skill 的表現和微調差不多、有時更好（只有文字描述、沒列數字）。Paper 部落格那條 Fireworks 管線的訓練後結果則仍未公布。
 - 只有在團隊規模、有大量已分類的糾正、而且 skill＋eval 證明不夠時才值得試。DPO 依他的經驗需要大模型與大硬體，個人更不划算。
 - 「資深同事的分身 reviewer」需要那位同事的大量糾正資料；單人開發者沒有這個來源，但**自己的糾正**一樣能照 B、C 處理。
 
@@ -152,14 +152,14 @@ Paper 的 DevEx Lead BekahHW 寫的 [A Beginner's Guide to Fine-tuning with Sess
 | pushback 裡藏著編譯器管不到的團隊判斷 | 合理觀點，單一案例示範（Matt 的 Rust／Go 糾正） |
 | TwinReview 能像 Matt 一樣挑出關鍵問題 | **單一 demo，無量測**；閱讀頁註明畫面上的信心值不是獨立驗證的準確率；工具未公開，無法重現 |
 | 團隊多數人改在命令列 review | 講者自報、單一團隊 |
-| 先寫 skill 就能拿到大部分效益 | 講者個人判斷，沒給比較數據 |
+| 先寫 skill 就能拿到大部分效益 | 講者個人判斷；他 5 月的文章也這樣說，但只有文字描述，沒有 skill 對微調的數字 |
 | 約 80,000 個 session | 講者自報；與自家部落格的 593 個 session 口徑對不上 |
-| 平行跑約 10 個／約 200 個 agent | 講者自報，未公開 Sweeper Agent |
-| 4B 模型微調「效果還不錯」 | 講者自報；他的公開文章沒有成效數字 |
-| DPO 需要 70B 以上 | 他自己環境的經驗，不是通則（閱讀頁也這樣提醒） |
+| 平行跑約 10 個／約 200 個 agent | 講者自報；工具 Sweeper Agent 已開源，但這兩個並行數字沒有佐證 |
+| 4B 模型微調「效果還不錯」 | 講者自報；他 5 月的文章顯示 4B 只小贏原模型（4 比 3、16 比 14），樣本小、差距小，32B 則是輸 |
+| DPO 需要 70B 以上 | 他自己環境的經驗，不是通則（閱讀頁也這樣提醒）。他 5 月的文章說 4B 跑的是同一條「先 SFT 再 DPO」管線，和這個說法不一致 |
 | 部落格的 19%、68%、0%→52%、34/36、5.9→11.9 | 廠商自報、單一團隊；重播只有 16 個時刻×3 次取樣；成本溢價那段作者自承是相關性、分不開任務大小 |
 
-整體來說：演講是**產品導向的做法分享**，不是實驗報告。能搬走的是「保存 session → 分類糾正 → 先寫 skill 並用 eval 驗」這個順序；任何成效數字都還沒有公開證據。
+整體來說：演講是**產品導向的做法分享**，不是實驗報告。能搬走的是「保存 session → 分類糾正 → 先寫 skill 並用 eval 驗」這個順序；任何成效數字都還沒有公開證據。**已被取代（2026-12-24）**：講者公布過一次小樣本的微調比較（見回查結果），結果偏向先寫 skill；「存糾正、寫成 skill」本身的成效仍沒有量測。
 
 ## 與既有頁的關係與張力
 
@@ -174,4 +174,4 @@ Paper 的 DevEx Lead BekahHW 寫的 [A Beginner's Guide to Fine-tuning with Sess
 - **「Anthropic 會封鎖對 agent 很兇的帳號」**：講者自己說是傳聞、不確定有無根據，本頁未查證。
 - **「TwinReview 是開源的」**：講者當場更正為未開源。
 - **演講的 80,000 個 session 與部落格的 593 個 session 互相印證**：口徑不同，不可混用。
-- **「用 Fireworks 就能照做 SFT／DPO」**：查詢當下 Fireworks 的 managed SFT 與 DPO 已不收新工作。
+- **「用 Fireworks 就能照做 SFT／DPO」**：Fireworks 的 managed SFT 與 DPO 已不收新工作，照舊指令做會失敗；但也別寫成「Fireworks 不能微調」，改走 Training API 仍可做。

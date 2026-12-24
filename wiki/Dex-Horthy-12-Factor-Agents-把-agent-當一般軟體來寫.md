@@ -2,7 +2,8 @@
 title: Dex Horthy 12-Factor Agents 把 agent 當一般軟體來寫
 description: 工具呼叫只是 JSON 加程式碼，提示、context、狀態與迴圈都自己掌握，再把三到十步的小 agent 嵌進確定性流程
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/8kMaTybvDUw-12-factor-agents
 published: 2025-07-04
 parent: "[[wiki/01.index]]"
@@ -64,11 +65,11 @@ tags:
 
 ## 強度與限制
 
-- **利益關係**：HumanLayer 當時在做 agent 聯絡人的工具，因子 7 與結尾提到的 A2H 協定和自家產品方向一致；A2H 在這場只有一句帶過。
+- **利益關係**：HumanLayer 當時在做 agent 聯絡人的工具，因子 7 與結尾提到的 A2H 協定和自家產品方向一致；A2H 在這場只有一句帶過。HumanLayer 後來轉做 coding agent 協作平台，2026 年 11 月併入 Factory，代管服務已在 2026-12-04 [關閉](https://www.humanlayer.com/shutdown)；演講當時的 Python SDK 在 [PyPI](https://pypi.org/project/humanlayer/) 停在 2025 年 6 月。因子 7 的設計仍可採用，但聯絡人的管道要自己接（官方公告一手）。
 - **數據性質**：全是實務觀察，沒有對照實驗。「談過一百多人」是自述；87 對 57 token 是單一示例。
 - **數字不一致**：micro agent 的規模，口述是三到十步，投影片一張寫每個可有 10–100 個工具、只走 3–10 步，另一張寫約 100 個工具、20 步可以管理，口述也說了「hundred tools, twenty steps」。引用時註明出處。
 - **勿引用**：repo 一兩個月約 4,000 顆星、社群曝光約 20 萬次（口述 two hundred K）、整天在 Hacker News 首頁，都是講者當場自述的熱度數字，和做法的效果無關。
-- **可能已過時的類別**（2025 年的演講）：context 長度對可靠度的影響程度、function calling 與結構化輸出的實際行為、各框架是否仍隱藏 prompt、micro agent 該多小、`create-12-factor-agent` 與 A2H 的狀態。
+- **可能已過時的類別**（2025 年的演講）：context 長度對可靠度的影響程度、function calling 與結構化輸出的實際行為、各框架是否仍隱藏 prompt、micro agent 該多小、`create-12-factor-agent` 與 A2H 的狀態。最後一項到 2026-12-24 仍沒有可安裝的成品：npm 與 PyPI 都查無 `create-12-factor-agent`，repo 裡只有自稱還要加工的 [template](https://github.com/humanlayer/12-factor-agents/tree/main/packages/create-12-factor-agent/template)，A2H 在[官方討論串](https://github.com/humanlayer/12-factor-agents/discussions/61)停在待完成的草稿，repo 最後一次 commit 在 2025 年 9 月 21 日。要用就複製 template 或照因子自己寫。
 
 同一位講者一年多後的 [[Dex-Horthy-軟體工廠的十二條做法與反-slop-宣言]] 把對象從單一 agent 換成整條軟體工廠，沿用「確定性檢查包住模型判斷」的思路；他轉到 Factory 之後的工作坊見 [[Ross-Cefalu-與-Dex-Horthy-從提示轉向委派]]。跨場對照見 [[AI-Engineer-演講精華-agent-的建構原則與評估]]。「由簡入繁、可組合模式優於重框架」這條在 [[Agent-Harness-Engineering-框架綜述]] 列為 Anthropic 與 12-Factor Agents 同向的觀點。
 

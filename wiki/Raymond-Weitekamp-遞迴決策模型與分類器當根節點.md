@@ -2,7 +2,8 @@
 title: Raymond Weitekamp 遞迴決策模型與分類器當根節點
 description: Weitekamp 主張讓只會挑選的決策模型當 agent 根節點、LLM 降為選項之一；整理 RDM 三規則、map、arbiter 與回查落差
 created: 2026-11-19
-updated: 2026-11-30
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/hFNbPmzzcEs-your-agent-doesnt-need-llm-every-decision
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -136,7 +137,7 @@ tags:
 4. **平行讀、單一寫入**（arbiter）。多個 subagent 平行調查、提出修改建議，但只讓主 agent 一個寫檔、在綜合所有回報後決定採用哪個。這可以直接避免他講的「快的先改、慢的用舊狀態判斷」的衝突。
 5. **把穩定的判斷降級成腳本**（Earshot 的 fast path 思路）。同一類決策若反覆出現、結果一致（例如某類檔案永遠走同一種處理），就把它寫成 hook 或 shell 腳本，不再每次問 LLM；新情況或腳本信心不足時才回到 LLM。要留觀察期，不要第一次成功就固化。
 6. **不建議照做**：
-   - 拿決策模型當 Claude Code 的工具權限 gate（他列為「decision as a tool」的常見用法）。Jev 官方文件承認 state 裡的對抗內容能移動判決，第三方實測過 prompt injection 能把 block 機率從 0.76 壓到 0.48（細節見 [[Jev-與-System-One-模型]] 第六節）；權限 gate 應該用確定性規則。
+   - 拿決策模型當 Claude Code 的工具權限 gate（他列為「decision as a tool」的常見用法）。Jev 官方文件承認 state 裡的對抗內容能移動判決，第三方實測過 prompt injection 能把 block 機率從 0.76 壓到 0.48（細節見 [[Jev-與-System-One-模型]] 第六節）。這個實測早於 2026-12-16 推出的 Jev 1.16；官方稱 1.16 [更能抵抗隱藏的 prompt injection 與工具呼叫劫持](https://docs.typesafe.ai/changelog)，但該頁沒附數據，[官方限制說明](https://docs.typesafe.ai/model-jaggedness)也仍寫對抗內容能移動答案，所以建議不變。預設別名 `jev-latest` 在 2026-12-24 仍[指向 1.14](https://docs.typesafe.ai/models)，要用 1.16 得指定 `jev-1.16.0` 或 `jev-preview`；權限 gate 應該用確定性規則。
    - 讓 LLM 自動往 map 寫新條目並期待效果更好：他自己的部落格寫到，目前試過的專案中 LLM 寫的條目都沒有勝過單純挑選（見下方回查）。
    - oSo、Earshot 目前無法使用（oSo 只有 waitlist；Earshot 沒有公開程式碼可查）。**已被取代（2026-11-30），僅 oSo 部分**：早期版已開放安裝，見下方回查表 oSo 列；Earshot 未見變化。Rust `rdm` 適合要自建應用的人，對日常寫 code 的個人流程是過度工程。
 
@@ -152,17 +153,17 @@ tags:
 | map 讓 LLM 學會新條目（movie time） | 講者部落格 raw.works〈Recursive Decision Models〉（2026-10-01） | ❌ 與演講語氣有落差：部落格寫「誰該寫新的 map 條目」尚未解決，**LLM 寫的條目在他試過的專案中都沒有勝過單純挑選**；決策模型也從不選擇遺忘。保留舊動作的 map 正確率 87% 對 66% 的數字來自模擬玩具房屋，沒有用 LLM |
 | 部落格的其他自陳限制 | 同上 | 他說還不知道 RDM 擅長什麼，目前做新奇性探索、不做 benchmark；分層分類 8 次請求到達預期葉節點、約 20 行程式對比 cookbook 約 150 行，但明說「不是說比較好」；對半搜尋在實務上是「糟糕的做法」；smart home 四次執行出現四種呼叫圖形，最大一次是 80 次請求的循環，靠上限才停 |
 | Jev 不到兩個月前發表 | TypeSafe 官方 blog | ✅ blog 標 2026-09-15，影片 11-10 上傳，相符。官方 blog 另寫 Doom bot 約每秒 10 次查詢、約每小時 7 美元，**用的是結構化文字狀態、不是影像**——補充了演講沒講的條件 |
-| 官方發表時有 hierarchical search、smart home cookbook | TypeSafe 官方 blog | ❓ 發表 blog 只提 Doom 與 Wikiracing，未提這兩份 cookbook；可能在其他文件，未查到 |
+| 官方發表時有 hierarchical search、smart home cookbook | TypeSafe 官方 blog | ❓ 發表 blog 只提 Doom 與 Wikiracing，未提這兩份 cookbook；可能在其他文件，未查到。**已被取代（2026-12-24）**：兩者都在 TypeSafe 官方文件站，是否在發表當天就上線則查不到。[分層分類 cookbook](https://docs.typesafe.ai/cookbooks/hierarchical_classification) 附程式碼，用 beam search 走 Shopify 等三套分類，可直接和講者的遞迴版本對照；[smart home](https://docs.typesafe.ai/demos/smart-home) 歸在 demo，官方說程式碼打算開源但尚未公開 |
 | 申請 API key 要過「能不能生成文字」小測驗 | — | ❓ 未查到一手來源 |
 | RLM 出自 MIT 的 Alex Zhang 與 Omar Khattab | arXiv 2512.24601 | ✅ 作者 Alex L. Zhang、Tim Kraska、Omar Khattab；v1 2025-12-31。abstract 自報 RLM 能處理超出 context window 兩個數量級的輸入，對 GPT-5 的中位改進為比 compaction 高 26%、比 Claude Code 高 13%（作者自報） |
 | ChAI 是 Wekinator 的後繼 | ChucK 官方 ChAI 頁、NIME 2024 論文 | ⚠️ ChAI 存在，由 Ge Wang 與 Yikai Li 主導，內含 Wekinator 的完整移植並標 Rebecca Fiebrink 為原作者；官方描述是「整合」而非「後繼」 |
-| oSo | oso.computer | ✅ 只有 waitlist 表單，沒有產品說明、平台或定價。**已被取代（2026-11-30）**：講者 2026-11-29 [宣布早期版可試用](https://raw.works/baby-steps-for-oso/)；[官網](https://oso.computer/)提供 Mac／Linux 一行安裝、免費（每月 5 美元為可選支持方案），定位是把 Claude Code、Codex 等多個 coding agent 集中到一個視窗的免手操作介面。[官網給 agent 的說明](https://oso.computer/llms.txt)另註明 Mac 限 Apple silicon，且 stable 頻道尚無 Mac 版時安裝程式會提示並退出。皆為產品方自述、未實測 |
-| Hunch（WebGPU Pictionary，150 毫秒） | 網路搜尋 | ❓ 未找到一手頁面 |
-| speculative programmatic tool calling 出自 Alex Zhang | — | ❓ 未查 |
+| oSo | oso.computer | ✅ 只有 waitlist 表單，沒有產品說明、平台或定價。**已被取代（2026-11-30）**：講者 2026-11-29 [宣布早期版可試用](https://raw.works/baby-steps-for-oso/)；[官網](https://oso.computer/)提供 Mac／Linux 一行安裝、免費（每月 5 美元為可選支持方案），定位是把 Claude Code、Codex 等多個 coding agent 集中到一個視窗的免手操作介面。[官網給 agent 的說明](https://oso.computer/llms.txt)另註明 Mac 限 Apple silicon，且 stable 頻道尚無 Mac 版時安裝程式會提示並退出。**已被取代（2026-12-24）**：stable 頻道的[檔案清單](https://api.oso.computer/stable/SHA256SUMS)已列出 Apple silicon Mac 版，仍沒有 Intel Mac 版；Mac 版只有 ad hoc 簽章、未經 Apple 公證，安裝前要自行評估。已開放的版本也還不是演講第 15 節描述的「決策優先」agent：11-29 的宣布文把 RDM 列為未來版本才會納入，想試 RDM 應看 `rdm` repo。皆為產品方自述、未實測 |
+| Hunch（WebGPU Pictionary，150 毫秒） | 網路搜尋 | ❓ 未找到一手頁面。**已被取代（2026-12-24）**：可在瀏覽器[直接試玩](https://tryhunch.dev/pictionary)，Hunch 本體[開源](https://github.com/undrgrnd-labs/hunch)（Apache-2.0；repo 內沒看到 Pictionary 遊戲本身的程式碼）。[講者投影片](https://recursivedecisionmodels.com/aie-code-sf-2026/)引用的作者貼文說明它全在本機跑 EmbeddingGemma 2，不呼叫 Jev |
+| speculative programmatic tool calling 出自 Alex Zhang | [Alex Zhang 部落格](https://alexzhang13.github.io/blog/2026/spec-ptc/)（2026-08-24） | ❓ 未查。**已被取代（2026-12-24）**：✅ 屬實，附[程式碼](https://github.com/alexzhang13/spec-ptc)。做法是模型還在產生程式碼時就先啟動其中的工具呼叫，用來縮短等待；講者的 arbiter 借用「先平行跑」的想法，另外加上「該不該寫入」的裁決，兩者不是同一個機制（後半為對照兩邊描述的判讀） |
 
 ## 證據強度與限制
 
-- **所有延遲數字都是講者自報、單一 demo、無對照**：Earshot 約 45 毫秒只適用「重複出現的八個數字」這個任務，fast path 只需分辨少數熟悉聲音；Hunch 約 150 毫秒未能回查來源。
+- **所有延遲數字都是講者自報、單一 demo、無對照**：Earshot 約 45 毫秒只適用「重複出現的八個數字」這個任務，fast path 只需分辨少數熟悉聲音；Hunch 約 150 毫秒未能回查來源。**已被取代（2026-12-24）**：演講畫面上的 Hunch 顯示在 GPU 上每次判斷 156 毫秒（見 [[AI-Engineer-Weitekamp-Recursive-Decision-Models-Supplement]]），同樣是單一 demo 的數字。
 - **Factorio、Doom 都是 demo 影片**，沒有成功率、比較基準或公開程式碼（Doom 是 TypeSafe 的 demo，不是他的）。他自己也說 Factorio 是矩陣般重複的玩具場景。
 - **RDM 尚無 benchmark**：講者部落格明說刻意先做新奇性探索；`rdm` 範例預設跑的是寫死規則的 stand-in，輸出固定，證明的是程式管線可跑，不是決策品質。
 - **「推理其實是很多小決策」是假說，不是結論**：演講用例子示意，但沒有任何場景比較過「同一任務用 RDM vs 用推理模型」的成功率或成本。

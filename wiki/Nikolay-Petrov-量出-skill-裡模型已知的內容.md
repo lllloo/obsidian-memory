@@ -2,7 +2,8 @@
 title: Nikolay Petrov 量出 skill 裡模型已知的內容
 description: 把 SKILL.md 拆成原子問答、有無 skill 對照量出模型已知內容；附 Dokimi 回查、數字強度與照做步驟
 created: 2026-11-19
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/code/2026/talks/online-skills-knowledge
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -123,12 +124,12 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 
 ## 回查結果
 
-> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：只從投影片截圖讀出的數字（TDD skill 96%、367 個 proposition、有害條目 1/398 與 0/478、5,360 次呼叫與模型分工、信賴區間、contract 類 77%、三個 repo 的比例表、60 個 skill 與 1,537 個原子、「30 行就要 30 輪」）；可由 issue #1384 佐證的只有 661、245、50%、Haiku 45% 與 Sonnet 53%。
+> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：只從投影片截圖讀出的數字（TDD skill 96%、367 個 proposition、有害條目 1/398 與 0/478、5,360 次呼叫與模型分工、信賴區間、contract 類 77%、三個 repo 的比例表、60 個 skill 與 1,537 個原子、「30 行就要 30 輪」）；可由 issue #1384 佐證的只有 661、245、50%、Haiku 45% 與 Sonnet 53%。**已被取代（2026-12-24）**：講者對 [anthropics/skills](https://github.com/anthropics/skills/issues/2139) 與 [obra/superpowers](https://github.com/obra/superpowers/issues/2665) 也發了同款報告，三份都附逐條資料，上列數字除「5,360 次呼叫」外都查得到或算得出，且與投影片相符（作者自報，Sonnet 自評）。
 
 | 演講說法 | 查證結果 | 依據 |
 |---|---|---|
 | 原子概念來自 FActScore | **成立**：Min 等人 2023，把長文生成拆成原子事實，計算有可靠知識來源支持的比例；Petrov 把方向反過來用在 skill 上 | [arXiv 2305.14251](https://arxiv.org/abs/2305.14251) |
-| Dokimi 是開源框架 | **成立**：`intel/dokimi`，2026-10 建立、Apache-2.0、持續有提交；README 說每張功能卡都會寫明「現在能做什麼、在哪裡停」，部分功能是開放中的 PR 或研究方向。**投影片 14 的功能未逐項確認是否已發布** | [README](https://github.com/intel/dokimi) |
+| Dokimi 是開源框架 | **成立**：`intel/dokimi`，2026-10 建立、Apache-2.0、持續有提交；README 說每張功能卡都會寫明「現在能做什麼、在哪裡停」，部分功能是開放中的 PR 或研究方向。**投影片 14 的功能未逐項確認是否已發布**。其中 [v0.3.0](https://github.com/intel/dokimi/releases/tag/v0.3.0)（2026-12-18）已含兩項：[`skill propose --engine gepa`](https://github.com/intel/dokimi/blob/v0.3.0/dokimi/docs/features/skills.md) 用 GEPA 產生改寫草稿，評的是單輪問答、不是真實任務；`repo security` 比較各組執行紀錄裡的不安全行為（官方文件，未實測） | [README](https://github.com/intel/dokimi) |
 | 29 個 skill 花 14 美元 | **成立**：mattpocock 報告寫 metered spend **$13.96 for 29 skills**，triage 等級、每 skill 25 個原子、跳過 paraphrase 與 reversal | [issue #1384](https://github.com/mattpocock/skills/issues/1384) |
 | Haiku 45% → 18%、Sonnet 53% | **成立**：同一份報告寫 Haiku 寬鬆 0.45、嚴格 0.18，Sonnet 0.53；245 個 contract 中 122 個（50%）對兩個模型都是新知 | 同上 |
 | mattpocock 0/661 有害 | **成立**：報告說唯一候選就是 `grilling` 第 28 行，只在嚴格評分出現，判定為評審雜訊而排除 | 同上 |
@@ -142,6 +143,7 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 以下出自 Dokimi 自家文件（同一作者、單一研究、LLM 評審；文件說人工標註的 gold subset **尚未填完**，所以所有絕對水準都建立在 LLM 評審上）。
 
 - **兩個評審意見不一致**：2,143 份雙評回答，在六級判定上完全一致只有 66.4%，收成「大致正確／錯」二分時 85.2%。文件結論：相信正負號與排名，不要相信小數點後第二位；**`added` 差異小於 0.15 的不要引用**。
+- **換一個評審，已知比例就大幅移動**：[八評審重評](https://github.com/intel/dokimi/blob/main/dokimi/docs/judge-panel-study.md)中，原研究的評審最寬鬆，同一批 `claude-opus-5` 答案它判 82% 已知，其他七個判 65–79%；Haiku 4.5 的差距達 0.32。所以 70% 相對其他評審偏高，引用時也要附評審。v0.3.0 起可重複 `--judge` 組評審團，三個不同家族各一個，就與全體有 96.6% 一致。評審對自家模型的偏袒都不超過 0.04，但沒測演講用的 Sonnet 5.5（專案自測，每個模型 60–62 題，無人工標註）。
 - **新穎度能比同一 skill 下的模型，不能比不同 skill**：嚴格 `added` 在同一 skill 內排模型時與任務分數 ρ 為 0.625（重跑後 +0.875）；拿來排不同 skill 時 ρ 為 −0.446。所以「A skill 新知比 B 多，A 比較好」**不成立**。寬鬆評分的 `added` 與任務結果幾乎無關（同 skill 內 0.000），**做決策用嚴格評分**。
 - **「段落多餘」不能當結論**：沒有任何 skill 在嚴格評分下所有原子結果一致；以標題為單位時一致率只有 0.39–0.44，約四分之一原子與所屬段落的多數結果不同。
 - **知識分數看不到安全條款被刪**：一個只保留 21% token 的縮短版，知識保留分數 0.916，保護分數只有 0.158。否定句、版本限制、順序限制這類句子單看資訊量低，貪婪選取會先丟掉它們，但它們防的是特定失敗。
@@ -173,13 +175,13 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 依 README 與 walkthrough（**本次未實跑**；README 用 `dokimi ...`，部分文件用 `python cli.py ...`，以安裝後的 CLI 說明為準）：
 
 1. 免費靜態檢查：`dokimi catalog check --root <skills 目錄> --kind skills`。
-2. 先估價不花錢：`skill novelty analyze ... --estimate-only`（**依安裝版本擇一**：main 分支已改名為 `--dry-run`，舊旗標會以 exit 2 結束並印出新指令，見 [changelog 片段](https://github.com/intel/dokimi/blob/main/dokimi/changelog.d/20261118_150000_napetrov_cli-f1b-spend.md)；v0.2.0 尚未包含改名，仍用 `--estimate-only`；2026-11-30 查，未實跑）；實跑時每一步都加 `--max-usd` 上限。
-3. 從 `triage` 等級開始（25 個原子）。文件的實測：一份 19k token 的 skill，triage 約 103 次呼叫、約 1.8 美元；`study` 等級約 1,901 次呼叫、約 14.5 美元。估價會低估，文件說保留樣本最多少算 33%。
+2. 先估價不花錢：`skill novelty analyze ... --estimate-only`（**依安裝版本擇一**：main 分支已改名為 `--dry-run`，舊旗標會以 exit 2 結束並印出新指令；v0.2.0 尚未包含改名，仍用 `--estimate-only`；2026-11-30 查，未實跑）。**已被取代（2026-12-24）**：PyPI 現行的 0.3.0 連指令群組也改名，要用 `dokimi content novelty analyze --artifact skill:<skill 目錄> --tier triage --dry-run`，縮短改用 `dokimi content shorten`；舊的 `skill novelty`、`skill shorten` 只印出新指令並以 exit 2 結束（[v0.3.0 release](https://github.com/intel/dokimi/releases/tag/v0.3.0)；官方文件，未實跑）。實跑時每一步都加 `--max-usd` 上限。
+3. 從 `triage` 等級開始（25 個原子）。文件的實測：一份 19k token 的 skill，triage 約 103 次呼叫、約 1.8 美元；`study` 等級約 1,901 次呼叫、約 14.5 美元。估價會低估，文件說保留樣本最多少算 33%。**已被取代（2026-12-24）**：[現行文件](https://github.com/intel/dokimi/blob/v0.3.0/dokimi/docs/skill-novelty-walkthrough.md)改為最多少算 14%，但仍是預測、不是上限；已送出的呼叫也可能讓花費略超過 `--max-usd`。
 4. 需要 API 金鑰或已登入的 harness；執行型任務還要 container 環境。
 
 ### 不建議照做的
 
-- **看到「模型已知 70%」就把 skill 砍掉七成**：70% 是寬鬆評分、特定模型、特定 skill 集合；嚴格評分只剩約兩成。
+- **看到「模型已知 70%」就把 skill 砍掉七成**：70% 是寬鬆評分、特定模型、特定 skill 集合；嚴格評分只剩約兩成。**已被取代（2026-12-24）**：「約兩成」只適用 mattpocock 的 Haiku 與 Intel 集上的 `claude-opus-5`，三個熱門 repo 的嚴格評分是 18–44%，見「勿引用」。
 - **對 25 個原子的單一 skill 下結論**：區間約 ±20 個百分點，只能看出很大的差距。
 - **拿新穎度比較不同 skill 好壞**：Dokimi 自己的資料顯示這樣排序是錯的。
 - **用新穎度判斷流程型 skill 能不能刪**：它只量知識，看不到 agent 會不會照做。
@@ -198,7 +200,7 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 
 ## 勿引用
 
-- **「SKILL.md 有 70% 是模型已知的」當通則**：70% 是 Dokimi 研究中 `claude-opus-5`、寬鬆評分、Intel 自家 33 個 skill 的結果。三個熱門 repo 在寬鬆評分下是 45–71%；嚴格評分只查到 mattpocock 的 Haiku 18%，Intel 自家 skill 集上 `claude-opus-5` 為 22%。引用時要附模型、評分方式與 skill 集合。
+- **「SKILL.md 有 70% 是模型已知的」當通則**：70% 是 Dokimi 研究中 `claude-opus-5`、寬鬆評分、Intel 自家 33 個 skill 的結果。三個熱門 repo 在寬鬆評分下是 45–71%；嚴格評分只查到 mattpocock 的 Haiku 18%，Intel 自家 skill 集上 `claude-opus-5` 為 22%。引用時要附模型、評分方式與 skill 集合。**已被取代（2026-12-24）**：另外兩個 repo 的嚴格評分也有資料，Haiku／Sonnet 分別為 [mattpocock](https://github.com/napetrov/mattpocock-skills/tree/3540d32280a8081e0be1ed98707817b15c216f4b) 18%／28%、[anthropics](https://github.com/napetrov/anthropics-skills/tree/d92ab8f12092944c2f081396b3810911575a8e16) 約 25%／41%、[obra](https://github.com/napetrov/obra-superpowers/tree/586f82373fa984f941bbaaee4d3118f7c8a30f14) 33%／44%（由作者公開的逐條資料合併計算，非報告直接寫出；Sonnet 為自評）。
 - **「Opus 5.5 已知 70% → 22%」**：投影片標 Opus 5.5，但它引用的 Dokimi 文件寫的是 `claude-opus-5`，沒找到 Opus 5.5 的同組數字。要引用請寫 `claude-opus-5`（0.700 → 0.216），並註明來源是 Dokimi 文件。
 - **「已知內容可以刪」**：Dokimi 四種結果表的「delete it」字樣與 README、演講本身都矛盾，以「刪前要跑 eval」為準。
 
@@ -206,7 +208,7 @@ Skill 只是文字，要靠 eval 證明它改善了工作。他的例子：
 
 - **與 [[Claude-5-世代的指示精簡原則]] 互補也有張力**：該頁整理「CLAUDE.md 只寫 Claude 猜不到的事」，Petrov 提供量測「猜不猜得到」的方法。張力在於：該頁傾向刪掉模型已知的叮嚀，Petrov 的嚴格評分顯示模型多半只懂大概，確切條件仍要寫。兩頁都同意改完要用自己的任務驗收。
 - **支持 [[Lauren-Tan-把糾正寫進程式庫]] 的排序**：Petrov 承認測驗看不到 agent 會不會真的「停下來等」，等於承認散文層管不住行為。Lauren Tan 把散文放在信任金字塔下層，主張重要規則改成 lint、型別或驗證。
-- **與 [[Roey-Ben-Chaim-讀-skill-看不出它會做什麼]] 互補**：兩人都說光讀 `SKILL.md` 判斷不了效果。Ben Chaim 談安全，要在沙箱實跑看行程與網路；Petrov 談有效性，要有無 skill 對照加任務 eval。Dokimi 也列了沙箱 runtime security，但本次未確認是否已發布。
-- **[[Superpowers]] 的實測**：obra 的 skill 是三個 repo 中已知比例最高的（Sonnet 71%），其中 `test-driven-development` 達 96%。這符合它以流程型 skill 為主的定位，不代表可以精簡。
+- **與 [[Roey-Ben-Chaim-讀-skill-看不出它會做什麼]] 互補**：兩人都說光讀 `SKILL.md` 判斷不了效果。Ben Chaim 談安全，要在沙箱實跑看行程與網路；Petrov 談有效性，要有無 skill 對照加任務 eval。Dokimi 也列了沙箱 runtime security，但本次未確認是否已發布。**已被取代（2026-12-24）**：v0.3.0 已有 [`repo security`](https://github.com/intel/dokimi/blob/v0.3.0/dokimi/docs/behavioural-security.md)，會看 agent 實際跑的命令與讀寫路徑；但逐主機的網路管制還沒做，執行時容器可連任何主機。
+- **[[Superpowers]] 的實測**：obra 的 skill 是三個 repo 中已知比例最高的（Sonnet 71%），其中 `test-driven-development` 達 96%。這符合它以流程型 skill 為主的定位，不代表可以精簡。有人拿這份報告當線索把該 skill 縮短 27%，只刪流程圖與三個範例、保留所有規則：Sonnet 5.5 在 7 個任務各跑 3 次，新舊版同為 18/21，總 token 少 9%；作者說這只是篩選、不證明等效，也沒採用（[紀錄](https://github.com/guisam/agent-profiles-superpowers/blob/main/FOR-MAINTAINERS.md)，單一作者、小樣本）。也就是說，已知 96% 的 skill 在這次嘗試裡也只省下約一成 token。
 - **[[Matt-Pocock-的-PR-瓶頸解法]] 的 skill 被量過**：mattpocock/skills 已知比例最低（Haiku 45%），報告建議保留 122 個兩個模型都不知道的 contract，並附一組 `grilling` 的行為 eval 範例；該 issue 截至 2026-11-19 仍開著、沒有回覆。2026-11-25 已以 not planned 關閉，[留言](https://github.com/mattpocock/skills/issues/1384)（自標為 AI 分流產生）只說這份報告沒有發現行為 bug、建議改發 Discussions，沒有評論各項建議本身。
 - 這場演講在 [[AI-Engineer-演講精華-AI-工作流程]] 的「skill 設計」主題中被摘要過；本頁是完整版，並修正了該處「任務評測只有 5 題」的說法：5 題是示意例，正式量測是原子問答。

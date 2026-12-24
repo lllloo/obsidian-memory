@@ -2,7 +2,8 @@
 title: Apoorva Joshi 用整頁截圖做多模態文件 agent
 description: MongoDB 工作坊：PDF 每頁截圖做多模態 embedding，向量庫只存向量與圖檔參照，再用工具迴圈與 session 歷史組成文件問答 agent
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/640KMYtxCeI-building-multimodal-ai-agents-from-scratch
 published: 2025-06-27
 parent: "[[wiki/01.index]]"
@@ -74,9 +75,11 @@ Short-term memory（[34:14](https://www.youtube.com/watch?v=640KMYtxCeI&t=2054s)
 
 - 講者是 MongoDB 的 developer advocate，lab 用 MongoDB 存向量、用 Voyage 的模型做 embedding。
 - 「整頁截圖簡化前處理、檢索更好」沒有工作坊自己的檢索量測。閱讀頁也指出 lost in the middle 支持的是要挑選內容，不證明頁面截圖一定勝過整份輸入。
+- 後來的量測沒有一面倒支持截圖。[IRPAPERS](https://arxiv.org/abs/2602.17687)（3,230 頁論文、180 題）用開源模型比較，第一筆就命中的比例是文字 46%、圖像 43%、兩者合用 49%；閉源的 Cohere Embed v4 頁面圖像向量最高（58%），但回答階段文字 RAG 較準（0.82 對 0.71）。這是單篇 preprint、只涵蓋科學論文，不能外推到投影片或掃描件；選做法前先用自己的文件測，並考慮混合檢索。
 - 天氣示例是假資料：函式固定回 44F，流程圖用 72°F。
-- 錄影不含實作段；程式在 [lab repo](https://github.com/mongodb-developer/multimodal-agents-lab) 的 notebook。
-- 可能已過時（2025 年的工作坊）：選用的 LLM 與 embedding 模型、CLIP 與 VLM embedding 的比較、lost in the middle 的嚴重程度、點名的解析工具。
+- 錄影不含實作段；程式在 [lab repo](https://github.com/mongodb-developer/multimodal-agents-lab) 的 notebook。repo 已封存，照原樣跑不起來（2026-12-24 依原始碼判斷，未實測），至少要改兩處：寫死的 `gemini-2.0-flash` [已於 2026-06-01 關閉](https://ai.google.dev/gemini-api/docs/deprecations)，官方建議換 `gemini-3.6-flash`；查詢函式用的 `SERVERLESS_URL` 在 notebook 裡已沒有定義，可改用自己的 Voyage key 和註解掉的 `get_embedding`。
+- 可能已過時（2025 年的工作坊）：選用的 LLM 與 embedding 模型、lost in the middle 的嚴重程度、點名的解析工具。
+- embedding 模型的現況（2026-12-24）：voyage-multimodal-3 仍可呼叫，但[官方已列為舊模型](https://docs.voyageai.com/docs/multimodal-embeddings)，建議改用 voyage-multimodal-3.5。新版仍是文字與視覺共用一個 encoder，官方也仍以 modality gap 說明和 CLIP 的差別。文件沒說兩代向量能否混用，換模型時應整庫重算。
 
 [[Jerry-Liu-先快速解析再挑頁做視覺檢查]] 是 2026 年的另一條路：先用不靠模型的快速解析掃過全部文件，只對需要的頁面呼叫視覺解析。Joshi 這場是每頁都做截圖 embedding，檢索命中才讓多模態 LLM 讀圖；兩者都把昂貴的視覺理解留給被挑中的頁。[[Building-Effective-Agents-Anthropic]] 同樣建議先找最簡單的解、只在需要時加複雜度，並指出 agentic system 常以延遲與成本換表現，和 Joshi「需要才用 agent」一致。
 

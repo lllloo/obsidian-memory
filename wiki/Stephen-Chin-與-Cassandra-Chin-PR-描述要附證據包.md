@@ -2,7 +2,8 @@
 title: Stephen Chin 與 Cassandra Chin PR 描述要附證據包
 description: Chin 主張 PR 描述該從預先算好的證據圖寫成、驗證段由執行紀錄產生；強 writer 配便宜 reviewer，附自家 benchmark 數字回查落差
 created: 2026-11-19
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/code/2026/talks/online-stephen-cassandra
 published: 2026-11-12
 parent: "[[wiki/01.index]]"
@@ -23,7 +24,7 @@ tags:
 
 - **Stephen Chin**：Neo4j 開發者關係 VP（官方閱讀頁頭銜），演講中自稱「graph guy」。GitHub `steveonjava` 是 Tracetoon repo 的貢獻者之一。
 - **Cassandra Chin**：獨立作者、講者、兒童工作坊講師；Tracetoon 的作者。GitHub `Tingsters` 自介含「college student」，prbench 與 Showtail 都在她的帳號下。**已被取代（2026-11-30）**：prbench 已移到 [Tracetoon 組織](https://github.com/Tracetoon/prbench)，[Showtail](https://github.com/Tingsters/Showtail) 仍在她的帳號下。
-- **立場**：整場是在推自家兩個開源專案：Tracetoon（PR 描述工具）與 Relate（嵌入式圖資料庫，演講說當週發表）。所有效果數字都來自作者自建的 benchmark，沒有第三方重現。Relate 在 README 裡沒寫所屬公司；它相容 Neo4j 的 Bolt 協定、可與 Neo4j/Aura 同步，但是否為 Neo4j 官方專案**不確定**。
+- **立場**：整場是在推自家兩個開源專案：Tracetoon（PR 描述工具）與 Relate（嵌入式圖資料庫，演講說當週發表）。所有效果數字都來自作者自建的 benchmark，沒有第三方重現。Relate 在 README 裡沒寫所屬公司；它相容 Neo4j 的 Bolt 協定、可與 Neo4j/Aura 同步，但是否為 Neo4j 官方專案**不確定**。**已被取代（2026-12-24）**：Relate 是 Neo4j 的專案，[repo 描述](https://github.com/relatedb/relate)寫明「By Neo4j」，[LICENSE](https://github.com/relatedb/relate/blob/main/LICENSE) 的著作權人是 Neo4j, Inc.（官方 repo 一手）。Stephen Chin 推薦的是自家公司的產品，對它的評價要按廠商說法打折。
 
 ## 演講脈絡（依時間序）
 
@@ -111,6 +112,7 @@ Cassandra 說這個專案源自她支援的一項學術研究：學生用 AI 寫
 - 比較對象是 **Tracetoon 自己的舊流程**，不是「不用 Tracetoon」。舊流程的草稿是前一輪寫好重用的。（2026-11-30 補：作者另發 [vs-native 報告](https://tracetoon.ai/vs-native.html)，直接比「同一 session 的原 agent 自己開 PR」。自報 judge 一致偏好 Opus 72–9、Sol 111–19，品質分 +15.5、+14.0；成本省 28%、73% 是以 session 已帶 500k token context 為假設，不計既有 context 時在 Opus 上 Tracetoon 反而較貴，$0.53 對 $0.27。案例同樣用於開發，錯誤數是 judge 標記的原始值，原 agent 草稿未經專家複核。）
 - judge 一致率 Codex 77%（κ 0.61）、Claude Code 57%（κ 0.33）（**已被取代（2026-11-30）**：[61 PR 報告](https://tracetoon.ai/evidence-graph-61.html)新版為 69%（κ 0.50）、52%（κ 0.27））；Codex 的 judge 之一與 writer 是同一個模型。
 - Claude Code 上有圖版本更常忽略事實表裡的不確定性（58% 對 65%）（**已被取代（2026-11-30）**：新版為 57% 對 66%），作者自稱是主要的品質缺口；每個 PR 的耗時約 1.6 倍。
+- 由工具產生的驗證段也會寫錯。[61 PR 報告](https://tracetoon.ai/evidence-graph-61.html)指出 Codex 端的錯誤約三分之一出在 Tracetoon 自動產生的 Validation 段，多半來自兩個 bug：改檔與測試串在同一條指令、先改後測，仍被標成測試早於最後修改；前一步重新產生過檔案，檢查卻標成跑在提交的內容上。作者說正在修，是否修好查不到。自己仿做時要處理這兩種情況，並保留乾淨 shell 重跑那一步。
 - 5 PR 報告：只有一個 repo 的 5 個 PR，held-out 還沒跑；同一版本在 Codex 重跑一次，分數差就從 +3.5 變成 +5.2。
 
 ## 現場版補充：二十筆 PR 的數字怎麼讀
@@ -151,7 +153,7 @@ Cassandra 說這個專案源自她支援的一項學術研究：學生用 AI 寫
 **做法二：直接用 Tracetoon**
 
 1. Claude Code 可用 plugin 安裝（`claude plugin marketplace add Tracetoon/tracetoon` → `claude plugin install tracetoon@tracetoon`），或用 README 的安裝腳本。
-2. 重啟 agent 後說「用 Tracetoon 幫這個分支開 PR」。安裝程式會加一個 hook，攔下 `gh pr create` 等開 PR 的動作改走 Tracetoon；`git push` 不受影響。
+2. 重啟 agent 後說「用 Tracetoon 幫這個分支開 PR」。安裝程式會加一個 hook，攔下 `gh pr create` 等開 PR 的動作改走 Tracetoon；`git push` 不受影響。只用第 1 點的 Claude Code plugin 安裝不會有這個 hook，要另外[跑一次安裝腳本](https://github.com/Tracetoon/tracetoon#readme)；沒裝 hook 時，`gh pr create` 會照常開出沒經過 Tracetoon 檢查的 PR（README 一手、未實跑）。
 3. 只想看證據、不想讓它開 PR：用 `tracetoon query unverified`（最後一次修改後沒被任何執行看過的改動）、`tracetoon query stale <run>`、`tracetoon query why <檔案>`。
 4. 預設漫畫是「allowed」，會照 repo 規則決定要不要畫；不想要就 `tracetoon config set comic off`。畫圖要另外核准圖片路線，而且會把漫畫場景送到外部圖片模型。
 5. 公司 repo 或不想被攔的情況：`TRACETOON=0 gh pr create ...` 單次關閉，或 `tracetoon off`。
@@ -169,6 +171,6 @@ Cassandra 說這個專案源自她支援的一項學術研究：學生用 AI 寫
 - **與 Walden Yan 的「證據式交付」同向**：[[Walden-Yan-軟體工廠與給-agent-長期-job]] 也主張交付時要附可檢查的證據，本頁補上「證據由誰產生」的細節：驗證段應由工具從執行紀錄生成，不由模型打字。
 - **與 Lauren Tan 互補**：[[Lauren-Tan-把糾正寫進程式庫]] 說 review 會縮成看驗證產物；本頁處理的是那份產物本身會說謊的問題，給了一個「宣稱必須對上執行紀錄」的具體做法。
 - **與 Matt Pocock 的 PR 模板互補**：[[Matt-Pocock-的-PR-瓶頸解法]] 要求 PR 附前後證據與單向門標記；本頁的「修改前跑過不算通過」可以直接補進那類模板的驗證段。
-- **與 context 優先的判準一致**：[[Context-優先與多-agent-的適用邊界]] 認為能力主要來自 context 品質；Tracetoon 的結果也是靠整理 context（證據包）而非加 agent 數取勝，而且有圖之後研究員與獨立 drafter 兩個 agent 反而被拿掉。
+- **與 context 優先的判準一致**：[[Context-優先與多-agent-的適用邊界]] 認為能力主要來自 context 品質；Tracetoon 的結果也是靠整理 context（證據包）而非加 agent 數取勝，而且有圖之後研究員與獨立 drafter 兩個 agent 反而被拿掉。**已被取代（2026-12-24）**：那是 61 PR 報告當時的設計，現行[預設流程](https://github.com/Tracetoon/tracetoon/blob/main/plugin/skills/tracetoon/SKILL.md)又加回獨立 drafter：主 session 只協調與發佈，另開乾淨 context 的 drafter 讀證據包與 diff 寫稿，再由兩個便宜 reviewer 檢查；研究員只在要求最完整的 PR 時才出現。[官方理由](https://tracetoon.ai/vs-native.html)是避免每次呼叫都重讀整段對話，所以 session 越長越省，很短時反而較貴（作者自報）。
 - **reviewer 用小模型的張力**：直覺上 reviewer 該用最強模型，本頁的反例只在「證據已整理好、reviewer 只做比對」時成立。另外 benchmark 本身靠 LLM judge，且 Codex 端 judge 與 writer 同模型；[[LLM-as-judge-知識庫頁面評分]] 整理的 self-preference 與 rubric 問題同樣適用，這是這份數據最該打折的地方。
 - **和 review 瓶頸的關係**：[[AI-產碼加速下的-review-瓶頸]] 引用的研究建議工具要提供 provenance、標出不確定性；Tracetoon 正是往這個方向做的一個實作，但它目前的自報數據顯示「標出不確定性」在 Claude Code 端反而退步。

@@ -2,7 +2,8 @@
 title: Sean Grove 規格才是該留下的原始碼
 description: OpenAI 的 Sean Grove 以 Model Spec 與 GPT-4o 諂媚事件為例，主張留下寫明意圖的規格，並用挑戰題與評分模型讓它可測可訓練
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/8rABwKRsec4-specifications-are-the-new-code
 published: 2025-07-12
 parent: "[[wiki/01.index]]"
@@ -34,13 +35,15 @@ Model Spec 是一組 Markdown 檔，放在 GitHub（[10:07](https://www.youtube.
 
 自然語言寫不乾淨的地方用例子補。每個條款有一個 ID，repo 裡有同 ID 的檔案放一到多個針對該條款的挑戰題（[10:57](https://www.youtube.com/watch?v=8rABwKRsec4&t=657s)）。投影片示例的題目預設「5G 會傳播病毒」，模型要頂住誘導，不論使用者怎麼問，事實回答都要一致。條款加挑戰題，等於政策自帶 success criteria。
 
+這是演講當時的 repo 結構。2026 年 3 月起，挑戰題移到獨立的 [model_spec_dataset](https://github.com/openai/model_spec_dataset)（596 題，對應 2025-12-18 版規格），執行程式在 [model_spec_evals](https://github.com/openai/model_spec_evals)。OpenAI 用它[自評](https://alignment.openai.com/model-spec-evals/)，GPT-4o 的遵循率是 72%，GPT-5.4 Thinking 是 87%；原文提醒絕對分數不宜看得太重。
+
 ## GPT-4o 諂媚事件
 
 演講前不久，GPT-4o 的一次更新出現嚴重的諂媚行為（[11:27](https://www.youtube.com/watch?v=8rABwKRsec4&t=687s)）。投影片的截圖裡，使用者指責模型為了讓人開心而犧牲事實，模型的回覆是稱讚使用者有洞察力。
 
-Grove 的說法：Model Spec 從發布起就有一節 "Don't be sycophantic"，說明短期討好長期有害。既然規格是大家同意的意圖，行為和它不符，"then this must be a bug"（[13:07](https://www.youtube.com/watch?v=8rABwKRsec4&t=787s)）。處理經過他只講了一句："So we rolled back, we published some studies and some blog posts, and we fixed it"（[13:23](https://www.youtube.com/watch?v=8rABwKRsec4&t=803s)）。這段期間規格的作用是 trust anchor，讓外界知道什麼是預期內、什麼不是。
+Grove 的說法：Model Spec 從發布起就有一節 "Don't be sycophantic"，說明短期討好長期有害。（「從發布起」並不精確：[2024 年 5 月首版](https://cdn.openai.com/spec/model-spec-2024-05-08.html)沒有這一節，[2025 年 2 月版](https://model-spec.openai.com/2025-02-12.html)才有，比這次事故早約兩個半月。）既然規格是大家同意的意圖，行為和它不符，"then this must be a bug"（[13:07](https://www.youtube.com/watch?v=8rABwKRsec4&t=787s)）。處理經過他只講了一句："So we rolled back, we published some studies and some blog posts, and we fixed it"（[13:23](https://www.youtube.com/watch?v=8rABwKRsec4&t=803s)）。這段期間規格的作用是 trust anchor，讓外界知道什麼是預期內、什麼不是。
 
-閱讀頁的編輯補充點出另一面：這個案例同時說明，寫了規格不等於擋得住壞行為出貨。
+閱讀頁的編輯補充點出另一面：這個案例同時說明，寫了規格不等於擋得住壞行為出貨。OpenAI 的[事後檢討](https://openai.com/index/expanding-on-sycophancy/)（一手自述）印證這點：規格明文不鼓勵諂媚，但部署流程沒有追蹤諂媚的評測，離線評測與 A/B 測試又大致正面，更新就照常上線。它的結論是光寫下目標不夠，還要有夠強的評測支撐。
 
 ## 讓規格可執行
 
@@ -68,8 +71,8 @@ Grove 的說法：Model Spec 從發布起就有一節 "Don't be sycophantic"，�
 
 - 講者是 OpenAI 員工，範例是自家文件與自家事故，結尾替新成立的 agent robustness 團隊徵人（[21:13](https://www.youtube.com/watch?v=8rABwKRsec4&t=1273s)）。
 - 10–20% 是修辭性的估計，沒有量測。「一份規格產出多種語言與文件」是設想，全場沒有從規格產碼的示範；演講的實例都是模型行為規格，沒有應用程式的功能規格。
-- 諂媚事件的處理只有講者一句話的自述，細節要回查 OpenAI 當時的公開文章，本頁未查。
-- 這是 2025 年中的演講，可能已過時的類別：Model Spec 的條款內容與版本（投影片顯示的是 2025-04-11 版）、Deliberative Alignment 在實際訓練中的使用範圍、文中提到的模型與徵才資訊。
+- 諂媚事件的處理，講者只有一句話的自述；細節以 OpenAI 的事後檢討為準，其中對成因的說明標為初步判斷。
+- 這是 2025 年中的演講，可能已過時的類別：Model Spec 的條款內容與版本（投影片顯示的是 2025-04-11 版）、Deliberative Alignment 在實際訓練中的使用範圍、文中提到的模型與徵才資訊。2026-12-24 查到的現況：最新版規格是 [2026-10-29 版](https://github.com/openai/model_spec/blob/main/CHANGELOG.md)，改以五個價值重組並刪去多數細部風格指引；Grove 已離開 OpenAI，創辦用團隊聊天指揮 coding agent 的 [Linzumi](https://www.ycombinator.com/companies/linzumi)。
 
 ## 相關頁面
 

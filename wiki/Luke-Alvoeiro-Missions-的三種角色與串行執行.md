@@ -2,7 +2,8 @@
 title: Luke Alvoeiro Missions 的三種角色與串行執行
 description: Factory 的長時多 agent 架構：寫碼前先定驗證契約、worker 逐一實作、兩種 validator 獨立檢查，改碼串行、只平行唯讀工作
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/ow1we5PzK-o-production-multi-agent-architecture
 published: 2026-05-06
 parent: "[[wiki/01.index]]"
@@ -39,7 +40,7 @@ tags:
 - **Worker**：每個功能一個，用乾淨的 context 讀規格、改程式、經 git commit。下一個 worker 從可運作的程式庫開始，不繼承前一個的對話。
 - **Validator**：和寫實作的 agent 分開，事前沒看過那份程式碼。
 
-使用者的操作是在 Droid 裡下 `/missions`、描述目標、和 orchestrator 談範圍、核准計畫，然後去做別的事。
+使用者的操作是在 Droid 裡下 `/missions`、描述目標、和 orchestrator 談範圍、核准計畫，然後去做別的事。**已被取代（2026-12-24）**：Factory 已把 Missions 標為棄用中，由 Workstreams 取代，新的大型專案要直接開 workstream；進行中的 mission 可用 [Continue as workstream](https://docs.factory.com/workstreams/quickstart#continue-a-mission-as-a-workstream) 轉過去。`/missions` 仍列在文件裡，沒有寫停用日期（[官方文件](https://docs.factory.com/missions/overview)；一手、未實測）。本場的角色分工與驗證契約宜當架構參考讀。
 
 ## 驗證契約先於程式碼
 
@@ -85,7 +86,7 @@ tags:
 
 - 講者是 Factory 員工，介紹的是自家產品，結尾直接教聽眾怎麼開始用。
 - Slack clone 的數字是單一示例的儀表板，閱讀頁註明不代表每個 mission 的結果；沒有和單一 agent 或平行架構的對照實驗。
-- 「平行比較差」是 Factory 自述的內部經驗，沒有公開數據；他也把更高的平行度與跨 mission 編排列為未解問題。
+- 「平行比較差」是 Factory 自述的內部經驗，沒有公開數據；他也把更高的平行度與跨 mission 編排列為未解問題。2026-12-24 查到的現況：後繼的 Workstreams 把目標分區，[每區一個 agent 平行工作](https://docs.factory.com/workstreams/overview)；協調者跑在雲端環境時，預設每個 agent [各有一台電腦](https://docs.factory.com/workstreams/machines)。所以串行是 Missions 的設計，不是 Factory 現在的通則；官方沒有公布兩種做法的對照數據，也不能說串行已被推翻。
 - 標題的「解決難 15 倍的問題」只出現在投影片標題，演講沒有說明怎麼量，勿引用。
 - 最長的 mission 跑了 16 天是自述；「相信可以跑 30 天」是預期，勿當成已觀察到的結果。
 - 五人團隊從 10 條工作線提高到 30 條，他的用詞是 maybe，屬示意數字，勿引用。

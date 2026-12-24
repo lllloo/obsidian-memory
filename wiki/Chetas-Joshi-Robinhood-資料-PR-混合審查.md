@@ -3,6 +3,7 @@ title: Chetas Joshi Robinhood 資料 PR 混合審查
 description: Robinhood 資料平台的 data PR 審查分三層：腳本查事實、agent 判風險、人管保護決策；含整場論證、可照做步驟、回查與自報數字強度
 created: 2026-11-19
 updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.ai.engineer/talks/MQiojLnK-E0-60-our-data-prs-now-merge-no
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -144,13 +145,15 @@ agent 產出的形狀跟好的人類 reviewer 一樣：
 
 ## 搬到個人 Claude Code／Codex 工作流程
 
-個人或小團隊通常沒有 schema registry、catalog 與 lineage 工具，也不會有「agent 核准就合併」的審查門。能直接搬的是分工方式與幾條紀律：
+個人或小團隊通常沒有 schema registry、catalog 與 lineage 工具，也不會有「agent 核准就合併」的審查門（用 Claude Team 或 Enterprise 方案的團隊例外，見第 5 點）。能直接搬的是分工方式與幾條紀律：
 
 1. **先列出「是非題」，做成會擋的檢查**。把專案裡「對照某個權威來源就能回答」的問題列出來，例如 migration 是否有對應 rollback、新欄位是否在 model／DTO 定義裡、權限設定檔是否只改了允許的範圍。能寫成腳本的就放進 CI 或 pre-commit，失敗即擋；不要叫 review agent 每次重新推導。
 2. **review 提示裡寫明「這些已有檢查」**。在給 review subagent 或 `code-review` 類 skill 的指示中列出 CI 已涵蓋的項目，請它專注在檢查抓不到的地方。這是 Robinhood 讓 agent 不重複 Layer 1 工作的做法，也能少花 token。
 3. **依變更類型給搜尋目標**。例如「改欄位型別或欄位名稱時：搜尋 repo 中所有讀寫這個欄位的 job、query、export 與其他表」「改權限設定時：列出新增的可存取者」。改 DB 欄位型別這類情境可以直接要求 agent 回報下游寫入端的欄位型別，抓「上游加寬、下游仍窄」。
 4. **要求報告搜過哪裡**。在 review 指示中加一條：找不到消費者時，只能寫「在 X、Y、Z 沒找到」，不能寫「沒有消費者」。並請它列出 repo 外可能的讀者（排程 SQL、BI dashboard、其他 repo），交給你自己確認。
 5. **保護性類別寫成固定規則，不靠 agent 自評**。在 `AGENTS.md`／`CLAUDE.md` 或 review skill 中列出永遠要你親自看的類別：權限與敏感資料、改變資料語意的 migration、agent 自認沒把握的判決。agent 對這些只寫風險與理由，不給「可以合」的結論。
+   - 想讓規則真的擋住合併，Claude Team 與 Enterprise 方案可用 [Claude Approvals](https://code.claude.com/docs/en/approvals.md)（公開 beta，只支援 github.com）：在 `.claude/approvals.yml` 依路徑設定要幾個人核准、Claude 能不能核准，先用 observe mode 試跑（模型審查照樣計費）。
+   - 保護路徑要寫成不帶條件的規則，並用 `"!pr/authors"` 排除作者：`seats: 1` 作者自己就能滿足，PR 裡的文字也能影響 classifier 的判斷。規則讀不到 CI 結果，所以這項檢查和 CI 要在 GitHub 各自設成必要檢查才會擋（[規則說明](https://code.claude.com/docs/en/approvals-github-rules.md)；官方文件一手，未實測）。
 6. **發現下游風險時改順序，不只是退回**。先改下游（加寬目的欄位、更新讀者），再合上游。
 7. **把每次不同意寫下原因，定期改規則**。不同意 review 結論時，回覆要附原因。累積幾次後（例如每週）手動整理成 review 規則；漏抓的案例改寫成「觸發條件＋搜尋目標」格式的新規則。能進一步變成腳本的，按第 1 步移到確定性層。
 8. **記兩種錯**。簡單記一份清單：agent 放過但其實有問題的（miss）、agent 擋下但其實沒事的（false escalation）。後者太多時，表示 review 指示缺 context，而不是要再加嚴。
@@ -158,7 +161,9 @@ agent 產出的形狀跟好的人類 reviewer 一樣：
 **不能直接搬的部分**：
 
 - **60% 自動合併**依賴 Layer 1 的權威資料源與一整個團隊的回饋迴圈；沒有這些前提，讓 agent 核准合併等於只剩 Layer 2，缺少它刻意倚賴的確定性底線。
-- **讓 bot 核准滿足 GitHub 必要審查**：GitHub 有「Allow GitHub Actions to create and approve pull requests」設定，個人帳號 repo 預設不允許；文件沒有說明這類核准是否計入 branch protection 的必要核准數（2026-11-19 查 [GitHub Docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)）。不確定，要用之前自己實測。
+- **讓 bot 核准滿足 GitHub 必要審查**：GitHub 有「Allow GitHub Actions to create and approve pull requests」設定，個人帳號 repo 預設不允許；文件沒有說明這類核准是否計入 branch protection 的必要核准數（2026-11-19 查 [GitHub Docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)）。不確定，要用之前自己實測。**已被取代（2026-12-24）**：要看 bot 用什麼身分核准。
+  - **Claude 的 GitHub App 可以算數**：Claude Approvals 的[官方文件](https://code.claude.com/docs/en/approvals-github-rules.md)寫明，GitHub 可以把 Claude 的核准算成一個必要核准（未實測）。反過來看，只要求一個核准的分支規則，可能在沒有人審的情況下就被滿足。
+  - **workflow 用 `GITHUB_TOKEN` 送出的核准仍不確定**：GitHub [2022 年的 changelog](https://github.blog/changelog/2022-01-14-github-actions-prevent-github-actions-from-approving-pull-requests/) 說開著設定就會計入，但 2025-12 有[使用者回報](https://github.com/orgs/community/discussions/181487)開了仍不計入，GitHub 官方沒有回覆。這一種才需要自己實測。
 - **lineage 檢查**：個人專案多半沒有 lineage 工具，第 3 步的 repo 搜尋是唯一可用的替代，而且同樣看不到 repo 外的讀者。
 
 ## 回查（2026-11-19）

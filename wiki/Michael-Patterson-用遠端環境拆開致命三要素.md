@@ -2,7 +2,8 @@
 title: Michael Patterson 用遠端環境拆開致命三要素
 description: Coder 講者說明私有資料、不可信內容與對外通訊如何在筆電上的 agent 湊齊，並提出遠端工作區、模型代理與指令防火牆三道防線
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/abw_m-DRi1k-lethal-trifecta-is-already-on-your-laptops
 published: 2026-10-10
 parent: "[[wiki/01.index]]"
@@ -59,13 +60,15 @@ tags:
 
 代理和防火牆管的是兩條路。閱讀頁原句："A sanitized prompt does not by itself prevent repository deletion, and a denied shell command does not by itself remove sensitive data from a model request."
 
+Coder 自家的 Agent Firewall 並不像講者描述的那樣審查指令，它過濾的是 HTTP／HTTPS 請求，[規則](https://coder.com/docs/ai-governance/agent-firewall/rules-engine)只看 method、domain、path，沒有符合的就拒絕。照這套規則推論，`gh repo delete` 只能靠擋下對 GitHub API 的請求攔住，刪除工作區裡的檔案則管不到，指令層要另靠 agent 的權限規則與限縮的憑證（規則範圍為官方文件，推論部分未實測）。
+
 遠端工作區另一個理由是依賴事先備好。筆電是 Python 3、專案要 Python 2 時得另建虛擬環境；把 agent 丟到空機器上叫它跑專案，它會先讀內容再開始下載依賴，來源不受控，registry 也可能被污染。
 
 收尾（[20:05](https://www.youtube.com/watch?v=abw_m-DRi1k&t=1205s)）："It's okay to go slow"，先想清楚架構與基礎設施需要什麼，並讓 agent 的每個動作看得到。
 
 ## 強度與限制
 
-- **利益關係**：講者是 Coder 員工。三道防線對應被取消的 demo 標題「Coder Workspaces, AI Bridge, and Agent Boundaries」，都是自家產品；整場沒有任何實際攔截的示範或成效數據。產品功能以官方文件為準。
+- **利益關係**：講者是 Coder 員工。三道防線對應被取消的 demo 標題「Coder Workspaces, AI Bridge, and Agent Boundaries」，都是自家產品；整場沒有任何實際攔截的示範或成效數據。產品功能以官方文件為準。到 2026-12-24，AI Bridge 已改名 [AI Gateway](https://coder.com/docs/ai-governance/ai-gateway)；Agent Boundaries 已改名 Agent Firewall，[官方文件](https://coder.com/docs/ai-governance/agent-firewall)並標明正逐步淘汰（未給終止日期），改建議組合 kernel、網路與憑證三種隔離的[沙箱做法](https://coder.com/docs/templates/extending-templates/sandbox-agents)。現在要建第三道防線，不宜從這個產品開始。
 - **開場軼事**：投影片寫 Jason Lemkin 稱讚 Replit 兩天後回報正式資料庫被刪，內含 1,206 位主管與 1,196+ 家公司的資料。閱讀頁註明這段只用來說明代價，沒有分析當時的權限、指令或防護；口述先說「不到二十四小時」再改口兩天。
 - **分級是經驗法則**：「一項可以、兩項不行」沒有資料支持。
 - **勿引用**（口述、閱讀頁未採用）：Coder 是 "eighty million dollar company"（未說明是估值或募資）；客戶含 "six of the top ten big banks"（講者自己加了 "I believe"）；Claude Code "came out last March"。

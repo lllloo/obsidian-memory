@@ -2,7 +2,8 @@
 title: Matt Pocock 軟體基本功在 AI 寫碼時更重要
 description: 反對只改規格不看程式碼的 specs-to-code，把 AI 寫碼的幾種失效各對回一本老書，給出問答對齊、共同語言、TDD、深模組與介面自己設計五個做法
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/v4F1gFy-hqg-software-fundamentals-for-ai-coding
 published: 2026-04-23
 parent: "[[wiki/01.index]]"
@@ -29,16 +30,17 @@ tags:
 | 失效 | 借用的概念 | 做法 |
 |---|---|---|
 | AI 做出來的東西和我想的不一樣 | Frederick P. Brooks 的 design concept；Pragmatic Programmer 的「沒有人確切知道自己要什麼」 | Grill Me skill：要 AI 逐一追問計畫的每個分支，直到雙方理解一致，再把對話轉成 PRD，小改動直接轉成 issue（[5:53](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=353s)） |
-| AI 講得又長又對不上 | Domain-driven design 的 ubiquitous language | 一個 skill 掃程式庫的用詞，產出 `UBIQUITOUS_LANGUAGE.md` 的術語表，規劃時人和 AI 都開著它（[8:57](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=537s)） |
+| AI 講得又長又對不上 | Domain-driven design 的 ubiquitous language | 一個 skill 掃程式庫的用詞，產出 `UBIQUITOUS_LANGUAGE.md` 的術語表，規劃時人和 AI 都開著它（[8:57](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=537s)）。**已被取代（2026-12-24）**：這個 skill 已移除，由 `/domain-modeling` 接手，術語在追問過程中逐條寫進 `GLOSSARY.md`（[CHANGELOG](https://github.com/mattpocock/skills/blob/main/CHANGELOG.md)；官方一手、未實測） |
 | 做對了東西但跑不動 | Pragmatic Programmer 的 outrunning your headlights | 靜態型別、前端給瀏覽器存取、自動化測試，再用 TDD 逼模型一小步一小步走（[11:08](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=668s)） |
 | 測試難寫、AI 在程式庫裡迷路 | Ousterhout 的 deep modules | `/improve-codebase-architecture`：找出相關的程式碼，包進介面簡單的大模組（[14:21](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=861s)） |
 | 出貨變快，腦子跟不上（投影片標為 #6） | 把深模組當 gray box | 介面自己設計並從外面測，實作交給 AI（[15:34](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=934s)） |
 
 幾個細節：
 
-- **Grill Me 與 plan mode**。他說這幾行指示會讓 AI 問四十、六十題，也有人被問到一百題（[6:17](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=377s)）。他個人認為這比當時 Claude Code 的 plan mode 好，原話是 "Plan mode is extremely eager to create an asset"（[7:04](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=424s)）：先有共同理解，再產文件。閱讀頁補充，他沒有說計畫或需求文件不必要。
+- **Grill Me 與 plan mode**。他說這幾行指示會讓 AI 問四十、六十題，也有人被問到一百題（[6:17](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=377s)）。他個人認為這比當時 Claude Code 的 plan mode 好，原話是 "Plan mode is extremely eager to create an asset"（[7:04](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=424s)）：先有共同理解，再產文件。閱讀頁補充，他沒有說計畫或需求文件不必要。2026-12-24 查到的現況：[README](https://github.com/mattpocock/skills/blob/main/README.md) 把 `/grill-me` 留給非程式用途，程式專案改用 `/grill-with-docs`，追問方式相同，另會更新術語表與 ADR；之後接 `/to-spec` 與 `/to-tickets`，取代當時產 PRD 與 issue 的 skill。
 - **共同語言的效果怎麼看出來的**。他讀模型的 thinking trace，觀察到規劃變好、思考沒那麼囉嗦、實作更貼近計畫（[9:23](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=563s)）。他也說自己對 DDD 還在摸索。
 - **回饋速度**。模型常常一口氣寫一大段才想到要跑型別檢查或測試。他引的話是 "The rate of feedback is your speed limit"（[10:50](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=650s)）。
+- **TDD 後來變成有保留的推薦**。他在 2026-09 的[訪談](https://newsletter.pragmaticengineer.com/p/ai-skills-with-matt-pocock)仍推薦 TDD，但說它對 agent 有點瞄錯問題，agent 真正需要的是回饋迴圈；沒用 TDD 時，他會要 agent 證明「沒有這個改動就會失敗」（個人看法，沒有量測）。現行 [`tdd`](https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md) skill 也只留紅、綠兩步，重構移到 review 階段。
 - **測試為什麼難**。要測多大的單位、哪些要 mock、測哪些行為，三個決定互相牽動（[11:41](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=701s)）。他的結論是好測的程式庫就是好程式庫，所以回到模組設計。
 - **深與淺**。深模組是簡單介面後面藏很多功能；淺模組是功能少、介面複雜，程式庫裡滿是小塊，AI 得一塊一塊走，常常來不及找到對的那塊（[12:59](https://www.youtube.com/watch?v=v4F1gFy-hqg&t=779s)）。
 

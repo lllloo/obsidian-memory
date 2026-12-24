@@ -2,7 +2,8 @@
 title: Frank Coyle 用 RDFS 與 OWL 替 agent 迴圈設護欄
 description: World's Fair 2026 的入門場：以圖描述領域、用 RDFS 推論與 OWL 約束，並在 agent 迴圈的工具執行後加一道 ontology 檢查
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/Sir59K8ZDPU-ontologies-for-agentic-systems
 published: 2026-07-23
 parent: "[[wiki/01.index]]"
@@ -48,7 +49,7 @@ Coyle 先回顧 Böhm 與 Jacopini 的 sequence、conditional、loop（[12:42](h
 [14:39 起](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=879s)的 Claude agent 範例是一個 `while True`：
 
 1. 模型拿到 prompt 與工具說明，只能提出要呼叫哪個工具、帶什麼參數。Coyle 替模型配的台詞是 "I'm just locked in this box"。
-2. 應用程式看 `stop_reason`，是 `tool_use` 才去執行工具。
+2. 應用程式看 `stop_reason`，是 `tool_use` 才去執行工具；投影片在執行前先用 Pydantic 檢查輸入。
 3. 工具跑完後，把回傳資訊轉成 validator 能用的形式，對照 ontology（[16:45](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=1005s)）。
 4. 結果合理就繼續；不合理就退回模型，或找人介入（[17:32](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=1052s)）。
 
@@ -70,9 +71,9 @@ Coyle 的口訣是 "Pydantic at the door, ontology at the ledger"（[18:23](http
 
 - 教學型演講，沒有攔截率、誤擋率或延遲的量測；退款例子全是投影片示例。講者有自己的網站 codesupreme.ai。
 - 時間不夠：OWL 那張表講者請聽眾自己看投影片，reasoner 流程來自閱讀頁對投影片的描述。
-- functional property 在同一場有兩種用法沒有接起來：父親的例子是推論兩個名字指同一人，退款表卻把它當成擋下第二筆退款的檢查。推論結果怎麼變成拒絕，這場沒說。
+- functional property 在同一場有兩種用法沒有接起來：父親的例子是推論兩個名字指同一人，退款表卻把它當成擋下第二筆退款的檢查。推論結果怎麼變成拒絕，這場沒說。講者 2026 年 9 月上傳的[工作坊 notebook](https://github.com/frankc/compass_ai/blob/main/guardrails_SOLUTION.ipynb) 補了答案：RDFS 只補推論、不會擋，顧客自己核准自己的退款時，它只會推出這位顧客是員工；要擋得靠 SHACL。做法是 agent 先把打算做的動作寫成 triples，執行前併入知識庫推論，再用 SHACL 驗證，不合規就附理由擋下（講者教材，沒有攔截率量測，未實測）。
 - ontology 檢查放在工具執行之後，靠 agent 先不產生 side effect 來保證來得及退回；工具本身就會改動外部狀態時怎麼辦，沒有處理。
-- 勿引用：講者口述 Wikipedia 建立在一個叫 DBpedia 的 ontology 上（[8:50](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=530s)）；閱讀頁沒有採用這句，只把 DBpedia 列為可參考的既有詞彙。
+- 勿引用：講者口述 Wikipedia 建立在一個叫 DBpedia 的 ontology 上（[8:50](https://www.youtube.com/watch?v=Sir59K8ZDPU&t=530s)）；閱讀頁沒有採用這句，只把 DBpedia 列為可參考的既有詞彙。方向其實相反：[DBpedia](https://www.dbpedia.org/about/) 是從 Wikipedia 等 Wikimedia 專案抽取結構化內容的社群計畫。
 - ontology 的建置與維護成本、reasoner 放進迴圈後的延遲都沒有提。
 
-同一位講者同年 11 月的後續場見 [[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]]：那頁記載後續場把檢查分成工具執行前與執行後兩個位置，並用 SHACL 把 functional 屬性出現兩個值標成違規，接上本場留下的兩個缺口。同場次的另一場把同一個 `stop_reason` 迴圈放進認證考題情境，見 [[Frank-Coyle-從-CCA-考題情境學-agent-工程的反模式]]。規則改從成功的執行軌跡蒸餾、而非由專家先定義的對照，見 [[AI-Engineer-演講精華-領域規則與文件脈絡]]。跨場對照見 [[AI-Engineer-演講精華-記憶與領域知識]]。
+同一位講者同年 11 月的後續場見 [[Frank-Coyle-用-ontology-檢查-agent-的工具呼叫]]：工具執行前後各設一道檢查的架構兩場相同，後續場新增的是用 SHACL 把 functional 屬性出現兩個值標成違規、用 Claude Code 的 hook 接上檢查，並講明要阻止動作的檢查只能放在執行前。同場次的另一場把同一個 `stop_reason` 迴圈放進認證考題情境，見 [[Frank-Coyle-從-CCA-考題情境學-agent-工程的反模式]]。規則改從成功的執行軌跡蒸餾、而非由專家先定義的對照，見 [[AI-Engineer-演講精華-領域規則與文件脈絡]]。跨場對照見 [[AI-Engineer-演講精華-記憶與領域知識]]。

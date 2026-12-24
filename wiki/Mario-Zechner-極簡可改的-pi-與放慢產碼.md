@@ -2,7 +2,8 @@
 title: Mario Zechner 極簡可改的 pi 與放慢產碼
 description: pi 作者說明為何離開黑箱 harness、只留四個工具與千 token 內的提示，再談用人工閘門擋自動化 PR，以及把產碼量限制在審得完的範圍
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/RjfbvDXpFls-pi-coding-agent
 published: 2026-04-17
 parent: "[[wiki/01.index]]"
@@ -34,13 +35,13 @@ Mario Zechner 在 [[AI-Engineer-Zechner-Building-pi-in-a-World-of-Slop]]（AI En
 
 - **四個套件**：模型供應商抽象層（投影片寫 15 家以上）、以 tool-calling 迴圈為核心的 agent core、自寫的 TUI、coding agent 本體。
 - **四個內建工具**：read、write、edit、bash。
-- **短提示**：他估 pi 每個新 session 的 system prompt 加工具定義不到 1,000 token，對照 Codex 約 3,000、OpenCode 約 7,000、Claude Code 約 10,000。理由是模型已經在訓練中學會 coding agent 怎麼運作（[7:21](https://www.youtube.com/watch?v=RjfbvDXpFls&t=441s)）。
-- **刻意不內建**：MCP、subagent、plan mode、背景工作。他自己用 CLI 工具加 skill、tmux、Markdown 檔取代，使用者也可以叫 pi 自己把缺的功能做出來。
+- **短提示**：他估 pi 每個新 session 的 system prompt 加工具定義不到 1,000 token，對照 Codex 約 3,000、OpenCode 約 7,000、Claude Code 約 10,000。理由是模型已經在訓練中學會 coding agent 怎麼運作（[7:21](https://www.youtube.com/watch?v=RjfbvDXpFls&t=441s)）。2026-12 的[第三方實測](https://upstash.com/blog/claude-code-vs-opencode-vs-pi-vs-fx)中，第一次請求 pi 是 2,382 token、OpenCode 7,240、Claude Code 17,639：pi 仍明顯較小，但估成本時別再用「不到 1,000」（單一廠商、只測 Claude Opus 5.5）。
+- **刻意不內建**：MCP、subagent、plan mode、背景工作。他自己用 CLI 工具加 skill、tmux、Markdown 檔取代，使用者也可以叫 pi 自己把缺的功能做出來。**已被取代（2026-12-24）**：MCP 從 2026-09-29 的 v0.99.0 起成為可停用的內建 extension，工具預設不塞進 context，由模型寫 JavaScript 在沙箱裡呼叫；團隊說明是 MCP 變了，而且 pi 本來就需要這種沙箱（[公告](https://earendil.com/posts/you-said-no-mcp/)、[文件](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/mcp.md)；官方一手、未實測）。subagent 與 plan mode 仍不內建。
 - **預設不問權限**：他不認為每次 bash 都跳確認框是好的安全模型，改由使用者依自己的需求建控制。這等於把安全責任交給使用者。
 
 擴充靠 TypeScript 模組，一個檔就能加工具、slash command、事件處理、自訂 compaction 或換掉 TUI。pi 隨附自己的文件與 extension 範例，system prompt 指示 agent 需要時去讀，所以流程是：使用者寫規格 → agent 讀文件寫 extension → hot reload 在同一個 session 生效 → 看效果再改。他舉的例子是 Claude Code 推出 `/btw` 後，他把需求寫成一段 prompt 貼出來，有人讓 agent 在五分鐘內做出功能更多的版本，不必 fork pi（[9:29](https://www.youtube.com/watch?v=RjfbvDXpFls&t=569s)）。套件經 npm 或 git 散布，他不想再做一個 marketplace。
 
-成績方面，pi 在 10 月的 Terminal-Bench 2.0 排行榜搭 Claude Opus 4.5 排第六（61 筆中），297 題過 152 題，51.2% ± 2.9%，那時 pi 還沒有 compaction（[10:24](https://www.youtube.com/watch?v=RjfbvDXpFls&t=624s)）。
+成績方面，pi 在 10 月的 Terminal-Bench 2.0 排行榜搭 Claude Opus 4.5 排第六（61 筆中），297 題過 152 題，51.2% ± 2.9%，那時 pi 還沒有 compaction（[10:24](https://www.youtube.com/watch?v=RjfbvDXpFls&t=624s)）。**已被取代（2026-12-24）**：引用成績請改用第七名、49.8% ± 2.4%，那是[他自己部落格](https://mariozechner.at/posts/2025-11-30-pi-coding-agent/)列的完整測試（每題五次，對照 2025-12-02 的排行榜）。第六名那組出自同一篇，是只在歐洲時段跑、當時還沒跑完的第二輪，297 應是測試次數而非題數。口述的「10 月」也對不上，Claude Opus 4.5 在 [2025-11-24](https://www.anthropic.com/news/claude-opus-4-5) 才發佈。
 
 ## 第二幕：把人放回 PR 的入口
 
@@ -51,6 +52,8 @@ pi 被放進 OpenClaw 當 agent 核心之後，他的 repo 開始收到 OpenClaw
 3. 疑似自動化的 issue 貼標籤、排到後面；把 issue 與 PR 文字做 embedding 找出成群的相似件；需要休息時直接關掉 tracker。
 
 這個閘門有效的原因是自動化 agent 送出 PR 後不會回來讀留言（[11:31](https://www.youtube.com/watch?v=RjfbvDXpFls&t=691s)）。他自己的評語是 "Yes, sort of"。
+
+之後閘門收得更緊：新貢獻者的 issue 現在也會自動關閉，由維護者每天翻看、重開值得的。回 `lgtmi` 只放行之後的 issue，回 `lgtm` 才連 PR 一起放行（[CONTRIBUTING](https://github.com/earendil-works/pi/blob/main/CONTRIBUTING.md)，2026-12-24 查）。想仿效的維護者要預期只擋 PR 不夠。
 
 ## 第三幕：放慢
 
@@ -67,7 +70,7 @@ pi 被放進 OpenClaw 當 agent 核心之後，他的 repo 開始收到 OpenClaw
 
 ## 強度與限制
 
-- 講者是 pi 的作者，對 Claude Code 與 OpenCode 的批評是競品作者的個人觀察，描述的是演講當時的版本；各工具的 context 處理、hook 與權限機制之後可能已改，以官方文件為準。
+- 講者是 pi 的作者，對 Claude Code 與 OpenCode 的批評是競品作者的個人觀察，描述的是演講當時的版本；各工具的 context 處理、hook 與權限機制之後可能已改，以官方文件為準。2026-12-24 查到兩處已不適用：OpenCode v2 沒有 `prune`，也不跑 language server、不回饋 LSP 診斷（[遷移文件](https://github.com/anomalyco/opencode/blob/dev/services/site/src/docs/content/migrate-v1.mdx)）；Claude Code 新增在自身程序內執行的 [mods](https://code.claude.com/docs/en/plugins/mods/overview)，可攔改工具呼叫與重畫介面，不過 command 型 hook 仍會另起 process。
 - Terminal-Bench 的名次是特定月份的排行榜快照，他用來支持「設計尚未定型」，閱讀頁也註明這不能證明極簡 harness 在所有情境都較好。
 - 各家 system prompt 的 token 數是講者估計值；產碼行數與錯誤數是示意圖的假設值，不是量測。
 - 「公司把 token 用量當績效指標」「團隊連最重要的程式碼都審不完」是他聽同行說的，無出處，勿引用為調查結果。

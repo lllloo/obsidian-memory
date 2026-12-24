@@ -2,7 +2,8 @@
 title: Francisco Arceo 保留 harness 自架推論
 description: 追蹤一次工具呼叫由誰執行、歷史怎麼還原，區分自架模型、外部搜尋與推論快取各自的責任
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/8qaJcrhTraA-keep-harness-own-your-inference
 published: 2026-12-13
 parent: "[[wiki/01.index]]"
@@ -31,13 +32,15 @@ Baseten 的 Francisco Javier Arceo 在 [[AI-Engineer-Arceo-Keep-the-Harness-Own-
 ## 自架了什麼，還有哪些服務在外面
 
 - [6:11 的示範](https://www.youtube.com/watch?v=8qaJcrhTraA&t=371s)在 DGX Spark 上用 vLLM 跑開放模型，Claude Code 是操作入口，網頁搜尋交給 You.com。重現要有支援工具呼叫的推論服務、前方的 Agentic API、指向該服務的客戶端。網搜可省略，啟用時依[所選供應商](https://github.com/vllm-project/agentic-api/blob/main/docs/guides/web-search.md)設定憑證。模型在自己機器上，不代表查詢內容全留在本機。
-- [22:14 的檔案搜尋](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1334s)以 Milvus 建索引。講者起初把結果看成同一份文件，[24:43](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1483s)才辨出 glmnet 與 elastic net 兩份。要驗證引文，就留段落及檔案 ID。口頭說檢索結果相近，缺少指標與題數，勿引用為等效測試。
-- 2026-12-17 回查 [API 清單](https://github.com/vllm-project/agentic-api#-api-surface)，Responses 有歷史續接，Messages 支援閘道工具迴圈，後者的有狀態續接仍列為規劃。相同入口能接兩種客戶端，不代表兩邊的續接行為相同。
+- [22:14 的檔案搜尋](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1334s)以 Milvus 建索引。講者起初把結果看成同一份文件，[24:43](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1483s)才辨出 glmnet 與 elastic net 兩份。要驗證引文，就留段落及檔案 ID。口頭說檢索結果和 OpenAI 相近，缺少指標與題數，勿引用為等效測試；講者公開的[方法檔](https://franciscojavierarceo.dev/presentations/keep-the-harness-own-your-inference/captures/retrieval-benchmark/methodology.json)補了 nDCG@10 與 2,029 題，但對照的是同一批 embedding 的精確搜尋，並寫明沒有和 OpenAI 端點比較。
+- 2026-12-24 回查 [API 清單](https://github.com/vllm-project/agentic-api#-api-surface)，Responses 有歷史續接，Messages 支援閘道工具迴圈，後者的有狀態續接仍列為規劃。相同入口能接兩種客戶端，不代表兩邊的續接行為相同。
 
 ## 少送歷史、少算歷史與捨棄歷史
 
 [llm-d 整合設計](https://github.com/vllm-project/agentic-api/blob/main/docs/design/agentic-llm-d.md)把 `hydrate` 和 `persist` 分開。前者查出先前回合，把歷史放回上游請求，後者保存這一輪結果。客戶端只送 `previous_response_id` 能少傳資料，能否少算前綴仍看快取是否可重用。這份拆分設計有適用範圍，內建工具、檔案引用與壓縮等工作還要靠完整執行器處理。
 
-[28:07 的壓縮問題](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1687s)可以用同一張工單驗收。壓縮後另起一輪，確認模型仍知道兩條限制、策略來源、已完成的讀檔結果與尚未跑的測試。這是本頁提出的檢查方式。另一次錄製示範在 [27:36](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1656s)指出 L1 和 L2 項對調，能從 diff 討論修法，口述未提供修補前後完整測試結果。
+多人或多團隊先不要共用一套部署。講者說支援 multi-tenancy（[20:30](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1230s)），但到 2026-12-24，已存的對話仍未依使用者或租戶隔離，[追蹤 issue](https://github.com/vllm-project/agentic-api/issues/107) 還開著（官方 repo，未實測越權）。
+
+[28:07 的壓縮問題](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1687s)可以用同一張工單驗收。壓縮後另起一輪，確認模型仍知道兩條限制、策略來源、已完成的讀檔結果與尚未跑的測試。講者的投影片（[29:32](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1772s)）公布過一次自測：壓縮後 agent 仍說得出工單編號與兩條限制，但續接時沒有改檔或跑測試，不能推論壓縮普遍可靠。自動壓縮要自己開：請求得帶 `context_management` 並寫 `compact_threshold`，沒寫門檻就不會壓縮；token 是粗估，要留餘裕（[官方文件](https://github.com/vllm-project/agentic-api/blob/main/docs/guides/responses-compaction.md)）。另一次錄製示範在 [27:36](https://www.youtube.com/watch?v=8qaJcrhTraA&t=1656s)指出 L1 和 L2 項對調，能從 diff 討論修法，口述未提供測試結果，投影片則顯示修補前兩項測試失敗、修補後三項全過。
 
 與 [[AI-Engineer-演講精華-Harness-與委派實戰]] 的多 agent 協調相比，這裡只追一個工具呼叫就已經跨了多個執行端。把這些紀錄拿來判斷能否交付，見 [[AI-Engineer-演講精華-從審查到放權]]。同公司的 [[Philip-Kiely-coding-agent-的推論成本]] 接著談路由、快取與 GPU 最佳化怎麼算成本。

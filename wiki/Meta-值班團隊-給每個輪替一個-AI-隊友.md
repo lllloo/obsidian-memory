@@ -2,7 +2,8 @@
 title: Meta 值班團隊 給每個輪替一個 AI 隊友
 description: Meta 事故平台團隊的值班 AI 隊友：一個輪替一個常駐迴圈、以單一行動為單位升級自主、團隊記憶可糾正可淘汰，附回查與證據強度
 created: 2026-11-19
-updated: 2026-11-30
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/code/2026/talks/online-meta-oncall
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -20,7 +21,7 @@ tags:
 
 ## 講者與立場
 
-- **身分**：三人自述屬於 Meta 打造事故應變、值班體驗與 mitigation 工具平台的工程團隊。一手核對：Meta Engineering 2025-12 的 [DrP 根因分析平台文章](https://engineering.fb.com/2025/12/19/data-infrastructure/drp-metas-root-cause-analysis-platform-at-scale/) 作者列有 Chinmay Gandhi，與「事故調查平台團隊」的自述相符。另兩位講者未找到一手來源可核對。
+- **身分**：三人自述屬於 Meta 打造事故應變、值班體驗與 mitigation 工具平台的工程團隊。一手核對：Meta Engineering 2025-12 的 [DrP 根因分析平台文章](https://engineering.fb.com/2025/12/19/data-infrastructure/drp-metas-root-cause-analysis-platform-at-scale/) 作者列有 Chinmay Gandhi，與「事故調查平台團隊」的自述相符。同一篇文末的團隊名單也有 Vlad Tsvang；Swaapnika Motapothula 未找到一手來源可核對。
 - **分工**（依逐字稿交接語）：Chinmay Gandhi 開場講問題與架構前提，交給 Swaapnika Motapothula 講自主階梯、決策佇列與三條自動化，最後由 Vlad Tsvang 講團隊共用記憶、跨團隊擴展、成效與下一步。
 - **立場**：講的是 Meta 內部系統，沒有對外販售的產品，談不上推銷；但它是自家團隊的成果發表，成效說法都屬自報。系統名稱、使用的模型、上線輪替數，演講都沒有交代。
 
@@ -116,7 +117,7 @@ tags:
 
 他們的規模是全公司值班，個人開發者沒有 alert 洪流，但「以行動為單位放權」「安靜不等於健康」「三態交班」「記憶附出處、可淘汰」都能縮小來用。
 
-1. **把權限按「單一行動」列清單，逐項升級**（對應第 4 段）。在 Claude Code 的 permission 設定裡，不要一次對整個工具放行，而是寫到具體指令，例如 `Bash(gh pr view:*)`、`Bash(npm test:*)`。某個行動要從「每次問」改成「直接允許」，先自問三個條件：錯了代價低嗎？錯了會被測試、CI、review 抓到嗎？我已經核准過它很多次、從沒改過它的做法嗎？三個都是才升級；`git push`、改 production 設定這類就留在 ask 或寫成 deny。Codex 的對應是 approval 與 sandbox 模式設定，粒度較粗，做不到同樣細。**已被取代（2026-11-30）**：「做不到同樣細」不成立，屬建頁時漏查——Codex 的 [rules](https://developers.openai.com/codex/rules) 可用 `prefix_rule` 對指令前綴（例如 `gh pr view`）設 allow／prompt／forbidden，粒度可到單一行動；但它管的是「指令能否在 sandbox 外執行」，與 Claude Code 的 permission 規則語意不同，官方並標為 experimental（一手文件，未實測；另見 [[四套-coding-agent-能力差異對照]] 對 `rules` 的說明）。auto mode 分類器與 deny 規則的分工細節見 [[Claude-Code-放手運行的安全與驗證]]。
+1. **把權限按「單一行動」列清單，逐項升級**（對應第 4 段）。在 Claude Code 的 permission 設定裡，不要一次對整個工具放行，而是寫到具體指令，例如 `Bash(gh pr view:*)`、`Bash(npm test:*)`。某個行動要從「每次問」改成「直接允許」，先自問三個條件：錯了代價低嗎？錯了會被測試、CI、review 抓到嗎？我已經核准過它很多次、從沒改過它的做法嗎？三個都是才升級；`git push`、改 production 設定這類就留在 ask 或寫成 deny。ask 要明寫成規則：Claude Code v2.1.283 起，互動式終端機與 VS Code 預設以 auto mode 起始，推到目前 repo 的一般分支（含預設分支）不會問人；明確的 ask 規則在各模式下都不會被自動核准，deny 則一律擋下（[官方文件](https://code.claude.com/docs/en/permission-modes)，未實測）。Codex 的對應是 approval 與 sandbox 模式設定，粒度較粗，做不到同樣細。**已被取代（2026-11-30）**：「做不到同樣細」不成立，屬建頁時漏查——Codex 的 [rules](https://developers.openai.com/codex/rules) 可用 `prefix_rule` 對指令前綴（例如 `gh pr view`）設 allow／prompt／forbidden，粒度可到單一行動；但它管的是「指令能否在 sandbox 外執行」，與 Claude Code 的 permission 規則語意不同，官方並標為 experimental（一手文件，未實測；另見 [[四套-coding-agent-能力差異對照]] 對 `rules` 的說明）。auto mode 分類器與 deny 規則的分工細節見 [[Claude-Code-放手運行的安全與驗證]]。
 2. **長跑或排程任務一定要配一個「健康檢查」**（對應第 7 段第 2 條）。如果有用 `/loop`、排程 routine 或 cron 跑 agent，另外排一個檢查：上次該跑的有沒有跑、有沒有卡住、有沒有失敗後就沒下文。沒有錯誤訊息不代表在跑。最簡單的做法是讓每次 run 結束時寫一行狀態檔（時間、結果），檢查端只看這個檔有沒有更新。
 3. **session 收尾用「三態交班」格式**（對應第 6、7 段）。長 session 或背景 agent 結束時，要求它輸出：
    - 需要我決定的（每項一行，附具體下一步，例如「核准這個 PR」「選 A 或 B」）；
@@ -139,7 +140,7 @@ tags:
 
 | 演講中的說法 | 回查來源 | 結果 |
 |---|---|---|
-| Meta「約四分之三的新程式碼現在用 AI 寫」 | [People Matters 轉述 Business Insider](https://sea.peoplemattersglobal.com/news/ai-and-emerging-tech/meta-sets-ai-coding-targets-with-some-teams-aiming-for-75percent-usage-49016)（2026-03-31）；Zuckerberg 2025 年 LlamaCon 的預測經媒體轉述 | ⚠️ **未找到 Meta 公開的實測數字**。找到的是 BI 看過的內部文件：2026 上半年目標為「65% 工程師用 AI 寫超過 75% 的程式碼」，這是**目標**，不是達成率；另有 2025 年「一年內約一半」的預測。講者說法可能來自內部數據，但無法核實，屬自報 |
+| Meta「約四分之三的新程式碼現在用 AI 寫」 | [People Matters 轉述 Business Insider](https://sea.peoplemattersglobal.com/news/ai-and-emerging-tech/meta-sets-ai-coding-targets-with-some-teams-aiming-for-75percent-usage-49016)（2026-03-31）；Zuckerberg 2025 年 LlamaCon 的預測經媒體轉述 | ⚠️ **未找到 Meta 公開的實測數字**。找到的是 BI 看過的內部文件：2026 上半年目標為「65% 工程師用 AI 寫超過 75% 的程式碼」，這是**目標**，不是達成率，而且只適用負責 Facebook、WhatsApp、Messenger 等平台的 creation 組織；同篇提到的全公司目標是 2025 年底「核心產品團隊 55% 的程式變更有 AI agent 協助」；另有 2025 年「一年內約一半」的預測。講者說法可能來自內部數據，但無法核實，屬自報 |
 | 講者是 Meta 事故應變平台團隊 | [DrP 文章](https://engineering.fb.com/2025/12/19/data-infrastructure/drp-metas-root-cause-analysis-platform-at-scale/)（Meta Engineering，2025-12-19） | ✅ 作者列有 Chinmay Gandhi。DrP 是程式化的根因分析平台：Meta 自報 300 多個團隊、2000 多個 analyzer、每天約 5 萬次分析、MTTR 降低 20–80%；analyzer 掛在 alert 上自動觸發。文章**沒有提到 LLM 或 agent**，只說目標是演進成「AI-native platform」。演講沒有點名 DrP，「AI 隊友建在 DrP 之上」是**推測**，不要當事實引用 |
 | Level 1 調查、分層、在有信心時才給答案 | [Meta 2024-06 AI 輔助事故調查文章](https://engineering.fb.com/2024/06/24/data-infrastructure/leveraging-ai-for-efficient-incident-response/) | ✅ 有前身可對照：該系統以啟發式檢索加 LLM 排序，把數百個候選變更縮到前五名；**回測**中 42% 的調查根因落在前五名內（調查建立當下的資訊、限 web monorepo）；微調了 Llama 2 7B。文章自承「可能建議錯的根因、誤導工程師」，對策是閉環回饋、結果可解釋、低信心答案不顯示。這是兩年前的獨立系統，**不代表本演講隊友的準確度**；本演講沒有給任何準確度數字 |
 | 「最簡單的 agent：模型在迴圈中用工具、讀回饋」 | [Anthropic〈Building effective agents〉](https://www.anthropic.com/engineering/building-effective-agents) | ✅ 措辭幾乎相同：該文說 agent「typically just LLMs using tools based on environmental feedback in a loop」。講者是在沿用業界通用定義，不是 Meta 的新主張 |
@@ -152,6 +153,7 @@ YouTube 影片 `ZZ19zhYnDKY` 經 yt-dlp 核對為 AI Engineer CODE Day 1 直播�
 ## 證據強度與限制
 
 - **單一公司、單一團隊的自報經驗**：沒有對照組、沒有公開數據、沒有說明上線了多少輪替、用了什麼模型。所有成效描述（「早期跡象樂觀」「第 30 班比第 1 班好」）都是自報。
+- **同公司另一套系統的數字可當參照，不能混用**：Meta 推薦系統可靠性團隊在 2026-06 [公布](https://atscaleconference.com/teaching-ai-to-fight-fires-building-the-reliability-flywheel-at-meta/)調查 agent 的成績：處理 1000 多起事故，偵測到緩解的中位時間由約 9.5 小時降到 3.8 小時，但第一個假設命中根因的只有約 40%。這是一手自報、沒有對照組；它提醒讀者，agent 給的第一個假設常常是錯的，要先驗證再套用修復。
 - **範例是示意**：凌晨兩點的 12 個 alert、23/3/18/2 看板、9 點 digest、Sam 與 Jordan 的記憶故事，都是簡化情境，不是真實事故紀錄。
 - **講者自己的限縮值得保留**：負載降低沒給數字、大部分草稿不會合併、高關鍵度留給人、中關鍵度自主「還要用證據賺」。這些讓整場比多數 agent 演講保守。
 - **最有參考價值的是設計原則，不是數字**：以行動為單位的升級判準（代價低、會被抓到、該行動有紀錄）、三條自動化分工、三態交班、記憶屬團隊且可糾正。這些是可借用的框架，不是驗證過的效果。

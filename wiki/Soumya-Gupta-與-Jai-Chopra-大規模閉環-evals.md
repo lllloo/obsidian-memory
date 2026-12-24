@@ -2,7 +2,8 @@
 title: Soumya Gupta 與 Jai Chopra 大規模閉環 evals
 description: Uber 拆解 Uber Eats 食物照多模態 agent 的分階段 evals、診斷器自動調參與三條閉環回饋，附財報與產品回查
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/31GUkCBD-Uc-building-closed-loop-evals-multimodal-agent
 published: 2026-07-24
 parent: "[[wiki/01.index]]"
@@ -20,9 +21,9 @@ tags:
 
 ## 講者與立場
 
-- **Jai Chopra**（前半與後半主講，產品與系統全貌）：Uber Applied AI／Computer Vision 團隊的 **Product Lead／Product Manager**，負責 Uber Eats 視覺與多模態 AI 產品。
-- **Soumya Gupta**（中段主講，路由對齊、自動調參與生成迭代）：Uber Applied AI／Computer Vision 團隊的 **Machine Learning Engineer／Technical Lead**（UC Berkeley 背景，曾任職 SLB／Schlumberger，持有多項電腦視覺與感測器驗證專利）。
-- **立場與商業脈絡**：本場屬於大型企業內部生產系統的工程架構分享，**沒有推銷付費開發者產品**（演講雖點名使用 Arize 作為可觀測性平台，但講者非 Arize 員工）。不過，這套食物照強化系統正是 Uber Eats 對外推出並引發「AI slop」爭議的商家 AI 工具（見回查），因此演講刻意保留關鍵商業細節——包括具體的「好照片」評分 rubric（明言屬專有資訊）、所用的底層前沿修圖模型名稱，以及**任何量化成效數字**（precision／recall、pass@k 曲線、漂移修正前後變化或線上轉換率增幅一律未公開）。
+- **Jai Chopra**（前半與後半主講，產品與系統全貌）：Uber Applied AI／Computer Vision 團隊的 **Product Manager**（[官方講者頁](https://ai.engineer/speakers/jai-chopra)），負責 Uber Eats 視覺與多模態 AI 產品。
+- **Soumya Gupta**（中段主講，路由對齊、自動調參與生成迭代）：Uber Applied AI／Computer Vision 團隊的 **Applied AI Technical Lead**（UC Berkeley 碩士；先前在 SLB／Schlumberger 任 Machine Learning Engineer，做鑽井作業的電腦視覺與感測器驗證，[個人網站](https://soumyagupta.dev)列出三件已核准的美國專利，感測器資料驗證那件仍在申請中）。
+- **立場與商業脈絡**：本場屬於大型企業內部生產系統的工程架構分享，**沒有推銷付費開發者產品**（演講雖點名使用 Arize 作為可觀測性平台，但講者非 Arize 員工）。不過，這套食物照強化系統應該就是 Uber Eats 對外推出、被媒體批為「AI slop」的商家 AI 工具（兩者對應是推論，沒有官方明文，見回查）。演講刻意保留關鍵商業細節——包括具體的「好照片」評分 rubric（明言屬專有資訊）、所用的底層前沿修圖模型名稱，以及**任何量化成效數字**（precision／recall、pass@k 曲線、漂移修正前後變化或線上轉換率增幅一律未公開）。
 
 ## 演講脈絡（依順序）
 
@@ -79,7 +80,7 @@ tags:
 
 - **三步驟生成管線**：(1) 結合菜名描述與 Router 給的改善指令，為**單張照片客製化生成專屬修圖 prompt**（避免單一模板害平台同質化）；(2) 呼叫影像編輯模型修圖；(3) 通過多維度 **QA Gate**（檢查擺盤、忠實度、色彩等）。
 - **帶回饋重試與寧缺勿濫**：若 QA 拒絕，把 **QA 具體回饋＋原始輸入**一起送回 prompt 生成階段重新修圖，最多跑 $k$ 輪。結局只有兩種：在 $k$ 輪內過關並推進，或是**直接放棄上架（承擔 coverage hit）**。
-- **地瓜薯條案例與 `pass@k`**：第一輪修圖讓地瓜薯條份量縮水、紙襯墊不自然地掛在碗邊而被 QA 駁回；吃進回饋改寫 prompt 後，第二輪通過。此階段核心指標為 **`pass@k`**（在第 $k$ 次迭代時的累計通過率），理想上隨回饋次數增加而提升。
+- **地瓜薯條案例與 `pass@k`**：第一輪修圖讓地瓜薯條份量縮水、紙襯墊不自然地掛在碗邊而被 QA 駁回；吃進回饋改寫 prompt 後，第二輪通過。此階段核心指標為 **`pass@k`**（講者的定義是「第 $k$ 次迭代的通過率」），理想上隨回饋次數增加而提升。演講沒說這是累計到第 $k$ 次、還是只量第 $k$ 次，兩種算法會得出不同數字，自己實作前要先定義（[官方閱讀頁](https://ai.engineer/talks/31GUkCBD-Uc-building-closed-loop-evals-multimodal-agent)也這樣提醒）。
 
 ### 7. Pairwise Comparison 評測與五大生成失效型態（14:49–17:37）
 
@@ -118,7 +119,7 @@ Uber 並非只有一條模型漂移迴路，而是把**三條回饋來源**統�
 1. **先把每次多步驟執行的 trace 寫成單一 flat JSON**（對應第 3 節）：不要把 router、產出、QA 的紀錄散在三個 log 檔裡。把每一輪的輸入、各階段判斷（跳過的步驟明寫 `null`）與最終結果落成一筆平鋪 JSONL，出事時自己（或後續診斷 prompt）一眼就能對照全貌與做統計切片。
 2. **用「分階段指標」取代「整個 agent 好不好」**（對應第 4、6、7 節）：
    - **前置分流／觸發決策**（例如要不要跑某支 skill、要不要修改既有檔案）：用 confusion matrix 同時盯 **recall**（漏抓壞處）與 **precision**（別把好東西多手改壞）。
-   - **迭代修復迴圈**（例如修 lint／測試／文案）：把「具體失敗原因＋原始需求」一起送回重試，設上限 $k$ 次並追蹤 `pass@k`；超過上限就中止交回原狀，不強行輸出半成品。
+   - **迭代修復迴圈**（例如修 lint／測試／文案）：把「具體失敗原因＋原始需求」一起送回重試，設上限 $k$ 次並追蹤 `pass@k`（先寫明是累計還是單輪）；超過上限就中止交回原狀，不強行輸出半成品。
    - **品質評審**：能對照「改前 vs 改後」的任務（重構、文件改寫、UI 微調），採 **pairwise comparison** 並強制拆成「忠實不捏造（faithfulness）、不刪原有要件（completeness）、是否有實質改進（防 reward hacking）」。
 3. **把 `unsure` 變成明確的停工出口**（對應第 7 節）：寫驗證 prompt 或審核 skill 時，不要只給 `pass / fail` 二選一——加上 **`unsure`**，且明訂「只要證據看不到、數不清或圖文矛盾，就判 `unsure` 並擋下自動套用，退回人工確認」。
 4. **把「Reflect 找共因」與「Synthesize 改規則」拆成兩個步驟，且改完必跑重播集**（對應第 5、9 節）：累積 10–20 筆自己標記過好／壞的對話或產出案例當小型重播集。要改 `CLAUDE.md`／`SKILL.md`／prompt 時，先讓一個步驟只歸納失敗模式、排除一次性雜訊，再由下一步產出設定 diff，最後拿那批舊案例（加上沒看過的留存題）重跑驗證，有退步就立刻退回。
@@ -132,14 +133,14 @@ Uber 並非只有一條模型漂移迴路，而是把**三條回饋來源**統�
 
 ## 回查結果（2026-12-17）
 
-> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Uber FY2025 各項營收與 GB 數字、Engadget 標題、Arize 的 Aayush Agrawal 案例、Chopra 的職稱。
+> **2026-12-18 審核註記**：下列外部事實在 raw 與官方頁都查不到，頁面也沒附可回查的連結，判定方向可參考，具體數字與日期引用前須回查一手來源：Uber FY2025 各項營收與 GB 數字、Engadget 標題、Arize 的 Aayush Agrawal 案例、Chopra 的職稱。**已被取代（2026-12-24）**：前三項都與一手來源相符，可以引用，連結見下表；Chopra 的官方講者頁寫的是 product manager，「Product Lead」查無官方依據。
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
-| 講者背景：Uber Computer Vision 團隊 Soumya Gupta 與 Jai Chopra，場次為 AI Engineer | **成立**：Soumya Gupta 為 Uber Applied AI／ML Technical Lead（專攻電腦視覺與生成式 AI，UC Berkeley 背景，曾任職 SLB，有多項 CV 專利）；Jai Chopra 為 Uber Applied AI／CV 團隊 Product Lead。本場於 **AI Engineer World's Fair 2026**（2026-06-29 至 07-02，舊金山 Moscone Center）發表，YouTube 單場剪輯 2026-07-24 上架 | [soumyagupta.dev](https://soumyagupta.dev)、AI Engineer 講者與會議紀錄（經搜尋彙整） |
-| Uber Eats 約 900 億美元年化 run rate、20% YoY、10,000+ 城市、規模與 Mobility 相當 | **Gross Bookings 口徑基本成立，但非營收、且未標期間**：Uber **FY 2025 全年**（10-K，2026-02 公布）Delivery Gross Bookings 為 **$90.9B**（固定匯率 YoY +22%）、Mobility 為 **$97.5B**（確實相當，約 93%）；到 **Q4 2025** Delivery 單季 $25.43B（YoY +26%），年化 run rate 已破 **$100B**。但 **Revenue** 層面 FY 2025 Delivery 僅 **$17.25B**（vs Mobility $29.67B），差距遠大於交易額。全球覆蓋確逾 10,000 城市。演講數據顯為 2025 年 Gross Bookings，**絕不可讀成營收** | Uber FY 2025／Q4 2025 財報與 Form 10-K（經搜尋彙整） |
-| Uber Eats 以生成式 AI 強化商家食物照，且相當比例消費者排斥「AI slop」 | **產品與市場反彈均有公開佐證**：Uber Newsroom 確實發布〈Smarter Tools for Restaurants to Help Them Thrive〉（搭配 Merchant Impact Report），主打 AI 自動偵測並改善低品質餐點照（含光線、解析度、構圖、展開近拍與將外帶盒轉為擺盤）。同時科技媒體（如 *Engadget* 以「Uber Eats is stuffing AI slop into your meal」為題）與社群媒體在 2025–2026 年確實出現明顯反彈，質疑 AI 修圖失真與破壞信任——與講者把「真實性／反 AI slop」列為首要約束互相印證（註：搜尋摘要對 Newsroom 原文刊登日出現 2025 年中與 2026-08 兩種索引日期，確切首發日未直讀原頁確認） | Uber Newsroom、*Engadget* 與媒體報導（經搜尋彙整） |
-| Uber 使用 Arize 作為 agent 可觀測性與評測平台 | **成立**：Arize 官方公開多起 Uber 採用 **Arize AX** 的案例與演講（如 Uber Senior AI PM Aayush Agrawal 於 *Arize:Observe* 分享），同樣強調「離線分數逾 90 仍會在線上翻車」「把 trace 與 evals 介面開放給 PM、設計與營運團隊跨職能協作」「把真實線上失敗回灌為活資料集」，與本場 flat JSON 跨職能檢視的脈絡一致 | Arize 官方案例與 *Arize:Observe* 紀錄（經搜尋彙整） |
+| 講者背景：Uber Computer Vision 團隊 Soumya Gupta 與 Jai Chopra，場次為 AI Engineer | **成立**：Soumya Gupta 為 Uber Applied AI Technical Lead（專攻電腦視覺與生成式 AI，UC Berkeley 背景，曾任職 SLB）；Jai Chopra 為 Uber 電腦視覺團隊 product manager。本場於 **AI Engineer World's Fair 2026**（2026-06-29 至 07-02，舊金山 Moscone Center）發表，YouTube 單場剪輯 2026-07-24 上架 | [soumyagupta.dev](https://soumyagupta.dev)、[Chopra 講者頁](https://ai.engineer/speakers/jai-chopra) |
+| Uber Eats 約 900 億美元年化 run rate、20% YoY、10,000+ 城市、規模與 Mobility 相當 | **Gross Bookings 口徑基本成立，但非營收、且未標期間**：Uber **FY 2025 全年**（10-K，2026-02 公布）Delivery Gross Bookings 為 **$90.9B**（固定匯率 YoY +22%）、Mobility 為 **$97.5B**（確實相當，約 93%）；到 **Q4 2025** Delivery 單季 $25.43B（YoY +26%），年化 run rate 已破 **$100B**。演講前最近一季（Q1 2026）為 $25.99B，年化約 $104B，所以「約 900 億」對得上的是 2025 全年規模，不是演講當時的年化速度；2026-12-24 查到的最新一季（Q3 2026）為 $28.54B，年化約 **$114B**（單季乘 4，未調整季節性）。但 **Revenue** 層面 FY 2025 Delivery 僅 **$17.25B**（vs Mobility $29.67B），差距遠大於交易額。全球覆蓋確逾 10,000 城市。演講數據顯為 2025 年 Gross Bookings，**絕不可讀成營收** | [FY 2025 10-K](https://www.sec.gov/Archives/edgar/data/1543151/000154315126000015/uber-20251231.htm)（營收為全年原表；全年 Gross Bookings 由逐季表加總）、[Q4 2025 新聞稿](https://www.sec.gov/Archives/edgar/data/1543151/000154315126000011/uberq425earningspressrelea.htm)、[Q3 2026 10-Q](https://www.sec.gov/Archives/edgar/data/0001543151/000154315126000041/uber-20260930.htm) |
+| Uber Eats 以生成式 AI 強化商家食物照，且相當比例消費者排斥「AI slop」 | **產品有官方佐證，消費者反彈只有媒體質疑、沒有數據**：Uber Newsroom 確實發布〈Smarter Tools for Restaurants to Help Them Thrive〉（搭配 Merchant Impact Report），主打 AI 自動偵測並改善低品質餐點照（光線、解析度、構圖、擺盤）。*Engadget* 以「Uber Eats is stuffing AI slop into your meal」為題報導，指出工具會把近拍照展開成擺盤照、補出原本沒有的畫面，準確度有待觀察；針對這項功能的消費者反彈程度或排斥比例則查不到公開數據。功能在 **2025-07-31** 前後就已公布，比演講早約 11 個月；現行 Newsroom 頁標的 2026-08-26 不是首發日 | [Uber Newsroom](https://www.uber.com/us/en/newsroom/merchant-product/)、[2025-07-31 網頁存檔](http://web.archive.org/web/20250731145447/https://www.uber.com/newsroom/merchant-product/)、[*Engadget*](https://www.engadget.com/big-tech/uber-eats-is-stuffing-ai-slop-into-your-meal-174413765.html)（2025-07-31） |
+| Uber 使用 Arize 作為 agent 可觀測性與評測平台 | **成立**：Arize 官方公開多起 Uber 採用 **Arize AX** 的案例與演講（如 Uber Senior AI PM Aayush Agrawal 於 *Arize:Observe* 分享），同樣強調「離線分數逾 90 仍會在線上翻車」「把 trace 與 evals 介面開放給 PM、設計與營運團隊跨職能協作」「把真實線上失敗回灌為活資料集」，與本場 flat JSON 跨職能檢視的脈絡一致 | Arize [客戶案例](https://arize.com/customers/how-uber-is-making-evals-the-operating-system-for-production-ai-agents-with-arize/)與 [*Arize:Observe* 2026 演講整理](https://arize.com/blog/how-uber-evaluates-ai-agents-at-production-scale/)（廠商自述） |
 | 演講系統本身是否有 Uber Engineering 官方技術部落格或論文公開數據？ | **未查到**：搜尋 Uber Engineering Blog 僅見 Uber Eats 首頁推薦系統（transformer／序列行為建模）與整體 AI 路線文，**未找到公開這套多模態修圖閉環 evals 量化數據（如 precision／recall、pass@k、轉換率增幅、人工標註一致率）的一手部落格或論文**；所有架構與案例均僅來自本場演講口述與投影片 | 搜尋 `uber.com/blog` 與公開文獻（2026-12-17） |
 
 ## 證據強度與限制
@@ -148,6 +149,7 @@ Uber 並非只有一條模型漂移迴路，而是把**三條回饋來源**統�
 - **未揭露評分器本身的可信度**：整個生成 QA 與 Pairwise Comparison 高度依賴多模態 LLM 當裁判，但演講沒有交代 LLM judge 與人類標註員的一致率、未提是否跨模型家族（避免同模型自評偏誤）、也未提成對比較是否做位置交換（防 position bias）。
 - **「無人在環」容易被過度解讀**：雖然診斷、改設定與跑基準是自動化的，但**整個閉環的真值錨點仍仰賴持續的人類抽樣標註與內測回饋**；一旦人類標註指引本身過時或標註量不足，自動調參就失去校準方向。
 - **黃金資料集可能面臨重複擇優過擬合**：演講說明自動調參拿「未見樣本」做診斷反思、再回「原始黃金資料集」驗證通過就上線，但未說明黃金資料集如何輪換、是否保留獨立的最終 held-out 集，也未提過擬合或自動退版曾發生多少次。
+- **同業已有公開失敗案例**：2026-10 Just Eat 試行用 AI 替沒有照片的菜色配圖，把 soda bread 餐點畫成漂著蛋和培根的汽水、cheese roll 畫成壽司，隨後道歉並開始撤圖（[BBC](https://www.bbc.com/news/articles/crz981p0klvgo)）；公司稱每張圖都經人工檢查，錯圖仍然上架，推出已暫停（[The Journal](https://www.thejournal.ie/justeat-ai-pictures-takeaway-mistakes-7198965-Oct2026)）。可見只加一道人工檢查並不夠，對照原始輸入、無法確認就拒發的關卡值得保留。不過 Just Eat 是替缺圖菜色生圖，Uber 是修改原圖，不能當成 Uber 做法的成敗證據（新聞報導轉述公司聲明；對 Uber 的啟示是推論）。
 - **專有細節刻意略過**：核心的「更好照片」rubric、底層影像編輯模型與實際 JSON schema 均未公開，屬於簡化後的代表性架構。
 
 ## 與既有頁的關係與張力

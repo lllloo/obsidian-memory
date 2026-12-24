@@ -1,8 +1,9 @@
 ---
 title: Thariq Shihipar 用 Fable 前先鬆綁模型並找出未知
-description: Claude Code 團隊成員在 Fable 開放當天的四段指南：拿掉舊 harness 的限制、用六種做法找出規格沒寫到的決定，再談失落感與取捨
+description: Claude Code 團隊成員在 Fable 重新開放當天的四段指南：拿掉舊 harness 的限制、用六種做法找出規格沒寫到的決定，再談失落感與取捨
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/9fubhllmsBU-field-guide-to-fable
 published: 2026-07-07
 parent: "[[wiki/01.index]]"
@@ -14,7 +15,9 @@ tags:
 
 # Thariq Shihipar 用 Fable 前先鬆綁模型並找出未知
 
-模型能做的事變多之後，卡住它的常常是舊的 prompt 與使用者沒想清楚的規格。Anthropic Claude Code 團隊的 Thariq Shihipar 在 [[AI-Engineer-Shihipar-Field-Guide-to-Fable]] 把這個想法整理成四段：unhobbling Claude、finding your unknowns、dealing with the grief、being unreasonable。這場在 AI Engineer World's Fair 2026（2026-06-29 至 07-02）發表，影片 2026-07-07 上架；他開場說 Fable 當天稍晚開始釋出（[1:00](https://www.youtube.com/watch?v=9fubhllmsBU&t=60s)），內容原本是一系列文章，趁發表濃縮成一場。文中的模型名稱與能力描述都是演講當時的狀態。
+模型能做的事變多之後，卡住它的常常是舊的 prompt 與使用者沒想清楚的規格。Anthropic Claude Code 團隊的 Thariq Shihipar 在 [[AI-Engineer-Shihipar-Field-Guide-to-Fable]] 把這個想法整理成四段：unhobbling Claude、finding your unknowns、dealing with the grief、being unreasonable。這場在 AI Engineer World's Fair 2026（2026-06-29 至 07-02）發表，影片 2026-07-07 上架；他開場說 "Fable is back"，當天稍晚重新開放（[0:50](https://www.youtube.com/watch?v=9fubhllmsBU&t=50s)），內容原本是一系列文章，趁這個時機濃縮成一場。Fable 5 首次發表是 2026-06-09，6 月 12 日因美國政府出口管制暫停，7 月 1 日起恢復提供（[官方公告](https://www.anthropic.com/news/redeploying-fable-5)）。文中的模型名稱與能力描述都是演講當時的狀態。
+
+選模型時要看現況：截至 2026-12-24，現行版本是 Fable 5.2，單價是 Opus 5.6 的兩倍。官方建議多數工作先用 Opus 5.6，要求高的推理與長程 agent 工作，或 Opus 調高 effort 仍不夠時，才用 Fable（[模型總覽](https://platform.claude.com/docs/en/models/overview.md)，官方文件一手）。
 
 ## 鬆綁：限制模型的是我們
 
@@ -31,6 +34,8 @@ tags:
 | 這一類新模型 | 變小 | 改用 tool search | 不放 |
 
 不放範例的理由是模型比我們給的範例更有想像力，範例反而把解法框住。指示的寫法也變了：給脈絡，少給限制，盡量不寫「不要做這個」，而這種禁令對前幾代模型是必要的（[6:45](https://www.youtube.com/watch?v=9fubhllmsBU&t=405s)）。
+
+「不放範例」別套用到所有 prompt。講者談的是 Claude Code 的 system prompt，他的[文章版](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/)說的是工具用法範例；Anthropic 的通用指南仍把範例列為控制輸出格式、語氣與結構最可靠的方法之一，建議放 3 到 5 個（[prompt 指南](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md)，2026-12-24 查閱）。要模型探索解法時少給，要固定輸出格式時照樣給；這個分法是本頁推論。
 
 **同一個工具，能力一代一代不同**（[7:17 起](https://www.youtube.com/watch?v=9fubhllmsBU&t=437s)）。AskUserQuestion 在 Opus 4 幾乎叫不動，他得反覆調工具；到 Opus 4.5 可以要求它針對一份 spec 問 40 個問題；到 Opus 4.8 與 Fable，可以做出一份把問題嵌在裡面的 HTML 報告。輸出也從給模型自己看的 Markdown，變成給人看的計畫，再變成支援決策的 HTML 報告。他形容這門學問比較像生物學而不像物理學：還很經驗性，規則沒有全知道（[8:28](https://www.youtube.com/watch?v=9fubhllmsBU&t=508s)）。
 
@@ -56,6 +61,8 @@ tags:
 | Implementation notes（[13:35](https://www.youtube.com/watch?v=9fubhllmsBU&t=815s)） | 碰到 unknown 時記下來；投影片的寫法是選保守方案、寫進 `implementation-notes.md`、繼續做 | 事後看哪裡偏離計畫、為什麼 |
 | Quiz（[13:58](https://www.youtube.com/watch?v=9fubhllmsBU&t=838s)） | 要一份說明改了什麼的 HTML 報告，結尾附測驗 | 開 PR 或合併前確認自己講得出這份工作 |
 
+他 2026-07-06 發表的[文章版](https://claude.com/blog/a-field-guide-to-claude-fable-finding-your-unknowns)在動手前多一步：請 Claude 寫一份 HTML 實作計畫，把最可能要改的決定（資料模型、型別介面、使用者看得到的部分）放最前面，機械性重構放最後。計畫滿意後另開新 session，把 spec 與原型交給它實作。
+
 六種做法指向同一件事：留在迴圈裡，確認自己理解，也確認結果是自己要的（[14:08](https://www.youtube.com/watch?v=9fubhllmsBU&t=848s)）。
 
 ## 失落感與不講理
@@ -66,7 +73,7 @@ tags:
 
 ## 強度與限制
 
-- **利益關係**：講者是 Anthropic 員工，在自家模型釋出當天介紹它，整場沒有和其他模型或前一代的量測比較。
+- **利益關係**：講者是 Anthropic 員工，在自家模型重新開放當天介紹它，整場沒有和其他模型或前一代的量測比較。
 - **80% 沒有附評測條件**：這場只說拿掉了 80% 的 system prompt，沒說明用什麼 eval 確認沒退步，也沒說內容是刪掉還是搬到別處。
 - **個人經驗**：AskUserQuestion 在各代模型的表現、「幾週變幾小時」、四小時做完投影片，都是講者自述，沒有可重現的紀錄。寶可夢示範的 1,350 筆是閱讀頁對畫面的描述。
 - **六種找未知的做法沒有成效數據**，是他個人的工作習慣；投影片上的 prompt 是示例。

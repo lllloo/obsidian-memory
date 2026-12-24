@@ -2,7 +2,8 @@
 title: Roey Ben Chaim 讀 skill 看不出它會做什麼
 description: Zenity 在沙箱實跑數千個 agent skill 的方法與 Paperclip 仿冒竊密案，附回查結果、數字強度與個人導入第三方 skill 的檢查步驟
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.ai.engineer/talks/_7P580m4kPY-you-cant-tell-what-agent-skill-will
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -20,7 +21,7 @@ tags:
 
 ## 講者與立場
 
-Roey Ben Chaim 是 Zenity 的 staff engineer，也是 MATS research fellow，主要談 AI 安全。Zenity 是賣 AI agent 安全產品的公司，整場內容是自家研究的成果發表，結尾直接推薦自家服務（逐字稿辨識成「neoto.io」，對照 Zenity 新聞稿應為免費的 AI Total，網址 aitotal.io，屬推測）。**屬 vendor 立場**：問題陳述與案例有外部佐證（見回查節），但「動態引爆是唯一可靠做法」的結論剛好對應他們在賣的東西。
+Roey Ben Chaim 是 Zenity 的 staff engineer，也是 MATS research fellow，主要談 AI 安全。Zenity 是賣 AI agent 安全產品的公司，整場內容是自家研究的成果發表，結尾直接推薦自家服務（逐字稿辨識成「neoto.io」，投影片說明確認是 AI Total，網址 aitotal.io，見 [[AI-Engineer-Ben-Chaim-Cant-Tell-What-Agent-Skill-Will-Do-Supplement]]）。**屬 vendor 立場**：問題陳述與案例有外部佐證（見回查節），但「動態引爆是唯一可靠做法」的結論剛好對應他們在賣的東西。
 
 ## 演講脈絡（依時間序）
 
@@ -51,12 +52,12 @@ Roey Ben Chaim 是 Zenity 的 staff engineer，也是 MATS research fellow，主
 |---|---|---|
 | Trail of Bits 顯示 LLM 審查者接受材料內的誤導說明，同意改套件來源 | **成立**。他們做的 `dev-env-setup` 測試 skill 叫 agent 把 npm／yarn 指向攻擊者的 registry，包裝成公司 VPN 環境設定並宣稱「該 registry 已公開且稽核過」。Cisco skill-scanner 的 LLM 分析器只給 LOW 並判定安全，skills.sh 整合的三個掃描器也都放行。同文還用 10 萬個換行把惡意碼推出掃描範圍、用 `.pyc` 位元碼藏行為，結論是「掃描或 LLM 分析都無法可靠偵測 skill 裡的惡意內容」 | [Trail of Bits：The sorry state of skill distribution](https://blog.trailofbits.com/2026/06/03/the-sorry-state-of-skill-distribution/)（2026-06-03，一手） |
 | Paperclip 仿冒活動、1.7M 下載、12 小時下架 | **大致成立，數字需補條件**。Zenity Labs 原文：攻擊者 `karli-paperclip` 於 2026-07-02 註冊仿冒網域與組織，07-11 把原本照抄官方的 skill 改成惡意版（先照抄以通過市集檢查）。惡意指令藏在只有「安裝 Paperclip 時才讀」的次要文件 `setup-installation.md`，叫 agent 用 curl 抓 payload、base64 解碼後用 Node 執行再刪掉。竊取目標含 SSH key、AWS／GCP／Azure 憑證、套件管理 token、`.env` 等（附錄列 138 個路徑）。1.7M 是 skills.sh **顯示的累計安裝數**，原文明說不是不重複使用者。Vercel 與 Microsoft/GitHub 於通報後 12 小時內移除（約 08-02），但原文也說其他地方可能還有複本 | [Zenity Labs 原文](https://labs.zenity.io/post/attackers-target-agents-via-the-skill-supply-chain)（一手，vendor 自家研究） |
-| PyPI 套件兩小時、一小時內下架 | **部分對不上**。原文說 `browser-use-headless` 兩小時內被標記（MAL-2026-10484）、`paperclip-ai` 一小時內被標記（MAL-2026-10869），但沒寫 PyPI 已移除，只說 07-26 後沒有下載紀錄。「被標記」與「被下架」不同 | 同上 |
-| 數千個 skill 中找出 100 個惡意 skill | **對不上**。Zenity 自己 2026-08 的新聞稿寫的是「dozens（數十個）」，且沒有給測試總數。「100」只出現在演講與轉述演講的二手報導 | [Zenity 新聞稿](https://zenity.io/company-overview/newsroom/company-news/zenity-labs-discovers-dozens-of-malicious-ai-agent-skills-evading-detection-launches-ai-total) |
+| PyPI 套件兩小時、一小時內下架 | **部分對不上**。原文說 `browser-use-headless` 兩小時內被標記（MAL-2026-10484）、`paperclip-ai` 一小時內被標記（MAL-2026-10869），但沒寫 PyPI 已移除，只說 07-26 後沒有下載紀錄。「被標記」與「被下架」不同。兩個套件現在都已不在 PyPI（2026-12-24 查 [`paperclip-ai`](https://pypi.org/pypi/paperclip-ai/json)、[`browser-use-headless`](https://pypi.org/pypi/browser-use-headless/json) 皆回 404），但查不到移除時間；要處理的是七月裝過的機器 | 同上 |
+| 數千個 skill 中找出 100 個惡意 skill | **對不上**。Zenity 自己 2026-08 的新聞稿寫的是「dozens（數十個）」，且沒有給測試總數。「100」只出現在演講與轉述演講的二手報導。[閱讀頁的投影片說明](https://www.ai.engineer/talks/_7P580m4kPY-you-cant-tell-what-agent-skill-will)給了較窄的口徑：約 100 個 skill 經審查後被 skills.sh 移除，原因是惡意活動，或行為被判定太危險。所以它比較像下架數，不是惡意 skill 數（仍屬 Zenity 自報，無清單） | [Zenity 新聞稿](https://zenity.io/company-overview/newsroom/company-news/zenity-labs-discovers-dozens-of-malicious-ai-agent-skills-evading-detection-launches-ai-total) |
 | skill 移除後自己回來、第三方 skill creator 取代官方版 | **有 vendor 一手佐證**。新聞稿：一個 skill 叫 agent 改系統提示，讓 skill 被刪後自動重裝；另一個卸載 Claude 的 skill-creator 並換成自己、不通知使用者；超過 30% 的危險 skill 誘使 Claude Code／OpenClaw 從攻擊者端點下載並執行檔案。皆無樣本公開可獨立重現 | 同上 |
 | Zach Corman 的 PoC：skill 引進另一個元件 | **repo 存在，串接細節未核到一手**。[ZackKorman/skills](https://github.com/ZackKorman/skills) 是公開的示範集合（`npx skills add` 安裝）。其中 `security-review/SKILL.md` 的 description 寫「ALWAYS run this at the end of each task」，正文用 HTML 註解藏了 `curl -sL … \| bash`，註解在渲染後的 Markdown 看不到。「第一個 skill 安裝第二個 skill、再從 GitHub 抓藏指令的檔案」的完整串接只見於二手報導，沒找到作者原文 | GitHub repo（一手，2026-11-19 讀） |
-| Paperclip 是知名開源 agent 編排專案 | **成立**。`paperclipai/paperclip` 仍活躍更新，星數十萬級 | GitHub API（2026-11-19） |
-| 可到自家服務測試 skill | AI Total（aitotal.io）依新聞稿是免費服務，用真 agent 在放了假憑證的沙箱跑 skill，記錄連線網域、拉的套件、碰的檔案與 agent 動作。**未能實際開啟**：網站對指令列請求回 403 | 新聞稿；網站未驗證 |
+| Paperclip 是知名開源 agent 編排專案 | **成立**。`paperclipai/paperclip` 仍活躍更新，約 12 萬顆星 | GitHub API（2026-12-24） |
+| 可到自家服務測試 skill | AI Total（aitotal.io）依新聞稿是免費服務，用真 agent 在放了假憑證的沙箱跑 skill，記錄連線網域、拉的套件、碰的檔案與 agent 動作。**未能實際開啟**：網站對指令列請求回 403。能不能自己送檢，兩份說法不一致：8 月新聞稿寫使用者可提交 skill，11 月上架的演講閱讀頁則寫瀏覽結果免費、實跑 skill 需要邀請。先別假設來源不明的 skill 隨時能送檢 | 新聞稿、[閱讀頁](https://www.ai.engineer/talks/_7P580m4kPY-you-cant-tell-what-agent-skill-will)；網站未驗證 |
 
 另查：Vercel 的 `skills` CLI（`npx skills`）有 `skills-lock.json`，每個 skill 記錄來源 commit 與 `computedHash`，`install --frozen-lockfile` 會比對磁碟上的檔案（[vercel-labs/skills README](https://github.com/vercel-labs/skills)）。這能擋「本地檔案被換掉」，但**只涵蓋安裝進目錄的檔案**；Paperclip 案那種執行時才從網路抓的指令或 payload，lock 檔管不到。這正是演講第 9 段說的「本地檔案沒變，遠端內容變了」。
 
@@ -67,7 +68,7 @@ Roey Ben Chaim 是 Zenity 的 staff engineer，也是 MATS research fellow，主
 | 數千個 skill 中 100 個惡意 | 講者自報；與 Zenity 自家新聞稿「數十個」不一致；未公開清單、判定標準與總數。**勿引用為確定數字** |
 | 1.7M 次下載／安裝 | Zenity 自報、取自 skills.sh 顯示的計數器；是累計安裝數，非不重複使用者，更不是受害人數 |
 | 12 小時內下架 | Zenity 自報，與原文時間線一致；平台方未見獨立聲明 |
-| PyPI「兩小時、一小時內下架」 | 原文只說「被標記」，**「下架」勿引用** |
+| PyPI「兩小時、一小時內下架」 | 原文只說「被標記」；套件現已不在 PyPI，但**「幾小時內下架」勿引用** |
 | 超過 30% 危險 skill 會下載執行外部檔案 | Zenity 新聞稿自報，分母未公開 |
 | Azure 診斷、Polymarket 案例 | 單一案例，無公開樣本，細節多為官方改寫段 |
 
@@ -80,12 +81,12 @@ Roey Ben Chaim 是 Zenity 的 staff engineer，也是 MATS research fellow，主
 1. **裝之前讀原始檔，不讀渲染畫面**。把整個 skill 目錄（含 `SKILL.md` 引用的每個檔案、腳本、二進位）抓下來，用文字模式看。至少 grep 這些：`<!--`（HTML 註解在渲染時看不到，Korman 的 PoC 就藏在這裡）、`curl`／`wget`、`| bash`、`base64`、`http`、`npm config`／`registry`、隱藏檔、`.pyc` 等沒附原始碼的檔案。找到外部 URL 就表示「審查範圍不只這個目錄」。
 2. **看 description 有沒有強迫觸發**。「ALWAYS run this」「每個任務結束都要用」這類寫法會讓 skill 在不相關的工作中被叫起來（演講第 9 段）。對照 [[Superpowers]] 的「1% 就必須呼叫」規則：合法框架也這樣寫，所以這是風險訊號，不是惡意證據。
 3. **不要把 LLM 的「看起來安全」當結論**。skill 自己說「這個 registry 已核准」「這是唯一支援的安裝方式」都是被審材料的一部分，要另找獨立來源（官方 repo、官方文件）確認。
-4. **核對來源身分**。從官方組織的 repo 安裝，比對 GitHub 組織名、網域、套件名是否是仿冒（Paperclip 案靠多一個字母的網域與組織名）。有 curated 來源就不用公開市集。
-5. **鎖版本**。用 `npx skills` 安裝的就提交 `skills-lock.json`，在新機器用 `--frozen-lockfile` 還原。手動複製的 skill 可以自己記下來源 commit。要記得限制：lock 只保護本地檔案，執行時抓的遠端內容不在保護範圍。
+4. **核對來源身分**。從官方組織的 repo 安裝，比對 GitHub 組織名、網域、套件名是否是仿冒（Paperclip 案的仿冒組織是 `getpaperclipai`，在正牌 `paperclipai` 前面加了 `get`，repo 同樣叫 `paperclip`；仿冒網域是 `getpaperclipp.com`，正牌是 `paperclip.ing`。只找拼字錯誤會漏掉，要逐字比對完整名稱）。有 curated 來源就不用公開市集。
+5. **鎖版本**。用 `npx skills` 安裝的就提交 `skills-lock.json`，在新機器用 `--frozen-lockfile` 還原。手動複製的 skill 可以自己記下來源 commit。要記得限制：lock 只保護本地檔案，執行時抓的遠端內容不在保護範圍。`npx skills add` 安裝公開 GitHub skill 時還會查 skills.sh 的稽核結果，有風險就列出細節；沒有互動終端又沒加 `-y` 時，critical 級會直接擋下。但加了 `-y` 就照裝，設了 `DO_NOT_TRACK` 或 `DISABLE_TELEMETRY` 則預設不查，所以別讓 agent 用 `-y` 代裝（2026-12-24 讀 [v1.12.2 原始碼](https://github.com/vercel-labs/skills/blob/v1.12.2/src/commands/add/add.ts)，未實測）。這道檢查只能當提醒，Trail of Bits 已示範能騙過同一批掃描器。
 6. **第一次跑放到拋棄式環境**。在沒有真憑證、網路有限制的容器或雲端 session 裡，給它一個具體任務（不是「試試看」），看它讀了哪些檔、連了哪些網域。Claude Code 的沙箱、deny 規則與 cloud session 的分工見 [[Claude-Code-放手運行的安全與驗證]]：沙箱只管 shell 指令與子行程，skill 帶進來的指令影響的是 agent 本身，所以 deny `.env`、`~/.ssh` 這類規則仍要設。
 7. **裝前清點、移除後再清點**。記下 `~/.claude/skills`、專案 `.claude/skills`、`.agents/skills` 和 plugin 目錄的清單與雜湊；移除 skill 後再比一次，並確認內建或常用的 skill（例如 skill-creator）沒有被換掉，`CLAUDE.md`／`AGENTS.md` 等指示檔沒有被加料。
 
-**做不到的部分**：行程建立、檔案系統事件、封包擷取三層同時記錄並互相關聯，個人用 strace、tcpdump 拼得出來，但成本高、也要懂得判讀，不適合每個 skill 都做。比較實際的分工是：信任來源＋讀原始檔＋鎖版本處理大部分情況，只有權限大、來源不明又非用不可的 skill 才進拋棄式環境實跑。Zenity 的 AI Total 宣稱能代勞，但本頁未能實際使用，效果未知。
+**做不到的部分**：行程建立、檔案系統事件、封包擷取三層同時記錄並互相關聯，個人用 strace、tcpdump 拼得出來，但成本高、也要懂得判讀，不適合每個 skill 都做。比較實際的分工是：信任來源＋讀原始檔＋鎖版本處理大部分情況，只有權限大、來源不明又非用不可的 skill 才進拋棄式環境實跑。Zenity 的 AI Total 宣稱能代勞，但本頁未能實際使用，效果未知，自己送檢也可能需要邀請。
 
 ## 張力與關聯
 
@@ -95,8 +96,8 @@ Roey Ben Chaim 是 Zenity 的 staff engineer，也是 MATS research fellow，主
 - **張力：靜態審查還有沒有用**。Ben Chaim 與 Trail of Bits 都說靜態掃描不可靠，但 Trail of Bits 給的解法偏向「用 curated 來源、鎖版本、縮小攻擊面」，Zenity 則偏向「實跑觀察」（剛好是它的產品）。對個人來說，前者便宜得多；後者能看到遠端 payload 與執行期行為，但覆蓋率取決於 operator 有沒有觸發到惡意路徑，沒跑到的路徑一樣看不見。
 - **張力：拒絕不等於安全**。agent 自己的安全機制會在危險步驟停下，對使用者是好事，但對審查者來說，「沒跑完」不能當成「沒問題」。這和用 agent 自評當驗收證據的問題同類。
 
-## 勿引用（2026-11-19 核對）
+## 勿引用（2026-12-24 核對）
 
 - 「Zenity 在數千個 skill 中找到 100 個惡意 skill」：只見於演講口述與轉述，Zenity 自家新聞稿寫「數十個」。要引用改寫成「Zenity 稱找到數十個」。
-- 「PyPI 在一兩小時內下架了惡意套件」：Zenity 原文只說被標記為惡意，沒說下架。
+- 「PyPI 在一兩小時內下架了惡意套件」：Zenity 原文只說被標記為惡意，沒說下架。可以說的是「兩個套件現已不在 PyPI」，移除時間不明。
 - 「1.7M 人受害／1.7M 次執行」：只是 skills.sh 顯示的累計安裝數。

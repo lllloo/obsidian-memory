@@ -2,7 +2,8 @@
 title: Kevin Hou 用 artifact 與 Agent Manager 審 agent 的長任務
 description: Antigravity 上市當週的產品說明：編輯器、瀏覽器與 Agent Manager 三個介面，以計畫、walkthrough 與錄影取代逐則讀對話
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/HN-F-OQe6j0-defying-gravity
 published: 2025-12-03
 parent: "[[wiki/01.index]]"
@@ -38,7 +39,7 @@ Editor 與 Agent Manager 用 Command + E 切換，他說不到 100 毫秒（[3:0
 
 ## 瀏覽器的兩個用途
 
-第一是取脈絡：bug 儀表板、實驗結果、文件這類機構知識放在瀏覽器裡，agent 讀得到才知道團隊怎麼做事（[8:22](https://www.youtube.com/watch?v=HN-F-OQe6j0&t=502s)）。Hou 當時的說法是沿用一般 Chrome 的登入狀態；閱讀頁的編輯補充指出，後來的官方文件寫的是獨立的 Chrome profile，原 profile 的 cookie 與登入不共用，以官方文件為準。
+第一是取脈絡：bug 儀表板、實驗結果、文件這類機構知識放在瀏覽器裡，agent 讀得到才知道團隊怎麼做事（[8:22](https://www.youtube.com/watch?v=HN-F-OQe6j0&t=502s)）。Hou 當時的說法是沿用一般 Chrome 的登入狀態；閱讀頁的編輯補充指出，後來的官方文件寫的是獨立的 Chrome profile，原 profile 的 cookie 與登入不共用，以官方文件為準。**已被取代（2026-12-24）**：現在依介面而定。Antigravity IDE 與 CLI 的 `/browser` 會直接接上你正在用的 Chrome，共用 cookie 與登入狀態，所以要先用允許清單限制它能去的網站；只有 Antigravity App 的內建瀏覽器使用與 Chrome 分開的 profile（免費或未受管的 Workspace 帳號除外，它們也走 Chrome）（[官方文件](https://antigravity.google/docs/ide/separate-chrome-profile)，未實測）。
 
 第二是驗證。航班查詢的示範中，agent 輸入航班編號、看結果卡片，交回 diff 加一段螢幕錄影。同一段錄影有兩個讀者：人拿它審查，有影像能力的模型拿它決定下一步要改什麼。閱讀頁提醒，錄影只證明那幾個互動發生過，不保證應用程式其他行為正確。
 
@@ -49,7 +50,7 @@ Editor 與 Agent Manager 用 Command + E 切換，他說不到 100 毫秒（[3:0
 一件較大的任務會依序產生：
 
 1. **實作計畫**：Markdown，像 PRD，列出待釐清的問題；示範中是動工前先回答三個問題（[15:17](https://www.youtube.com/watch?v=HN-F-OQe6j0&t=917s)）。
-2. **要不要直接做**：沒有未決問題時模型可以自己往下做，需求不清或重構中途有新發現就回頭問。
+2. **要不要直接做**：沒有未決問題時模型可以自己往下做，需求不清或重構中途有新發現就回頭問。這是演講當時的設計；2026-12-24 的[官方文件](https://antigravity.google/docs/artifact-review/)寫明，用 `/plan` 要求計畫時 agent 一律停下等人批准，審查政策設成 Always Proceed 也一樣，想讓長任務寫完計畫直接往下做，要在提示裡明講。
 3. **任務清單與架構圖**：人看清單追進度，不必讀對話。
 4. **Walkthrough**：像 PR 描述，說明改了什麼，並附能運作的證據。
 
@@ -71,5 +72,6 @@ artifact 也有讀者的問題：要不要給 sub-agent、給其他對話、存�
 - 「Antigravity 會是市場上最先進的產品」是他的預測，依據只有內部自用，勿引用為事實。
 - 上市當週容量就不夠，他在台上為此道歉（[5:23](https://www.youtube.com/watch?v=HN-F-OQe6j0&t=323s)）。
 - 2025 年的演講，以下類別可能已過時：模型與影像模型的名稱與版本、瀏覽器登入與 profile 的行為、容量與配額、Agent Manager 的版面與 artifact 種類。
+- **現況（2026-12-24）**：三個介面合在一個 IDE 的產品形態已經改變。[2026-05-19 的 Antigravity 2.0](https://antigravity.google/blog/introducing-google-antigravity-2) 把 Agent Manager 的概念做成獨立桌面 App，裡面沒有 IDE，對話改依 project 而非 repo 分組。想要 Hou 說的一對多審查介面，現在裝 Antigravity App；要編輯器才裝 Antigravity IDE。官方當時說會把 Agent Manager 從 IDE 移除，查不到是否已完成。
 
 約一年後同一產品團隊的 Ishaan Dey 談 Agent Manager 改版，方向是只顯示最新活動的意義、簡化周邊介面，可視為 Hou「退一步看被委派的工作」這條線的延伸，見 [[Ishaan-Dey-模型變強後重新檢查產品限制]]。使用者端的經驗見 [[Ivan-Leo-把反覆糾正變成檢查與工具]]：他要求 agent 在 PR 嵌入改前改後的錄影，和這場的 walkthrough 是同一種證據，差別是由使用者在動手前指定。跨場對照見 [[AI-Engineer-演講精華-團隊實務與開發工具]]。

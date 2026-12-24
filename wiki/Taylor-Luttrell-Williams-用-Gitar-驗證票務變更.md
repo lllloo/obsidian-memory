@@ -2,7 +2,8 @@
 title: Taylor Luttrell-Williams 用 Gitar 驗證票務變更
 description: 用轉票後退款、強制加價與重複掃碼三個 PR，區分審查要找的問題、能重跑的測試和合併權限
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/d9EXwn1Eshs-hands-on-gitar-ai-code-verification-agent
 published: 2026-12-17
 parent: "[[wiki/01.index]]"
@@ -34,7 +35,9 @@ tags:
 
 1. **找問題。** 在 `.gitar/review/` 寫入票價要求，讓 reviewer 有標準可比。在 `.gitar/rules/` 另設事件觸發的留言動作。儀表板顯示執行一次規則，只能證明有動作。
 2. **改分支。** 在單一發現下回覆 `gitar fix`，或在第三個練習授權該 PR 自動套用修補。回來檢查修補 commit 改了什麼，尤其注意是否只把失敗測試改綠。
-3. **合併。** [36:24](https://www.youtube.com/watch?v=d9EXwn1Eshs&t=2184s) 分開開啟自動套用與自動合併。練習還仰賴 Gitar 的自動核准權限、GitHub 允許自動合併，以及目標分支將 `test` 列為必要檢查。畫面中 Gitar 自己的檢查通過時，必要測試仍可失敗。
+3. **合併。** [36:24](https://www.youtube.com/watch?v=d9EXwn1Eshs&t=2184s) 分開開啟自動套用與自動合併。練習還仰賴 Gitar 的自動核准權限、GitHub 允許自動合併，以及目標分支將 `test` 列為必要檢查。畫面中 Gitar 自己的檢查通過時，必要測試仍可失敗。必要檢查不能省：Gitar 的合併條件[不能引用 CI 狀態](https://docs.gitar.ai/features/code-review/auto-merge)，寫「測試要綠」會直接當成已滿足，自動核准也不看 CI 結果，測試沒過只能靠 GitHub 的規則擋下（官方文件一手、未實測）。
+
+**方案門檻。** 依 2026-12-24 的[定價頁](https://www.sonarsource.com/plans-and-pricing/gitar/)，審查與手動 `gitar fix` 用 Core 即可；自動核准、自動修到 CI 通過、自訂檢查要 Pro，所以試用期過後，第三個練習在 Core 上不能照跑。採 OSI 授權的非商業公開專案可免費使用 Pro 功能。
 
 **證據限制。** 講者在等待時展示過去的結果，也在第三次送出指令後先往下講。勿把範例流程當成現場三個 PR 都自動修好並合併的紀錄，更不能據此推估工具檢出率。值得留下的是「收票人還能不能進場」這種可重跑的問題。
 

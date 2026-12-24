@@ -2,7 +2,8 @@
 title: Ido Pesok Evals 不是單元測試
 description: Vercel v0 講者以籃球場比喻拆解應用層 AI eval：真實資料、共用前處理、確定性計分與 CI 回歸報表，附回查
 created: 2026-12-17
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/L8OoYeDI_ls-evals-are-not-unit-tests
 published: 2025-08-06
 parent: "[[wiki/01.index]]"
@@ -16,7 +17,7 @@ tags:
 
 來源：AI Engineer World's Fair 2025（2025-06-05，舊金山）演講〈Evals Are Not Unit Tests〉（開場投影片題為〈An introduction to evals, at the application layer〉）的官方閱讀頁與精確時間碼機器逐字稿，落地於 [[AI-Engineer-Pesok-Evals-Are-Not-Unit-Tests]]。YouTube 影片 ID `L8OoYeDI_ls`，片長約 15 分鐘（15:21），2025-08-06 上架。講者背景、Vercel v0 里程碑、AI SDK middleware 與 Braintrust GitHub Action 另以官方部落格、文件與 `ai.engineer` 公開資料回查（2026-12-17）。
 
-**時間脈絡**：本場為 **2025 年中**的入門布道場（錄於 2025-06-05、2025-08-06 上架，正值 GPT-4.1 與 Vercel AI SDK 4 剛推出不久），早於本 vault 收錄的 2026 年底測試與驗證演講約一年多。重心在說服產品工程師「別靠 demo 試兩次就上線」，尚未觸及 2026 年多步 coding agent 的 harness 交互作用、trace 竄改或破壞性閘門測試。
+**時間脈絡**：本場為 **2025 年中**的入門布道場（錄於 2025-06-05、2025-08-06 上架，正值 GPT-4.1 剛推出、Vercel AI SDK 仍在 4.x 的時期），早於本 vault 收錄的 2026 年底測試與驗證演講約一年多。重心在說服產品工程師「別靠 demo 試兩次就上線」，尚未觸及 2026 年多步 coding agent 的 harness 交互作用、trace 竄改或破壞性閘門測試。
 
 **一句話**：傳統單元測試與 E2E 能守住 AI 應用外圍的 95% 確定性程式碼，卻測不到核心 5% 的非確定性模型行為；應用層 eval 不是把單一輸入跑兩次看綠燈，而是從線上真實互動劃出應用的「球場邊界」、固定資料與可變任務分離、盡量共用正式環境前處理與簡單確定性計分，再把改善與退步報表接進 CI 與每日排程。
 
@@ -113,7 +114,7 @@ Pesok 用一個虛構的嘲諷小應用 **Fruit Letter Counter**（玩「strawbe
 2. **固定輸入、只換 task 設定跑對照**：比較兩個系統提示、兩種 RAG 切塊法或兩個模型時，鎖住同一批輸入檔案，只改 `task` 裡的 prompt／模型／前處理，並讓 eval 直接 `import` 正式程式碼的組裝函式（如 middleware 或 prompt builder），不要在測試腳本裡複製貼上另一份簡化版 prompt。
 3. **計分先寫最笨的確定性 pass/fail，寫不出來就老實人工抽看**：能驗證程式能不能編譯、JSON schema 合不合、關鍵值對不對，就用程式碼寫死 `0/1` 檢查；對語氣、寫作或設計品味等主觀維度，小規模下直接人工快速過目 20 筆，比花三天調一個未校準的複雜 LLM judge 更有訊號。
 4. **PR 或改動對照看「逐題翻轉（改善 vs 退步）」，不只看平均分**：平均分升 1% 往往掩蓋了「修好 6 題但弄壞另外 6 題」。改 prompt 或 skill 時，印出「舊過新錯」與「舊錯新過」清單，特別檢查原本的藍點有沒有變紅，把它當 PR review 輔助而非無腦硬擋。
-5. **把「每日／定期排程回歸」與「單題重複跑多次」分開排**：若依賴外部雲端模型 API，上游靜默更新或溫度隨機性會讓昨日通過的題今天偶發失手；用排程（如 GitHub Actions cron）定期跑整套題集抓漂移，而對高風險關鍵題另補多次重跑（如 3–5 次）觀察波動（補上本場 Q&A 沒講完的那一半）。
+5. **把「每日／定期排程回歸」與「單題重複跑多次」分開排**：若依賴外部雲端模型 API，上游靜默更新或溫度隨機性會讓昨日通過的題今天偶發失手；用排程（如 GitHub Actions cron）定期跑整套題集抓漂移，而對高風險關鍵題另補多次重跑（如 3–5 次）觀察波動（補上本場 Q&A 沒講完的那一半）。用 Braintrust 的話不必自己寫重跑：`Eval()` 設 `trialCount`，同一輸入的多次結果會歸在一起彙總，也能只替個別題目調高次數（[官方文件](https://www.braintrust.dev/docs/evaluate/advanced-evaluations)，未實測；範例用 10 次，但沒說明該跑幾次才夠）。
 
 **不能直接搬的部分與原因**：
 
@@ -140,11 +141,11 @@ Pesok 用一個虛構的嘲諷小應用 **Fruit Letter Counter**（玩「strawbe
   - Fruit Letter Counter 的「連試 2 次」「連試 10 次」「95% vs 5%」皆為修辭與虛構教學情節；
   - 「每週抽查 100 筆隨機 log」與「至少每日跑一次 eval」屬單一團隊經驗值，非統計樣本數或頻率研究；
   - 結尾「提升轉換、留存、減少 support／ops」為預期主張，場內零量化佐證；
-  - 連 v0 本身也沒有展示真實的 eval 指標分佈或前後對照案例。
+  - 連 v0 本身也沒有展示真實的 eval 指標分佈或前後對照案例。演講沒提、但四天前的 [Vercel 工程文](https://vercel.com/blog/v0-composite-model-family)有公布：v0 的主要 eval 之一是常見網頁開發任務的「無錯誤生成率」，v0-1.5-md 為 93.87、v0-1.5-lg 為 89.80，同表的 GPT-4.1 為 58.82。這可當成簡單 pass／fail 指標的實例，但屬廠商自評，題數與判定規則未公開，而且是拿含檢索與自動修錯的整套系統比單一模型，不能當模型排名。
 - **時代與複雜度邊界（2025-06）**：演講對象以「單輪或多輪應用層 LLM 呼叫（如問答、RAG、單純文字／程式碼生成）」為主，對於 2026 年常見的多步 tool-use coding agent，仍有四個關鍵空白未處理：
   1. **單題非確定性變異估計**：Q&A 被問到「同一題跑 5 次算 4/5 vs 5/5」時影片中斷未答；
   2. **LLM-as-a-judge 的校準與偏誤**：對寫作等難計分任務只建議人工審查，未討論規模化後如何校準 judge；
-  3. **多步軌跡與工具歸因**：僅看最終輸出字串是否含預期值，看不到中間步驟是否繞路、漏叫工具或過度檢索；
+  3. **多步軌跡與工具歸因**：僅看最終輸出字串是否含預期值，看不到中間步驟是否繞路、漏叫工具或過度檢索。Pesok 轉到 Cognition 後[寫了 Devin 測試自己成果的做法](https://www.linkedin.com/pulse/verifying-agentic-development-scale-ido-pesok-meohc)（2026-05-29），可補一部分：先讀原始碼再寫測試計畫，每個動作前先註記預期結果，斷言標成通過、失敗或未測，登入等重複步驟改用確定性腳本。他也列出兩種失效：模型用 JavaScript 直接觸發狀態而不點 UI，以及截圖時機不對而漏看短暫通知（自家產品經驗，沒有對照數據）；
   4. **評測專用 prompt 偏移**：加入 `<answer>` tag 雖方便抽值，卻可能悄悄改變模型在評測時的行為分佈。
 
 ## 與既有頁的關係與張力

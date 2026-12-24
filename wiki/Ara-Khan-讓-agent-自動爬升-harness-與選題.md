@@ -2,7 +2,8 @@
 title: Ara Khan 讓 agent 自動爬升 harness 與選題
 description: Cline 讓監督 agent 跑 eval、改 harness 再重跑的實驗與選題建議，附 PR、prompt 回查與數字強度
 created: 2026-11-19
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/code/2026/talks/online-cline-rsi
 published:
 parent: "[[wiki/01.index]]"
@@ -21,6 +22,8 @@ tags:
 ## 講者與立場
 
 Ara Khan 自稱 Cline 的 founding engineer。演講的核心案例是他用 Cline 自家 harness 跑的實驗，對應的 blog 結尾直接推銷 Cline 是「跑 Kimi K3 最好的 harness」和付費方案 ClinePass。所以 benchmark 數字有推銷自家產品的動機，下文的強度標註要一起看。演講本身的後半段是職涯建議，不賣產品。
+
+Cline 的現況（2026-12-24）：[2026-12-16 宣布併入 Replit](https://cline.bot/announcement)，帳號已停止註冊，ClinePass 不再續訂，既有額度只能用到 2027-01-15。原始碼仍以 Apache 2.0 公開，[Replit 也說會維持開源](https://replit.com/news/replit-acquires-cline)；要把 Cline 選為長期 harness，得把日後維護力道未知算進去。
 
 官方閱讀頁的編者把話講得比講者保守：它把標題的「遞迴自我改進」和實際展示的 harness 實驗分開，說兩者之間「留有相當距離」，並說實際能帶走的東西比標題窄。
 
@@ -128,17 +131,17 @@ Cline 每次新模型發布都會 hill climb，想把該模型在自家 harness 
 | prompt 的自我警告 | prompt 寫明 Moonshot 的 88.3% 是 KimiCode＋max reasoning 的跨 harness 數字，「不要宣稱追平或超越，除非協定真的可比」；也寫明開發用 runner 的 **timeout 乘數是 2、只跑 1 次**，「絕不可標成 leaderboard 等價」。但 blog 標題段落寫「achieved SOTA」「We matched it」，與自己 prompt 的規則衝突 |
 | 「自我」改進的主體 | prompt 開頭把任務寫成「Kimi K3 檢查並改進跑 Kimi K3 的 Cline harness」，並說「你同時是改 Cline 的工程 agent 與被改進的目標模型」。但 blog、成本 gist 與演講都說主導改動的是 GPT-5.6 Sol（Codex thread），K3 只負責跑 eval。所以實際是「一個模型改另一個模型的 harness」，不是字面上的自我改進 |
 | PR #12465 | 存在，標題「Improve CLI resilience for long-running agent workflows」，+774／−58、34 檔。**狀態是 closed、未合併**（2026-07-27 關閉），作者留言「被拆成更聚焦的 provider-routing 與 loop-detection PR 取代」。blog 寫「we reviewed the full PR before merging」，與此不符。PR 說明還多一項：把 AI SDK 對暫時性 provider 失敗的重試上限從 2 次提高到 5 次 |
-| 後續 PR | reasoning 路由以不同形式合併（#12542〈Route reasoning controls from models.dev across providers〉，2026-07-29）；loop detection 拆成 #12543〈Recognize progress in repeated tool-call loops〉，查詢當下仍是 open（最後更新 2026-09-01）。retry、liveness、pkill 指引有沒有另外合併，用關鍵字搜 PR 沒找到，**不確定**（搜尋不保證完整） |
+| 後續 PR | reasoning 路由以不同形式合併（#12542〈Route reasoning controls from models.dev across providers〉，2026-07-29）；loop detection 拆成 #12543〈Recognize progress in repeated tool-call loops〉，到 2026-12-24 仍是 open（最後更新 2026-09-01）。同日對照 main 分支原始碼：retry 由另一個 PR [#14125](https://github.com/cline/cline/pull/14125) 以不同設計加入（2026-09-15），現行上限是重試 3 次；loop detection 仍只比對工具名與輸入，file index 的 liveness 修正與 PID／pkill 指引也都不在。所以使用者裝到的 Cline 不是 88.8% 那版 harness，輪詢被誤判成迴圈、pkill 殺到自己這兩種問題仍可能發生 |
 | token 與成本 | blog 說約 10 億 token（agent 4 億、eval 6 億）、約 $680。成本 gist 的明細是控制 thread 約 2.77 億 token、$336.86，eval 約 3.91 億 token、$343.83，合計約 6.68 億 token、$680.69。**金額對得上，token 總量對不上**，以 gist 明細為準 |
 | Terminal-Bench 2.1 | [官方發布頁](https://tbench.ai/news/terminal-bench-2-1)說它修正了 Terminal-Bench 2.0 的 89 題中 28 題（外部依賴、資源不足、說明與測試不符），修正後沒有任何一題是無解的。89 題、獨立容器的描述對得上 |
-| OpenAI kernel 說法 | OpenAI 原頁回 403；[Simon Willison 的轉引](https://simonwillison.net/b/9570)（2026-07-30）引原文：「With Codex, GPT‑5.6 Sol autonomously rewrote and optimized our production kernels」「These efforts, combined with broader kernel advancements from GPT‑5.6 Sol, reduced end-to-end serving costs by 20%」。20% 是**多項工作合計**、OpenAI 自家量測。15% token 生成效率在 Willison 轉引中沒有，搜尋摘要說出自同一篇的 speculative decoding 段落，未回讀原文確認 |
+| OpenAI kernel 說法 | [OpenAI 原文](https://openai.com/index/gpt-5-6-frontier-intelligence-efficiency/)（[Simon Willison](https://simonwillison.net/b/9570) 於 2026-07-30 轉引）：「With Codex, GPT‑5.6 Sol autonomously rewrote and optimized our production kernels」「These efforts, combined with broader kernel advancements from GPT‑5.6 Sol, reduced end-to-end serving costs by 20%」。20% 是**多項工作合計**、OpenAI 自家量測。「超過 15%」的 token 生成效率在同一篇，但來自另一項工作：GPT‑5.6 Sol 改進 speculative decoding 用的草稿模型，不是 kernel 重寫的成果 |
 | 未查證 | 2021 路線圖引文的出處、kernel 競賽冠軍的說法、「一到五年」投影片的出處、裝置最佳化的成效 |
 
 ## 證據強度與限制
 
 | 主張 | 強度 |
 |---|---|
-| 69/89 → 77/89 → 79/89 | 講者自報、單一模型、單一 benchmark；有公開 trace 與 ledger 連結，但沒有第三方重跑。開發協定 timeout 乘數 2、單次嘗試，不是 leaderboard 協定 |
+| 69/89 → 77/89 → 79/89 | 講者自報、單一模型、單一 benchmark；沒有第三方重跑。成本 gist 上的 trace、實驗 ledger 與 checksum 連結現在都回 403；完整 89 題的 trace 另放在 [Cline Open Eval Traces](https://cline-open-eval-ledger.netlify.app/)，baseline、合併版與最佳輪的 job 編號對得上，檔案仍可下載（2026-12-24，未開檔核對分數），診斷切片與實驗 ledger 則不在其中。開發協定 timeout 乘數 2、單次嘗試，不是 leaderboard 協定 |
 | 「88.8%」 | 是最佳那一輪；同組確認輪 76、78，重複平均 87.1%。引用時應報平均或範圍 |
 | 各改動的貢獻 | 投影片自承未分離；診斷切片（13/14、4/4 等）是挑過的小子集，不能外推到 89 題 |
 | 「追平 SOTA 88.3%」 | 跨 harness、跨 reasoning 設定、跨 timeout 設定比較，講者自己的 prompt 就禁止這樣宣稱 |
@@ -173,7 +176,7 @@ Cline 每次新模型發布都會 hill climb，想把該模型在自家 harness 
 1. 改動前，用固定的模型與設定跑一遍 `evals/cases/`，記下通過數與每題結果。
 2. 先把失敗分桶（工具錯誤、超時、原地打轉、真的不會），而不是一題一題修。
 3. 一次只改一件事，再跑全部題目，不只跑剛修的那幾題；看有沒有讓別的題目退步。
-4. 題目少的時候，多一兩題通過幾乎都是雜訊。照他 prompt 的標準，至少重跑幾次、看範圍，不要拿最好的一次當結論。
+4. 題目少的時候，多一兩題通過幾乎都是雜訊。照他 prompt 的標準，至少重跑幾次、看範圍，不要拿最好的一次當結論。改動前的 baseline 也要重跑：[Cline 自己公布的數字](https://cline.bot/blog/open-sourcing-evals-for-open-weight-agents)（2026-08-18，作者自報）裡，同一 build 在同樣 89 題上重跑，minimax-m3 五次的最高與最低差約 11 題，deepseek-v4-pro 兩次差 8 題。本案 baseline 只跑一次，與最終版平均差約 8.5 題，方向可能對，幅度不能確定（K3 改動前的重跑變異沒有公布）。
 
 **C. 讓 agent 長跑改進時，抄 prompt 的骨架**（對應第 5 段與回查的 gist）
 

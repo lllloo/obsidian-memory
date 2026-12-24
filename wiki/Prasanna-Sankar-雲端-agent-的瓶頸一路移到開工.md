@@ -3,6 +3,7 @@ title: Prasanna Sankar 雲端 agent 的瓶頸一路移到開工
 description: Vorflux 的 Sankar 依序拆解雲端 agent 從環境到 merge 的六個瓶頸，再談人成為專案經理後改由常駐 Autobot 自己開工，附回查
 created: 2026-11-19
 updated: 2026-12-24
+verified: 2026-12-24
 source: https://www.ai.engineer/talks/TlOAhw9t5DA-merge-is-bottleneck
 published: 2026-11-10
 parent: "[[wiki/01.index]]"
@@ -113,6 +114,7 @@ tags:
 
 - 最新一輪模型訓練聚焦 orchestration：主 agent 規劃與追蹤，重活交給 subagent。他認為多數 frontier 模型都能解好定義清楚的任務，產出難分高下；再上一層是「經理」，也就是開 session、追 session 的 agent。
 - 成本：多數團隊直接帶自己的 Claude Code 或 Codex 訂閱；API 用量大的團隊可以把**規格清楚的工作派給開源模型**，frontier 模型留給判斷與溝通。
+  - 帶訂閱有兩個前提要先算進去（2026-12-24 查到的現況，官方文件一手、未實測）。第一，訂閱只抵 token，[機器時數仍扣 Vorflux 點數](https://vorflux.com/docs/billing-credits)。第二，[Anthropic 條款](https://code.claude.com/docs/en/legal-and-compliance)不允許第三方開發者代使用者用 Free／Pro／Max／Ultra 方案的憑證轉送請求，但允許使用者在平台代管的未修改 Claude Code 上自行登入；Vorflux 查到的文件沒寫明它的接法屬於哪一種，採用前應向廠商確認。
 - 「我們做的是一個在你設的限制內決定下一步做什麼、而且說明理由的 agent。」
 
 ### 14. 願景與收尾（17:39–19:54）
@@ -127,7 +129,7 @@ tags:
 這場的六個瓶頸是「團隊加雲端產品」的版本。個人能搬的是**找瓶頸的方法**和其中幾個具體做法，平台本身不能搬。
 
 1. **先 profiling 自己，不要先加工具**。連續幾天，每次被 agent 拉回來就記一筆：卡在哪一步（來回改計畫、要自己跑起來測、看 diff、rebase、想不起來還有什麼沒開工）。最常出現的那一項才是你的瓶頸。這和 [[Claude-Code-放手運行的安全與驗證]] 收尾建議的「觀察你還在哪一步被拉回迴圈」是同一招。
-2. **規劃多花 token、人只讀摘要**。在 plan mode 明確要求：「用多個 Explore subagent 平行調查 A、B、C 三塊，產出完整計畫，每個任務標 depends-on；另外給我 10 行以內的摘要。」Claude Code 官方文件確認 Explore 與 Plan 是唯讀的內建 subagent，可以平行開。完整計畫存成檔案，下一步讓 subagent 照相依圖做。
+2. **規劃多花 token、人只讀摘要**。在 plan mode 明確要求：「用多個 Explore subagent 平行調查 A、B、C 三塊，產出完整計畫，每個任務標 depends-on；另外給我 10 行以內的摘要。」Claude Code 內建的 Explore 與 Plan subagent 可以平行開；它們[拿不到 Edit、Write 工具，但仍有 Bash 與 MCP](https://code.claude.com/docs/en/sub-agents)，所以不是嚴格唯讀，沒把握時在 prompt 裡寫明不要改檔。完整計畫存成檔案，下一步讓 subagent 照相依圖做。
 3. **照相依圖分派**。沒有相依的任務各自開 subagent 或 worktree；有前置條件的等前面合進去再開。不要一開始就全部平行，否則會撞進 [[平行-agent-產出的合併與-review]] 講的衝突與 rebase 問題。
 4. **讓 agent 能在自己的環境把整個 app 跑起來**。本機就是寫一支一鍵啟動腳本（相依服務、seed data、測試帳號）；用 Claude Code 雲端 session 或 Codex cloud 時，把同樣的東西寫進環境的 setup script。secret 不要寫進 repo。
 5. **完成要附證據**。要求 agent 用 Playwright 之類跑過主要流程，附截圖或錄影；有 preview 部署就附連結讓你自己點。只有「測試通過」四個字不算。
@@ -149,10 +151,10 @@ tags:
 | Vorflux 在最新一期 YC | **成立**：YC 公司頁標示 Fall 2026 批次，創辦人列 Prasanna S | [YC 公司頁](https://www.ycombinator.com/companies/vorflux) |
 | 競程戰績（印度第一、TopCoder 第一、Code Jam 與 ICPC 世界決賽） | **部分佐證**：只找到二手資料稱他曾是 TopCoder 印度排名第一；Code Jam 與 ICPC 世界決賽未找到一手紀錄，**未核實** | 搜尋結果（Latka 個人頁、SingleStore 部落格），非一手 |
 | Opus 4.5 是約一年前的轉折 | **時間對得上**：Anthropic 公告日 2025-11-24。「從此 agent 能自己跑幾分鐘」是他的主觀感受 | [Anthropic 公告](https://www.anthropic.com/news/claude-opus-4-5) |
-| Autobot 有目標、預算、Slack 家頻道，有現成 bot 目錄；可每個角色選模型、帶 Claude／Codex 方案 | **成立**（產品頁）：官網寫「A goal and tools」「A budget（每日花費、每個任務指定模型）」「A home in Slack」，自建 Autobot 要設角色、Slack 頻道、觸發條件與**每週**預算；目錄有 on-call（Bolt）、CI（Sage）、PR 安全審查等；Harness 設定可分 Plan／Build／Review 各用一家模型並帶 Claude 或 Codex 方案 | [vorflux.com](https://vorflux.com/) |
-| Vorflux 的 merge queue 持續 rebase 並自動合併 | **未核實**：官網首頁只看得到 PR review 與「merge risk 評分」，沒有 merge queue；文件頁是前端動態載入，抓不到內容 | [vorflux.com](https://vorflux.com/) |
+| Autobot 有目標、預算、Slack 家頻道，有現成 bot 目錄；可每個角色選模型、帶 Claude／Codex 方案 | **成立**（產品頁）：官網寫「A goal and tools」「A budget（每日花費、每個任務指定模型）」「A home in Slack」，自建 Autobot 要設角色、Slack 頻道、觸發條件與**每週**預算；目錄有 on-call（Bolt）、CI（Sage）、PR 安全審查等；Harness 設定可分 Plan／Build／Review 各用一家模型並帶 Claude 或 Codex 方案。**已被取代（2026-12-24）**：預算與目錄已改版，現在有每日與每週兩種預算，18 種範本一律預設每天 100 美元、每週 1,000 美元，碰到上限就停，雇用時可先調低；角色人名也換過（例如 Sage 現在是產品分析師，不是 CI bot），找範本請看職能（[Autobots 文件](https://vorflux.com/docs/autobots)；官方文件一手，數字可能再變） | [vorflux.com](https://vorflux.com/) |
+| Vorflux 的 merge queue 持續 rebase 並自動合併 | **未核實**：官網首頁只看得到 PR review 與「merge risk 評分」，沒有 merge queue；文件頁是前端動態載入，抓不到內容。**已被取代（2026-12-24）**：功能成立，官方文件有專頁。它只處理 Vorflux session 自己開的 GitHub PR，逐筆 rebase 到最新 base、對 rebase 後的程式跑測試，通過才合併；衝突由 agent 處理，真的失敗就移出佇列等人修。要先在設定裡開啟（廠商文件，只證明功能與設計，不證明成效） | [Merge Queue 文件](https://vorflux.com/docs/merge-queue) |
 | （對照）GitHub merge queue 的機制 | 官方文件：不需要作者更新分支；每個排隊的 PR 和最新 base 及排在前面的 PR 組成 `merge_group` 暫時分支跑 CI，失敗就移出佇列並重建後面的暫時分支 | [GitHub Docs](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) |
-| （對照）Claude Code 能平行開唯讀探索 subagent、subagent 可指定不同模型 | **成立**：Explore、Plan 為內建唯讀 subagent，plan mode 會委派給 Plan；文件示範平行用多個 subagent 調查不同模組；subagent 可設 `model` 欄位；預設有同時執行數上限 | [Claude Code subagents 文件](https://code.claude.com/docs/en/sub-agents) |
+| （對照）Claude Code 能平行開探索 subagent、subagent 可指定不同模型 | **成立**：Explore、Plan 為內建 subagent，沒有 Edit／Write 工具但有 Bash 與 MCP，plan mode 期間可用 Plan 設計實作；文件示範平行用多個 subagent 調查不同模組；subagent 可設 `model` 欄位；預設有同時執行數上限 | [Claude Code subagents 文件](https://code.claude.com/docs/en/sub-agents) |
 
 ## 證據強度與限制
 
@@ -170,7 +172,7 @@ tags:
 
 - **廠商立場**：題目講瓶頸，內容是 Vorflux 1.0 到 2.0 的產品路線，每個瓶頸的解法都是自家功能。
 - **沒有任何結果指標**：題目是 merge，卻沒給 merge 時間、PR 量、revert 率、Autobot 開的 PR 被接受的比例。對照同屆 [[Walden-Yan-軟體工廠與給-agent-長期-job]] 至少給了 PR 數與工程師數（同樣自報）。
-- **merge queue 只講「持續 rebase」**：沒提 rebase 後要重跑測試、沒提語意衝突。文字上能合不代表行為沒壞。
+- **merge queue 只講「持續 rebase」**：沒提 rebase 後要重跑測試、沒提語意衝突。文字上能合不代表行為沒壞。這是演講沒講，不是產品沒做：[產品文件](https://vorflux.com/docs/merge-queue)寫明 rebase 後會重跑測試（2026-12-24 查），但測試沒涵蓋到的語意衝突仍擋不住。
 
 ### 勿引用
 

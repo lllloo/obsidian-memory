@@ -2,7 +2,8 @@
 title: Walden Yan 軟體工廠與給 agent 長期 job
 description: Cognition 的 Walden Yan 談內部軟體工廠：可本地重建的測試環境、證據式交付、從任務改給 agent 可量測的長期 job，附數字回查
 created: 2026-11-19
-updated: 2026-11-19
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/code/2026/talks/walden-yan
 published: 2026-11-13
 parent: "[[wiki/01.index]]"
@@ -106,7 +107,7 @@ Walden Yan 是 Cognition 共同創辦人兼產品長，Cognition 的產品是 De
 3. **交付附證據**：UI 改動要求 agent 用 Playwright 這類工具錄影或截圖，放進 PR 說明；先看預期行為再看影片。純後端改動附對最終提交跑的測試指令與退出碼。
 4. **讓環境定期從零重建**：個人沒有每小時重建的 VM 池，可用 CI 在預設分支上排程跑「從零起服務＋跑 smoke test」。失敗時再開 session 叫 agent 修。用 Devin 的話，產品本身就有 snapshot 定期重建與「每次 push 到預設分支就建置」的選項（見回查）。
 5. **定期回看執行紀錄找浪費**：每隔一段時間讓 agent 讀近期的 CI 時間、失敗紀錄和 session 紀錄，只產出「可以變成腳本或 lint 的重複動作」清單，由你挑要做哪幾條。這和 [[Matt-Pocock-的-PR-瓶頸解法]] 的 `retro` 是同一件事。
-6. **把任務改寫成 job 檔**：對真的能量化的目標（測試時間、bundle 大小、某 API 的 p99），寫一份目標檔：指標與量測指令、目前基準值、目標值、每輪最多改什麼、何時停、何時要找人。目標檔的寫法見 [[長跑-Agent-的目標定義與計畫工具]]。
+6. **把任務改寫成 job 檔**：對真的能量化的目標（測試時間、bundle 大小、某 API 的 p99），寫一份目標檔：指標與量測指令、目前基準值、目標值、每輪最多改什麼、何時停、何時要找人。目標檔的寫法見 [[長跑-Agent-的目標定義與計畫工具]]。演講沒提預算，但也該寫進去：Cognition 在 2026-12-14 推出的 [Outcomes and Budgets](https://devin.ai/blog/outcomes-and-budgets) 讓一個 Devin Bot 負責一個指標，預算經管理員核准才動手改善，用完就暫停；官方理由是沒有預算的 Bot 不是開完第一個 PR 就停，就是一直燒用量。Max 與 Teams 方案可用，Enterprise 仍是 private beta（[官方文件](https://docs.devin.ai/work-with-devin/bots/outcomes)，未實測；公告中的成效數字為廠商自報）。
 
 **不能直接搬的部分與原因**：
 
@@ -119,7 +120,7 @@ Walden Yan 是 Cognition 共同創辦人兼產品長，Cognition 的產品是 De
 
 | 演講說法 | 回查結果 | 依據 |
 |---|---|---|
-| merged PR 一年 40 倍 | **無法核對**：沒有公開基準值。旁證是 2026-02 的文章說前一週合併 659 個 Devin PR（2025 年最好的一週是 154），2026-11 的 Bots 文說 Cognition 每週合併超過 2,000 個 PR，方向一致 | [How Cognition Uses Devin to Build Devin](https://cognition.com/blog/how-cognition-uses-devin-to-build-devin)、[Introducing Devin Bots](https://devin.ai/blog/introducing-devin-bots) |
+| merged PR 一年 40 倍 | **無法核對**：沒有公開基準值。旁證是 2026-02 的文章說前一週合併 659 個 Devin PR（2025 年最好的一週是 154），2026-11 的 Bots 文說 Cognition 每週合併超過 2,000 個 PR，方向一致。但拿 154 當基準只有約 13 倍（自行換算；154 只計 Devin PR、2,000 是下限，口徑不同），所以能佐證的是大幅成長，不是 40 倍這個數字 | [How Cognition Uses Devin to Build Devin](https://cognition.com/blog/how-cognition-uses-devin-to-build-devin)、[Introducing Devin Bots](https://devin.ai/blog/introducing-devin-bots) |
 | Android 44 天做出可用 app | **對得上**：Bots 文說 Android Bot 於 2026-09-28 建立，44 天後合併 1,134 個 PR、約 34 萬行 Kotlin、2,841 個截圖測試、關閉 1,217 張 ticket，已在 Google Play 開放測試 | Bots 文 |
 | 多數天沒有任何人類訊息 | **說過頭**：Bots 文是 44 天共 183 則訊息，其中 22 天零訊息，剛好一半，不是多數 | Bots 文 |
 | 那些天每天合併 40–50 個 PR | **只能當高峰值**：1,134 ÷ 44 平均每天約 26 個 | Bots 文，自行換算 |
@@ -140,7 +141,7 @@ Walden Yan 是 Cognition 共同創辦人兼產品長，Cognition 的產品是 De
 ## 與既有頁的關係與張力
 
 - **和 Lauren Tan 互補**：[[Lauren-Tan-把糾正寫進程式庫]] 主張先穩內圈（程式庫、lint、驗證）再自動化外圈；Yan 講的幾乎都是外圈（環境、Slack 交付、長期 job），內圈只帶過「agent 自己維護測試 skill」。兩人在「review 縮成看證據」上一致。照 Tan 的順序，Yan 的做法應排在內圈穩定之後。
-- **和自己的舊主張有張力**：[[Context-優先與多-agent-的適用邊界]] 記錄 Yan 2025 年主張單執行緒 agent，後來修正成「寫入保持單執行緒、額外 agent 只給建議」。本場的「pod 配一群 agent」和 Devin Bots「一個 Bot 帶多個 Devin 平行做事、各自開 PR」看起來是多個寫入者並行。可能的解讀是每個子 session 寫的是不重疊的 PR，由 Bot 收斂決策；但演講沒有說明怎麼避免衝突，這點是推論，未查證。
+- **和自己的舊主張有張力**：[[Context-優先與多-agent-的適用邊界]] 記錄 Yan 2025 年主張單執行緒 agent，後來修正成「寫入保持單執行緒、額外 agent 只給建議」。本場的「pod 配一群 agent」和 Devin Bots「一個 Bot 帶多個 Devin 平行做事、各自開 PR」看起來是多個寫入者並行。可能的解讀是每個子 session 寫的是不重疊的 PR，由 Bot 收斂決策；演講沒有說明怎麼避免衝突，官方文件則給了部分答案：[managed Devins](https://docs.devin.ai/work-with-devin/advanced-capabilities) 各在獨立 VM 平行工作，由協調者 session 切分工作、解決衝突、彙整結果，範例也要求先分成互不衝突的工作包。Yan 那篇[修正立場的文章](https://cognition.com/blog/multi-agents-working)（2026-04）同樣把「manager 拆工、子 agent 執行、manager 彙整」列為可行形態，不看好 agent 彼此自由協商的 swarm。兩處都沒有給衝突率或品質數據。
 - **和 DORA 的觀測方向相反**：[[AI-產碼加速下的-review-瓶頸]] 記錄 DORA 大樣本觀察到 AI 採用同時關聯 throughput 上升與 instability 上升。Yan 說品質不變或更好，但沒給 instability 類指標，兩者無法直接比較。
 - **長期 job 的寫法**：Yan 只給方向（指標、alert、週報），沒給目標檔格式；[[長跑-Agent-的目標定義與計畫工具]] 補的是驗收判準與停止條件怎麼寫，且提醒這些機制都沒有效果實證。
 - **同屆的反面聲音**：[[AI-Engineer-演講精華-AI-工作流程]] 記錄 Willison 認為能力越強工作越累、持續追求目標本身有風險，Almeida 認為示範表現好不代表適合無人值守，都和 Yan 的方向相反。

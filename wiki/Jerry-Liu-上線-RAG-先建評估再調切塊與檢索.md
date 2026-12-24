@@ -2,7 +2,7 @@
 title: Jerry Liu 上線 RAG 先建評估再調切塊與檢索
 description: 2023 年的 RAG 上線指南：先分開評檢索與整條管線，再依序試切塊、中繼資料過濾、small-to-big，最後才考慮 agent 與微調
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 source: https://ai.engineer/talks/TRjq7t2Ms5I-production-ready-rag
 published: 2023-11-16
 parent: "[[wiki/01.index]]"
@@ -64,7 +64,7 @@ Liu 的原話是 "before you actually try any of these techniques, you need to b
 微調有兩個對象（[16:13](https://www.youtube.com/watch?v=TRjq7t2Ms5I&t=973s)）：
 
 - **Embedding**：用 LLM 從 chunk 產生合成查詢當訓練資料。只微調模型上面的 adapter 時不需要 base model 的權重；只調查詢這一側，就不必重建整個文件索引。
-- **LLM**：用較大的模型（當時舉 GPT-4）產生合成資料，蒸餾進較弱的模型（當時舉 3.5 Turbo），改善推理、長回答與結構化輸出。Liu 說這是他們正在探索的方向。
+- **LLM**：用較大的模型（當時舉 GPT-4）產生合成資料，蒸餾進較弱的模型（當時舉 3.5 Turbo），改善推理、長回答與結構化輸出。Liu 說這是他們正在探索的方向。2026-12-24 查到的現況是這條路在 OpenAI 上已走不通：[自助微調 API 與後台在 2026-12-15 關閉](https://developers.openai.com/api/docs/deprecations.md)，`gpt-3.5-turbo` 與 `gpt-4` 也已在 2026-10-23 停用；既有微調模型只能用到基底模型停用為止（官方文件一手，其他供應商未查）。
 
 ## 強度與限制
 
@@ -72,6 +72,7 @@ Liu 的原話是 "before you actually try any of these techniques, you need to b
 - hit rate 兩個數字來自自家投影片，沒有交代資料集與樣本數；chunk size 與 reranking 的結論是口頭轉述 workshop 結果；AMOC 是單一例子。
 - multi-document agent 與 LLM 蒸餾都是講者自己說的探索中方向，沒有成效數據。
 - **可能已過時**：點名的模型與其強弱排序、向量資料庫內建功能、「約五行程式」的 API、agent 能同時使用的工具數量上限、lost in the middle 的嚴重程度，都是 2023 年的狀態。評估先行與分段量測的順序較不受版本影響。
+  - 「約五行程式」的 API 還在，但 LlamaIndex 的 OpenAI 整合[預設模型仍是 `gpt-3.5-turbo`](https://github.com/run-llama/llama_index/blob/main/llama-index-integrations/llms/llama-index-llms-openai/llama_index/llms/openai/base.py)，而 OpenAI 已停用它。照最短範例跑，合成回答時應會失敗，要先把 `Settings.llm` 設成仍在服務的模型（2026-12-24 讀原始碼，由兩份一手資料推論、未實跑）。
 - 閱讀頁第 05 節把 LLM 微調那段的時間戳標在 4:55，逐字稿實際在 17:33 之後；引用時以逐字稿為準。
 
 隔年同一位講者把這套管線稱為起點，往 agent 延伸，見 [[Jerry-Liu-知識助理從-RAG-走向-agent-服務]]；2026 年那場 [[Jerry-Liu-先快速解析再挑頁做視覺檢查]] 回頭把這一年的 RAG 描述成固定管線，是同一主題的後續版本。[[Jeffrey-Pinner-用-ATLAS-找出搜尋漏掉的答案]] 把搜尋結果的「漏列」和「欄位填錯」分開計分，是分段量測這個思路在 agent 搜尋上的延伸。跨場對照見 [[AI-Engineer-演講精華-RAG-與文件處理的演進]]。

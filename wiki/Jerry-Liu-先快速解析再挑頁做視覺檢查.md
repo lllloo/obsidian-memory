@@ -2,7 +2,8 @@
 title: Jerry Liu 先快速解析再挑頁做視覺檢查
 description: 把 RAG 拆成 agent harness 與文件脈絡層，說明 PDF 為何難解析，主張先全量快掃、再對含表格圖表的頁面用 VLM 細讀
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/RQi7x-navxU-building-document-context-layer-ai-agents
 published: 2026-09-23
 parent: "[[wiki/01.index]]"
@@ -50,6 +51,8 @@ LlamaParse 是混合路線的商業服務：針對 PDF、Word、PowerPoint 最�
 
 ParseBench 是 LlamaIndex 自建的企業文件 benchmark（[13:45](https://www.youtube.com/watch?v=RQi7x-navxU&t=825s)）：2,000 頁人工驗證的頁面，評表格、圖表、內容忠實度與語意格式（投影片寫五個面向，另含 visual grounding），重點放在 agent 能否理解，不只看語法正確。Liu 口述評了「大概 50 個」frontier 模型、開放權重模型與專用 OCR 方案。投影片的分數對成本散布圖中，標為 LP Agentic 的點（應指 LlamaParse 的 agentic 模式）分數最高、每頁略高於一美分，圖上沒有任何方案接近 100%。Liu 的結論是文件理解還沒解決。
 
+比較現在的解析器應改看 [ParseBench 2](https://github.com/run-llama/ParseBench)：新增表單，改錯數字或否定詞這類嚴重錯誤會壓低整頁分數。2026-12-24 的榜首是 LlamaParse Agentic Plus（92.49），官方註明兩版分數不能互比，所以不能解讀成文件理解已進步到九成（廠商自建自評，未找到獨立重跑）。
+
 延遲是第三個目標（[15:08](https://www.youtube.com/watch?v=RQi7x-navxU&t=908s)）：
 
 | 負載 | 例子 | 取捨 |
@@ -72,8 +75,8 @@ LiteParse 是低延遲那一格的工具（[17:07](https://www.youtube.com/watch
 
 **勿引用**：
 
-- LiteParse 的授權。Liu 口述「I think it's like MIT or Apache license」，自己不確定，以 repo 為準。
-- 「最快的開源解析器」「不用 VLM 的解析器中最準」。這是講者口頭的最高級說法，閱讀頁註明錄影沒有量化比較；投影片的表也顯示 24 頁與 60 頁是 PyMuPDF 較快。
+- LiteParse 授權的口述說法。Liu 說「I think it's like MIT or Apache license」，自己不確定；[repo](https://github.com/run-llama/liteparse) 標示為 Apache-2.0。選用的 OCRia-nano 模型另有[授權](https://huggingface.co/llamaindex/OCRia-nano)：年營收或總募資達 200 萬美元的組織商用，或用在與 LlamaParse 競爭的產品，都要買商業授權。
+- 「最快的開源解析器」「不用 VLM 的解析器中最準」。這是講者口頭的最高級說法，閱讀頁註明錄影沒有量化比較；投影片的表也顯示 24 頁與 60 頁是 PyMuPDF 較快。「最準」在自家的 [ParseBench 第一版榜單](https://github.com/run-llama/ParseBench/blob/main/leaderboard.csv)上也有反例：同樣在本機執行的 PyMuPDF4LLM 總分 50.31，LiteParse（不開 OCR）36.9。前者用到機器學習版面分析模型（不是 VLM），且採 AGPL 或商業雙授權，選用前要一併考慮（2026-12-24 讀取，LiteParse 該列標為未驗證）。
 
 [[Jeffrey-Pinner-用-ATLAS-找出搜尋漏掉的答案]] 把搜尋錯誤分成「漏了誰」和「哪一格填錯」；Liu 的引用與信心分數處理的是後者，grep 截斷那個例子屬於前者，兩種錯要分開追。[[George-Fraser-讓資料團隊為-AI-提供脈絡]] 處理的是倉儲裡結構化資料的脈絡，Liu 補的是文件這一側，兩人都把「agent 自己決定怎麼查」當前提。跨場對照見 [[AI-Engineer-演講精華-領域規則與文件脈絡]]，同批另一場文件模型見 [[Krishna-Prasad-Srinivasan-從零訓練印度語文件-OCR-模型]]。
 

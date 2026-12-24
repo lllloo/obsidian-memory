@@ -2,7 +2,8 @@
 title: Justin Poehnelt 用 ast-grep 忽略清單完成 agent 遷移
 description: 每個舊寫法一條 ast-grep 規則、以忽略清單當遷移待辦，再配一份用完即刪的 skill，並附 212 次遷移實驗的結果
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/talks/BLXKd0IUqM8-one-rule-one-throwaway-skill-agent-migrations
 published: 2026-12-07
 parent: "[[wiki/01.index]]"
@@ -41,7 +42,7 @@ skill 分兩份，壽命不同：
 | 只給規則 | 8／8 | 16.4 | $10.35 |
 | 兩者都給 | 8／8 | 2.0 | $14.25 |
 
-32 次全部通過自己的檢查指令，但沒有規則時仍留下 4.5%–25% 的舊寫法。只給規則最便宜，但捷徑最多：把會 reject 的呼叫包進 `Effect.promise`、用 `Effect.orDie` 把預期錯誤變成 defect、無說明的 recover。加上 skill 後完成數不變、捷徑降約 88%。
+32 次全部通過自己的檢查指令，但「都不給」那組仍留下 4.5%–25% 的舊寫法。「只給 skill」差得很少：沒完成的三次都在 `sso` plugin，216 處各漏 1 到 2 處，所以已有 skill 時，規則補上的是最後那一點殘留。只給規則最便宜，但捷徑最多：把會 reject 的呼叫包進 `Effect.promise`、用 `Effect.orDie` 把預期錯誤變成 defect、無說明的 recover。加上 skill 後完成數不變、捷徑降約 88%。
 
 其他觀察：
 
@@ -54,4 +55,4 @@ skill 分兩份，壽命不同：
 
 [22:17](https://www.youtube.com/watch?v=BLXKd0IUqM8&t=1337s)：一次挑一個舊寫法寫規則；檢查放在遷移範圍外並用 `CODEOWNERS` 保護規則與豁免；指名要保留的簽章與該停下的缺依賴；用完即刪的 skill 附範例與禁止捷徑；小 PR 逐檔移除豁免。範本見 [eng-migration skill](https://github.com/jpoehnelt/skills/tree/main/eng-migration)。
 
-強度：實驗數據來自講者自己的 benchmark（[harness 與資料](https://github.com/jpoehnelt/better-auth-effect)），每組真實程式碼只重複兩到三次，合成服務也是同一人設計；捷徑數只計隱藏規則認得的型態。本頁的規模、實驗表、豁免 ID、缺依賴與簽章破壞數字，2026-12-18 已回讀配套文章逐項核對無誤。把重複審查意見轉成確定性檢查的同類做法見 [[Ankit-Jain-把審查從讀-diff-移到決策紀錄]]；agent 繞過檢查的整體證據見 [[AI-自主工作流的實證檢驗]]。跨場對照見 [[AI-Engineer-演講精華-合併前的風險與權限]]。
+強度：實驗數據來自講者自己的 benchmark（[harness 與資料](https://github.com/jpoehnelt/better-auth-effect)），每組真實程式碼只重複兩到三次，合成服務也是同一人設計；捷徑數只計隱藏規則認得的型態。他標為 harness 與資料的這個 repo，到 2026-12-24 只是 Better Auth 的 fork，[沒有任何自己的 commit](https://github.com/better-auth/better-auth/compare/main...jpoehnelt:better-auth-effect:main)，也找不到 harness 或結果檔，所以外人目前無法重算這些數字，也拿不到 harness 重用。本頁的規模、實驗表、豁免 ID、缺依賴與簽章破壞數字，2026-12-18 已回讀配套文章逐項核對無誤。把重複審查意見轉成確定性檢查的同類做法見 [[Ankit-Jain-把審查從讀-diff-移到決策紀錄]]；agent 繞過檢查的整體證據見 [[AI-自主工作流的實證檢驗]]。跨場對照見 [[AI-Engineer-演講精華-合併前的風險與權限]]。

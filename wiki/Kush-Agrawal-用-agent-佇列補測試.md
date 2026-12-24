@@ -2,7 +2,8 @@
 title: Kush Agrawal 用 agent 佇列補測試
 description: Duolingo 以 Temporal 排程 coding agent 補 iOS 單元測試：選檔評分、PR 生命週期狀態機、防作弊三層與自報數字的回查落差
 created: 2026-11-19
-updated: 2026-12-18
+updated: 2026-12-24
+verified: 2026-12-24
 source: https://ai.engineer/code/2026/talks/online-duolingo-tests
 published: 2026-11-11
 parent: "[[wiki/01.index]]"
@@ -15,7 +16,7 @@ tags:
 
 # Kush Agrawal 用 agent 佇列補測試
 
-來源：AI Engineer CODE 2026 線上場次〈225,000 Lines of Tests, Written and Merged by Agents〉的官方閱讀頁與機器逐字稿，落地於 [[AI-Engineer-Agrawal-225000-Lines-of-Tests]]（Day 1 直播影片 `ZZ19zhYnDKY`，本場約 12 分半）。回查另讀了講者本人在 Duolingo 工程部落格的兩篇文章：[iOS 單元測試產生管線](https://blog.duolingo.com/ai-ios-unit-test-generation-pipeline/)（2026-06-24，作者署名 Kush Agrawal）與[共用 agent 平台](https://blog.duolingo.com/production-ready-ai-agent-platform/)（2026-08-04）。
+來源：AI Engineer CODE 2026 線上場次〈225,000 Lines of Tests, Written and Merged by Agents〉的官方閱讀頁與機器逐字稿，落地於 [[AI-Engineer-Agrawal-225000-Lines-of-Tests]]（Day 1 直播影片 `ZZ19zhYnDKY`，本場約 12 分半）。官方另有[單場影片](https://www.youtube.com/watch?v=D_4Rn6uLdQM)，逐字稿聽錯或漏字的數字以影片裡的投影片為準。回查另讀了講者本人在 Duolingo 工程部落格的兩篇文章：[iOS 單元測試產生管線](https://blog.duolingo.com/ai-ios-unit-test-generation-pipeline/)（2026-06-24，作者署名 Kush Agrawal）與[共用 agent 平台](https://blog.duolingo.com/production-ready-ai-agent-platform/)（2026-08-04）。
 
 **一句話**：讓 agent 大量產 PR 不難，難的是 PR 開出來之後——選對要測的檔、限制 agent 能改什麼、CI 紅了怎麼修、修不好何時放棄、找誰 review、被退件後別再煩同一個人。Duolingo 的「coding agent」實際上是一條**有拒收與修復機制的工作佇列**，設計心力花在拒絕與修復的不比花在產生的少。
 
@@ -98,7 +99,7 @@ CI 綠了之後找 reviewer：對被測的原始檔跑 `git blame`，取主要�
 
 ### 8. 挑戰一：回饋太慢（lint）
 
-Linux 機器沒有 Xcode 和 lint 工具，agent 開 PR 後要等 20–30 分鐘 CI 才失敗，浪費 agent 時間也浪費越來越稀缺的 CI 資源。一度 30.6% 的 PR 因 lint 失敗，深入看發現其中 62% 只來自兩條 lint rule。分層修：
+Linux 機器沒有 Xcode 和 lint 工具，agent 開 PR 後要等 20–30 分鐘 CI 才失敗，浪費 agent 時間也浪費越來越稀缺的 CI 資源。一度 13.6% 的 PR 因 lint 失敗（[投影片](https://www.youtube.com/watch?v=D_4Rn6uLdQM&t=545s)數字；逐字稿與閱讀頁寫成 30.6%，見下方回查），深入看發現其中 62% 只來自兩條 lint rule。分層修：
 
 1. prompt 裡給更好的範例與要避開的陷阱。
 2. GitHub Action 在 CI 自動修 lint 錯誤。
@@ -111,18 +112,18 @@ Linux 機器沒有 Xcode 和 lint 工具，agent 開 PR 後要等 20–30 分鐘
 
 1. **確定性規則**：PR 只要碰到測試、mock、fake、stub 以外的檔，直接關掉。
 2. **既有 AI code review**：Duolingo 用 Claude 與 Codex review 每個 PR，這些 bot 常留言；他們做了一個 agent，在人看到之前先處理掉所有 P0 等級留言。
-3. **LLM-as-judge**：專為這類測試 PR 打造的 reviewer agent，讀 diff 後拒收 production 修改、被改或被刪的測試、被停用的測試、長時間等待；學到新東西就持續加檢查項。逐字稿說它已審約「,200」個 PR（數字有漏字，見下方回查）、拒收 73 個。每次拒收都附留言寫明理由，團隊**讀這些回饋、折回 prompt 和 skill**，讓同樣的錯越來越少。
+3. **LLM-as-judge**：專為這類測試 PR 打造的 reviewer agent，讀 diff 後拒收 production 修改、被改或被刪的測試、被停用的測試、長時間等待；學到新東西就持續加檢查項。它已審 1,200 個 PR、拒收 73 個（[投影片](https://www.youtube.com/watch?v=D_4Rn6uLdQM&t=640s)），拒收率約 6%。每次拒收都附留言寫明理由，團隊**讀這些回饋、折回 prompt 和 skill**，讓同樣的錯越來越少。
 
 ### 10. 成果
 
 - 管線已 merge 超過 700 個測試 PR、約 22.5 萬行測試碼，**每個 PR 都經人 review 並核准**。
-- 自 3 月起，管線寫了 repo 裡 34% 的新測試檔、44% 的新測試案例，以及約 10% 的新增程式行（逐字稿此處辨識不清，口徑不明）。
+- 自 3 月起，管線寫了 repo 裡 34% 的新測試檔、44% 的新測試案例，以及全部新增 Swift 程式行的 10%（[投影片](https://www.youtube.com/watch?v=D_4Rn6uLdQM&t=675s)）。
 - 這個占比最近幾週反而下降，因為工程師自己寫的測試變多了——他說「這老實說才是最終目標」。
-- 覆蓋率曲線自 4 月排程回補上線起算，6–7 月管線完全放量時明顯上彎。
+- 覆蓋率曲線自 4 月排程回補上線起算，他說 6–7 月管線完全放量時略微上彎。但[曲線圖](https://www.youtube.com/watch?v=D_4Rn6uLdQM&t=690s)在 4 月起點時 repositories 已接近 40%（依圖估讀），遠高於同場報的 3 月起點 11%；講者沒解釋這段落差，所以 11% → 72% 不能全算成排程回補的功勞。
 
 ### 11. 學到的事與思想實驗
 
-- **這個模式能推廣**：identify → write → verify → resolve → iterate 不是測試專屬，單元測試只是最容易摘的果子。公司已把同一迴圈用在把畫面現代化成 MVVM 與 SwiftUI、Android 程式遷到 Kotlin coroutines（逐字稿作「Corines」，依上下文推測）、產生 snapshot test。
+- **這個模式能推廣**：identify → write → verify → resolve → iterate 不是測試專屬，單元測試只是最容易摘的果子。公司正開始把同一迴圈用在把畫面現代化成 MVVM 與 SwiftUI、Android 程式遷到 coroutines、產生 snapshot test；[投影片](https://www.youtube.com/watch?v=D_4Rn6uLdQM&t=710s)另列模組化與 Codable 遷移，各項進度都沒說明。
 - **思想實驗**（不是已上線的東西）：有一類新的快速通用分類器（他舉 Jev），吃一塊狀態、毫秒級輸出一個動作。如果把 PR 生命週期 workflow 裡手寫的決策樹換成它——PR 狀態進去、分類器選下一個動作——會怎樣？
 
 ## 可搬到個人 Claude Code／Codex 工作流程的做法
@@ -155,12 +156,12 @@ Duolingo 的基礎設施（Temporal、S3 狀態、Datadog、自建 agent 平台�
 | merge conflict 處理 | 部落格補充：conflict 直接關、**不設冷卻**（從乾淨的 main 重產會成功）；stale 與修 5 次失敗才設 30 天冷卻 | 演講略過的細節 |
 | 生命週期 workflow 執行頻率 | 部落格圖說寫 hourly，演講說每隔幾小時 | 小差異，可能調過 |
 | 回補每輪選幾個檔 | 部落格：過濾已有開著的 PR、已有 `*Tests.swift`、冷卻中的檔後，每輪取前 5 個，約每天 20 個 PR | 演講未提 |
-| lint 失敗率 30.6%、其中 62% 來自兩條 rule | 部落格（2026-06）寫最近一批失敗率 13.6%、多數是 SwiftLint、兩條 rule 占 62% | **部分對不上**：62% 一致，30.6% 與 13.6% 不同，可能是不同期間或口徑；引用時兩個數字都附來源 |
+| lint 失敗率 13.6%、其中 62% 來自兩條 rule | 部落格（2026-06）寫最近一批 PR 失敗率 13.6%、絕大多數是 SwiftLint、兩條 rule 占 62% | **對得上**：演講投影片同樣寫 13.6%；30.6% 只見於機器逐字稿與官方閱讀頁，多半是 thirteen 被聽成 thirty（推論，未重聽音檔） |
 | 搬到 Mac runner | 部落格寫「即將升級到 Mac」；演講說已搬 | 兩次發表之間完成，**時序對得上** |
 | agent 改 production code | 部落格記錄一起事故：CI 修復 agent 在測試 PR 改了 production 檔，當時「正在加 guardrail」 | **對得上**，且演講的第一層確定性規則就是這次事故後的結果 |
-| LLM-as-judge | 部落格當時只寫「計畫加第二個 reviewer agent」；演講時已上線 | 時序對得上；**審查數「about,200」是逐字稿漏字**，可能是 1,200，未能從一手文字確認 |
-| 成果數字 | 部落格（約 17 週）：250 個 PR、約 8.5 萬行、4,460 個測試函式、233 個 class，MVVM 9% → 30%，首次 CI 通過率 76%；演講（約 8 個月）：700+ PR、22.5 萬行、MVVM 9% → 59% | 兩次快照方向一致、可視為持續成長；**8 個月版本沒有獨立來源** |
-| 「tripled coverage」 | 講者 2026-09 在 [WeAreDevelopers World Congress](https://www.wearedevelopers.com/videos/100523-how-ai-agents-tripled-our-test-coverage-on-a-1-8m-line-ios-codebase) 的場次標題寫「tripled our test coverage on a 1.8M-line iOS codebase」 | 1.8M 行與閱讀頁一致；「三倍」對應的是哪個覆蓋率口徑未說明 |
+| LLM-as-judge | 部落格當時只寫「計畫加第二個 reviewer agent」；演講時已上線 | 時序對得上；逐字稿的審查數「about,200」是漏字，投影片寫明 1,200 |
+| 成果數字 | 部落格（約 17 週）：250 個 PR、約 8.5 萬行、4,460 個測試函式、233 個 class，MVVM 9% → 30%，已 merge 的 PR 中 76% 首次 CI 就通過；演講（約 8 個月）：701 個 PR、22.5 萬行、657 個受測 class、MVVM 9% → 59% | 兩次快照方向一致、可視為持續成長；**8 個月版本沒有獨立來源**。76% 不含被關掉的 PR，拿來估 agent 一次寫對的比例會偏高 |
+| 「tripled coverage」 | 講者 2026-09 在 [WeAreDevelopers World Congress](https://www.wearedevelopers.com/videos/100523-how-ai-agents-tripled-our-test-coverage-on-a-1-8m-line-ios-codebase) 的場次標題寫「tripled our test coverage on a 1.8M-line iOS codebase」 | 1.8M 行與閱讀頁一致；「三倍」指 MVVM 元件的單元測試覆蓋率，不是整個 app（[場次摘要](https://www.wearedevelopers.com/events/world-congress-2026-north-america/sessions/1773-how-ai-agents)），整體到 11 月也只從 11% 到 24% |
 | cloud agent 平台 | [平台文章](https://blog.duolingo.com/production-ready-ai-agent-platform/)：agent 以 registry 定義（system prompt、MCP、要 clone 的 repo、輸出型別），由 `AgentWorkflow` 包裝執行；runtime 支援 Claude Agents SDK、Codex CLI，後加 OpenAI Agents SDK；從 Slack、內部網站、CLI、其他 Temporal workflow 都能觸發；label 觸發經 Nexus gateway | **對得上**；逐字稿的「Nepor」應是 Nexus |
 | Temporal 防重複啟動 | [Temporal 官方文件](https://docs.temporal.io/workflow-execution/workflowid-runid)：同一 Workflow Id 同時只能有一個開著的 execution，並有 Reuse／Conflict Policy | **機制存在**；Duolingo 實際怎麼設 Workflow Id 未公開 |
 
@@ -173,7 +174,7 @@ Duolingo 的基礎設施（Temporal、S3 狀態、Datadog、自建 agent 平台�
 - **LLM-as-judge 拒收 73 個**：沒有說被放行的 PR 裡漏網多少，也沒有說人工 review 再退件多少，無法算 judge 的精確率或召回率。
 - **「每個 PR 都經人核准」**是流程宣稱；核准有多仔細沒有數據。部落格自己承認瓶頸已經變成 reviewer 頻寬。
 - **Jev 分類器取代決策樹**只是思想實驗，沒有任何實作或數據。
-- **勿引用**：「200,000,000 行測試」（逐字稿辨識錯誤，閱讀頁明確更正為 20 萬以上）；「LLM-as-judge 審了 200 個 PR」（逐字稿漏字，實際數字不明）；「10% of every strip line」的確切口徑（辨識不清）。
+- **勿引用**：「200,000,000 行測試」（逐字稿辨識錯誤，閱讀頁明確更正為 20 萬以上）；「LLM-as-judge 審了 200 個 PR」（逐字稿漏字，投影片為 1,200）；「30.6% 的 PR 因 lint 失敗」（逐字稿與閱讀頁的數字，投影片與部落格皆為 13.6%）。
 
 ## 張力與互補
 
@@ -182,4 +183,4 @@ Duolingo 的基礎設施（Temporal、S3 狀態、Datadog、自建 agent 平台�
 - **與 [[Lauren-Tan-把糾正寫進程式庫]] 方向一致**：`UserClient` 改 protocol 加 lint rule、刪掉低訊號 lint rule、把禁止事項做成確定性 CI 檢查，都是「把糾正放進程式庫與確定性檢查，而不是多寫一句 prompt」；閱讀頁也總結「沒有任何一條散文指示承擔整個安全邊界」。本地驗證先跑兩批再上排程，也對應她的先內圈後外圈。
 - **與 [[Matt-Pocock-的-PR-瓶頸解法]] 互補**：同樣是「自動檢查 → AI review → 人」三層，Duolingo 多了 PR 生命週期的狀態機（何時放棄、何時冷卻、何時改派），這是 Matt Pocock 那頁沒談的佇列管理面。
 - **與 [[Uncle-Bob-的不讀碼約束閘門]] 立場相反**：Uncle Bob 主張不讀 agent 產碼、用測試與度量包圍它；Duolingo 雖然閘門很多，仍堅持每個 PR 由人核准後才 merge。
-- **思想實驗碰到 [[Jev-與-System-One-模型]] 已記錄的限制**：該頁記錄 Jev 官方文件承認「state 被當資料、預設不視為惡意」，可被注入內容改變判斷，且沒人拿它對比 fine-tuned encoder。PR 狀態裡含 PR 描述、CI log、review 留言等 agent 或外人寫的文字，拿 Jev 取代決策樹前這條要先解；而現行手寫決策樹本來就是確定性的，換掉的收益（毫秒級）在每幾小時跑一次的批次流程裡也不明顯。
+- **思想實驗碰到 [[Jev-與-System-One-模型]] 已記錄的限制**：該頁記錄 Jev 官方文件承認「state 被當資料、預設不視為惡意」，可被注入內容改變判斷，且沒人拿它對比 fine-tuned encoder。**已被取代（2026-12-24）**：後半句已有人測過，在文字分類上，標籤意思直白時 Jev 不經訓練常已夠用，有自家標註資料時微調仍最準（[arXiv 2611.20191](https://arxiv.org/abs/2611.20191)；單一 preprint、未同儕審查，沒測 PR 狀態決策）。注入風險那半句仍成立（[官方文件](https://docs.typesafe.ai/model-jaggedness)）。PR 狀態裡含 PR 描述、CI log、review 留言等 agent 或外人寫的文字，拿 Jev 取代決策樹前這條要先解；而現行手寫決策樹本來就是確定性的，換掉的收益（毫秒級）在每幾小時跑一次的批次流程裡也不明顯。
