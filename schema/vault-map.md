@@ -1,7 +1,7 @@
 ---
 title: Vault Map
 created: 2026-04-15
-updated: 2026-11-30
+updated: 2026-12-24
 tags:
   - index
 ---
@@ -29,7 +29,7 @@ tags:
 .
 ├── schema/      — schema 層：SYSTEM-DESIGN.md（運作總綱）、vault-map.md（本檔，導航）、MEMORY.md（跨 session 操作記憶）、BACKLOG.md（lint 待處理清單，agent 每輪讀回來約束自身行為）；AGENTS.md 因 harness 自動載入留 root
 ├── raw/         — 原始來源，write-once。agent 可新增、不可修改，事實來源
-│   ├── clippings/ — 使用者以 Web Clipper 或手動放入的來源（01.index.md + 清單.base 索引；agent 不主動消化，使用者明指才處理）
+│   ├── clippings/ — 使用者手動放入的來源（01.index.md + 清單.base 索引；agent 不主動消化，使用者明指才處理）
 │   └── fetched/   — agent 依使用者提供 URL 擷取的來源（01.index.md + 清單.base 索引；落地後直接 ingest）
 └── wiki/          — 活知識庫：agent 綜合 raw 維護的摘要/實體/概念/綜合頁（01.index.md 為內容目錄，每次 ingest 更新；02.index-ai-engineer.md 為 AI Engineer 單場演講的子索引）
 ```
