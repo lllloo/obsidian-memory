@@ -2,7 +2,7 @@
 title: Yazi 設定與踩雷
 description: 在終端多工器 pane 裡補上檔案與 diff 檢視的三條路線，含 snap 安裝的 PATH 陷阱、圖示與隱藏檔設定、WSL2 三條邊界與 pane 卡頓
 created: 2026-09-21
-updated: 2026-10-29
+updated: 2026-12-24
 source: https://yazi-rs.github.io/docs/
 parent: "[[wiki/01.index]]"
 tags:
@@ -33,6 +33,7 @@ snap 一行可裝（`sudo snap install yazi --classic`），classic 模式無沙
 
 - Ubuntu 靠 `/etc/profile.d/apps-bin-path.sh` 把 `/snap/bin` 加進 PATH，**該檔只有 bash 的 login shell 會讀**。zsh 的 login 與非 login shell 都讀不到，結果是裝好了卻 `command not found`。
 - 解法是在 `~/.zshrc` 自行 `export PATH="$PATH:/snap/bin"`。這不是 yazi 的問題，任何 snap 裝的 CLI 在 zsh 下都會踩到。
+- 新裝的人可改用官方 APT repository（Debian／Ubuntu，有 stable 與 nightly，步驟見[官方安裝頁](https://yazi-rs.github.io/docs/installation)）。它的套件把 `yazi` 與 `ya` 裝在 `/usr/bin`，不經 `/snap/bin`，因此不會踩到這個 PATH 陷阱（官方文件與套件檔案清單一手，未實際安裝）。
 
 最小設定兩項，皆為官方文件一手：
 
@@ -44,7 +45,7 @@ show_hidden = true
 
 `[mgr]` 是由舊名 `[manager]` 更名而來，引用舊文件的設定片段會無聲失效。同段可調的還有 `ratio`（3 元素陣列，設 0 可隱藏面板但至少留一個非零）、`linemode`、`sort_by`（8 值：none/mtime/btime/extension/alphabetical/natural/size/random）、`sort_dir_first`。
 
-**圖示需要 Nerd Font，字型必須裝在 Windows 端**（WSL 裡裝無效，畫面是 Windows 程式在畫）。不想處理字型就在 `theme.toml` 清空 `[icon]` 的五個陣列與 `[status]` 的分隔符號（官方 FAQ 提供）。作者 sxyazi 對此類回報的立場是「yazi 不控制圖示渲染，那是終端行為」，以 not-a-bug 關閉（[issue #2179](https://github.com/sxyazi/yazi/issues/2179)）。終端若支援 fallback 字型，只裝 `Symbols Nerd Font` 即可；Windows Terminal 只能設單一字型（**未查證**），故建議直接裝整款 patched 字型。
+**圖示需要 Nerd Font，字型必須裝在 Windows 端**（WSL 裡裝無效，畫面是 Windows 程式在畫）。不想處理字型就在 `theme.toml` 清空 `[icon]` 的五個陣列與 `[status]` 的分隔符號（官方 FAQ 提供）。作者 sxyazi 對此類回報的立場是「yazi 不控制圖示渲染，那是終端行為」，以 not-a-bug 關閉（[issue #2179](https://github.com/sxyazi/yazi/issues/2179)）。終端若支援 fallback 字型，只裝 `Symbols Nerd Font` 即可；Windows Terminal 只能設單一字型（**未查證**），故建議直接裝整款 patched 字型。**已被取代（2026-12-24）**：Windows Terminal 自 v1.21 起，`font.face` 可填逗號分隔的多個字型，前面的字型缺字時會往後找，所以保留原字型、在後面加上 `Symbols Nerd Font` 即可，不必換掉整款主字型（[官方 release notes](https://github.com/microsoft/terminal/releases/tag/v1.21.1272.0) 一手；與 `Symbols Nerd Font` 的組合未實測）。
 
 官方另建議加 `y` 這個 shell wrapper（[Quick Start](https://yazi-rs.github.io/docs/quick-start) 原文），用 `y` 啟動、按 `q` 離開時 shell 會停在最後瀏覽的目錄，按 `Q` 則留在原地。
 
@@ -65,11 +66,13 @@ run  = 'shell -- ya emit cd "$(git rev-parse --show-toplevel)"'
 
 `$(...)` 外的雙引號是原文就有的，多處轉錄會剝掉，少了它含空格的 repo 路徑會失敗。
 
-外掛安裝管道是 `ya pkg`（官方 README 稱引入於 v25.5.31，取代舊的 `ya pack`；release notes 未能獨立確認）。**`ya pkg` 在 snap 版可用**（本機實測 `ya pkg list` 正常回傳）——[issue #2903](https://github.com/sxyazi/yazi/issues/2903)「ya is not exposed from the snap build」是 25.6.11 時期的回報、已關閉，不影響 26.9.1。這條原本是研究報告列的頭號開放問題，實測後直接消解。
+外掛安裝管道是 `ya pkg`（取代舊的 `ya pack`；官方 README 稱引入於 v25.5.31，[CHANGELOG](https://github.com/sxyazi/yazi/blob/main/CHANGELOG.md) 則列在 v25.5.28）。**`ya pkg` 在 snap 版可用**（本機實測 `ya pkg list` 正常回傳）——[issue #2903](https://github.com/sxyazi/yazi/issues/2903)「ya is not exposed from the snap build」是 25.6.11 時期的回報、已關閉，不影響 26.9.1。這條原本是研究報告列的頭號開放問題，實測後直接消解。
 
 ## 四、踩雷
 
-**背景 pane 卡 5 秒（一手，2026-10-18 已關閉，只有緩解、沒有根治）**。[issue #4331](https://github.com/sxyazi/yazi/issues/4331)：在 tmux 之類的多工器裡，進 yazi、開檔、按 `q` 離開時各卡約 5 秒。一位使用者比對 commit 後指出是 #4271 引入的，**26.8.15 之後的版本才有**。機制是 yazi 啟動時送 DA1 探測終端能力，在多工器裡走 passthrough，pane 在背景時回應回不來，一路等到 timeout；pane 在前景則不卡。補充（2026-10-07，單一回報者附對照數據、未實測）：2026-09-22 有回報者在同一個 issue 比對，同一版 yazi 在 tmux 3.7 下**連前景 pane 的 quit 都卡約 5 秒**，在 tmux 3.6 下則幾乎無延遲——他的解釋是 tmux ≤3.6 會把查詢回應漏進 active pane、碰巧讓探測完成，3.7 修掉這個漏洞後每個 pane 都卡，所以「前景不卡」只在 tmux ≤3.6 成立。他也把問題拆成兩個症狀：quit 延遲是 26.9.1 才引入；啟動時吃掉輸入則 26.8.15 起就有。目前無官方修正，留言提到的 workaround 是降版到 26.5.6 或改用 Alacritty。**已被取代（2026-10-29）**：issue 已於 2026-10-18 以 completed 關閉。維護者 sxyazi [在 issue 留言](https://github.com/sxyazi/yazi/issues/4331#issuecomment-6246001064)判定根因在 tmux：背景 session 的 passthrough 序列會被 tmux 靜默丟棄，yazi 端無法根治，要等 tmux 改善 passthrough。yazi 端只做 best-effort 緩解，由 [PR #4432](https://github.com/sxyazi/yazi/pull/4432)（已合併）實作：探測回應的 timeout 從 5 秒降到 2 秒，並改成程式一啟動就開始計時；拿不到回應時走 fallback，部分功能的行為可能不同。截至 2026-10-29 這個緩解只在 nightly，還沒進正式版（最新正式版仍為 26.9.1，進版與否回查 [releases](https://github.com/sxyazi/yazi/releases)），snap 版要等下一個正式版。在那之前，降版到 26.5.6 或改用 Alacritty 的 workaround 仍適用（強度：GitHub API 讀 issue 留言與 PR 原文，一手；緩解效果未實測）。**回報全部來自 tmux，Herdr 是否重現未驗證**——Herdr 自行以 Rust 實作，對 DA1 passthrough 的處理不一定相同。
+**背景 pane 卡 5 秒（一手，2026-10-18 已關閉，只有緩解、沒有根治）**。[issue #4331](https://github.com/sxyazi/yazi/issues/4331)：在 tmux 之類的多工器裡，進 yazi、開檔、按 `q` 離開時各卡約 5 秒。一位使用者比對 commit 後指出是 #4271 引入的，**26.8.15 之後的版本才有**。機制是 yazi 啟動時送 DA1 探測終端能力，在多工器裡走 passthrough，pane 在背景時回應回不來，一路等到 timeout；pane 在前景則不卡。補充（2026-10-07，單一回報者附對照數據、未實測）：2026-09-22 有回報者在同一個 issue 比對，同一版 yazi 在 tmux 3.7 下**連前景 pane 的 quit 都卡約 5 秒**，在 tmux 3.6 下則幾乎無延遲——他的解釋是 tmux ≤3.6 會把查詢回應漏進 active pane、碰巧讓探測完成，3.7 修掉這個漏洞後每個 pane 都卡，所以「前景不卡」只在 tmux ≤3.6 成立。他也把問題拆成兩個症狀：quit 延遲是 26.9.1 才引入；啟動時吃掉輸入則 26.8.15 起就有。目前無官方修正，留言提到的 workaround 是降版到 26.5.6 或改用 Alacritty。**已被取代（2026-10-29）**：issue 已於 2026-10-18 以 completed 關閉。維護者 sxyazi [在 issue 留言](https://github.com/sxyazi/yazi/issues/4331#issuecomment-6246001064)判定根因在 tmux：背景 session 的 passthrough 序列會被 tmux 靜默丟棄，yazi 端無法根治，要等 tmux 改善 passthrough。yazi 端只做 best-effort 緩解，由 [PR #4432](https://github.com/sxyazi/yazi/pull/4432)（已合併）實作：探測回應的 timeout 從 5 秒降到 2 秒，並改成程式一啟動就開始計時；拿不到回應時走 fallback，部分功能的行為可能不同。截至 2026-10-29 這個緩解只在 nightly，還沒進正式版（最新正式版仍為 26.9.1，進版與否回查 [releases](https://github.com/sxyazi/yazi/releases)），snap 版要等下一個正式版。在那之前，降版到 26.5.6 或改用 Alacritty 的 workaround 仍適用（強度：GitHub API 讀 issue 留言與 PR 原文，一手；緩解效果未實測）。**已被取代（2026-12-24）**：最新正式版仍是 26.9.1，但 snap 版不必等下一個正式版，`sudo snap install yazi --classic --edge` 就能裝到含 #4432 的 nightly（[官方安裝頁](https://yazi-rs.github.io/docs/installation)與 Snap Store 頻道資料一手，未實測）。它只是把等待縮短、不是根治，而且 nightly 帶有破壞性變更，例如 `sort_by` 的 `alphabetical` 已改名 `lexical`（[CHANGELOG](https://github.com/sxyazi/yazi/blob/main/CHANGELOG.md) Unreleased 段）。**回報全部來自 tmux，Herdr 是否重現未驗證**——Herdr 自行以 Rust 實作，對 DA1 passthrough 的處理不一定相同。
+
+**Windows Terminal 加 Herdr 時，pane 裡看不到圖片預覽（一手，未實測）**。Herdr 只輸出 Kitty graphics 協定，[官方文件](https://herdr.dev/docs/windows-beta/)明寫 Windows Terminal 沒有提供它要用的路徑；Windows Terminal 支援的是 Sixel，而 Herdr 把 Sixel 列為功能請求、尚未支援（[#4330](https://github.com/herdrdev/herdr/issues/4330)）。一位原生 Windows 使用者 2026-07 [回報](https://github.com/herdrdev/herdr/issues/1324)同樣的 yazi 設定在 Herdr 外正常、在 pane 內空白，所以調 yazi 設定沒有用。要看圖就在 Herdr 外直接開 yazi，或換用支援 Kitty graphics 的外層終端；Herdr 文件稱曾以 Windows 版 WezTerm 經 WSL 跑過這條路徑。
 
 **flavor 舊 key 被無聲忽略（一手）**。[ayu-dark.yazi issue #6](https://github.com/kmlupreti/ayu-dark.yazi/issues/6)，**測試版本正是 26.9.1**：yazi 未用 `deny_unknown_fields` 也未定 serde alias，舊 key 不報錯、不警告，只是那幾個元件悄悄退回內建預設色。`[help] on`→`chord`、`[help] run`→`action`、`[help] footer` 移除（皆 26.8.15）、`[completion]`→`[cmp]`（25.2.26）、`[select]`→`[pick]`（v0.4.0）。症狀是「顏色怪怪的但說不上哪裡」。
 
@@ -95,7 +98,7 @@ run  = 'shell -- ya emit cd "$(git rev-parse --show-toplevel)"'
 
 以下為 2026-09-21 對抗式查證中 0-3 或 1-2 落敗的主張。**落敗不代表反面為真**，只是無可靠結論：
 
-- 「Windows Terminal 自 v1.22.10352.0 起以 Sixel 內建支援圖片預覽」「升級終端後 WSL2 圖片預覽即正常」「Windows 版受 ConPTY 限制、`wezterm ssh` 可繞過取得完美預覽」——整組落敗。**「WSL2 能不能看圖片／PDF 預覽」目前沒有可引用的結論**。
+- 「Windows Terminal 自 v1.22.10352.0 起以 Sixel 內建支援圖片預覽」「升級終端後 WSL2 圖片預覽即正常」「Windows 版受 ConPTY 限制、`wezterm ssh` 可繞過取得完美預覽」——整組落敗。**「WSL2 能不能看圖片／PDF 預覽」目前沒有可引用的結論**。**已被取代（2026-12-24）**：第一句現在可以引用，[yazi 官方文件](https://yazi-rs.github.io/docs/image-preview)把 Windows Terminal（v1.22.10352.0 以上）列為內建支援、協定為 Sixel，並註明 Windows 終端取不到實際像素尺寸，預覽大小只由 `max_width`／`max_height` 決定（官方文件一手，未實測）。官方沒有單獨談 WSL2，另外兩句仍無可引用的結論；在 Herdr pane 裡則看不到，見第四節。
 - 「snap 內建 fzf 0.44.1 太舊導致 `z`／`Z` 的 zoxide 對話框失效」「snap 沙箱會讓 yazi 優先用內建依賴而非 PATH 上的新版」——皆 0-3 落敗。若日後裝了 fzf 發現 `z` 無反應，再回頭查這條。
 - 「Matt-FTW/dotfiles 的 `g r` 綁法證明外接 git 是常見做法」——1-2 落敗，單一 dotfiles 不足以證明採用率。
 - 「最多人採用的鍵位／linemode／ratio／sort 偏好」——**本輪沒有任何具採用率證據的主張存活**，可設定面不等於多數人怎麼設。

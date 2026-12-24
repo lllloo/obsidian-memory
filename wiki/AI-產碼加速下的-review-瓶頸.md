@@ -2,7 +2,7 @@
 title: AI 產碼加速下的 review 瓶頸
 description: 「瓶頸從寫碼移到 review」這個共識的認知與觀測互相矛盾，四條主流約束路線的定位、適用條件與各自的證據強度
 created: 2026-08-06
-updated: 2026-12-22
+updated: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - coding-agent
@@ -20,7 +20,7 @@ tags:
 |---|---|---|
 | 90% 技術人員用 AI；>80% 自認生產力提升；**30% 對 AI 產的碼幾乎不信任** | [DORA 2025 State of AI-assisted Software Development](https://dora.dev/research/2025/dora-report/) | **high**：大樣本一手問卷 |
 | AI 採用同時關聯到 delivery throughput ↑ **與** delivery instability ↑（更多 change failure、rework、更長修復時間） | 同上 | **high**：相關性，非因果 |
-| 高 AI 採用團隊 merge PR **+98%**，review 時間 **+91%**，PR 平均大小 **+154%** | [Faros AI](https://www.faros.ai/blog/ai-software-engineering)，10,000 名開發者 | **medium**：廠商研究、樣本大、方法未同儕審查 |
+| 高 AI 採用團隊 merge PR **+98%**，review 時間 **+91%**，PR 平均大小 **+154%**。**已被取代（2026-12-24）**：這是 2025 年版；同廠商 2026 年 4 月報告的 review 時間為平均 +199.6%、中位數 +441.5%（[摘要](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways)），9 月報告的 PR 平均大小為 +71.8%（[摘要](https://www.faros.ai/blog/ai-speed-trap-takeaways)）。三份的比較基準不同，不能連成趨勢線 | [Faros AI](https://www.faros.ai/blog/ai-software-engineering)，10,000 名開發者；2026 年兩份為 22,000 名開發者、4,000 個團隊 | **medium**：廠商研究、樣本大、方法未同儕審查；相關非因果，9 月那份只讀到官方摘要 |
 | 導入 coding agent 後 merged PR **+39%** | Cursor 與 U Chicago 經濟學家合作 | **low-medium**：廠商自家研究，利益方向有利於自己 |
 | **85%** 同意「瓶頸已從寫碼移到 review」 | GitLab 2026 AI Accountability Report | **low**：主觀認知調查，非行為觀測 |
 | **>90%** 團隊仍批次部署：半數批次含 2–10 個變更、1/4 含 11–50 個 | Octopus Deploy 進行中的原始研究 | **low-medium**：單一廠商、研究未完成 |
@@ -46,13 +46,27 @@ Octopus 那方的論點是：code review 看起來像瓶頸，只因為它的佇
 
 ⚠️ 強度限制：批次那份仍是單一廠商進行中的研究；Thoughtworks 這份則是**閉門群體共識、非量測**（且 Chatham House Rule 下無具名歸屬）。兩者利益方向不同、獨立得出同結論，合起來足以支持「別預設瓶頸在 review」，但**仍不足以推翻 DORA 的 instability 觀測**（後者是獨立的、更大的樣本）。三者其實可以並存——AI 確實對 review 造成壓力（Faros 的 +91% 是實測），但壓力大不等於它是**約束點**。務實的讀法是：**先跑上面那個檢驗，再決定投哪條路線**。
 
+**壓力不只表現為 review 變慢，也表現為跳過 review。** Faros 2026 年 4 月報告中，沒有任何審查就合併的 PR 增加 31.3%（[摘要](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways)）；9 月報告裡這個增幅是 76.3%，QA 時間則增加 300.6%，是該資料集主要流程指標中惡化最多的（[摘要](https://www.faros.ai/blog/ai-speed-trap-takeaways)）。因此除了加快 review，還要先訂出哪些風險等級的變更必審，並把 QA 的佇列一起納入觀察（medium：單一廠商遙測、相關非因果）。
+
+**反方調查：直接問團隊「最大瓶頸在哪」時，review 排第一，部署排在很後面。** [LeadDev 2026 調查](https://leaddev.com/wp-content/uploads/2026/11/FINALL-AI-Code-Review-Report-2026.pdf)（377 人，2026-09-29 至 10-17）是 code review 45%、需求不清 19%、QA 與測試 17%、CI 7%、部署 4%；[CircleCI 2026 Q4 報告](https://circleci.com/blog/five-takeaways-2026-q4-pulse/)的調查是等 review 或核准 25%、CI／測試緩慢或失敗 21%、部署 7%。兩者都是自陳認知，前者附有 CodeRabbit 的署名前言，後者是 CI 廠商、摘要未標調查人數（low-medium），也沒有像 Octopus 那樣計算批次大小，所以不足以推翻部署積壓的觀測。LeadDev 另外發現，review 變快的團隊較常把 QA 與測試列為最大瓶頸（26%，整體為 17%），所以上面的檢驗最好分段數：等 review、等 QA／CI、等部署各積了多少。
+
+**積壓也可能是還沒合併的半成品。** 依 CircleCI 平台遙測（Q4 分析超過 2,900 萬個 workflow），2026 年 Q1 到 Q4，main 分支的成功率從 70.8% 升到 79.8%，但中位數團隊的 main 吞吐自 Q2 起持平，每位貢獻者同時進行的 feature branch 中位數則從 7 個增到 11 個（[Q4 報告](https://circleci.com/blog/five-takeaways-2026-q4-pulse/)；medium：大樣本行為遙測，但 workflow 次數不等於上線功能數，也不能直接歸因於 AI）。這種情況該先限制同時進行的工作量，並把自動檢查移到送 PR 之前。
+
+**review 變化不一定是 AI 工具造成的。** [ESEM 2026 一篇有對照組的研究](https://doi.org/10.4230/LIPIcs.ESEM.2026.67)比較 103 個導入 agent 的 repo 與 148 個沒有 agent 活動的 repo：導入後 review 變得更快、更不詳細、更寬鬆，但對照組也有同方向的變化，兩者差異未達統計顯著（medium：只看導入前後各 7 個月，不能外推到企業內部）。前述 Faros 與 CircleCI 的數字沒有這種對照，只能讀成「同時發生」。
+
 ## 四條路線
 
 ### A. AI code review 工具
 
-CodeRabbit（跨 GitHub/GitLab/Bitbucket/Azure DevOps）、Greptile（全庫 context）、Cursor Bugbot（綁 Cursor 編輯器）、Qodo、Graphite（stacked diff 起家，2025-12 被 Cursor 收購）、SonarQube／Semgrep（確定性 SAST，非 LLM）。
+CodeRabbit（跨 GitHub/GitLab/Bitbucket/Azure DevOps）、Greptile（全庫 context）、Cursor Bugbot（在 PR 上自動審查，支援 GitHub／GitLab／Bitbucket／Azure DevOps，不必使用 Cursor 編輯器；[官方文件](https://cursor.com/docs/bugbot)）、Qodo、Graphite（stacked diff 起家，2025-12 被 Cursor 收購）、SonarQube／Semgrep（確定性 SAST，非 LLM）。
+
+查 Bugbot 與 Graphite 的資料時要留意名稱與計價：Cursor 已於 [2026-08 併入 SpaceX](https://cursor.com/blog/joining-spacex)，產品現名 Grok Build（[官網](https://cursor.com/)）。Bugbot 從每席每月 40 美元[改為用量計費](https://cursor.com/blog/may-2026-bugbot-changes)，2026-05 公告稱平均每次 review 約 1 到 1.5 美元，估成本要看 PR 數量而非人數（官方一手、未實測）。
 
 **選型的真正判準是 signal-to-noise，不是抓 bug 率。** 二手 benchmark 給的 false positive 率：成熟工具 5–10%、較弱的 15–30%（**low**：部落格彙整，方法未公開）。廠商自家 benchmark 互相矛盾且無法交叉驗證（例如 Greptile 宣稱在 50 個 open-source PR 上比 CodeRabbit 多抓 50%+ bug）——**勿引用任何一家的自評數字**做選型依據。
+
+雜訊問題已有公開資料的實證：[arXiv 2604.03196](https://arxiv.org/abs/2604.03196)（MSR 2026）分析 GitHub 上 agent 產出的 PR，只有 AI 審的合併率 45.20%，只有人審的 68.37%；98 個只經 AI 審、最後未合併就關閉的 PR 中，60.2% 的 PR 有用留言占比只有 0–30%。作者的結論是 AI review 應輔助而非取代人審（medium：觀察研究、相關非因果；有用與否靠關鍵字加人工分類，且只看被關閉的 PR，因此不能換算成上面的 false positive 率）。Faros 的遙測則顯示，大量使用 agent review 的團隊首次 review 較快、change failure rate 較低，但無審查合併仍在增加（[摘要](https://www.faros.ai/blog/ai-speed-trap-takeaways)；同為相關性）。
+
+選型時可以用公開基準的流程自行評測，直接比較候選工具的 precision 與 recall：GitHub 的 [ReviewBench](https://github.blog/ai-and-ml/github-copilot/reviewbench-an-open-benchmark-for-ai-code-review/)（219 個 PR、19 種語言，資料、評分方法與執行工具皆公開，仍是 research preview）與 Martian 的 [Code Review Bench](https://github.com/withmartian/code-review-benchmark)（MIT 授權，固定的 50 個 PR，加上持續抽樣新 PR 的線上版）。排名本身不宜照單全收：ReviewBench 的主辦方 GitHub 有自家的 Copilot code review 在榜上，Martian 也自承固定資料集可能已進入模型訓練資料。
 
 同一方向有一條利益衝突較小的證據：Cognition 在[部分收回自己的反多 agent 立場](https://cognition.com/blog/multi-agents-working)時，把「獨立 context 的 code review agent」列為可行模式，宣稱平均每 PR 抓 2 個 bug、58% 為嚴重問題（**medium**：vendor 自陳，但方向不利於其原本論述）。詳見 [[AI-自主工作流的實證檢驗]] 的多 agent 一節。
 
@@ -93,11 +107,11 @@ DORA 的質化分析給了一個比「速度變快」更有解釋力的框架：
 
 **業界資深群體的閉門共識**：上述 Thoughtworks Deer Valley 報告。四條「ready for broader industry conversation」的想法是 supervisory engineering middle loop、risk tiering 作為新的核心工程紀律、**TDD 作為最強形式的 prompt engineering**、以及把 developer experience 投資重新框成 agent experience。工程解法密度最高的一份。
 
-**大型公開討論的學術彙整**：[arXiv 2603.27249](https://arxiv.org/abs/2603.27249)（Baltes、Cheong、Treude）對 Reddit 與 Hacker News 上 **15 個討論串、1,154 篇貼文**做質化編碼，建立 15 codes、3 個主題群（Review Friction／Quality Degradation／Forces and Consequences），把現象框成 **tragedy of the commons**——個人的生產力收益把成本外部化給 reviewer、maintainer 與整個社群。最高頻三碼是 structural-drivers（26.2%）、ai-limitations、slop-mitigations。從討論中萃取出的實際反制手段值得直接參考：**PR 行數上限**（有團隊訂 500 LOC，超過不審）、**要求作者自審後才能送 peer review**、**同步 walkthrough**（「can you walk me through it and explain some of your choices?」）、跨團隊雙重 review；問責規範「It's not AI's code, it's my code」被廣泛認同，有組織寫進年度考核。該研究對工具開發者的建議與 [[用測試約束-AI-產碼]] 同向：現有工具重生成、輕驗證，應改為提供不確定性指標、**主動標示對測試檔的改動**與 provenance。codebook、corpus 與標註資料皆公開。
+**大型公開討論的學術彙整**：[arXiv 2603.27249](https://arxiv.org/abs/2603.27249)（Baltes、Cheong、Treude）對 Reddit 與 Hacker News 上 **15 份文件（12 個 Reddit 討論串與 3 個 HN 搜尋結果頁）、1,154 篇貼文**做質化編碼，建立 15 codes、3 個主題群（Review Friction／Quality Degradation／Forces and Consequences），把現象框成 **tragedy of the commons**——個人的生產力收益把成本外部化給 reviewer、maintainer 與整個社群。最高頻三碼是 structural-drivers（26.2%）、ai-limitations、slop-mitigations。從討論中萃取出的實際反制手段值得直接參考：**PR 行數上限**（有團隊訂 500 LOC，超過不審）、**要求作者自審後才能送 peer review**、**同步 walkthrough**（「can you walk me through it and explain some of your choices?」）、跨團隊雙重 review；問責規範「It's not AI's code, it's my code」被廣泛認同，有組織寫進年度考核。該研究對工具開發者的建議與 [[用測試約束-AI-產碼]] 同向：現有工具重生成、輕驗證，應改為提供不確定性指標、**主動標示對測試檔的改動**與 provenance。codebook、corpus 與標註資料皆公開。
 
 **公開討論本身**：HN 的大型串（數百則留言等級）主軸幾乎全在抱怨、專業身分認同與社會後果，**工程解法密度低**——用途是確認議題規模，不是找做法。較對口的少數：[Ask HN: Do you have any evidence that agentic coding works?](https://news.ycombinator.com/item?id=46691243)（2026-01，461 分／455 則）、[There is an AI code review bubble](https://news.ycombinator.com/item?id=46766961)（2026-01，351 分／249 則）、[How we exploited CodeRabbit: RCE and write access on 1M repos](https://news.ycombinator.com/item?id=44953032)（2025-08，687 分／227 則，review 工具的供應鏈風險面）。
 
-**具名立場**：Simon Willison 的 [agentic engineering anti-patterns](https://simonwillison.net/guides/agentic-engineering-patterns/anti-patterns/) 第一條是「Inflicting unreviewed code on collaborators —— Don't file pull requests with code you haven't reviewed yourself」；他另造 [vibe engineering](https://simonwillison.net/2025/Oct/7/vibe-engineering/) 一詞與 vibe coding 對立，界線正是**對產出是否保持完全問責**。
+**具名立場**：Simon Willison 的 [agentic engineering anti-patterns](https://simonwillison.net/guides/agentic-engineering-patterns/anti-patterns/) 第一條是「Inflicting unreviewed code on collaborators —— Don't file pull requests with code you haven't reviewed yourself」；他另造 [vibe engineering](https://simonwillison.net/2025/Oct/7/vibe-engineering/) 一詞與 vibe coding 對立，界線正是**對產出是否保持完全問責**。他在 2026-02-23 於該文補記，勝出的名稱看來是 Agentic Engineering，並為它另開標籤與系列文；概念界線不變，查後續資料時用這個詞。
 
 ⚠️ **引用這些討論時的方法約束**：HN／Reddit 的留言樹用一般網頁擷取工具讀取時，容易錯置歸屬、甚至產生原串不存在的回覆。要引用原句，一律走 HN Algolia API（`hn.algolia.com/api/v1/`）取結構化資料，或直接開原串核對，不憑摘要轉述。
 
@@ -107,12 +121,12 @@ DORA 的質化分析給了一個比「速度變快」更有解釋力的框架：
 |---|---|
 | AI 採用關聯 throughput↑ 與 instability↑ | **high**（DORA 大樣本） |
 | verification tax 的機制（省下的時間轉去稽核） | **medium-high**（1,110 份質化回答，單一組織） |
-| review 壓力確實增加（時間 +91%、PR 大小 +154%） | **medium**（單一廠商、樣本大） |
-| 瓶頸不在 review，而在下游（部署批次／跨團隊依賴／決策容量） | **medium**：兩個利益方向不同的獨立來源同向——Octopus 的批次觀測（廠商、進行中）與 Thoughtworks 的資深群體共識（閉門、非量測）；**且其自我檢驗方法成本近乎零，值得先跑** |
+| review 壓力確實增加（時間 +91%、PR 大小 +154%） | **medium**（單一廠商、樣本大）。**已被取代（2026-12-24）**：數字改看 Faros 2026 年兩份報告（[4 月](https://www.faros.ai/blog/ai-acceleration-whiplash-takeaways)、[9 月](https://www.faros.ai/blog/ai-speed-trap-takeaways)），方向相同，另多出無審查合併增加與 QA 時間拉長；仍為 medium，沒有對照組，不能歸因於 AI |
+| 瓶頸不在 review，而在下游（部署批次／跨團隊依賴／決策容量） | **medium**：兩個利益方向不同的獨立來源同向——Octopus 的批次觀測（廠商、進行中）與 Thoughtworks 的資深群體共識（閉門、非量測）；**且其自我檢驗方法成本近乎零，值得先跑**。[LeadDev](https://leaddev.com/wp-content/uploads/2026/11/FINALL-AI-Code-Review-Report-2026.pdf) 與 [CircleCI](https://circleci.com/blog/five-takeaways-2026-q4-pulse/) 2026 年的調查方向相反（review 居首，部署僅 4% 與 7%），但屬自陳認知 |
 | 負擔從產出端轉移到核心開發者（多 review 6.5%、原創產出降 19%） | **medium-high**：OSS 行為數據計量分析、非自陳；preprint |
 | AI slop 是 tragedy of the commons（個人收益、社群承擔成本） | **medium**：1,154 篇貼文的質化編碼，資料公開；為詮釋框架而非因果量測 |
-| 各家 review 工具的相對抓 bug 率 | **勿引用**：全為廠商自評，互相矛盾且方法不公開 |
-| false positive 率 5–10% / 15–30% | **low**：部落格彙整，未見一手方法 |
+| 各家 review 工具的相對抓 bug 率 | **勿引用**：全為廠商自評，互相矛盾且方法不公開。**已被取代（2026-12-24）**：已有資料與方法公開的基準可用來自測（[ReviewBench](https://github.blog/ai-and-ml/github-copilot/reviewbench-an-open-benchmark-for-ai-code-review/)、[Code Review Bench](https://github.com/withmartian/code-review-benchmark)）；廠商自評數字仍勿引用，基準排名也受主辦方利益與 LLM 評分影響 |
+| false positive 率 5–10% / 15–30% | **low**：部落格彙整，未見一手方法，不宜當選型預期；AI review 雜訊的實證見 [arXiv 2604.03196](https://arxiv.org/abs/2604.03196)（指標定義不同，不能互換） |
 
 ## 關聯
 

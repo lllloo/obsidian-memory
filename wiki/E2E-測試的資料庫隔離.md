@@ -2,7 +2,8 @@
 title: E2E 測試的資料庫隔離
 description: 端到端測試為什麼必須用獨立資料庫、獨立到什麼程度、重置點該放哪，以及平行執行與誤刪正式資料的防線
 created: 2026-08-28
-updated: 2026-11-25
+updated: 2026-12-24
+verified: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - testing
@@ -22,7 +23,9 @@ E2E 的資料庫要獨立。這裡的「獨立」指**獨立的 database**，不
 
 關鍵在於 E2E 收尾**不能靠交易回滾**。第 2 層的整合測試（[[專案測試流程-後端-Laravel]] 的 `Feature` testsuite）可以用 `RefreshDatabase` 把每條測試包在交易裡跑完就退回，因為測試碼與被測碼在同一個進程、同一條連線上。E2E 不是：瀏覽器發出的請求由另一個進程、另一條連線處理，測試端開的交易根本包不住它。
 
-所以 **E2E 寫進去的資料是真的留下來的**。跟開發用的 database 共用會出現三種痛：
+**已被取代（2026-12-24）**：能不能靠交易回滾，取決於請求由哪個進程處理。Dusk（[官方文件](https://laravel.com/docs/dusk)明寫不可用 `RefreshDatabase`），以及獨立執行、打另一個 server 的 Playwright，仍然不行，以下各節都以這種情況為前提。Pest 4 起的瀏覽器測試在測試進程內處理請求，可以直接用 `RefreshDatabase` 回滾，見「工具選擇補記」；但它第一次執行會用 `migrate:fresh` 重建整個 schema，所以一樣需要獨立的 database。（強度：官方文件與[原始碼](https://github.com/laravel/framework/blob/13.x/src/Illuminate/Foundation/Testing/RefreshDatabase.php)一手，未實測。）
+
+所以在請求跨進程的情況下，**E2E 寫進去的資料是真的留下來的**。跟開發用的 database 共用會出現三種痛：
 
 - 手上的開發資料被測試的清理動作掃掉，或被測試造的假資料污染到難以分辨
 - 測試因為 database 裡剛好存在某筆手動建的資料而通過或失敗，換一台機器就重現不出來
@@ -40,6 +43,10 @@ E2E 的資料庫要獨立。這裡的「獨立」指**獨立的 database**，不
 
 平行那條是硬需求，不是優化。E2E 慢，遲早會想開平行；只要多個 worker 共用同一個 database，flaky 就是時間問題，而且症狀是隨機的、很難歸因到「共用 DB」這個原因上。要開平行就先把 database 拆開。
 
+用 Playwright 自行分庫時，編號要取 `parallelIndex`（環境變數 `TEST_PARALLEL_INDEX`），不要取 `workerIndex`：測試失敗後 worker 會重啟，[前者不變、後者換新號](https://playwright.dev/docs/test-parallel)，用後者會連到沒有事先建好的 database。（索引行為為官方文件一手，連不到庫是由此推得。）
+
+如果只有少數幾條測試會動到全域狀態，可以不分庫：Playwright 1.63 起能替測試宣告同名的 [`lock`](https://playwright.dev/docs/test-parallel#test-locks)，同名的不會同時執行，其他照常平行；1.65 起可用內建的 `-exclusive-` 讓一條測試獨佔執行。其餘測試仍要各用各的資料，官方範例就是共用一個資料庫、每個 worker 一個使用者。（官方文件一手，未實測。）
+
 ## 不要用 SQLite
 
 第 2 層為了速度改用 in-memory SQLite（第 1 層本就不碰資料庫） 是可接受的取捨，E2E 不是。E2E 存在的理由就是驗證**真實堆疊**；換掉資料庫等於在最外層親手拆掉它唯一的價值。
@@ -47,6 +54,8 @@ E2E 的資料庫要獨立。這裡的「獨立」指**獨立的 database**，不
 差異不是理論上的：型別轉換、外部鍵約束的實際執行、鎖的行為、分組查詢的嚴格程度（MySQL 的 `ONLY_FULL_GROUP_BY` 這類 SQL mode）在兩者之間都不一樣。用 SQLite 跑 E2E，測到的是一個不存在的系統，而且它會綠。
 
 ## 重置點放在套件開始，不是每條測試之間
+
+本節適用於請求由另一個進程處理的工具（Dusk、獨立執行的 Playwright）；Pest 的瀏覽器測試可以逐條回滾，不需要這套節奏。
 
 E2E 昂貴，逐條 refresh database 會慢到沒人願意跑，於是就沒人跑。可行的節奏是：
 
@@ -70,18 +79,23 @@ E2E 的清理動作（重建 schema、清表）具破壞性，一旦環境設定
 
 ## 擋住刪除與付款請求的漏洞（2026-11-23）
 
-不想讓 E2E 觸發刪除或真實付款時，常見做法是用 Playwright 的 `page.route` 攔截：`route.abort()` 讓請求失敗，`route.fulfill()` 回假回應且不經網路（[network 文件](https://playwright.dev/docs/network)，**high**）。但它有兩個攔不到的地方：
+不想讓 E2E 觸發刪除或真實付款時，常見做法是用 Playwright 的 `page.route` 攔截：`route.abort()` 讓請求失敗，`route.fulfill()` 回假回應且不經網路（[network 文件](https://playwright.dev/docs/network)，**high**）。但它至少有三個攔不到的地方：
 
 - **只攔瀏覽器發出的請求。** 若是 Laravel 後端去呼叫金流 API，瀏覽器端看不到那個請求，要在後端用 `Http::fake` 或金流商 sandbox 金鑰。（推論：由攔截的作用範圍推出，非該頁原文。）
 - **Service Worker 會接管請求。** 前台若註冊了 Service Worker（例如 MSW），請求會 "invisible to browserContext.route() and page.route()"，官方建議把 `serviceWorkers` 設為 `'block'`（同上，**high**）。
+- **重新導向之後的請求。** Playwright 只對原始請求呼叫一次攔截函式，之後的重新導向由瀏覽器自行跟隨（[Redirects 一節](https://playwright.dev/docs/network#redirects)，**high**）。所以前端先打自己的後端、後端再用 302 導向金流頁時，只攔金流網址不會觸發，要攔最初那個請求，或讓後端改用 sandbox。（金流情境為推論。）
 
 ## 工具選擇補記
 
-Laravel 官方 Dusk 文件現在寫 "For new projects, we recommend using Pest for browser testing"（[Dusk 文件](https://laravel.com/docs/dusk)，**high**）。Pest 4 的 [browser testing](https://pestphp.com/docs/browser-testing) 底層是 Playwright，可與 Unit／Feature 測試放同一套件。它能否沿用 `RefreshDatabase`、平行執行時 database 怎麼分，**未查**；落地前要先確認，因為本頁開頭「交易包不住另一個進程」的前提可能因它的執行方式而不同。
+Laravel 官方 Dusk 文件現在寫 "For new projects, we recommend using Pest for browser testing"（[Dusk 文件](https://laravel.com/docs/dusk)，**high**）。Pest 4 起的 [browser testing](https://pestphp.com/docs/browser-testing) 底層是 Playwright，可與 Unit／Feature 測試放同一套件。資料庫隔離上，它比 Dusk 或獨立執行的 Playwright 省事：
+
+- **可以沿用 `RefreshDatabase`。** 它在測試進程內起 HTTP server，用同一個 Laravel 容器處理瀏覽器的請求，所以測試端的交易包得住；官方範例也假設已啟用這個 trait。（官方文件加 [plugin 原始碼](https://github.com/pestphp/pest-plugin-browser/blob/5.x/src/Drivers/LaravelHttpServer.php)，未實測。）
+- **平行時自動分庫。** 用 `--parallel` 執行時，Laravel 會[替每個進程建立並遷移一個測試庫](https://laravel.com/docs/testing#parallel-testing-and-databases)（如 `your_db_test_1`），不必自己寫；前提是測試用了 `RefreshDatabase` 這類資料庫 trait，且不是 in-memory 資料庫。（官方文件加[原始碼](https://github.com/laravel/framework/blob/13.x/src/Illuminate/Testing/Concerns/TestDatabases.php)，未實測。）
+- **前後端分離是例外。** Vue 另跑 dev server、API 指向另一個 Laravel 進程時，交易一樣包不住；要讓前端的 API 位址指到測試進程內的那個 server，目前得自己接。（依架構推論；讓 plugin 代為啟動前端的 [PR](https://github.com/pestphp/pest-plugin-browser/pull/335) 在 2026-12-24 仍未合併。）
 
 ## 關聯
 
 - [[專案測試流程]] — 總覽頁定義的第 3 層就是本頁的射程。原分層為四層、E2E 是第 4 層，2026-08-28 移除契約層後遞補為第 3 層。本頁補的是該層的**環境前提**：分層判準回答「哪些測試該進 E2E」，本頁回答「進去之後資料放哪」。
-- [[專案測試流程-後端-Laravel]] — 對照組。該頁第 2 層用 `RefreshDatabase` 靠交易回滾隔離，正是本頁開頭說 E2E 用不了的那個機制；兩層的隔離策略不同，根因是進程邊界。該頁同時展開了整合測試該覆蓋到哪。
+- [[專案測試流程-後端-Laravel]] — 對照組。該頁第 2 層用 `RefreshDatabase` 靠交易回滾隔離，正是請求跨進程的 E2E 工具用不了的那個機制（Pest 瀏覽器測試除外）；兩層的隔離策略不同，根因是進程邊界。該頁同時展開了整合測試該覆蓋到哪。
 - [[測試手段的優先序與成本]] — 本頁講的資料狀態管理，正是該頁把 E2E 標為「維護成本高」的具體內容；該頁並說明 E2E 為何排在第 4 位、只該留關鍵路徑。
 - [[用測試約束-AI-產碼]] — 本頁「斷言自己造的那筆」對應該頁的弱斷言問題。AI 產 E2E 時最容易寫出依賴全域狀態的斷言（「應該有幾筆」），在不重置的套件裡那是一定會爛的寫法。

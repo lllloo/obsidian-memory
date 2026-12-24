@@ -2,7 +2,8 @@
 title: 平行跑多個 coding agent 的工具選型
 description: Herdr、Multica 以外本機平行跑 coding agent 的四類方案，逐項標各 agent 與 Linux 的支援度、維護狀態
 created: 2026-09-15
-updated: 2026-12-09
+updated: 2026-12-24
+verified: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -17,7 +18,7 @@ tags:
 - **廠商比較文**：augmentcode、codeagentswarm、parallelcode、nimbalyst 相關作者都在賣同類產品，**排名與定位描述不可直接引用**，只採能回查 GitHub／官方文件的事實。
 - **主 agent 補查**：研究 harness 驗證名額用完，「第一手使用心得」與「值不值得」兩面向零條通過，由主 agent 以 HN Algolia API、arXiv 摘要、原文回讀補上。
 
-星數、commit 日期、價格、preview／實驗性狀態都是 2026-09 的快照，變動快，引用前回查。
+星數、commit 日期、價格、preview／實驗性狀態除另標日期者外都是 2026-09 的快照，變動快，引用前回查。
 
 ## 四類方案總表
 
@@ -26,10 +27,19 @@ tags:
 | Claude Code 內建 | harness 內建 | 原生 | ✗（worker 皆為 Claude） | ✗ | ✓ | 官方；agent view 為 research preview、agent teams 實驗性 |
 | [Claude Squad](https://github.com/smtg-ai/claude-squad) | 終端 TUI（tmux＋worktree） | 預設 | `-p` 啟動 | 推測可用 `-p`，未驗證 | ✓（有 Linux binary；原生 Windows 跑不起來） | 活躍，AGPL-3.0 |
 | [Emdash](https://github.com/generalaction/emdash) | GUI app | ✓ | ✓ | ✓（原始碼有 `antigravity` provider） | ✓（AppImage／DEB／RPM） | 活躍，Apache-2.0，YC W26。**已被取代（2026-11-30）**：此桌面 app 已改名 Emdash Classic，仍持續發版但只做修正，新開發移到 Emdash 2.0（[官網](https://emdash.com/)） |
-| [Nimbalyst](https://github.com/nimbalyst/nimbalyst) | GUI workspace | 正式 | 正式 | 未提 | ✓（.deb／AppImage） | 活躍，MIT；承接已棄用的 Crystal |
-| [Conductor](https://www.conductor.build/docs/installation) | GUI app（閉源） | ✓ | ✓ | ✗ | ✗ 僅 macOS | 活躍，但 Linux 使用者不能用 |
+| [Nimbalyst](https://github.com/nimbalyst/nimbalyst) | GUI workspace | 正式 | 正式 | 未提。**已被取代（2026-12-24）**：alpha 支援，見第三節 | ✓（.deb／AppImage） | 活躍，MIT；承接已棄用的 Crystal |
+| [Conductor](https://www.conductor.build/docs/installation) | GUI app（閉源） | ✓ | ✓ | ✗。**已被取代（2026-12-24）**：[2026-12 起內建](https://www.conductor.build/changelog/0.103.0-antigravity-in-conductor) | ✗ 僅 macOS | 活躍，但 Linux 使用者不能用；2026-11 宣布併入 Meta，見第四節 |
+| [T3 Code](https://github.com/pingdotgg/t3code)（2026-12-24） | GUI app（桌面／網頁／手機） | ✓ | ✓ | ✓（[需 1.5.1 以上](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md)） | ✓（.deb／AppImage；Windows 版可[選 WSL distro 執行](https://github.com/pingdotgg/t3code/blob/main/docs/user/install.md)） | 活躍，MIT |
+| [Paseo](https://github.com/getpaseo/paseo)（2026-12-24） | GUI app＋CLI | ✓ | ✓ | ✓（[經 `agy acp`，需 1.5.1 以上](https://paseo.sh/docs/supported-providers/antigravity)） | ✓（.deb／.rpm／AppImage） | 活躍，Apache-2.0 |
+| [Paradev](https://github.com/ParadevAI/Paradev)（原名 Superset，2026-12-24） | GUI app | ✓ | ✓ | 部分（[不會回報「等待輸入」](https://docs.paradev.com/supported-agents)） | [x64 AppImage，實驗性](https://docs.paradev.com/install)；無 Windows 版 | 活躍，MIT |
+| [Pane](https://github.com/greenfield-inc/Pane)（2026-12-24） | GUI app | ✓ | ✓ | ✓ | ✓（.deb／AppImage；也能開 WSL 內的 repo） | 活躍，AGPL-3.0 |
+| [workmux](https://github.com/raine/workmux)（2026-12-24） | 終端（worktree＋tmux 視窗） | ✓ | ✓ | ✓（不會回報「等待輸入」） | ✓（Linux binary；README 未提 WSL） | 活躍，MIT |
 
-**對本環境的結論**：三種 agent 都要原生支援又要 Linux 版，查到的唯一選項是 **Emdash**（一手原始碼證實，WSL2 實際表現未測）。（2026-11-30 補：符合條件的是改名後的 **Emdash Classic**，官方只再做修正、新開發移到雲端優先且尚在 early access 的 2.0（[官網](https://emdash.com/)），採用前先考量這個維護狀態；2.0 對三種 agent 與本機 Linux 的支援未查。）偏終端、想貼近 herdr 手感的是 **Claude Squad**，agy 支援屬推論。
+標 2026-12-24 的五列依各專案官方 README、文件與 release 檔案整理，屬廠商或作者自述，未實測。
+
+**對本環境的結論**：三種 agent 都要原生支援又要 Linux 版，查到的唯一選項是 **Emdash**（一手原始碼證實，WSL2 實際表現未測）。（2026-11-30 補：符合條件的是改名後的 **Emdash Classic**，官方只再做修正、新開發移到雲端優先且尚在 early access 的 2.0（[官網](https://emdash.com/)），採用前先考量這個維護狀態；2.0 對三種 agent 與本機 Linux 的支援未查。）**已被取代（2026-12-24）**：Emdash Classic 不再是唯一選項，T3 Code、Paseo、Pane 也內建三種 agent 並有 Linux 版。建議先試 [T3 Code](https://github.com/pingdotgg/t3code) 或 [Paseo](https://github.com/getpaseo/paseo)：兩者仍在積極開發，不像 Emdash Classic 只收修正；T3 Code 的文件另有 WSL 設定說明，Paseo 跑 agy 時[預設為 Full access](https://paseo.sh/docs/supported-providers/antigravity)，要逐項核可得自己切換模式（官方文件一手、未實測）。Emdash 2.0 仍在等候名單階段，[官網](https://emdash.com/)列出 Claude Code、Codex、Cursor、OpenCode 與經 ACP 接入的自有 agent，可在本機執行，但沒點名 Antigravity，也沒說明本機 Linux 支援，還不能當成符合條件的替代品。
+
+偏終端、想貼近 herdr 手感的是 **Claude Squad**，agy 支援屬推論。若終端路線一定要用 agy，[workmux](https://github.com/raine/workmux) 較有依據：agy 是內建 agent，能自動帶入 prompt，狀態追蹤要先跑 `workmux setup` 安裝 hook，且看不到「等待輸入」狀態（官方 README 一手、未實測）。
 
 ## 一、Claude Code 內建（一手，3-0）
 
@@ -39,7 +49,7 @@ tags:
 - **agent view**（`claude agents`，research preview）：在單一畫面派工並監看背景 session，session 動手改檔前自動移進自己的 worktree。
 - **agent teams**（實驗性、預設關閉，需 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS`）：lead 管共享 task list，teammate 互傳訊息。**不做 worktree 隔離**，官方要求自行切分各人負責的檔案。
 - **dynamic workflows**：用腳本編排多個 subagent 並交叉比對。
-- **Projects**（public beta、Pro／Max 方案）：在 claude.ai/code 或桌面 app 開一個長期對話，由 Claude 啟動平行 thread；以雲端執行為主，也可經 Remote Control 跑在本機。（官方文件一手、未實測）
+- **Projects**（public beta、Pro／Max 方案）：在 claude.ai/code 或桌面 app 開一個長期對話，由 Claude 啟動平行 thread；以雲端執行為主，也可經 Remote Control 跑在本機。（官方文件一手、未實測）方案範圍**已被取代（2026-12-24）**：仍是 public beta，但已擴大到 Pro、Max、Ultra、Team、Enterprise；個人方案逐步開放，看不到可登記候補，Team／Enterprise 看不到則要請組織 Owner 開啟（[官方文件](https://code.claude.com/docs/en/claude-projects)一手）。
 
 **worker 限制（主 agent 補查）**：[agent teams 文件](https://code.claude.com/docs/en/agent-teams)寫明每個 teammate 是「a full, independent Claude Code session」。deep-research 以 0-3 否決了「非 Claude agent 只能經 MCP 接入」這條，否決點應在「只能經 MCP」過強（Claude session 本就能經 shell 呼叫 `codex`、`agy`），**「原生 worker 都是 Claude」這一半文件支持**，官方總覽頁也明寫「In every approach the workers are Claude sessions. To involve a different tool, expose it to Claude as an MCP server.」（官方文件一手）。要混派 Codex／agy，仍得靠外部工具或 shell 委派（如 [[Herdr-使用方法]] 的 `agent start／prompt`）。
 
@@ -55,16 +65,17 @@ tags:
 
 **Emdash**：開源平行 agent 開發環境，約 5.7k 星、2026-09-14 仍有 push。provider 約 37 個是固定清單（「支援任何 provider」是行銷用語），`packages/plugins/src/agents/impl/antigravity/index.ts` 證實原生支援 agy。（2026-11-30 補：repo 的 [README](https://github.com/generalaction/emdash) 標題已改為 Emdash Classic，antigravity provider 原始碼與 Linux 安裝檔仍在。）
 
-**Nimbalyst**：範圍比 Crystal 廣的視覺化 workspace，不只是改名。macOS／Windows／Linux，另有 iOS／Android companion（只能監看與回覆）。約 1.7k 星。Claude Code、Codex 正式；OpenCode、Copilot alpha；有 Gemini provider 但未提 agy。個人免費，Teams $20／人／月（beta）。「local-first」是廠商自述。
+**Nimbalyst**：範圍比 Crystal 廣的視覺化 workspace，不只是改名。macOS／Windows／Linux，另有 iOS／Android companion（只能監看與回覆；**已被取代（2026-12-24）**：手機可直接開新 session 並選 agent 與模型，工作仍跑在桌機上，Android 還能建立 worktree，見[官方文件](https://nimbalyst.com/docs/llms-full.txt)，廠商自述、未實測）。約 1.7k 星。Claude Code、Codex 正式；OpenCode、Copilot alpha；有 Gemini provider 但未提 agy（**已被取代（2026-12-24）**：Gemini session 現在[只跑在 Antigravity CLI 上](https://github.com/nimbalyst/nimbalyst/releases/tag/v0.87.2)，仍屬 alpha，所以三種 agent 都能用；官方 release 說明一手，Linux 上的 agy 表現未實測）。個人免費，Teams $20／人／月（beta 期間免費）。「local-first」是廠商自述。
 
 **Crystal 已棄用**：`stravu/crystal` 2026-02 宣告由 Nimbalyst 取代，最後 push 2026-02-26。**勿再當現役工具引用**（「Crystal 是讓 Codex、Claude Code 平行跑的 GUI app」0-3 否決，否決點在時態）。
 
 ## 四、僅限 macOS 或已停用
 
-- **Conductor**（Melty Labs，YC S24）：[安裝文件](https://www.conductor.build/docs/installation)明寫「not available for Windows or Linux yet」。支援 Claude Code、Codex、Cursor、OpenCode 四種 harness。Free 只有 Mac 本機平行 workspace；Cloud workspace、協作、API、mobile 要 Pro $50／月或 Teams $60／人／月。「閉源」依據是找不到公開 repo，官方沒明講。
-- **Terragon**：已停止服務（官網標題「Terragon Shutdown」）。
+- **Conductor**（Melty Labs，YC S24）：[安裝文件](https://www.conductor.build/docs/installation)明寫「not available for Windows or Linux yet」。支援 Claude Code、Codex、Cursor、OpenCode 四種 harness（**已被取代（2026-12-24）**：加上 Muse Code 與 Antigravity 共六種，見[官方文件](https://www.conductor.build/llms-full.txt)；agy 在雲端 workspace 要用 Gemini API key）。Free 只有 Mac 本機平行 workspace；Cloud workspace、協作、API、mobile 要 Pro $50／月或 Teams $60／人／月（**已被取代（2026-12-24）**：價格頁現在轉回首頁，兩個價格已無官方頁面可回查，勿引用；官方文件只說 cloud 限 Pro／Teams／Enterprise，Team 方案為邀請制）。「閉源」依據是找不到公開 repo，官方沒明講。
+  - **走向不穩**：Conductor 於 2026-11-04 [宣布併入 Meta](https://www.conductor.build/announcement)，當時說 Conductor Cloud 會在數週內關閉，後來把那段劃掉，改稱會繼續開發。2026-12 仍持續發版，但團隊同時預告明年初推出新產品，長期採用或付費前要把這點算進去（官方公告一手）。
+- **Terragon**：已停止服務（[開源快照](https://github.com/terragon-labs/terragon-oss)註明是停止服務時的版本，不保證維護）。
 - **Vibe Kanban**（約 28k 星）、**opcode**（約 22.4k 星）：高星但不建議採用。opcode 活動停滯，最後實質 commit 2025-10-16（之後僅 README 修改）（**已被取代（2026-11-30）**：2026-11-05～06 有一批實質修正，如桌面版串流輸出、專案路徑解析，見 [commit 紀錄](https://github.com/winfunc/opcode/commits/main)；但最新 release 仍停在 2025-08-31）；Vibe Kanban 已宣告 sunsetting，但 main 分支 2026-09 中仍有維護性 commit 與版本 bump（[commit 紀錄](https://github.com/BloopAI/vibe-kanban/commits/main)一手）。
-- 單一廠商快照（CodeAgentSwarm 2026-08-31，自揭利益衝突，數據經 GitHub API 核實）：T3 Code、Superset、Pane、Paseo 在 2026-08 下旬仍有 commit。**這幾個工具對三種 agent 與 Linux 的支援度沒有可靠結論**——同文相關主張 0-3 否決。
+- 單一廠商快照（CodeAgentSwarm 2026-08-31，自揭利益衝突，數據經 GitHub API 核實）：T3 Code、Superset、Pane、Paseo 在 2026-08 下旬仍有 commit。**這幾個工具對三種 agent 與 Linux 的支援度沒有可靠結論**——同文相關主張 0-3 否決。**已被取代（2026-12-24）**：四者的官方 README 與文件都已列出三種 agent 與 Linux 版，差異見總表；Superset 已[改名 Paradev](https://github.com/ParadevAI/Paradev)，搜尋時用新名（官方一手、未實測）。
 
 ## 值不值得平行跑：第一手經驗（主 agent 補查）
 
@@ -84,14 +95,18 @@ deep-research 這兩面向零條通過驗證，以下由主 agent 回原文核�
 ## 勿引用
 
 - 「Conductor 只支援 Claude Code 與 Codex」「Conductor 目前免費、之後才收費」——已過時，0-3 否決。
-- 「Superset 支援 Antigravity 與 Codex、Linux 版為實驗性 AppImage；T3 Code 無 Antigravity；CodeAgentSwarm 支援 agy 但無 Linux 版」——整條 0-3 否決，不代表反面為真，只是無可靠結論。
+- 「Superset 支援 Antigravity 與 Codex、Linux 版為實驗性 AppImage；T3 Code 無 Antigravity；CodeAgentSwarm 支援 agy 但無 Linux 版」——整條 0-3 否決，不代表反面為真，只是無可靠結論。**已被取代（2026-12-24）**：Superset（現名 Paradev）那句已由[官方 README](https://github.com/ParadevAI/Paradev) 證實，可以引用；「T3 Code 無 Antigravity」與現況不符，[T3 Code](https://github.com/pingdotgg/t3code) 已內建；只有 CodeAgentSwarm 那句仍勿引用。
 - 「Crystal 是現役 GUI app」——已棄用。
 - 廠商比較文的排名與「最佳」評價。
 
 ## 未解問題
 
-- Emdash、Nimbalyst、Claude Squad 在 WSL2 上實際表現（GUI 經 WSLg、worktree 放 `/mnt` 的效能、agy 登入流程）——無人實測。
-- uzi、Sculptor、Codex cloud 平行任務、tmux 腳本做法——本輪無主張通過驗證，狀態不明。
+- Emdash、Nimbalyst、Claude Squad、T3 Code、Paseo 在 WSL2 上實際表現（GUI 經 WSLg、worktree 放 `/mnt` 的效能、agy 登入流程）——無人實測。
+- uzi、Sculptor、Codex cloud 平行任務、tmux 腳本做法——本輪無主張通過驗證，狀態不明。**已被取代（2026-12-24）**，四者現況如下（官方 repo 與文件一手、未實測）：
+  - [uzi](https://github.com/devflowinc/uzi)：2025-06-04 後沒有新 commit，可視為停滯（依無更新推斷，作者未宣布停止）。
+  - [Sculptor](https://github.com/imbue-ai/sculptor)：仍在開發且有 Linux 版，但自稱實驗性 research preview；整合的 harness 只有 Claude Code 與 Pi，其他 agent 只能以終端方式執行，不適合三種 agent 深度混用。
+  - [Codex cloud](https://developers.openai.com/codex/cloud)：現役，每個 task 有自己的 workspace，電腦休眠時也能繼續跑。
+  - tmux 做法：可直接用總表的 workmux，不必自己寫腳本。
 - 平行跑多 agent 的產出效益（token 成本、注意力切換）量化證據——目前只有個人經驗。
 
 ## 交叉引用

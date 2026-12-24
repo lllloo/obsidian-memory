@@ -3,6 +3,7 @@ title: Building Effective Agents（Anthropic）
 description: 整理 workflows 與 agents 的架構分界、五種編排模式、augmented LLM 基石，以及由簡入繁的實作原則
 created: 2026-07-14
 updated: 2026-12-24
+verified: 2026-12-24
 source: "https://www.anthropic.com/engineering/building-effective-agents"
 published: 2024-12-19
 parent: "[[wiki/01.index]]"
@@ -15,6 +16,8 @@ tags:
 # Building Effective Agents（Anthropic）
 
 Anthropic 2024 年底的基礎工程文章，是 [[Agent-Harness-Engineering-框架綜述]] 第 1 節的來源，也是 workflows／agents 二分法的原始出處。核心主張：與數十個團隊合作的觀察是，**最成功的實作不靠複雜框架或專用函式庫，而靠簡單、可組合的模式**——「由簡入繁，只在複雜度能實證改善結果時才加」。原文落地於 [[Anthropic-Building-Effective-Agents]]（raw）。（強度：全文為 vendor 觀察性經驗宣稱，非受控實證；架構定義部分已成術語共識，見文末。）
+
+原文頁首後來加註：文中的工具現況自 2024 年 12 月以來已大幅改變，Anthropic 目前的做法改看 [Managed Agents 的設計文章](https://www.anthropic.com/engineering/managed-agents)與其文件（[原文](https://www.anthropic.com/engineering/building-effective-agents)，一手；raw 快照沒有這段）。加註只針對工具現況，沒有說五種模式失效；它指向的是 Anthropic 自家的託管服務，帶產品導向。
 
 ## workflows vs agents
 
@@ -49,6 +52,8 @@ agentic system 的基本建構塊是一個被 **retrieval、tools、memory** 增
 4. **Orchestrator-workers**：中央 LLM 動態拆解任務、委派給 worker LLM、綜合其結果。**與 parallelization 的關鍵差異**：子任務**非預先定義**，而由 orchestrator 依具體輸入決定。**何時用**：無法預測需要哪些子任務時（如 coding：要改幾個檔、各檔怎麼改視任務而定）。例：對多檔做複雜變更的 coding 產品；多來源蒐集分析的搜尋任務。
 5. **Evaluator-optimizer**：一個 LLM 生成回應、另一個在 loop 中評估並給回饋（即 generator-evaluator 迴路原型）。**何時用**：有明確評測準則、且迭代精煉帶來可衡量價值時——徵兆是「人能articulate回饋讓回應變好」且「LLM 能給這種回饋」。例：文學翻譯的細膩度；需多輪搜尋分析的複雜檢索（由 evaluator 決定是否再搜）。
 
+Anthropic 後來把 routing 與 orchestrator-workers 的使用時機收得更緊：較新的模型常能在單一 agent 迴圈內自己判斷該走哪條路，所以[量得出改善才加 router](https://claude.com/blog/common-workflow-patterns-for-ai-agents-and-when-to-use-them)；2026-10 的文章更建議企業考慮[把 router、planner 與領域 subagent 併回主迴圈](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop)，改用 skill 與 tool search 按需載入。該文認為仍適合用 subagent 的情況有三種：單一迴圈因 context 膨脹而量得到退化、多項任務要平行且各自的 context 用完可丟、單一 agent 選不對工具或系統提示有互相衝突的指令。（強度：Anthropic 第一方的企業部署經驗，稱單一 agent 加 skill 的品質常勝過 subagent 設計、成本與延遲也常較低；數字只有一家客戶執行時間約快兩倍的例子，未附完整對照數據。）
+
 ## Agents
 
 agent 通常就是**在 loop 中依環境回饋使用工具的 LLM**：從人的指令或互動討論起步，任務明確後自主規劃與運作，必要時回頭找人；執行中每步都要從環境取「ground truth」（工具結果、程式執行）評估進度，可在 checkpoint 或遇阻時暫停等人回饋。任務通常在完成時終止，但也常另設**停止條件**（例如最大迭代次數）來維持控制（[[Anthropic-Building-Effective-Agents]]）。**何時用**：開放式問題、難以預測所需步數、無法寫死固定路徑、且你對其決策有一定信任時；autonomy 適合在**受信任環境**中規模化任務。代價是**更高成本與錯誤複利**，故建議在 sandbox 充分測試並加適當 guardrail。例：解 SWE-bench 任務的 coding agent、computer use 參考實作。
@@ -82,7 +87,7 @@ agent 通常就是**在 loop 中依環境回饋使用工具的 LLM**：從人的
 
 - 全文為 **vendor 第一方觀察性經驗宣稱**（「與數十個團隊合作」），非受控實證、無量化 benchmark；作為方法論指引與術語定義適格，作為「效果有多大」的證據不適格。
 - **workflows/agents 二分與五種模式的命名**已成產業術語共識（Spring AI、Simon Willison 等轉引），這部分穩定度高。
-- **時效風險**：文中點名的具體模型（Haiku 4.5／Sonnet 4.5）與框架清單（Claude Agent SDK、AWS Strands 等）是 Anthropic 於後續改版時更新的內容，非 2024-12 原文原貌；模式本身與版本耦合度低，模型與框架名僅為示意，勿當固定事實。
+- **時效風險**：文中點名的具體模型（Haiku 4.5／Sonnet 4.5）與框架清單（Claude Agent SDK、AWS Strands 等）是 Anthropic 於後續改版時更新的內容，非 2024-12 原文原貌；模式本身與版本耦合度低，模型與框架名僅為示意，勿當固定事實；官方也已在頁首註明工具現況過時（見開頭）。
 
 ## 交叉引用
 

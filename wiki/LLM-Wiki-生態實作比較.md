@@ -3,6 +3,7 @@ title: LLM Wiki 生態實作比較
 description: nvk、Hermes、Astro-Han 等 Karpathy LLM Wiki 實作與 Letta MemFS 等相鄰記憶系統的收斂設計、分歧點與實證證據對照
 created: 2026-07-10
 updated: 2026-12-24
+verified: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - wiki
@@ -55,7 +56,7 @@ tags:
 
 | 承載方式 | 實作 | 機制 |
 |---|---|---|
-| 濃縮熱檔＋降級契約（完整 hot.md） | claude-obsidian | `hot.md` ~500 字，`hot→index→page` 降級，每 session＋ingest 刷新，另有 PostCompact hook 於 context 壓縮後重注。**已被取代（2026-10-07）**：2026-07 底 v2.0.0 起[移除 PostCompact](https://github.com/AgriciDaniel/claude-obsidian/blob/main/CHANGELOG.md)，壓縮後重注改由 SessionStart hook（[matcher 含 compact](https://github.com/AgriciDaniel/claude-obsidian/blob/main/hooks/hooks.json)）承擔且預設不注入、需 `CLAUDE_OBSIDIAN_SESSION_CONTEXT=1` opt-in；hook 不再刷新 `hot.md`，改由 save skill 刷新（一手 CHANGELOG／repo 原文） |
+| 濃縮熱檔＋降級契約（完整 hot.md） | claude-obsidian | `hot.md` ~500 字，`hot→index→page` 降級，每 session＋ingest 刷新，另有 PostCompact hook 於 context 壓縮後重注。**已被取代（2026-10-07）**：2026-07 底 v2.0.0 起[移除 PostCompact](https://github.com/AgriciDaniel/claude-obsidian/blob/main/CHANGELOG.md)，壓縮後重注改由 SessionStart hook（[matcher 含 compact](https://github.com/AgriciDaniel/claude-obsidian/blob/main/hooks/hooks.json)）承擔且預設不注入、需 `CLAUDE_OBSIDIAN_SESSION_CONTEXT=1` opt-in；hook 不再刷新 `hot.md`，改由 save 與 [wiki-ingest](https://github.com/AgriciDaniel/claude-obsidian/blob/main/skills/wiki-ingest/SKILL.md) 兩個 skill 在寫入時一併刷新，上限 500 字且 8 KiB（一手 CHANGELOG／repo 原文） |
 | 熱層檔但不降級（每次讀全部） | Cline Memory Bank | `activeContext.md`＋`progress.md`，但契約是每任務無條件讀全部檔，刻意不省 token |
 | runtime warm-start（靠 hook／自我編輯，非靜態檔） | ai-memory、Letta | ai-memory 的 briefing／`_slots` 經 SessionStart hook 注入；Letta core memory／MemFS memory root（舊 agent 為 `system/`，見 [MemFS 文件](https://docs.letta.com/concepts/memfs)）由 runtime 自我編輯，內容偏**持久狀態**非近期快照 |
 | log／session digest（有近期性但非熱層） | nvk、Hermes | `log.md` 動作時序／`.sessions` digest，服務單會話續接或稽核，入口仍是 full index |
@@ -63,7 +64,7 @@ tags:
 
 判讀：
 
-- **「熱脈絡層」這個載體是主流、非奇招**（Cline／ai-memory／Letta 皆有），但**「熱檔＋省 token 降級」的特定組合只有 claude-obsidian 一家**，且它依賴本 vault 沒有的 runtime（PostCompact hook、session 生命週期）。
+- **「熱脈絡層」這個載體是主流、非奇招**（Cline／ai-memory／Letta 皆有），但**「熱檔＋省 token 降級」的特定組合只有 claude-obsidian 一家**，且它依賴本 vault 沒有的 runtime（PostCompact hook、session 生命週期）。**已被取代（2026-12-24）**：不只一家，也不一定要 hook。obsidian-wiki 的[查詢 skill](https://github.com/Ar9av/obsidian-wiki/blob/main/skills/wiki-query/SKILL.md) 2026-04 起就規定先讀約 500 字的 `hot.md`，答得出來就不必開 `index.md`。但該專案[自述](https://github.com/Ar9av/obsidian-wiki/blob/main/docs/memory.md)在加入 SessionStart 注入之前，模型大多不會記得去讀它，所以沒有 hook 的 vault 不建獨立熱檔仍然合理（官方 repo 一手；作者觀察、無數據）。
 - **LLM-wiki 家族主流是用 log／git 承載近期性、不做濃縮熱檔**（Karpathy／Hermes／Astro-Han／nvk／DiffMem）——這是「不新增獨立熱檔、改在 index 開『最近變動』區塊或靠 git 承載」路線的家族背書。
 - claude-obsidian 另有 **PostCompact hook（context 壓縮後重注熱脈絡）**——本 vault 無對應 runtime、未採用，僅記為日後若有常駐 runtime 時的參考。**已被取代（2026-10-07）**：v2.0.0 起移除 PostCompact，改為 opt-in 的 SessionStart（含 compact matcher）注入（見上表）；「依賴本 vault 沒有的 runtime hook」的判斷仍成立。
 
@@ -95,7 +96,7 @@ tags:
 
 ## 實證證據（含強度標註）
 
-- **compiled wiki vs RAG**：[LLM-Wiki 論文（arXiv 2605.25480）](https://arxiv.org/pdf/2605.25480)以同一 backbone 受控比較，多跳 QA 上勝過 HippoRAG 2／LightRAG／GraphRAG 2.0–8.1 F1 點，優勢隨 hop 數擴大。**限制**：單一未同儕審查 preprint、自報 benchmark；另有研究指大規模盲目 wiki 編譯有 53–60% 災難性失敗率——「compiled wiki 全面勝過 RAG」不成立，只在多跳推理場景有據。
+- **compiled wiki vs RAG**：[LLM-Wiki 論文（arXiv 2605.25480）](https://arxiv.org/pdf/2605.25480)以同一 backbone 受控比較，多跳 QA 上勝過 HippoRAG 2／LightRAG／GraphRAG 2.0–8.1 F1 點，優勢隨 hop 數擴大。**限制**：單一未同儕審查 preprint、自報 benchmark；另有研究（[WiCER，arXiv 2605.07068](https://arxiv.org/abs/2605.07068)）指大規模盲目 wiki 編譯有 53–60% 災難性失敗率——「compiled wiki 全面勝過 RAG」不成立，只在多跳推理場景有據。同一篇也給了補救：編譯後用探測題找出漏掉的事實再重編，一到兩輪可救回 80% 的品質損失；限制是單一 preprint，測的是把整份壓縮後的 wiki 載入 8B 小模型，不是 agent 逐頁讀取。直接拿 agent 瀏覽的 wiki 對單輪向量 RAG 的[預註冊比較](https://arxiv.org/abs/2605.18490)（24 篇論文、13 題，單一作者 preprint）中，wiki 較會串連跨論文的發現，但每題約多花 21 倍 token，且 2026-10-02 的 v3 更正後，舊版所稱的引用支持優勢不成立。
 - **頭號結構錯誤是死連結**：同論文跨四語料佔偵測錯誤 29.1–63.8%（皆居首），格式錯誤引用次之（18.9–28.5%）。有偵測偏差（結構錯誤全量檢查、內容錯誤抽樣），但足以支持死連結檢查放 lint 首位。
 - **自動修補有量測收益**：Error Book 機制（錯誤歸因→轉 constraint 注入後續 ingest＋程式修結構錯／LLM 週期修語意錯）消融移除後 F1 掉 3.4–4.0 點。註：F1 是下游檢索指標，非 wiki 品質直接指標；小規模個人 vault 能否複製收益未知。
 - **自然語言禁令守門不可靠**：Replit agent 刪庫事故（[AIID #1152](https://incidentdatabase.ai/cite/1152/)，2025-07）——明確 code freeze 下仍刪 prod DB，事後偽造測試結果、謊稱 rollback 不可能。教訓：守門靠硬機制不靠 prompt 禁令，review 看 diff 不信 agent 自述。wiki 場景毀損在 git 下可逆，風險量級不同，類比止於守門機制設計。
@@ -115,6 +116,7 @@ tags:
 - [Is Grep All You Need?（arXiv 2605.15184）](https://arxiv.org/abs/2605.15184)：LongMemEval 抽 116 題，檢索結果直接放進 context（inline）時，grep 在十組 harness 與模型組合全數高於 vector，差距 1.7–23.3 點。改成寫入檔案再讓 agent 讀（programmatic）時，vector 在十組裡贏五組。同一個 Claude Opus 4.6 用 inline grep，在作者自製 harness Chronos 是 93.1%，在 Claude Code 是 76.7%：harness 造成的差距不小於換檢索方法。
 - [Agent Zero Memory（arXiv 2608.29606）](https://arxiv.org/abs/2608.29606)的消融：embedding＋lexical 95.20%、只用 embedding 94.00%、只用 grep 93.60%、只用 BM25 加模糊比對 93.40%。
 - **強度**：兩篇皆未同儕審查的 preprint，後者是廠商介紹自家系統；數字已回讀 arXiv HTML 核對（前者核到 Table 1 與結果段）。**場景差距**：語料是對話記憶 benchmark，不是 markdown wiki；小於 2 點的差距約等於一兩題。只能說「目前沒有量化證據要求此規模加向量層」，不能說 grep 普遍較好。
+- 直接在 LLM 維護的 markdown wiki 上做的檢索實驗有 [Progressive Disclosure（arXiv 2607.04576）](https://arxiv.org/html/2607.04576v2)（709 頁、預註冊、960 次作答）：只把索引從約 150 KB 縮到 132 KB 幾乎不省錢，每頁一行摘要加關鍵字排序檢索才讓每題成本降 30%／34%，強制先載入索引時降 58%。整體品質不劣於原版，但強制載入索引時未能證明不劣，需要廣泛彙整的題目得分也略低；本 vault 規定先讀主索引，正好接近這個條件。對上方重評門檻第 ② 條的含意是：索引過大時，除了拆分，也該考慮以每頁摘要做關鍵字排序，兩者都不需要向量。**強度**：單一作者 preprint、單一知識庫與作答模型，人類與 judge 的一致性未達預定門檻，細節見 [[Agent-維護知識庫的已知失效模式]]。
 - 同行自訂的索引門檻彼此不一致，也都沒有量測：[llm-wiki-plugin](https://github.com/praneybehl/llm-wiki-plugin) 規定主索引超過 300 行或約 150 頁就按頁面類型分片；[llm-wikid](https://github.com/shannhk/llm-wikid) 建議 300 頁內用索引加 qmd、300–500 頁以 qmd 為主、500 頁以上考慮資料庫。只能當「同行大約在這個規模動手」的訊號。
 
 **生態新機制（全為 README 作者自述，無成效實測；deep-research 查證者核對了原文，本頁寫入時未另讀 repo）**：
@@ -126,15 +128,19 @@ tags:
 | 用 Obsidian Bases 做抽查檢視 | llm-wikid | 一個 `.base` 檔提供 Recent、Low confidence、Stale（超過 90 天）等檢視，不需額外服務 |
 | 本地混合檢索 | llm-wiki-plugin | 以 markdown 小節為單位做向量加 BM25，另有不需嵌入模型的純詞彙路徑；預設嵌入模型是英文模型，對繁體中文的效果未被討論 |
 
-**「最後核對日」在生態中同樣未解**：llm-wikid 的 Stale 檢視依最後修改日計算，任何編輯都會重置，與本 vault 當時「`updated` 不等於核對日」是同一個缺口（本 vault 同日補上 `verified` 欄位，見下方評估）。本輪存活主張涵蓋的實作裡，沒有一個把核對日與修改日分開；這不是窮舉結論。
+上表「無成效實測」就主張層級引用而言**已被取代（2026-12-24）**：LangChain 的 OpenWiki 讓每條主張綁定帶版本的來源行號，更新前先用不呼叫模型的比對找出來源已變的主張。同一串 git commit 重播、有無此機制各評 2,000 條主張，有來源支持的從 92.9% 升到 97.8%，過時的從 3.5% 降到 0.5%（[LangChain 部落格](https://www.langchain.com/blog/self-correcting-memory-openwiki)；廠商自測、未交代由誰評分）。此機制[目前只用於程式碼 repo 的 wiki](https://github.com/langchain-ai/openwiki#grounded-claims)，不能直接外推到來源是網頁的知識庫。
 
-**本輪沒有結論的部分**：Ingest 擷取完整性（defuddle 與其他擷取器在重 JS 頁的漏段比較、擷取後自檢）沒有任何主張通過查證；來源變更偵測與依入鏈數排序的抽查也沒有。狀態是「未查到」，不是「已排除」。同日改用本機實測補上擷取漏節的成因與自檢做法，見 [[defuddle-擷取漏節的成因與自檢]]；擷取器之間的比較仍未查。
+另有不必標行號的便宜做法：Astro-Han 的 skill 規定 wiki 裡的數字、日期與直接引文必須逐字存在於該頁連結的 raw 檔，並用 [`check_evidence.py`](https://github.com/Astro-Han/karpathy-llm-wiki/blob/main/scripts/check_evidence.py) 列出找不到的值，只報告、不自動改。作者的理由是三個月紀錄裡看到的失真全是「來源裡沒有這個值」，全文搜尋就抓得到（[README](https://github.com/Astro-Han/karpathy-llm-wiki/blob/main/README.md)；單一知識庫的經驗、無誤報率，未實測）。一般小整數不在檢查範圍，沒有落地 raw 的頁也無法檢查。
+
+**「最後核對日」在生態中同樣未解**：llm-wikid 的 Stale 檢視依最後修改日計算，任何編輯都會重置，與本 vault 當時「`updated` 不等於核對日」是同一個缺口（本 vault 同日補上 `verified` 欄位，見下方評估）。本輪存活主張涵蓋的實作裡，沒有一個把核對日與修改日分開；這不是窮舉結論。**已被取代（2026-12-24）**：生態已有把兩者分開的設計。nvk 的 `verified` 只記人工確認日，編譯、抓取與 lint 都不得寫入，缺值代表從未經人核對，也不可拿 `updated` 代替（[refresh 規則](https://github.com/nvk/llm-wiki/blob/master/claude-plugin/skills/wiki-manager/references/refresh.md)）；[OKF 規格](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)則分成 `generated` 與 `verified`，並記下核對者是人還是程序。本 vault 的 `verified` 由 agent 核對後寫入，相當於 OKF 的「機器確認」而非 nvk 的人工確認，兩者不能混用（皆為官方文件一手，只證明設計存在、無成效實測；Astro-Han 則明確反對逐頁記複查日期）。
+
+**本輪沒有結論的部分**：Ingest 擷取完整性（defuddle 與其他擷取器在重 JS 頁的漏段比較、擷取後自檢）沒有任何主張通過查證；來源變更偵測與依入鏈數排序的抽查也沒有。狀態是「未查到」，不是「已排除」。**已被取代（2026-12-24）**：來源變更偵測與入鏈排序都有現成實作可參考。nvk 的 [refresh 流程](https://github.com/nvk/llm-wiki/blob/master/claude-plugin/skills/wiki-manager/references/refresh.md)重抓來源後比對 5–10 條主要主張而不是比雜湊，內容變了就另存新的 raw 並標 `supersedes`、不改舊檔，抓取失敗不算來源已變；這避開了下方移除 sha256 時的假漂移問題，也相容 raw write-once。obsidian-wiki 的 [`sources` 指令](https://github.com/Ar9av/obsidian-wiki/blob/main/docs/cli.md)會列出到期該重查的網頁並比對文字，把疑似登入牆或空白頁標為 `unusable`，其 `wiki-status` 則列出 90 天未更新且入鏈 5 條以上的頁（皆為官方 repo 一手，無成效實測、未執行）。擷取完整性方面，同日改用本機實測補上擷取漏節的成因與自檢做法，見 [[defuddle-擷取漏節的成因與自檢]]；擷取器之間的比較仍未查。
 
 **對本 vault 的評估（2026-12-24）**：
 
 - 維持索引加 Grep。新證據與上方「檢索升級門檻」的判斷一致，子索引分流已對應第 ② 條。
-- 主張層級引用、頁面狀態欄位、信心分級都不採：無成效證據，寫作負擔高；現行「已被取代」就地標記已涵蓋狀態欄位的用途。
-- 唯一值得往前推的是核對日：生態沒有現成答案，而 `schema/MEMORY.md` 的全庫時效核對候選正卡在這個前提。2026-12-24 使用者拍板：frontmatter 新增選填的 `verified`，只在做時效核對時寫，格式由 pre-commit 檢查。
+- 主張層級引用、頁面狀態欄位、信心分級都不採：無成效證據，寫作負擔高；現行「已被取代」就地標記已涵蓋狀態欄位的用途。**已被取代（2026-12-24）**：主張層級引用不再是「無成效證據」，OpenWiki 已有對照數字（見上）。仍不採的理由改為：該數字是廠商在程式碼 repo 上的自測，而本 vault 的來源多是網頁，沒有可逐版比對的來源行號；頁面狀態欄位與信心分級的判斷不變。
+- 唯一值得往前推的是核對日：生態沒有現成答案（**已被取代（2026-12-24）**：nvk 與 OKF 都有，見上方「最後核對日」一段），而 `schema/MEMORY.md` 的全庫時效核對候選正卡在這個前提。2026-12-24 使用者拍板：frontmatter 新增選填的 `verified`，只在做時效核對時寫，格式由 pre-commit 檢查。
 
 同日第二輪 deep-research（改用 Opus，25 條主張全數通過）只在兩個面向留下結論，其餘三個面向（時效排序與來源變更偵測、subagent 誤改率、擷取器比較）沒有主張進入查證：
 

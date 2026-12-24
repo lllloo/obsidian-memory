@@ -2,7 +2,8 @@
 title: Herdr 按鍵設定
 description: 把 agent 面板導覽提升為一等公民的 herdr keys 設定，含官方預設未綁 agent 導覽、改設定必須 reload 兩個踩雷點
 created: 2026-09-02
-updated: 2026-11-30
+updated: 2026-12-24
+verified: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - ai-agent
@@ -26,7 +27,7 @@ Herdr 是專為 agent 設計的終端多工器（相對於 tmux／zellij），�
 | `prefix` | 反引號 | |
 | `previous_agent` | prefix+shift+tab | 前一個 agent |
 | `next_agent` | prefix+tab | 下一個 agent |
-| `focus_agent` | prefix+1..9 | 直跳第 1～9 個 agent |
+| `focus_agent` | `["prefix+1..9", "alt+1..9"]` | 直跳第 1～9 個 agent。2026-12-01 起加綁 Alt+數字，不按 prefix 也能跳（原本只有 prefix+1..9）；一個動作要綁多個鍵就寫成陣列（[官方文件](https://herdr.dev/docs/configuration)） |
 | `cycle_pane_next` | 空字串 | 停用，把 prefix+tab 讓給 agent 循環 |
 | `cycle_pane_previous` | 空字串 | 停用 |
 | `switch_tab` | 空字串 | 停用數字直跳 tab，改用預設的 prefix+p／prefix+n 前後切 tab |

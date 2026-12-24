@@ -3,6 +3,7 @@ title: Mem0
 description: AI agent 記憶層工具的整合路徑（plugin／MCP／CLI）、hook 實測消耗與失效模式證據，含本 vault 採 MCP-only 的拍板理由
 created: 2026-07-20
 updated: 2026-12-24
+verified: 2026-12-24
 source: https://github.com/mem0ai/mem0
 parent: "[[wiki/01.index]]"
 tags:
@@ -19,6 +20,8 @@ tags:
 
 在 [[Claude-Code-記憶系統六層比較]] 的座標裡它屬 Level 6（跨工具單一大腦）。該頁原稱其「等於租」——**此描述需分層**：軟體本身是真 Apache 2.0、可完全自架（raw LICENSE 檔實查，無 Commons Clause／BUSL 附加）；但**官方整合路徑全部綁雲端**，實際採用體驗確實是租。
 
+自架還要注意預設模型：截至 2026-12-24，PyPI 與 npm 的最新正式版在沒指定 LLM 時仍預設用 `gpt-5-mini`，而 OpenAI 的[停用時程](https://developers.openai.com/api/docs/deprecations)把它列在 2026-12-11 關閉，照預設值執行 add 預期會在抽取階段失敗。main 分支已由 [PR #8306](https://github.com/mem0ai/mem0/pull/8306) 把預設改成 `gpt-6-luna`（README 也已這樣寫）但尚未發版，在那之前自架必須自己指定 LLM 的 model〔發行版原始碼與官方公告一手比對，未實際執行〕。
+
 ## 三條整合路徑
 
 差別**不在能力，在誰觸發記憶**——工具集幾乎一樣。
@@ -30,7 +33,7 @@ tags:
 | 觸發 | 自動捕捉 | 全手動 | agent 須主動叫 |
 | 後端 | 雲端 only | 雲端 only | 雲端 only |
 
-Plugin 路徑不只涵蓋 Claude Code CLI：依 [[Mem0-Claude-Code-Integration]] 落地時的說法（未重測），同一個 plugin 也支援 Claude Cowork 桌面 app，在 Cowork 分頁的 Customize → Browse plugins 安裝；Claude Code 端則是先 `claude plugin marketplace add mem0ai/mem0`、再 `claude plugin install mem0@mem0-plugins`。
+Plugin 路徑不只涵蓋 Claude Code CLI：依 [[Mem0-Claude-Code-Integration]] 落地時的說法（未重測），同一個 plugin 也支援 Claude Cowork 桌面 app，在 Cowork 分頁的 Customize → Browse plugins 安裝；Claude Code 端則是先 `claude plugin marketplace add mem0ai/mem0`、再 `claude plugin install mem0@mem0-plugins`。現行[官方 Claude Code 頁](https://docs.mem0.ai/integrations/claude-code)的安裝指令另帶 `--scope user --config api_key="$MEM0_API_KEY"`，且已不提 Cowork，是否仍支援未確認。
 
 〔官方文件逐字〕MCP-only 的官方警語是「MCP-only installs require manual memory operations」。**Plugin 與 MCP 不可並用**——plugin manifest 會自動註冊 MCP server，兩邊都加會 tool collision（Codex 端的排除法：把 `~/.codex/config.toml` 的 `[mcp_servers.mem0]` 區塊刪掉，留 plugin 自動註冊的那份）。
 
@@ -55,7 +58,7 @@ CLI（`@mem0/cli`）**不是替代品**：原始碼 `cli/node/src/plugin-sync.ts
 | `SessionStart` | 啟動／resume／compact 後 | 1 count＋背景 import＋誘發 agent 2 次 search |
 | `PreCompact` | 壓縮前 | 1 add |
 
-**「task completion」＝ `Stop`，即每輪回應**，不是粗粒度的任務完成。綁死額度的是 **retrieval 而非 add**，因為 agent 讀檔頻率遠高於使用者發話——查證當時免費層為 retrieval 1,000／月、add 10,000/月（2026-07-20 快照，廠商額度隨方案調整，實際數字回官方定價頁查；此處要記的是**兩者數量級差一個級距**這個結構，不是具體數字）。可關的旋鈕只有 `MEM0_AUTO_SAVE=false`、`MEM0_PREFETCH=false`；**Read 與 Bash 兩條無開關**，只能改 `hooks.json`。
+**「task completion」＝ `Stop`，即每輪回應**，不是粗粒度的任務完成。綁死額度的是 **retrieval 而非 add**，因為 agent 讀檔頻率遠高於使用者發話——查證當時免費層為 retrieval 1,000／月、add 10,000/月（2026-07-20 快照，廠商額度隨方案調整，實際數字回官方定價頁查；此處要記的是**兩者數量級差一個級距**這個結構，不是具體數字）。**已被取代（2026-12-24）**：免費層已改制，只有前 30 天由 Mem0 代付模型費（add 10,000、retrieval 1,000／月；2026-10-26 前註冊的帳號算到 2026-11-25），之後要接自己的 LLM key，額度變成 add 50,000、retrieval 10,000／月，模型費另付給該供應商。不接 key 時既有記憶保留、每月仍可搜尋 1,000 次，但新增記憶會報錯；接 key 後兩種額度的比例是 5:1，不再差一個級距（[官方 Pricing FAQ](https://docs.mem0.ai/platform/pricing)，一手、未以帳號實測；既有付費方案與經 Vercel 註冊的帳號不受影響）。可關的旋鈕只有 `MEM0_AUTO_SAVE=false`、`MEM0_PREFETCH=false`；**Read 與 Bash 兩條無開關**，只能改 `hooks.json`。
 
 另注意：`/mem0:onboard` 會「Detects and imports project files (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`)」，且**在新專案首次 session 自動觸發**，不是只有手動才跑。**已被取代（2026-10-07）**：0.3.x 新 plugin 已移除 `onboard` skill（見本節開頭）。
 
@@ -93,9 +96,11 @@ marketplace 那一步對 Codex app 的介面是必要的：依 [[Mem0-Codex-Inte
 1. **換更強的模型救不了**——「A better model follows the extraction prompt more faithfully, which means it extracts more indiscriminately. **The extraction prompt is the bottleneck, not the model.**」
 2. **幻覺會自我複製**——召回的記憶被當成新輸入再抽一次，形成放大迴圈：808 筆「User prefers Vim」（191 筆逐字重複），系統裡沒人用 Vim，源頭是一次幻覺。「Any hallucination that gets stored once will be re-extracted indefinitely.」
 
-其他結構性缺陷〔GitHub issue 實證〕：[#4956](https://github.com/mem0ai/mem0/issues/4956) v3 變 ADD-only 不再發 UPDATE/DELETE，矛盾事實共存且檢索不含 recency；[#5330](https://github.com/mem0ai/mem0/issues/5330) 原生無 TTL／decay（2024 Show HN 就有人問，至今無解；**已被取代（2026-09-17）**：該 issue 已於 2026-06-17 以 completed 關閉，官方文件 [memory expiration](https://docs.mem0.ai/platform/features/memory-expiration) 提供 `expiration_date`，標明 Platform 與 Open Source 皆可用，過期記憶從 search／get_all 隱藏而非刪除——TTL 有了，依存取頻率的 decay 仍非內建；**已被取代（2026-11-30），限託管 Platform**：官方文件 [Memory Decay](https://docs.mem0.ai/platform/features/memory-decay) 依每筆記憶的存取時間與次數，把搜尋排名分數乘上 0.3×–1.5×，每專案 opt-in、預設關閉、只作用於 v3 search，只調排名不過濾。文件索引只標 Platform，對 OSS 原句仍成立（依文件標示推論）；成效未實測）；[#4926](https://github.com/mem0ai/mem0/issues/4926) 必須永遠生效的約束走 cosine 排名可能擠不進 top_k，那些該進 system prompt；[#3695](https://github.com/mem0ai/mem0/issues/3695) **託管版** `delete_all()` 從 dashboard 移除但 search 仍撈得到（issue 已於 2026-03-20 以 completed 關閉，官方回覆指向 OSS 修補 #4349，但其描述的 root cause 是 OSS 版 `vector_store.reset()`，與回報的託管版症狀對不上，託管版是否修復未明）；[#2813](https://github.com/mem0ai/mem0/issues/2813) 每次 add 都等 LLM 抽取，20 秒以上是設計非 bug。
+這個 issue 已於 2026-06-05 以 completed 關閉，但不代表上面兩點已修好：[關閉留言](https://github.com/mem0ai/mem0/issues/4573#issuecomment-4631344261)仍把抽取 prompt 過寬與回饋迴圈防護列為「ongoing areas of improvement」〔專案貢獻者一手留言；之後是否修正未確認〕。
 
-唯一乾淨的棄用證詞是 OpenClaw 使用者 `endymi0n`〔[HN](https://news.ycombinator.com/item?id=47770220)，單一開發者經驗、非實證〕（**更正 2026-09-02**：原記為「OpenClaw 作者」有誤——回查 HN 原留言，該句是 "I've experimented quite a bit with mem0... for my OpenClaw"，指他自己那台 OpenClaw 實例；OpenClaw 的作者是 Peter Steinberger）：「stopped using it very soon... after the third injected wrong fact I went back to QMD and prose / summarization」。其失敗模式對「只記簡單內容」的用法特別重要——**內容簡單不等於抽取不出錯**：反諷被字面抽取（跟胖朋友開六塊肌玩笑 →「interested in achieving an athletic form」）、連抽一個明確日期都常錯。
+其他結構性缺陷〔GitHub issue 實證〕：[#4956](https://github.com/mem0ai/mem0/issues/4956) v3 變 ADD-only 不再發 UPDATE/DELETE，矛盾事實共存且檢索不含 recency（**已被取代（2026-12-24），限託管 Platform**：[Dream](https://docs.mem0.ai/platform/features/dream) 的 Supersede 會在新增記憶時把被推翻的舊事實標為 superseded，2026-12-04 起 search 預設隱藏它們、改回傳最新版本，要看歷史得用 `get` 或傳 `latest_only=false`（[官方 changelog](https://docs.mem0.ai/changelog/platform)）。文件寫所有方案常開，但[定價頁](https://mem0.ai/pricing)的免費方案不含 Dream，兩處不一致；託管 MCP 的 `search_memories` 是否照此行為未驗證，成效未實測。OSS 沒有這個功能，原句仍成立）；[#5330](https://github.com/mem0ai/mem0/issues/5330) 原生無 TTL／decay（2024 Show HN 就有人問，至今無解；**已被取代（2026-09-17）**：該 issue 已於 2026-06-17 以 completed 關閉，官方文件 [memory expiration](https://docs.mem0.ai/platform/features/memory-expiration) 提供 `expiration_date`，標明 Platform 與 Open Source 皆可用，過期記憶從 search／get_all 隱藏而非刪除——TTL 有了，依存取頻率的 decay 仍非內建；**已被取代（2026-11-30），限託管 Platform**：官方文件 [Memory Decay](https://docs.mem0.ai/platform/features/memory-decay) 依每筆記憶的存取時間與次數，把搜尋排名分數乘上 0.3×–1.5×，每專案 opt-in、預設關閉、只作用於 v3 search，只調排名不過濾。OSS 不提供，[原始碼](https://github.com/mem0ai/mem0/blob/main/mem0/memory/main.py)在設定 `decay=True` 時直接拋出 `ValueError`，原句對 OSS 仍成立；成效未實測）；[#4926](https://github.com/mem0ai/mem0/issues/4926) 必須永遠生效的約束走 cosine 排名可能擠不進 top_k，那些該進 system prompt；[#3695](https://github.com/mem0ai/mem0/issues/3695) **託管版** `delete_all()` 從 dashboard 移除但 search 仍撈得到（issue 已於 2026-03-20 以 completed 關閉，官方回覆指向 OSS 修補 #4349，但其描述的 root cause 是 OSS 版 `vector_store.reset()`，與回報的託管版症狀對不上，託管版是否修復未明）；[#2813](https://github.com/mem0ai/mem0/issues/2813) 每次 add 都等 LLM 抽取，20 秒以上是設計非 bug（**已被取代（2026-12-24），限託管 Platform**：該 issue 是自架版接本地 Ollama 的回報，已於 2025-10-02 關閉；託管版的 add 預設非同步，先回 `PENDING` 與 `event_id`，抽取在背景跑（[官方 API 文件](https://docs.mem0.ai/api-reference/memory/add-memories)，一手、未實測延遲）。呼叫端不必等，但收到回應不代表已寫入，要用 event 狀態確認，MCP 端對應的工具是 `get_event_status`）。
+
+唯一乾淨的棄用證詞是 OpenClaw 使用者 `endymi0n`〔[HN](https://news.ycombinator.com/item?id=47770220)，單一開發者經驗、非實證〕（**更正 2026-09-02**：原記為「OpenClaw 作者」有誤——回查 HN 原留言，該句是 "I've experimented quite a bit with mem0... for my OpenClaw"，指他自己那台 OpenClaw 實例；OpenClaw 的作者是 Peter Steinberger）：「stopped using it very soon... after the third injected wrong fact I went back to QMD and prose / summarization」。其失敗模式對「只記簡單內容」的用法特別重要——**內容簡單不等於抽取不出錯**：反諷被字面抽取（跟胖朋友開六塊肌玩笑 →「interested in achieving an athletic form」）、連抽一個明確日期都常錯。**已被取代（2026-12-24）：「唯一」不成立**——#4573 的作者 `jamebobob` 在 2026-04-18 [回報](https://github.com/mem0ai/mem0/issues/4573#issuecomment-4274702908)發文後幾天內就拔掉 mem0，理由是「the audit data kept looking worse the more I looked」，長期記憶改用接近 markdown 的 typed-link graph；issue 本文那句「We still use mem0」因此不再適用〔當事人一手留言，仍是單一部署經驗〕。
 
 ## 資訊生態污染警告
 
@@ -114,6 +119,8 @@ marketplace 那一步對 Codex app 的介面是必要的：依 [[Mem0-Codex-Inte
 
 已接受的代價：`infer:true` 的抽取可能扭曲原文（見上 `endymi0n` 條）。因屬隨手記、vault 才是權威，此代價可接受。
 
+拍板之後多了一項代價（2026-12-24 查）：免費帳號過了前 30 天要接自己的 LLM key 才能寫入，而收件匣的用途正是寫入。寫入的內容會送到該 LLM 供應商並由使用者付費，官方估推薦模型每 1,000 次 add 約 3.55 到 5.34 美元（[官方 Pricing FAQ](https://docs.mem0.ai/platform/pricing)，廠商自報、未實測）；拍板結論尚未據此重新評估。
+
 `--scope user` 為跨專案必要（`claude mcp add` 預設 `local`）；header 用單引號讓 `${MEM0_API_KEY}` 存為變數參照而非明文烤進設定檔。
 
 此拍板走的是純使用端路徑，因此不受 [[MCP-無狀態化-2026-07-28]] 的協議改版影響——版本協商逐請求進行，client 升級時無感；要主動處理只在自建 server 或改用新擴充時才發生。
@@ -122,7 +129,7 @@ marketplace 那一步對 Codex app 的介面是必要的：依 [[Mem0-Codex-Inte
 
 來源為官方兩份整合頁，已落地 raw：[[Mem0-Claude-Code-Integration]]、[[Mem0-Codex-Integration]]〔廠商官方文件，非獨立驗證；上節已示範其自相矛盾之處〕。
 
-前提兩端相同：`MEM0_API_KEY`（`m0-` 開頭）寫進 shell profile 而非只在當下 session export——否則 Claude Code 端每次啟動跳「Mem0 Inactive」橫幅、Codex 端連不上。裝完都要**重開 session** 工具才出現，驗證方式是問「List my mem0 entities」。
+前提兩端相同：`MEM0_API_KEY`（`m0-` 開頭）寫進 shell profile 而非只在當下 session export——否則 Claude Code 端每次啟動跳「Mem0 Inactive」橫幅、Codex 端連不上。裝完都要**重開 session** 工具才出現，驗證方式是問「List my mem0 entities」。免費帳號過了前 30 天還要由 organization owner 在 dashboard 的 Settings → BYOK 接上 LLM key，否則搜尋可用、新增記憶會報錯（[官方 Pricing FAQ](https://docs.mem0.ai/platform/pricing)）。
 
 **端點只有一個**：`https://mcp.mem0.ai/mcp/`（HTTP transport，非 stdio）。
 

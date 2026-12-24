@@ -2,7 +2,7 @@
 title: Claude in Chrome 在 WSL 的實際行為
 description: 官方文件寫 WSL 不支援，但只有 /chrome 畫面擋 WSL；--chrome 旗標經雲端 bridge 配對，實測可連 Windows 的 Chrome
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 source: https://code.claude.com/docs/en/chrome
 parent: "[[wiki/01.index]]"
 tags:
@@ -25,7 +25,7 @@ tags:
 
 Claude Code 在 WSL 仍會把 native messaging 設定檔寫進 Linux 側的 `~/.config/google-chrome/NativeMessagingHosts/`，Windows 的 Chrome 不會讀它；這個檔案與 bridge 這條路無關。
 
-由此推論（未實測）：可連線的對象是「擴充功能已登入同一個 claude.ai 帳號、且目前在線」的瀏覽器，與它在哪台機器、哪個作業系統、是否同網段無關。
+由此推論（未實測）：可連線的對象是「擴充功能已登入同一個 claude.ai 帳號與組織、且目前在線」的瀏覽器，與它在哪台機器、哪個作業系統、是否同網段無關。
 
 ## 證據與強度
 
@@ -38,6 +38,8 @@ Claude Code 在 WSL 仍會把 native messaging 設定檔寫進 Linux 側的 `~/.
 
 - Claude Code 以 `/login` 登入；API key 不行。
 - 擴充功能登入的 claude.ai 帳號要與 Claude Code 相同。Chrome 設定檔登入的 Google 帳號是另一回事，不能拿來判斷。
+- 帳號若屬於多個 claude.ai 組織，兩邊選的組織也要相同，否則瀏覽器工具會回「Browser extension is not connected」。先用 `/status` 的 `Organization` 列確認 Claude Code 端，不同才到擴充功能登出、改選同一組織；登出會清掉擴充功能裡存的 shortcuts 與排程任務（[官方文件](https://code.claude.com/docs/en/chrome#extension-signed-in-to-a-different-organization)；該節未提 WSL，套用到 WSL 屬推論）。
+- 組織有設 IP allowlist 時，連往 `bridge.claudeusercontent.com` 的出口位址不在清單內，也會出現同一個錯誤，要由網管調整出口或清單（[官方網路設定文件](https://code.claude.com/docs/en/network-config#organization-ip-allowlists-and-proxy-egress)）。
 - 驗證方式：`claude --chrome --debug`，log 出現 `Connecting to bridge` 與 `Paired with` 即連上。只有一個擴充功能在線時會自動選用。
 
 ## 已知限制

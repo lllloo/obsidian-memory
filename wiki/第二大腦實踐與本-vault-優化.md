@@ -2,7 +2,8 @@
 title: 第二大腦實踐與本 vault 優化
 description: 比較 PARA、Zettelkasten、Evergreen notes、LYT 與 Digital Garden，將其轉成此 LLM Wiki 的最小可行優化
 created: 2026-07-11
-updated: 2026-11-25
+updated: 2026-12-24
+verified: 2026-12-24
 parent: "[[wiki/01.index]]"
 tags:
   - pkm
@@ -30,6 +31,8 @@ tags:
 ### PARA：專案是行動介面，不是知識分類
 
 [Tiago Forte 對 PARA 的說明](https://fortelabs.com/blog/para/)將 Projects 定義為有目標的短期工作、Areas 定義為持續責任，主張依當前成果而非學科分類資訊。這與本 vault 的研究型定位不衝突：**PARA 應停在行動層，wiki 應停在可重用的知識層。**
+
+Forte 在 2026 年另主張，[PARA 的資料夾可以直接當成餵給 AI 的脈絡包](https://fortelabs.com/blog/why-para-is-the-key-to-the-ai-era/)：LLM 的有效 context 有限，做專案時就把該專案的本機資料夾整個指給它，不必讓它到各平台搜尋。這談的是個人的專案檔案，不改變 wiki 不用 PARA 分類的取捨；要讓 agent 協助推進某個專案時，可以把相關檔案集中在一個資料夾（創始人主張與個人經驗，無對照實證，且他同時販售相關課程）。
 
 因此不在 `wiki/` 重建 `Projects/Areas/Resources/Archives`。使用者要推進一個成果時，可在自己的 Notion 私人筆記建一張簡短 project brief，手動連到相關 wiki 頁；agent 不讀寫該私人層。這使行動需求拉動研究，而不讓一次性專案結構污染可長期重用的概念頁。
 

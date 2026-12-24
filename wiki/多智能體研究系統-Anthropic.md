@@ -3,6 +3,7 @@ title: 多智能體研究系統（Anthropic）
 description: 拆解 Research 的 orchestrator-worker 架構、平行搜尋、CitationAgent、評測方法與生產可靠性
 created: 2026-07-14
 updated: 2026-12-24
+verified: 2026-12-24
 source: "https://www.anthropic.com/engineering/multi-agent-research-system"
 published: 2025-06-13
 parent: "[[wiki/01.index]]"
@@ -26,7 +27,7 @@ Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原
 4. Lead 綜合結果，判斷是否需要更多研究——需要就再建 subagent 或調整策略，形成**迭代 loop**。
 5. 資訊足夠後退出 loop，把所有發現交給 **CitationAgent** 處理引用，最終帶引用的結果回傳使用者。
 
-（上述 lead 用 Claude Opus 4、subagent 用 Claude Sonnet 4 是**原文 2025-06 當時記載的配置快照**，非架構的行為分水嶺——架構重點在 orchestrator-worker 的分工與平行，不在具體版本號；模型換代後配置預期會變，確切版本以官方文章為準。）
+（上述 lead 用 Claude Opus 4、subagent 用 Claude Sonnet 4 是**原文 2025-06 當時記載的配置快照**，非架構的行為分水嶺——架構重點在 orchestrator-worker 的分工與平行，不在具體版本號；模型換代後配置預期會變，確切版本以官方文章為準。**已被取代（2026-12-24）**：查現行版本不要看該文章，它的正文仍停在 2025 年的配置；要看說明中心的 Research 頁，該頁寫 Research 現在跑在 Claude Opus 5.5、必要時退到 Claude Opus 4.8，且不受對話中所選模型影響（[Use research on Claude](https://support.claude.com/en/articles/11088861-use-research-on-claude)；官方一手，未說明 lead 與 subagent 是否用不同模型，也未說明架構是否仍與 2025 年相同）。）
 
 對比傳統 **RAG 的靜態檢索**（取與查詢最相似的 chunk 一次生成），此架構是**動態多步搜尋**：邊找邊調整、依新發現轉向、分析後才形成高品質答案。
 
@@ -36,7 +37,7 @@ Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原
 
 - **搜尋的本質是壓縮**：subagent 各自擁有獨立 context window，平行探索問題的不同面向，再把最重要的 token 濃縮回傳給 lead。這種 separation of concerns（各自的工具、prompt、探索軌跡）降低 path dependency，換得更徹底的獨立調查。
 - **先廣後窄（start wide, then narrow）**：模仿專家做研究——先鋪陳全景再鑽細節。agent 天生傾向用**過長、過窄的查詢**，結果返回稀少；因此在 prompt 裡要求先下**短而廣**的查詢、評估可得資訊、再逐步聚焦。
-- **平行化大幅提速**：兩層平行——(1) lead 典型一次 spin up 3–5 個 subagent 而非序列（複雜研究可再往上，見下條 scaling 規則的 10+）；(2) subagent 一次用 3+ 個工具。複雜查詢的研究時間最多**降 90%**。
+- **平行化大幅提速**：兩層平行——(1) lead 典型一次 spin up 3–5 個 subagent 而非序列（複雜研究可再往上，見下條 scaling 規則的 10+）；(2) subagent 一次用 3+ 個工具。複雜查詢的研究時間最多**降 90%**——比較對象是自家早期逐一搜尋的做法，不是單 agent（兩者的速度比較見〈關鍵數據與強度標註〉）。
 - **依查詢複雜度調配努力**：把 scaling 規則寫進 prompt——簡單事實查找 1 個 agent、3–10 次工具呼叫；直接比較 2–4 個 subagent、各 10–15 次；複雜研究 10+ 個 subagent 分工。防止對簡單查詢過度投入（早期常見失效模式：對簡單查詢 spawn 50 個 subagent）。
 - **interleaved thinking 精煉查詢**：subagent 在拿到工具結果後用交錯思考評估品質、辨識缺口、修正下一次查詢，使其能適應任務。
 - **工具選擇是成敗關鍵**：給 agent 明確 heuristic——先檢視所有可用工具、把用途對應使用者意圖、廣泛外部探索用 web、專用工具優先於通用工具。工具描述品質差會把 agent 帶往完全錯誤的路徑。
@@ -56,7 +57,7 @@ Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原
 4. **工具設計與選擇至關重要**：agent-工具介面等同人機介面；壞的工具描述會誤導 agent。他們甚至做了會自我改寫工具描述的 tool-testing agent，讓後續 agent 任務完成時間**降 40%**。
 5. **讓 agent 自我改進**：Claude 4 能當稱職的 prompt engineer，給它 prompt 與失效模式就能診斷並提出改進。
 6. **先廣後窄**（同上搜尋節）。
-7. **引導思考過程**：extended thinking 當可控 scratchpad，lead 用它規劃；subagent 用 interleaved thinking 在工具結果後評估與精煉。
+7. **引導思考過程**：extended thinking 當可控 scratchpad，lead 用它規劃；subagent 用 interleaved thinking 在工具結果後評估與精煉。原則仍適用，但 API 設法已變：以 `budget_tokens` 設預算的 extended thinking 已棄用，Claude 4.7 以後的模型收到會回 400 錯誤，要改用 adaptive thinking 並以 effort 調深淺（[Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking)）；interleaved thinking 已併入 adaptive thinking，在 Messages API 預設開啟（[Interleaved thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/interleaved)）。（強度：官方文件一手、未實測；Opus 4.5、Haiku 4.5 等舊模型仍只能用 extended thinking。）
 8. **平行工具呼叫**（同上搜尋節）。
 
 整體策略是灌輸好的 heuristic 而非死板規則，並設 guardrail 防 agent 失控。
@@ -74,7 +75,7 @@ Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原
 - **agent 有狀態、錯誤會複利**：長時運行跨多次工具呼叫維持狀態；用 resume（從出錯處續跑，不從頭重啟）+ retry + 定期 checkpoint，並讓模型在工具失敗時自行調適。
 - **debug 需新方法**：agent 非決定性，靠 **full production tracing** 與監控決策模式（不看對話內容以保隱私）診斷根因。
 - **部署要謹慎協調**：用 **rainbow deployment** 漸進切流量，避免更新中斷運行中的 agent。
-- **同步執行造成瓶頸**：目前 lead 同步等待 subagent 完成，簡化協調但阻塞資訊流；非同步可增平行度但帶來狀態一致性與錯誤傳播難題。
+- **同步執行造成瓶頸**：目前 lead 同步等待 subagent 完成，簡化協調但阻塞資訊流；非同步可增平行度但帶來狀態一致性與錯誤傳播難題。這裡的「目前」指 2025-06；非同步後來已有官方可跑範例：spawn 呼叫立即返回，lead 可繼續工作、查 subagent 狀態，再用訊息收回結果（[cookbook](https://platform.claude.com/cookbook/patterns-agents-async-multi-agent-orchestration)），Claude Code 從主對話派出的 subagent 也預設在背景執行（[文件](https://code.claude.com/docs/en/sub-agents)）。（強度：官方一手、未實測；範例只示範訊息機制，沒有處理上述難題；Research 產品本身是否已改成非同步，官方未公開。）
 
 ## 附錄要點
 
@@ -85,13 +86,17 @@ Anthropic 官方工程文章，拆解 Claude 的 **Research 功能**如何從原
 ## 關鍵數據與強度標註
 
 - 多 agent（Opus 4 lead + Sonnet 4 subagents）比單一 Opus 4 在內部研究評測**高 90.2%**，優勢集中於可平行的廣度型查詢。（強度：**第一方內部評測、未經獨立複現**，勿當通用結論引用。）
+- **較新模型上，小型 agent 團隊的主要好處是省時間**：Opus 5 在 BrowseComp 上，10-agent 團隊得 93.6%，只比最佳單 agent 高 3.1 個百分點，但比單 agent 基準快 5.9 倍，成本隨 agent 數上升（[Opus 5 system card](https://www.anthropic.com/claude-opus-5-system-card) 多 agent 一節）。Opus 5.5 在深度研究測試 DRACO（單題 13–71 分鐘）上，沒有時間壓力時多 agent 團隊反而比單 agent 慢；把時間預算設為單 agent 耗時的一半，五 agent 團隊的分數不輸單 agent，且約快 2.8 倍（[Opus 5.5 system card](https://www.anthropic.com/claude-opus-5-5-system-card) 8.12.2 節）。所以單題一小時上下的研究任務要不要拆，先看趕不趕時間。（強度：第一方評測、未經獨立複現；題組與 90.2% 那項不同，不能直接相減；Opus 5 的數字來自預發布配置，速度是推算的延遲、非實測時鐘時間；數十個 agent 以上的大型團隊是另一回事，不適用此結論。）
 - **token 經濟性**：agent 約耗 chat 4 倍 token，多 agent 系統約 **15 倍**；只在「任務價值夠高」時划算。多數 coding 任務可平行性低，未必適合。原文（[[Anthropic-Multi-Agent-Research-System]]）另指出不適合的領域：所有 agent 必須共享同一份 context，或 agent 之間有大量相依的任務；並稱 LLM agent 還不擅長即時協調與委派其他 agent。適合的是高價值、可大量平行、資訊量超過單一 context window、要介接許多複雜工具的任務。（強度：Anthropic 生產遙測、屬自陳成本承認，被多方轉引無爭議。）
+- **改用多 agent 的成本要跟單 agent 比**：同等任務下，多 agent 通常多用 3–10 倍 token；上一條的 15 倍是跟一般聊天比，不能拿來估「從單 agent 改成多 agent」的增幅。提出這組數字的官方文章也說，平行的主要好處是查得更徹底而非更快，整體常比單 agent 更久；它建議從最簡單的做法開始，只在 context 互相汙染、子任務可平行、需要專門化工具或 prompt 時才拆（[Anthropic，2026-01](https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them)）。（強度：第一方內部測試自陳，未公開測法；上面 system card 的加速數字用的是固定團隊或非同步 subagent，條件不同。）
 - BrowseComp 分析中三因素解釋 95% 表現變異，**單是 token 用量就解釋 80%**，其餘為工具呼叫數與模型選擇。（強度：第一方分析，佐證「多 agent 靠分散 context 擴充平行推理容量」的架構主張。）
 - 新一代模型是 token 使用效率的倍增器：升級到 Claude Sonnet 4 帶來的表現提升，大於在 Claude Sonnet 3.7 上把 token 預算加倍（見 [[Anthropic-Multi-Agent-Research-System]]）。（強度：第一方分析；兩個模型版本是原文 2025-06 當時的快照，重點在「換代勝過加倍預算」這個方向，不在具體版本。）
 
 ## 實作層 prompt（cookbook）
 
 官方 [claude-cookbooks](https://github.com/anthropics/claude-cookbooks)（原名 anthropic-cookbook，舊網址目前由 GitHub 轉址；2026-10-07 回查三檔仍在、頁內數字與現行原文一致）的 `patterns/agents/prompts/` 公開了這套系統的三個實際 prompt，補足部落格未寫的實作細節（逐字內容落地 [[Anthropic-Cookbook-Research-Prompts]]）。（強度：官方 cookbook 範例 prompt，可能與生產版本有出入，但為第一方公開的實作參考。）
+
+這三份 prompt 自 2025-07 後沒有更新，是為當時的模型寫的，搬到新模型前要重測派工量。官方提示指南指出 Opus 5 比先前模型更常派 subagent，建議寫明何時才值得派或設數量上限（[Opus 5 指南](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5#controlling-subagent-spawning)）；Fable 5.2 的指南則建議遷移前先找出常設的「要委派」指令，測試時派太多就刪（[Fable 5.2 指南](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2)）。下面 lead prompt 的「再簡單也至少派 1 個」「預設 3 個」就屬這類指令。（強度：指南為官方一手；套用到這三份 prompt 是依指南推得，官方未直接評論。）
 
 **research_lead_agent（協調者）**——先判 query 類型再定計畫：
 - **query 三分類**：depth-first（單一問題多視角，平行探不同觀點／方法）、breadth-first（可拆成獨立子問題，平行各研究一塊）、straightforward（單一聚焦調查即可）。
