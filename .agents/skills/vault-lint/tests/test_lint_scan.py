@@ -324,6 +324,34 @@ class LintScanTests(unittest.TestCase):
         self.assertIn("FM:wiki/錯序頁.md:parent-invalid", result.stdout)
         self.assertIn("FM:wiki/錯序頁.md:field-order", result.stdout)
 
+    def test_verified_is_optional_but_must_be_a_date_after_updated(self) -> None:
+        self.write_note("wiki/01.index.md", "索引", "[[核對頁]] [[壞日期頁]]")
+        base = (
+            "title: {title}\n"
+            f"description: {'核' * 30}\n"
+            "created: 2026-07-17\n"
+            "updated: 2026-07-17\n"
+            "{verified}"
+            'parent: "[[wiki/01.index]]"\n'
+            "tags:\n"
+            "  - test\n"
+        )
+        self.write_custom_note(
+            "wiki/核對頁.md",
+            base.format(title="核對頁", verified="verified: 2026-12-24\n"),
+            "[[壞日期頁]]",
+        )
+        self.write_custom_note(
+            "wiki/壞日期頁.md",
+            base.format(title="壞日期頁", verified="verified: 上週\n"),
+            "[[核對頁]]",
+        )
+
+        result = self.run_scan()
+
+        self.assertNotIn("FM:wiki/核對頁.md:", result.stdout)
+        self.assertIn("FM:wiki/壞日期頁.md:verified-invalid", result.stdout)
+
     def test_unquoted_parent_is_invalid_yaml_link_property(self) -> None:
         self.write_note("wiki/01.index.md", "索引", "[[未引號頁]]")
         self.write_custom_note(

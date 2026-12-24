@@ -91,7 +91,7 @@ wiki 的維護就是這三個動作，只在 `raw/` + `wiki/` 上進行；不涵
 
 | 規則 | 執行機制 |
 |---|---|
-| wiki 頁 `description` 30–80 字、必填欄位齊全、`tags` 為 YAML list | pre-commit（`FM`） |
+| wiki 頁 `description` 30–80 字、必填欄位齊全、`tags` 為 YAML list；`verified` 有寫就必須是 `YYYY-MM-DD` | pre-commit（`FM`） |
 | wikilink 目標必須存在 | pre-commit（`DEADLINK`） |
 | 新頁至少有 1 個 wiki 頁連入 | pre-commit（`ORPHAN`） |
 | 新頁登進 `wiki/01.index.md` 或子索引；子索引本身要被主索引連到 | pre-commit（`INDEXGAP`） |
@@ -123,6 +123,7 @@ wiki 的維護就是這三個動作，只在 `raw/` + `wiki/` 上進行；不涵
 | `description` | 一句話自我介紹，給 Obsidian Bases、AI 查詢用。**適用**：wiki 頁、raw 網頁剪藏；其餘筆記可省 | 字串，30–80 字；不重複 title，避免「這篇／本文」自我指涉 |
 | `created` | 進 vault 日期 | `YYYY-MM-DD` |
 | `updated` | 最後修改日期 | `YYYY-MM-DD` |
+| `verified` | 最後核對日：內容對照一手來源確認仍成立的日期，與 `updated`（任何編輯都會動）區分。**選填**，只在做時效核對時寫，核對後內容沒變也要更新；不為補欄位回頭掃舊頁（2026-12-24 拍板） | `YYYY-MM-DD` |
 | `source` | 來源 URL（網頁／影片連結）；回查用，非證據本體 | URL |
 | `published` | 原始內容發佈／上傳日，與 `created`（進 vault 日）區分；不明可留空 | `YYYY-MM-DD` 或空 |
 | `parent` | Obsidian 圖譜用 wikilink，讓筆記出現在圖譜 | `"[[01.index]]"`；vault 內多個資料夾各有同名 `01.index.md`，重名歧義時用路徑限定（如 wiki 頁 `"[[wiki/01.index]]"`） |

@@ -37,9 +37,10 @@ EXCLUDED_TOP = {
 REQUIRED_FIELDS = ("title", "created", "updated", "tags")
 WIKI_REQUIRED_FIELDS = ("title", "description", "created", "updated", "parent", "tags")
 FRONTMATTER_ORDER = (
-    "title", "description", "created", "updated", "source", "published",
+    "title", "description", "created", "updated", "verified", "source", "published",
     "parent", "last_sync_id", "draft", "tags",
 )
+VERIFIED_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 WIKI_PARENT = "[[wiki/01.index]]"
 WIKI_PARENT_YAML = f'"{WIKI_PARENT}"'
 DESCRIPTION_MIN = 30
@@ -250,6 +251,11 @@ def main() -> int:
                 )
         if "parent" in fm and fm["parent"] != WIKI_PARENT_YAML:
             findings["FM"].append(f"FM:{rel[p]}:parent-invalid")
+        # verified 是選填的最後核對日；有寫就必須是日期，否則無法拿來排序抽查。
+        if "verified" in fm and not VERIFIED_DATE.fullmatch(
+            unquote_scalar(fm["verified"])
+        ):
+            findings["FM"].append(f"FM:{rel[p]}:verified-invalid")
 
         rank = {field: index for index, field in enumerate(FRONTMATTER_ORDER)}
         ordered_fields = [
