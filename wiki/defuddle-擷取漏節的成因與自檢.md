@@ -48,10 +48,11 @@ Jarmak 那頁的結果是 19 個標題缺 7 個、50 個長段落缺 5 個。缺
 CLI 沒有開關可關掉個別移除步驟，要用 Node API 的選項（見官方 README 的 Options 與 Pipeline toggles）：
 
 - `removePartialSelectors: false`：補回被 slug 誤刪的章節。Jarmak 那頁只多出漏掉的那一節共 11 行，沒有帶進其他雜訊。
-- 再加 `removeLowScoring: false`：補回 Resources 與 Related talks，同樣沒有多出導覽或頁尾。
+- 再加 `removeLowScoring: false`：補回 Resources 與 From the talk，同樣沒有多出導覽或頁尾。
+- 再加 `removeContentPatterns: false`：補回 Further reading 與 Related talks。這個選項在套件的型別定義裡（說明是依內容樣式移除閱讀時間、樣板文字、文章卡片），README 的選項表沒有列。
 - `debug: true` 會回傳 `debug.removals`，每筆有步驟、原因與被刪文字的開頭，可以直接查出哪一節被哪個規則刪掉。
 
-Gupta 與 Chopra 那場用同樣兩個選項補回兩節。**強度**：兩頁實測；「不帶進雜訊」只在這個站成立，換一個廣告或側欄多的站要重新看差異。
+Gupta 與 Chopra 那場用同樣的選項補回兩節，那一頁被刪的原因是 id 含 `enhancement-` 與 `feedback`。**強度**：兩頁實測；「不帶進雜訊」只在這個站成立，換一個廣告或側欄多的站要重新看差異。
 
 官方另有 `contentSelector` 可以直接指定主文元素，但實測指定 `main article` 沒有幫助，因為問題出在主文選定之後的移除步驟。
 
@@ -59,7 +60,7 @@ Gupta 與 Chopra 那場用同樣兩個選項補回兩節。**強度**：兩頁�
 
 - 落地 `raw/fetched/` 前先做標題比對。有缺就用 debug 查原因，再用放寬選項重抓，確認補回後才落地。這比事後另開補充 raw 檔乾淨。
 - 已落地的舊 raw 不回頭改。`schema/BACKLOG.md` 的 AI Engineer 漏抓項仍照「另開補充檔」處理，但補充內容可以改用放寬選項一次產出，不必逐節截 HTML。
-- 這套流程目前是手動步驟，沒有寫成腳本或 skill。
+- 2026-12-24 起比對與放寬重抓寫成腳本 `.agents/skills/vault-lint/scripts/fetch_check.mjs`，`AGENTS.md` 的 Ingest 一節要求落地前先跑。腳本只回報，要不要用放寬版本仍由 agent 看報告決定。
 
 ## 沒有查的部分
 

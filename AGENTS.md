@@ -50,7 +50,7 @@ wiki 的維護就是這三個動作，只在 `raw/` + `wiki/` 上進行；不涵
 
 進料管道（raw 為 write-once，落地後不改）：
 
-- **使用者貼 URL**：先 Grep `raw/` 的 `source:` 查同 URL 是否已落地。**已存在**：不重複建檔，直接更新對應 wiki 頁（重讀來源、與現有 wiki 內容對照，實質變了就在頁面就地更新——來源過時靠此處人眼＋lint 語意層兜底，不做雜湊比對）。**未存在**才抓內容（優先 defuddle）轉 markdown，按 frontmatter 慣例（含 `source`、`published`）存 `raw/fetched/`，再往下 ingest。抓到的內容明顯殘缺（登入牆、付費牆、重 JS 頁）時**不落地 raw**——write-once 塞進殘件即凍結——改請使用者用 Web Clipper 剪藏。
+- **使用者貼 URL**：先 Grep `raw/` 的 `source:` 查同 URL 是否已落地。**已存在**：不重複建檔，直接更新對應 wiki 頁（重讀來源、與現有 wiki 內容對照，實質變了就在頁面就地更新——來源過時靠此處人眼＋lint 語意層兜底，不做雜湊比對）。**未存在**才抓內容（優先 defuddle）轉 markdown，按 frontmatter 慣例（含 `source`、`published`）存 `raw/fetched/`，再往下 ingest。**落地前先跑擷取自檢**（2026-12-24 拍板）：`node .agents/skills/vault-lint/scripts/fetch_check.mjs <URL> --out <暫存檔>`，它比對原始 HTML 與輸出的標題和長段落，列出被 defuddle 當雜訊刪掉的內容；報告有 `RECOVERED` 的正文章節就加 `--relaxed` 重跑，改用放寬過濾的版本落地，`STILL-MISSING` 多半是頁首、留言區等頁面元件，看過確認即可。成因與限制見 [`wiki/defuddle-擷取漏節的成因與自檢.md`](wiki/defuddle-擷取漏節的成因與自檢.md)。抓到的內容明顯殘缺（登入牆、付費牆、重 JS 頁）時**不落地 raw**——write-once 塞進殘件即凍結——改請使用者用 Web Clipper 剪藏。
 - **Web Clipper 剪藏**、**使用者手動放檔**：存入 `raw/clippings/`，**落地即止、不自動往下 ingest**——這是使用者隨手剪存的原料，要不要進 wiki 由使用者明指。故 lint 的 raw 消化缺口掃描（`RAWGAP`）不涵蓋 `clippings/`，只掃 `fetched/`；clippings 未被 wiki 引用是正常狀態，不是缺口。
 
 流程：
@@ -97,6 +97,7 @@ wiki 的維護就是這三個動作，只在 `raw/` + `wiki/` 上進行；不涵
 | 新頁登進 `wiki/01.index.md` 或子索引；子索引本身要被主索引連到 | pre-commit（`INDEXGAP`） |
 | 索引行（主索引與子索引）摘要逐字等於該頁 `description`（description 是唯一來源，改 description 要同步改索引行） | pre-commit（`INDEXDRIFT`） |
 | 新落地的 `raw/fetched/` 檔要被 wiki 用 wikilink 引用（反引號路徑不算） | pre-commit（`RAWGAP`，只擋本次新增的 raw） |
+| 貼 URL 落地 `raw/fetched/` 前確認沒有漏節 | `fetch_check.mjs`（agent 落地前手動跑，不在 pre-commit 內） |
 | 語言、tag 沿用、命名、強度標註、改寫防失真 | 無，靠 agent 判斷；`vault-lint` 語意層事後抽查 |
 
 ### 1. 語言

@@ -72,6 +72,7 @@ python3 .agents/skills/vault-lint/scripts/semantic_select.py
 - `references/semantic-review.md`:語意層審查 prompt(含去重指示)。傳給 subagent 時貼全文。
 - `scripts/lint_scan.py`:機械層掃描,輸出 machine-readable lines + `SCAN:complete`(格式見腳本 docstring)。
 - `scripts/semantic_select.py`:唯讀語意選頁,輸出 `SEMANTIC` + `SELECT:complete`;語意層窗口(上次 `健檢完成：` commit 之後)的唯一來源。
+- `scripts/fetch_check.mjs`:擷取完整性自檢,**不屬於健檢流程**,由 Ingest 在落地 `raw/fetched/` 前呼叫;比對原始 HTML 與 defuddle 輸出的標題和長段落,輸出 `MISSING`／`RECOVERED`／`STILL-MISSING` + `CHECK:complete`(用法見腳本開頭註解)。
 
 ## 固定回覆
 

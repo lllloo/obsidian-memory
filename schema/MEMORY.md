@@ -24,7 +24,7 @@ tags:
 以下只留重開條件：
 
 - deep-research 回存不另開 skill；僅在回存成為每週例行、或出現 AGENTS.md 未涵蓋的專屬流程時重評。
-- 貼 URL ingest 沿用 AGENTS.md 與全域 `defuddle`；日後明確要做網頁版 ingest skill 才重開。
+- 貼 URL ingest 沿用 AGENTS.md 與全域 `defuddle`，落地前跑 `fetch_check.mjs` 自檢漏節（2026-12-24）；日後明確要做網頁版 ingest skill 才重開。
 
 ## 操作約束與待追蹤項
 
